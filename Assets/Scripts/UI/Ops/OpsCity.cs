@@ -267,6 +267,11 @@ namespace Sector.UI
         // Slide the painting so a district's pin comes to the middle of the clear window.
         void CenterOn(int zone)
         {
+            if (modelMode && modelCity != null)
+            {
+                modelCity.FlyTo(KeyOf(zone));
+                return;
+            }
             var window = zoneLayer.contentRect;
             panTarget += window.center - PinAt(ZonePins[zone]);
         }

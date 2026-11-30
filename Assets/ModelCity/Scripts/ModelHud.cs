@@ -16,6 +16,9 @@ namespace Sector.ModelCity
         (float tension, float pop, float lit) District(string k);
         string DateText();
         void OpenCamera(string k);
+        // 번지는 불: a short warning on the district's tag ("폭발 D-3", "통제 불능 3주"), or null
+        string Note(string k);
+        bool Lost(string k);
     }
 
     [RequireComponent(typeof(UIDocument))]
@@ -28,6 +31,10 @@ namespace Sector.ModelCity
         public IModelData data;
         // inside the game: the monitor's opening in panel coordinates; the HUD lays itself out inside it
         [System.NonSerialized] public Rect? frame;
+        // the game's main view (2026-11-30): only the district tags stay (the game's HUD has the rest); a click on a
+        // district goes to the game (its district card) instead of this HUD's card
+        [System.NonSerialized] public bool minimal;
+        public System.Action<string> onPick;
         VisualElement idxPanel, dockEl; Label helpEl;
         VisualElement idxBox; Label dateLabel; float refresh;
         public (float tension, float pop, float lit) D(string k) => data != null ? data.District(k) : city.State[k];
@@ -92,6 +99,7 @@ namespace Sector.ModelCity
             {
                 var t = new VisualElement { pickingMode = PickingMode.Ignore }; t.AddToClassList("tag");
                 t.Add(L(ModelCity.Names[k], "tag-name")); var pop = L("", "tag-pop", "num"); pop.name = "pop"; t.Add(pop);
+                var note = L("", "tag-note"); note.name = "note"; note.style.display = DisplayStyle.None; t.Add(note);
                 var bar = new VisualElement(); bar.AddToClassList("tag-bar"); var fill = new VisualElement(); fill.AddToClassList("tag-bar-fill"); bar.Add(fill); t.Add(bar);
                 foreach (var c in t.Children()) c.pickingMode = PickingMode.Ignore;
                 tagLayer.Add(t); tags[k] = (t, fill);
@@ -187,6 +195,7 @@ namespace Sector.ModelCity
         }
         public void Pick(string k)
         {
+            if (onPick != null) { onPick(k); return; }
             focus = k;
             ShowToast(null);
             if (k == null) { card.style.display = DisplayStyle.None; alerts.style.display = DisplayStyle.Flex; return; }
@@ -230,6 +239,13 @@ namespace Sector.ModelCity
             // the sky band sits under the top bar between the side panels
             float W = root.layout.width, H = root.layout.height;
             if (float.IsNaN(W) || W <= 0) return;
+            if (minimal)
+            {
+                foreach (var e in new[] { sky, idxPanel, alerts, card, dockEl, mini, helpEl })
+                    e.style.display = DisplayStyle.None;
+            }
+            else
+            {
             float x0 = embedded ? Mathf.Max(600, W * 0.33f) : Mathf.Max(300, W * 0.24f), x1 = Mathf.Min(W - 330, W * 0.76f);
             float skyTop = embedded ? 90 : 58, skyH = Mathf.Clamp(H * 0.24f, 160, 230);
             if (embedded && frame is Rect f)
@@ -246,6 +262,7 @@ namespace Sector.ModelCity
             sky.style.left = x0 - 120; sky.style.top = skyTop; sky.style.width = x1 - x0 + 200; sky.style.height = skyH;
             sky.MarkDirtyRepaint();
             PlaceSkyLabels();
+            }
 
             // tags: a district's data on a stick, fading as the camera comes close
             float near = 1 - Mathf.Clamp01((city.Dist - 60) / (240 - 60));
@@ -268,6 +285,9 @@ namespace Sector.ModelCity
                 tag.style.display = DisplayStyle.Flex; tag.style.left = r.x; tag.style.top = r.y; tag.style.opacity = a;
                 tag.style.borderLeftColor = col;
                 tag.Q<Label>("pop").text = st.pop <= 0 ? "—" : st.pop >= 10000 ? (st.pop / 10000f).ToString("0.0") + "만" : st.pop.ToString("#,0");
+                var nt = tag.Q<Label>("note"); var noteText = data?.Note(k);
+                nt.text = noteText ?? ""; nt.style.display = string.IsNullOrEmpty(noteText) ? DisplayStyle.None : DisplayStyle.Flex;
+                tag.EnableInClassList("tag--alarm", !string.IsNullOrEmpty(noteText));
                 fill.style.width = 32 * st.tension / 100f; fill.style.backgroundColor = ModelCity.TensionColor(st.tension);
                 leaders.Add((bp, new Vector2(tp.x, r.y + 36), new Color(col.r, col.g, col.b, 0.75f * a)));
             }

@@ -26,7 +26,7 @@ namespace Sector.UI
         readonly List<(Index index, HudRing ring, Label value, VisualElement item)> mhGauges = new List<(Index, HudRing, Label, VisualElement)>();
         readonly Dictionary<Page, (Button button, Label badge)> mhCommands = new Dictionary<Page, (Button, Label)>();
         readonly List<Button> mhLayers = new List<Button>(), mhViews = new List<Button>();
-        string feedKey;
+        [NonSerialized] string feedKey;   // a script reload rebuilds the UI, so the key must not survive it
 
         static readonly (Page page, IconKind icon, string label)[] Commands =
         {
@@ -111,6 +111,7 @@ namespace Sector.UI
             }
 
             feedBox = mainHud.Q("feed");
+            BuildTodo();
 
             // model view: index bars on both sides of the monitor (the A mock-up)
             var left = mainHud.Q("side-left"); var right = mainHud.Q("side-right");
@@ -168,6 +169,8 @@ namespace Sector.UI
             mainHud.Q<Button>("menu").clicked += () => sysMenu.ToggleInClassList("mh-sysmenu--open");
             RefreshMainHudControls();
             ZeroLabels(mainHud);
+            // the 3D model is the main view (2026-11-30); the painting is no longer offered
+            SetModelMode(true);
         }
 
         (VisualElement item, VisualElement fill, Label value) Bar(VisualElement parent, string name)
@@ -268,9 +271,10 @@ namespace Sector.UI
                 pair.Value.badge.style.display = text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             }
             RefreshFeed();
+            RefreshTodo();
         }
 
-        // Up to three cards: the tensest district, the latest log line, a time-limited chance. Rebuilt only on change.
+        // Up to two cards: the tensest district and the latest log line. Rebuilt only on change.
         void RefreshFeed()
         {
             var cards = new List<(IconKind icon, Color color, string title, string sub, bool bad, Action click)>();
@@ -285,8 +289,7 @@ namespace Sector.UI
                 int sp = line.IndexOf(' ');
                 cards.Add((IconKind.Log, Palette.Cyan, sp > 0 ? line.Substring(sp + 1) : line, sp > 0 ? line.Substring(0, sp) : "", false, () => GoTo(Page.Log)));
             }
-            if (session.PolicyWindowOpen)
-                cards.Add((IconKind.Policy, Palette.Cyan, "정책을 바꿀 수 있다", "시간이 흐르기 전까지", false, () => GoTo(Page.Policy)));
+            // (the open policy window is told by '지금 할 일' below, OpsTodo.cs)
 
             string key = string.Join("|", cards.Select(c => c.title + c.sub));
             if (key == feedKey)
@@ -318,6 +321,7 @@ namespace Sector.UI
             float h = Mathf.Clamp01(dayClock / DaySeconds) * 24f;
             var d = session.Date;
             mhDate.text = $"{d.Year}. {d.Month}. {d.Day}   {(int)h:00}:{(int)(h % 1 * 60) / 10 * 10:00}";
+            TickTodo();
         }
     }
 

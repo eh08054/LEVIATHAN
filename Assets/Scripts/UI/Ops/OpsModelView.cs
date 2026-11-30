@@ -8,10 +8,12 @@ using Index = Sector.Ops.Index;
 
 namespace Sector.UI
 {
-    // Main screen view modes (trial, 2026-11-27): 도시 이미지 (the painting with the overview panels, option A) or
-    // 입체 모형 (the 3D city model of Assets/ModelCity with its HUD, option C, fed from the session). The model lives in
-    // SampleScene as an inactive root "ModelCity" (LEVIATHAN/ModelCity/Add To Game Scene); the top bar and the left
-    // menu stay in both modes. The model's hour is the dock slider, not the game clock (a game day is 8 seconds).
+    // The main view is the 3D city model (2026-11-30, the user's choice: the painting was too still). The model lives in
+    // SampleScene as an inactive root "ModelCity" (LEVIATHAN/ModelCity/Add To Game Scene); the game turns it on at
+    // start (SetModelMode(true) from BuildMainHud) and it fills the whole screen under the main HUD v2. Of the model's
+    // own HUD only the district tags stay (ModelHud.minimal). Hover lights a district and shows the map tip, a click
+    // opens the game's district card, the map layers tint the districts' ground, and without a layer the districts
+    // burn with their tension (번지는 불). The painting path (SetModelMode(false)) is kept but no longer offered.
     public partial class OpsScreen : IModelData
     {
         ModelCity.ModelCity modelCity;
@@ -19,7 +21,6 @@ namespace Sector.UI
         bool modelMode;
         Camera gameCamera;
         CameraClearFlags gameClear; Color gameBg; int gameMask;
-        float monitorT;   // 0..1 while the city shrinks from the full screen into the monitor
         VisualElement vignetteEl;
         readonly List<Button> viewTabs = new List<Button>();
 
@@ -64,7 +65,13 @@ namespace Sector.UI
                 {
                     modelHud.data = this;
                     modelHud.embedded = true;
+                    modelHud.minimal = true;
+                    modelHud.onPick = PickModelDistrict;
                 }
+                modelCity.lost = k => ModelZone.TryGetValue(k, out var z) && session != null && session.ZoneLost(z);
+                // dusk: the dark HUD reads over it and burning districts' windows show (a game day is too short for a cycle)
+                modelCity.hour = 19.5f;
+                modelCity.speed = 0f;
                 // the game's camera now only paints the dark console around the monitor; the model's camera draws the
                 // city inside the monitor (the MainCamera tag moves with it, so Camera.main is the city on screen)
                 if (on && gameCamera == null) { gameCamera = Camera.main; gameClear = gameCamera.clearFlags; gameBg = gameCamera.backgroundColor; gameMask = gameCamera.cullingMask; }
@@ -77,18 +84,10 @@ namespace Sector.UI
                 }
                 modelCity.gameObject.SetActive(on);
                 if (modelCity.cam != null) { modelCity.cam.tag = on ? "MainCamera" : "Untagged"; if (on) modelCity.cam.rect = new Rect(0, 0, 1, 1); }
-                monitorT = 0f;
             }
-            // the monitor: the frame settles in (USS transition on .mh--model), the screen powers on with a line
-            mainHud?.EnableInClassList("mh--model", on);
-            if (on && mainHud != null)
-            {
-                var power = mainHud.Q("power");
-                power.RemoveFromClassList("mh-power--open");
-                power.schedule.Execute(() => power.AddToClassList("mh-power--line")).StartingIn(380);
-                power.schedule.Execute(() => { power.AddToClassList("mh-power--open"); power.RemoveFromClassList("mh-power--line"); }).StartingIn(640);
-                power.schedule.Execute(() => power.RemoveFromClassList("mh-power--open")).StartingIn(1100);
-            }
+            // (the trial's monitor frame is gone: the model fills the screen under the HUD as the painting did)
+            if (on)
+                BuildModelMini();
             vignetteEl ??= root.Q(className: "vignette");
             cityView.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
             if (vignetteEl != null)
@@ -100,24 +99,100 @@ namespace Sector.UI
             ApplyViewMode();
         }
 
-        // Every frame in model mode: the 3D view eases from the full screen into the monitor's opening, and the
-        // model HUD is laid out inside that opening.
+        // Every frame in model mode: the full screen, the hovered and selected districts, the map layer's tint, the tip.
         void TickModelView()
         {
             if (!modelMode || modelCity == null || modelCity.cam == null || mainHud == null)
                 return;
-            var bezel = mainHud.Q("bezel");
-            var r = bezel.layout; float W = root.layout.width, H = root.layout.height;
-            if (float.IsNaN(r.width) || r.width <= 0 || W <= 0)
+            modelCity.cam.rect = new Rect(0, 0, 1, 1);
+            if (modelHud != null) modelHud.frame = null;
+            bool overview = currentPage == Page.Overview && !overlayOpen;
+            modelCity.selected = selectedZone >= 0 ? KeyOf(selectedZone) : null;
+            modelCity.groundTint = mapLayer == MapLayer.Map ? null : (System.Func<string, Color?>)LayerTint;
+            int hover = overview && modelCity.hovered != null && ModelZone.TryGetValue(modelCity.hovered, out var hz) ? hz : -1;
+            hoverZone = hover;
+            if (hover >= 0 && UnityEngine.InputSystem.Mouse.current != null && root.panel != null)
+            {
+                var mp = UnityEngine.InputSystem.Mouse.current.position.ReadValue();
+                var panel = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(mp.x, Screen.height - mp.y));
+                ShowMapTip(hover, panel);
+            }
+            else if (mapTip != null)
+                mapTip.style.display = DisplayStyle.None;
+            if ((miniTick -= Time.unscaledDeltaTime) <= 0f) { miniTick = 0.1f; modelMini?.MarkDirtyRepaint(); }
+        }
+
+        static string KeyOf(int zone) => ModelZone.FirstOrDefault(p => p.Value == zone).Key;
+
+        // a map layer's colour on a district's ground (the painting's wash, made stronger for a lit 3D ground)
+        Color? LayerTint(string k)
+        {
+            if (!ModelZone.TryGetValue(k, out var z) || !session.ZoneOpen(z))
+                return null;
+            var c = LayerColor(z);
+            return new Color(c.r, c.g, c.b, Mathf.Clamp01(LayerAlpha(z) * 2.6f));
+        }
+
+        // A click on the model: a district opens the game's card, empty ground closes it.
+        void PickModelDistrict(string k)
+        {
+            if (currentPage != Page.Overview || overlayOpen)
                 return;
-            // the opening: inside the monitor's 2 px cyan line (MainHud.uss .mh-bezel)
-            var open = new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4);
-            var target = new Rect(open.x / W, 1f - open.yMax / H, open.width / W, open.height / H);
-            monitorT = Mathf.Min(1f, monitorT + Time.unscaledDeltaTime / 0.55f);
-            float e = 1f - Mathf.Pow(1f - monitorT, 3f);
-            var full = new Rect(0, 0, 1, 1);
-            modelCity.cam.rect = new Rect(Mathf.Lerp(full.x, target.x, e), Mathf.Lerp(full.y, target.y, e), Mathf.Lerp(full.width, target.width, e), Mathf.Lerp(full.height, target.height, e));
-            if (modelHud != null) modelHud.frame = open;
+            if (k == null || !ModelZone.TryGetValue(k, out var z))
+            {
+                CloseZoneCard();
+                return;
+            }
+            sfx.Play(Cue.Select);
+            OpenZoneCard(z);
+        }
+
+        // The HUD's round minimap in model mode: the districts' lots coloured by tension, the camera's footprint on top.
+        VisualElement modelMini;
+        float miniTick;
+        void BuildModelMini()
+        {
+            var mini = mainHud?.Q("mini");
+            if (mini == null || modelMini != null)
+                return;
+            mini.style.backgroundImage = StyleKeyword.None;
+            modelMini = new VisualElement { pickingMode = PickingMode.Ignore };
+            modelMini.style.position = Position.Absolute;
+            modelMini.style.left = 0; modelMini.style.top = 0; modelMini.style.right = 0; modelMini.style.bottom = 0;
+            modelMini.generateVisualContent += DrawModelMini;
+            mini.Add(modelMini);
+        }
+
+        void DrawModelMini(MeshGenerationContext ctx)
+        {
+            if (modelCity == null || modelCity.Cam == null || session == null)
+                return;
+            var r = modelMini.contentRect;
+            var pr = modelCity.PlanRect;
+            if (r.width <= 0 || pr.width <= 0)
+                return;
+            float s = Mathf.Min(r.width / pr.width, r.height / pr.height) * 0.92f, ox = (r.width - pr.width * s) / 2, oy = (r.height - pr.height * s) / 2;
+            Vector2 M(float x, float y) => new Vector2(ox + x * s, oy + (pr.height - y) * s);
+            var p = ctx.painter2D;
+            foreach (var (lr, k) in modelCity.LotRects())
+            {
+                if (!ModelZone.TryGetValue(k, out var z))
+                    continue;
+                var c = session.ZoneLost(z) ? new Color(0.6f, 0.08f, 0.06f) : ModelCity.ModelCity.TensionColor(session.ZoneTension[z]);
+                c.a = z == selectedZone ? 1f : 0.75f;
+                var a = M(lr.xMin, lr.yMax);
+                p.fillColor = c;
+                p.BeginPath(); p.MoveTo(a); p.LineTo(a + new Vector2(lr.width * s, 0)); p.LineTo(a + new Vector2(lr.width * s, lr.height * s)); p.LineTo(a + new Vector2(0, lr.height * s)); p.ClosePath(); p.Fill();
+            }
+            var pts = new List<Vector2>();
+            var px = modelCity.Cam.pixelRect;
+            foreach (var sp in new[] { new Vector2(px.xMin, px.yMin + px.height * 0.62f), new Vector2(px.xMax, px.yMin + px.height * 0.62f), new Vector2(px.xMax, px.yMin), new Vector2(px.xMin, px.yMin) })
+                if (modelCity.GroundAt(sp, out var g)) pts.Add(M(Mathf.Clamp(g.x, -40, pr.width + 40), Mathf.Clamp(g.z, -40, pr.height + 40)));
+            if (pts.Count == 4)
+            {
+                p.strokeColor = Color.white; p.lineWidth = 2;
+                p.BeginPath(); p.MoveTo(pts[0]); for (int i = 1; i < 4; i++) p.LineTo(pts[i]); p.ClosePath(); p.Stroke();
+            }
         }
 
         // Called from GoTo as well: the model's HUD shows only on the overview.
@@ -166,10 +241,26 @@ namespace Sector.UI
             int z = ModelZone[k];
             if (!session.ZoneOpen(z))
                 return (0f, 0f, 0.1f);
+            if (session.ZoneLost(z))
+                return (100f, session.ZonePop[z], 0.04f);   // out of control: the lights go out
             return (session.ZoneTension[z], session.ZonePop[z], Mathf.Clamp01(0.35f + session.ZonePop[z] / 12000f));
         }
 
         string IModelData.DateText() => $"{session.Date:yyyy.MM.dd}";
+
+        string IModelData.Note(string k)
+        {
+            if (session == null || !ModelZone.TryGetValue(k, out var z) || !session.ZoneOpen(z))
+                return null;
+            if (session.ZoneLost(z))
+                return $"통제 불능 · {(session.LostDaysLeft(z) + 6) / 7}주";
+            var spark = session.SparkIn(z);
+            if (spark != null)
+                return $"폭발 D-{Mathf.Max(0, spark.DueDay - session.Day)}";
+            return session.ZoneTension[z] >= Tension.SpreadFrom ? "번지는 중" : null;
+        }
+
+        bool IModelData.Lost(string k) => session != null && ModelZone.TryGetValue(k, out var z) && session.ZoneLost(z);
 
         void IModelData.OpenCamera(string k)
         {

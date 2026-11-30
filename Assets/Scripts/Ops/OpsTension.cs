@@ -67,6 +67,7 @@ namespace Sector.Ops
             causes.Add(($"사회 안정 {stability:0}", Math.Max(-1.2f, -(stability - 50f) * 0.05f)));
             causes.Add(($"행복 {happiness:0}", Math.Max(-1.2f, -(happiness - 50f) * 0.04f)));
             causes.Add(("시간이 지나며 가라앉음", -1f));
+            causes.AddRange(SpreadCauses(zone));
             return causes.Where(c => Math.Abs(c.Item2) >= 0.05f).OrderByDescending(c => c.Item2).ToList();
         }
 
@@ -76,12 +77,13 @@ namespace Sector.Ops
         {
             for (int z = 0; z < Zones; z++)
             {
-                if (!ZoneOpen(z))
+                if (!ZoneOpen(z) || ZoneLost(z))
                     continue;
                 ZoneTension[z] = Math.Max(0f, Math.Min(100f, ZoneTension[z] + TensionTrend(z)));
                 if (ZoneTension[z] >= Tension.SparkAt && SparkIn(z) == null && !Quiet)
                     MakeSpark(z);
             }
+            SpreadWeekly();
         }
 
         // The group most likely to act in a zone: many of them, and unhappy.
@@ -120,7 +122,7 @@ namespace Sector.Ops
             Anomalies.RemoveAll(a => a.Expire < Day);
             for (int z = 0; z < Zones; z++)
             {
-                if (!ZoneOpen(z))
+                if (!ZoneOpen(z) || ZoneLost(z))
                     continue;
                 int stage = Tension.StageOf(ZoneTension[z]);
                 if (stage == 0 || Anomalies.Count >= Tension.MaxAnomalies || Anomalies.Any(a => a.Zone == z && a.Kind != AnomalyKind.Spark))
@@ -245,6 +247,8 @@ namespace Sector.Ops
                 $"{s.Zone},{(int)s.Group},{s.EventId},{s.Day},{s.DueDay},{s.Leader ?? ""},{Clean(s.Text)},{Clean(s.Cause)}")));
             line("anomalies", string.Join(";", Anomalies.Select(a =>
                 $"{a.Id},{a.Zone},{(int)a.Kind},{(int)a.Group},{a.Day},{a.Expire},{a.Subject ?? ""},{a.People},{Clean(a.Text)},{Clean(a.Cause)}")));
+            SaveSpread(line);
+            line("anomalyid", nextAnomaly.ToString(Inv));   // the counter, or ids repeat once the old anomalies have expired
             line("eventcause", PendingZone < 0 ? "" : PendingZone.ToString(Inv) + "|" + PendingCause);
         }
 
@@ -276,6 +280,9 @@ namespace Sector.Ops
                 Anomalies.Add(a);
                 nextAnomaly = Math.Max(nextAnomaly, a.Id + 1);
             }
+            LoadSpread(get);
+            if (int.TryParse(get("anomalyid"), System.Globalization.NumberStyles.Integer, Inv, out var next))
+                nextAnomaly = Math.Max(nextAnomaly, next);
             var cause = get("eventcause");
             int bar = cause.IndexOf('|');
             if (bar > 0)

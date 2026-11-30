@@ -204,6 +204,23 @@ namespace Sector.Ops.Tests
         }
 
         [Test]
+        public void FireSpreadsAndADistrictCanBeLost()
+        {
+            var s = New();
+            s.ZoneTension[1] = 100f;   // 상업 at the top
+            Assert.IsTrue(s.TensionCauses(0).Any(c => c.name.Contains("번짐")), "a neighbour feels the heat");
+            Assert.IsFalse(s.TensionCauses(10).Any(c => c.name.Contains("번짐")), "a district that is not next to it does not");
+            s.Enable("patrol");
+            Run(s, 7);
+            Assert.IsTrue(s.ZoneLost(1));
+            Assert.AreEqual(0, s.Anomalies.Count(a => a.Zone == 1));
+            var t = OpsSession.Load(s.Save());
+            Assert.IsTrue(t.ZoneLost(1), "the loss is saved");
+            Run(s, Tension.LostDays + 7);
+            Assert.IsFalse(s.ZoneLost(1), "it comes back");
+        }
+
+        [Test]
         public void SaveLoadRoundTrip()
         {
             var s = New();
@@ -618,7 +635,13 @@ namespace Sector.Ops.Tests
         public void FailedAuditsCostEnergyThenAStage()
         {
             var s = New();
-            void Bad(OpsSession x) => x.Indices[Index.Stability] = Math.Max(x.Indices[Index.Stability], 30f);
+            // stability held at 30 (an audit miss) and the districts cooled, so the city lasts the year (번지는 불 would burn it down)
+            void Bad(OpsSession x)
+            {
+                x.Indices[Index.Stability] = Math.Max(x.Indices[Index.Stability], 30f);
+                for (int z = 0; z < x.ZoneTension.Length; z++)
+                    x.ZoneTension[z] = Math.Min(x.ZoneTension[z], 40f);
+            }
             s.Stage = 3;
             Run(s, 366, Bad);
             Assert.IsFalse(s.GoalResults.First(r => r.Id == "audit1").Success);

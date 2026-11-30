@@ -1,0 +1,51 @@
+// District ID map of the Unity model for Tools/Art/city_v9_zones.py target (2026-11-29). Run with Tools/Unity/exec.sh
+// (edit mode; opens the ModelCity scene and returns to SampleScene). Same camera as city_capture.cs.txt (dist 238,
+// target y 0.45, tilt 8, 1920 x 1080), buildings stretched 1.3x in height (the painted towers are taller), frame
+// extended 35% below. Per pixel: R = district (Society.Zones index, 255 none), G = hit height x 4 (m).
+UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/ModelCity.unity");
+var c = UnityEngine.Object.FindAnyObjectByType<Sector.ModelCity.ModelCity>();
+float pd = 238f, pty = 0.45f, ptilt = 8f; int W = 1920, H = 1080;
+var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+var T = typeof(Sector.ModelCity.ModelCity);
+if (T.GetField("cube", bf).GetValue(c) == null) T.GetMethod("Start", bf).Invoke(c, null);
+c.hour = 16.5f; c.speed = 0; c.layer = "none";
+T.GetField("dist", bf).SetValue(c, pd); T.GetField("yaw", bf).SetValue(c, 0f); T.GetField("tilt", bf).SetValue(c, ptilt);
+var pr = c.PlanRect; T.GetField("target", bf).SetValue(c, new UnityEngine.Vector2(pr.width / 2, pr.height * pty));
+T.GetField("goal", bf).SetValue(c, null);
+T.GetMethod("Update", bf).Invoke(c, null);
+var cam = c.Cam; cam.aspect = (float)W / H;
+var sc0 = c.transform.localScale; c.transform.localScale = new UnityEngine.Vector3(sc0.x, sc0.y * 1.3f, sc0.z);
+int HX = (int)(H * 1.35f);
+// check: a lot corner must land where zones.txt put it
+var cols = new System.Collections.Generic.List<UnityEngine.MeshCollider>();
+foreach (var mf in c.GetComponentsInChildren<UnityEngine.MeshFilter>())
+  if (mf.sharedMesh != null && mf.GetComponent<UnityEngine.Collider>() == null) { var mc = mf.gameObject.AddComponent<UnityEngine.MeshCollider>(); mc.sharedMesh = mf.sharedMesh; cols.Add(mc); }
+UnityEngine.Physics.SyncTransforms();
+var keys = new System.Collections.Generic.Dictionary<string, int> { {"U",0},{"C",1},{"A",2},{"H",3},{"Dd",4},{"L",5},{"E",6},{"R",7},{"M",8},{"K",9},{"S",10} };
+var tex = new UnityEngine.Texture2D(W, HX, UnityEngine.TextureFormat.RGB24, false);
+var px = new UnityEngine.Color32[W * HX];
+int hits = 0;
+for (int r = 0; r < HX; r++)
+  for (int x = 0; x < W; x++)
+  {
+    var ray = cam.ViewportPointToRay(new UnityEngine.Vector3((x + 0.5f) / W, 1f - (r + 0.5f) / H, 0));
+    byte z = 255, b = 0;
+    if (UnityEngine.Physics.Raycast(ray, out var hit, 5000f))
+    {
+      hits++;
+      var p = hit.point - hit.normal * 0.05f;   // just inside the surface: a wall belongs to its building's lot
+      var k = c.DistrictAt(new UnityEngine.Vector3(p.x, 0, p.z));
+      var ca = c.CentreOf("A");
+      if (k == null && new UnityEngine.Vector2(p.x - ca.x, p.z - ca.z).magnitude < 32f) k = "A";   // the AI centre stands on its plaza, not a lot
+      if (k != null && keys.TryGetValue(k, out var zi)) z = (byte)zi;
+      b = (byte)UnityEngine.Mathf.Clamp(hit.point.y * 4f, 0, 255);
+    }
+    px[(HX - 1 - r) * W + x] = new UnityEngine.Color32(z, b, 0, 255);
+  }
+tex.SetPixels32(px); tex.Apply();
+System.IO.File.WriteAllBytes("c:/Users/eh080/Documents/GitHub/LEVIATHAN/Tools/Art/painted/city_v9/idmap_tall.png", tex.EncodeToPNG());
+c.transform.localScale = sc0;
+foreach (var mc in cols) UnityEngine.Object.DestroyImmediate(mc);
+cam.ResetAspect();
+UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/SampleScene.unity");
+return "ok hits " + hits;

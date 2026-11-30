@@ -52,6 +52,7 @@
 
         <ui:VisualElement name="gauges" class="mh-gauges" />
         <ui:VisualElement name="feed" class="mh-feed" picking-mode="Ignore" />
+        <ui:VisualElement name="todo" class="mh-todo" />
         <ui:VisualElement name="mini" class="mh-mini" />
         <ui:VisualElement name="dock" class="mh-dock" />
 

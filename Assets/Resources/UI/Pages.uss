@@ -229,6 +229,31 @@
 .ops--hud2 .ops-primary { padding: 12px 34px; border-radius: 30px; border-width: 0; background-color: rgb(47, 134, 255); font-size: 20px; }
 .ops--hud2 .ops-small { padding: 8px 20px; border-radius: 22px; font-size: 17px; }
 
+/* the briefing and the spotlight tour (OpsGuide.cs) at the HUD's size */
+.ops--hud2 .briefing-step { font-size: 16px; padding: 8px 10px; }
+.ops--hud2 .brief-lead { font-size: 22px; }
+.ops--hud2 .brief-fact { height: 36px; }
+.ops--hud2 .brief-fact-name { font-size: 17px; }
+.ops--hud2 .brief-fact-value { font-size: 21px; }
+.ops--hud2 .brief-facts, .ops--hud2 .brief-box { border-radius: 16px; }
+.ops--hud2 .brief-box-title { font-size: 19px; }
+.ops--hud2 .brief-item { margin-bottom: 10px; }
+.ops--hud2 .brief-item-title { font-size: 19px; }
+.ops--hud2 .brief-item-desc { font-size: 16px; }
+.ops--hud2 .tour-frame { border-radius: 20px; }
+.ops--hud2 .tour-card { width: 480px; padding: 22px 26px; border-radius: 24px; border-color: rgba(120, 200, 240, 0.35); border-top-color: rgba(120, 200, 240, 0.35); background-color: rgba(8, 20, 40, 0.96); }
+.ops--hud2 .tour-title { font-size: 24px; }
+.ops--hud2 .tour-count { font-size: 17px; }
+.ops--hud2 .tour-text { font-size: 18px; margin-bottom: 8px; }
+
 /* the camera fills the feed; its own head and zone tabs give way to the page's bar and chips */
 .pg2-sim .sim-head, .pg2-sim .sim-tabs { display: none; }
 .pg2-sim > * { flex-grow: 1; }
+.ops--hud2 .ops-best-chip { font-size: 15px; padding: 2px 12px; border-radius: 12px; }
+.ops--hud2 .outcome { border-radius: 18px; padding: 14px 20px; }
+.ops--hud2 .outcome-title { font-size: 15px; }
+.ops--hud2 .outcome-row { height: 32px; }
+.ops--hud2 .outcome-name { width: 110px; font-size: 17px; }
+.ops--hud2 .outcome-range { font-size: 18px; }
+.ops--hud2 .outcome-actual { font-size: 20px; }
+.ops--hud2 .outcome-note { font-size: 16px; }

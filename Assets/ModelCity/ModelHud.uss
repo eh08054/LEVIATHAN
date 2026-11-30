@@ -56,3 +56,6 @@
 .sky-head { position: absolute; left: 0; right: 0; -unity-text-align: middle-center; }
 .toast { position: absolute; width: 380px; -unity-text-align: middle-center; white-space: normal; }
 .help { position: absolute; left: 16px; bottom: 14px; font-size: 11px; color: #7F93B3; }
+/* 번지는 불: a warning under the name ("폭발 D-3", "통제 불능 3주"); the tag grows to hold it */
+.tag--alarm { height: 54px; border-left-color: rgb(238, 90, 90); }
+.tag-note { font-size: 12px; -unity-font-style: bold; color: rgb(255, 120, 110); }

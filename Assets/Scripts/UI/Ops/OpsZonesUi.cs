@@ -27,6 +27,16 @@ namespace Sector.UI
 
         // ------------------------------------------------------------------ anomalies
 
+        // 번지는 불: a district boiled over. The camera turns to it and a banner says what it costs.
+        void OnZoneLost(int zone)
+        {
+            sfx?.Play(Cue.Alert, 0.9f);
+            Banner(BannerKind.Bad, $"통제 불능 · {Society.Zones[zone].Name}",
+                $"폭동이 번졌다. {Tension.LostDays / 7}주 동안 이 구역은 운영 밖이다.",
+                "매주 사회 안정과 행복이 깎이고 주민이 떠난다. 이웃 구역으로 더 빨리 번진다.", 6f);
+            CenterOn(zone);
+        }
+
         void OnAnomalySpotted(Anomaly anomaly)
         {
             RefreshMenu();

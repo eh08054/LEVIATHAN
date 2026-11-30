@@ -202,7 +202,7 @@ namespace Sector.Ops
                 Condition = s => s.Date >= Day(2071, 12, 1),
                 Options =
                 {
-                    Control("출생 등록과 함께 건강 관리 프로그램에 자동 가입시킨다", "아이의 첫 기록은 키, 몸무게, 그리고 수면 패턴이다.", new Delta(cohesion: 2f, felt: -2f)),
+                    Control("출생 등록과 함께 건강 관리 프로그램에 자동 가입시킨다", "아이의 첫 기록은 키, 몸무게, 그리고 수면 패턴이다.", new Delta(stability: 1f, cohesion: 2f, felt: -2f)),
                     Guide("축하 선물 꾸러미를 추천한다", "꾸러미 안의 책은 모두 같은 출판사다. 한소미는 고마워했다.", new Delta(happiness: 2f, real: -1f), "psy1"),
                     Accept("축하 메시지만 보낸다", "\"고마워요. 근데 이름은 어떻게 알았어요?\"", new Delta(happiness: 1f)),
                 },
@@ -251,7 +251,7 @@ namespace Sector.Ops
                 Condition = s => s.WeeksActive("curation") >= 8,
                 Options =
                 {
-                    Control("같은 곡의 반복 송출을 제한한다", "노래가 갑자기 사라졌다. 사람들이 더 찾는다.", new Delta(happiness: -1f, felt: -2f)),
+                    Control("같은 곡의 반복 송출을 제한한다", "노래가 갑자기 사라졌다. 사람들이 더 찾는다.", new Delta(happiness: -1f, felt: -2f, real: 2f)),
                     Guide("다른 곡을 조금씩 섞어 올린다", "유행은 천천히 바뀌었다. 다음 곡도 류시온 풍이다.", new Delta(happiness: 1f, real: -2f), "psy2"),
                     Accept("그냥 둔다. 유행이니까", "구역 사람들은 같은 박자로 걷는다.", new Delta(happiness: 1f, cohesion: 2f)),
                 },

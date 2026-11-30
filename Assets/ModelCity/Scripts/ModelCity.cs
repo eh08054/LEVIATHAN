@@ -42,6 +42,11 @@ namespace Sector.ModelCity
         public IReadOnlyDictionary<string, (float tension, float pop, float lit)> State => state;
         public ModelHud hud;
         public string layer = "none";   // none | tension | pop
+        // the game (2026-11-30): the district under the pointer and the one whose card is open light up; a map layer
+        // may tint the ground (colour, strength); without one, districts burn with their tension (번지는 불)
+        [System.NonSerialized] public string hovered, selected;
+        public System.Func<string, Color?> groundTint;
+        public System.Func<string, bool> lost;
         public float Dist => dist;
         (float tension, float pop, float lit) Live(string k) => hud != null ? hud.D(k) : state[k];
         float PopScale { get { float m = 1; foreach (var k in Keys) m = Mathf.Max(m, Live(k).pop); return m; } }
@@ -541,6 +546,7 @@ namespace Sector.ModelCity
             }
             if (grabbing) moved += m.delta.ReadValue().magnitude;
             if (m.leftButton.wasReleasedThisFrame && grabbing && moved < 5 && hud != null && GroundAt(mp, out var hitP)) hud.Pick(DistrictAt(hitP));
+            hovered = !overUi && !grabbing && GroundAt(mp, out var under) ? DistrictAt(under) : null;
             if (!m.leftButton.isPressed) grabbing = false;
             if (grabbing && GroundAt(mp, out var now)) { target += new Vector2(grab.x - now.x, grab.z - now.z); Place(); }
             if (m.rightButton.isPressed && !overUi) { yaw += m.delta.ReadValue().x * 0.005f; goal = null; Place(); }
@@ -591,15 +597,101 @@ namespace Sector.ModelCity
             RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.32f, 0.33f, 0.36f), new Color(0.03f, 0.03f, 0.06f), n);
             if (sky != null) { sky.SetFloat("_Exposure", Mathf.Lerp(1.25f, 0.12f, n)); sky.SetFloat("_AtmosphereThickness", day && up < 0.4f ? 1.6f : 1f); }
             cam.backgroundColor = haze;
-            // the tension layer tints each district's ground
+            // each district's ground: a map layer's tint, else its tension burning through (번지는 불); hover and the open card brighten it
+            float now = Time.time;
+            Color ground = new Color32(178, 184, 188, 255);
             foreach (var k in Keys) if (mats.TryGetValue("lot_" + k, out var lm))
-                lm.SetColor("_BaseColor", Color.Lerp(new Color32(178, 184, 188, 255), layer == "tension" ? TensionColor(Live(k).tension) : layer == "pop" ? new Color(1f, 0.85f, 0.55f) : new Color32(178, 184, 188, 255), layer == "pop" ? Mathf.Clamp01(Live(k).pop / PopScale) * 0.8f : layer == "tension" ? 0.6f : 0));
+            {
+                var c = ground;
+                var tint = groundTint?.Invoke(k);
+                if (tint is Color tc) c = Color.Lerp(ground, new Color(tc.r, tc.g, tc.b), tc.a);
+                else if (layer == "tension") c = Color.Lerp(ground, TensionColor(Live(k).tension), 0.6f);
+                else if (layer == "pop") c = Color.Lerp(ground, new Color(1f, 0.85f, 0.55f), Mathf.Clamp01(Live(k).pop / PopScale) * 0.8f);
+                else c = Color.Lerp(ground, Burn(k, now), BurnAmount(k, now));
+                if (k == selected) c = Color.Lerp(c, new Color(0.75f, 0.95f, 1f), 0.45f);
+                else if (k == hovered) c = Color.Lerp(c, new Color(0.75f, 0.95f, 1f), 0.28f);
+                lm.SetColor("_BaseColor", c);
+            }
             foreach (var f in facades)
             {
                 string k = f.name.StartsWith("face_") ? f.name.Substring(5) : f.name == "glass" ? "A" : null;
-                float litK = k != null ? state[k].lit : 0.03f;   // the outside city: few lights
-                f.SetColor("_EmissionColor", new Color(1f, 0.85f, 0.62f) * (Mathf.Max(n, hour > 15.5f && hour < 20 ? 0.12f : 0) * litK * 2.4f));
+                float litK = k != null ? Live(k).lit : 0.03f;   // the outside city: few lights
+                var warm = new Color(1f, 0.85f, 0.62f) * (Mathf.Max(n, hour > 15.5f && hour < 20 ? 0.12f : 0) * litK * 2.4f);
+                // a burning district's windows glow red, day or night, pulsing; hover and the card lift the lights a little
+                float b = k != null && groundTint == null ? BurnAmount(k, now) : 0f;
+                var e = Color.Lerp(warm, new Color(1f, 0.22f, 0.12f) * 1.6f, Mathf.Clamp01((b - 0.25f) * 2.5f));   // only the hot ones
+                if (k != null && (k == hovered || k == selected)) e += new Color(0.25f, 0.45f, 0.55f) * (k == selected ? 0.5f : 0.3f);
+                f.SetColor("_EmissionColor", e);
             }
+            UpdateGlows(now);
+        }
+
+        // A glow standing on each district's lots (2026-11-30): walls along every lot's edge, bright at the ground and
+        // fading upward (additive, unlit), coloured by what the district needs to say: burning red with its tension,
+        // dark red flicker when out of control, cyan under the pointer or with its card open. Like the painting's glow,
+        // a region lights up rather than each building.
+        readonly Dictionary<string, Material> glows = new Dictionary<string, Material>();
+        void MakeGlows()
+        {
+            var fade = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "glow_fade" };
+            for (int y = 0; y < 64; y++) { float a = Mathf.Pow(1f - y / 63f, 1.8f); fade.SetPixel(0, y, new Color(1, 1, 1, a)); }
+            fade.Apply();
+            foreach (var k in Keys)
+            {
+                var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+                const float H = 9f;
+                foreach (var l in lots)
+                {
+                    if (l.k != k) continue;
+                    float x0 = l.x0 * S, x1 = l.x1 * S, z0 = l.y0 * S, z1 = l.y1 * S;
+                    var c = new[] { new Vector3(x0, 0.2f, z0), new Vector3(x1, 0.2f, z0), new Vector3(x1, 0.2f, z1), new Vector3(x0, 0.2f, z1) };
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var a = c[i]; var b = c[(i + 1) % 4]; int n = v.Count;
+                        v.Add(a); v.Add(b); v.Add(b + Vector3.up * H); v.Add(a + Vector3.up * H);
+                        uv.Add(new Vector2(0, 0)); uv.Add(new Vector2(1, 0)); uv.Add(new Vector2(1, 1)); uv.Add(new Vector2(0, 1));
+                        tri.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 });
+                    }
+                }
+                if (v.Count == 0) continue;
+                var mesh = new Mesh { name = "glow_" + k }; mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0); mesh.RecalculateBounds();
+                var m = new Material(unlit) { name = "glow_" + k };
+                m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 2); m.SetFloat("_Cull", 0); m.SetFloat("_ZWrite", 0);
+                m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.One);
+                m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.renderQueue = (int)RenderQueue.Transparent; m.SetTexture("_BaseMap", fade); m.SetColor("_BaseColor", Color.clear);
+                var go = new GameObject("glow_" + k); go.transform.SetParent(transform, false);
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+                glows[k] = m;
+            }
+        }
+        void UpdateGlows(float t)
+        {
+            foreach (var kv in glows)
+            {
+                string k = kv.Key;
+                Color c = Color.clear;
+                if (groundTint == null)
+                {
+                    float b = BurnAmount(k, t);
+                    if (b > 0.01f) { var bc = Burn(k, t); c = new Color(bc.r, bc.g, bc.b, Mathf.Clamp01(b * 1.3f)); }
+                }
+                if (k == selected) c = new Color(0.45f, 0.9f, 1f, 0.95f);
+                else if (k == hovered) c = Color.Lerp(c, new Color(0.45f, 0.9f, 1f, 0.75f), 0.8f);
+                kv.Value.SetColor("_BaseColor", c);
+            }
+        }
+
+        // 번지는 불: from 수군거림 (40) a district's ground warms toward its stage colour and pulses, faster the hotter;
+        // out of control it flickers dark red
+        Color Burn(string k, float t) => lost != null && lost(k) ? new Color(0.55f, 0.06f, 0.05f) : TensionColor(Live(k).tension);
+        float BurnAmount(string k, float t)
+        {
+            if (lost != null && lost(k)) return 0.75f + 0.2f * Mathf.Sin(t * 9f) * Mathf.Sin(t * 3.3f);
+            float heat = Mathf.Clamp01((Live(k).tension - 40f) / 60f);
+            if (heat <= 0) return 0;
+            return heat * 0.6f * (0.7f + 0.3f * Mathf.Sin(t * (1.5f + heat * 4f)));
         }
 
         // ------------------------------------------------------------------ moving things (instanced)
@@ -665,6 +757,7 @@ namespace Sector.ModelCity
             MakeWindowTextures();
             LoadPainted();
             Build();
+            MakeGlows();
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube); cube = go.GetComponent<MeshFilter>().sharedMesh; Destroy(go);
             podWarm = new Material(unlit) { enableInstancing = true }; podWarm.SetColor("_BaseColor", new Color(3f, 2.4f, 1.6f));
             podCool = new Material(unlit) { enableInstancing = true }; podCool.SetColor("_BaseColor", new Color(1.2f, 3f, 3.6f));

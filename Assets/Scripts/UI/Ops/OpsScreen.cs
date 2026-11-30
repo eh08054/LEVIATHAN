@@ -74,6 +74,7 @@ namespace Sector.UI
                 session.AnomalySpotted -= OnAnomalySpotted;
                 session.CrisisWarned -= OnCrisisWarned;
                 session.Completed -= OnBuildingDone;
+                session.ZoneLostEvent -= OnZoneLost;
             }
             session = next;
             session.Logged += OnLogged;
@@ -82,6 +83,7 @@ namespace Sector.UI
             session.AnomalySpotted += OnAnomalySpotted;
             session.CrisisWarned += OnCrisisWarned;
             session.Completed += OnBuildingDone;
+            session.ZoneLostEvent += OnZoneLost;
             endShown = false;
             paused = true;
             dayClock = 0f;
@@ -307,6 +309,8 @@ namespace Sector.UI
                 Text(text, $"{speaker.Name} · {speaker.Job}", "ops-note");
             Text(text, def.Text, "ops-para");
             var options = Add(body, "ops-options");
+            // every option is best under some criterion (GDD '선택의 원칙'); its effect is a forecast range
+            var best = session.OptimalFor(def);
             for (int i = 0; i < def.Options.Count; i++)
             {
                 int at = i;
@@ -317,11 +321,15 @@ namespace Sector.UI
                 var head = Add(button, "ops-option-head");
                 Text(head, $"[{OpsEvents.TagName(option.Tag)}]", "ops-tag");
                 Text(head, option.Label, "ops-option-label");
-                var foot = (option.Effect * OpsTuning.EventScale).Describe();
+                var chips = Add(button, "ops-best");
+                foreach (var criterion in best[i])
+                    Text(chips, criterion + " 최적", "ops-best-chip");
+                var (low, high) = session.EventRange(option);
+                var foot = RangeText(low, high);
                 if (option.Energy > 0f)
                     foot += (foot.Length > 0 ? " · " : "") + $"에너지 {option.Energy:0}";
                 bool can = session.CanChoose(option, out var reason);
-                Text(button, can ? foot : reason, can ? "ops-card-foot" : "ops-reason");
+                Text(button, can ? "예측 " + foot : reason, can ? "ops-card-foot" : "ops-reason");
                 button.SetEnabled(can);
                 options.Add(button);
             }
@@ -339,6 +347,7 @@ namespace Sector.UI
             sfx.Play(Cue.Choose);
             var body = OpenOverlay(title, "ops-modal--narrow", closable: false);
             Text(body, result, "ops-para");
+            ShowOutcome(body, session.LastOutcome);
             var row = Add(body, "ops-row");
             MakeButton(row, "확인", () =>
             {
@@ -347,6 +356,51 @@ namespace Sector.UI
                     ShowEnd();
             }, "ops-primary");
             Refresh();
+        }
+
+
+        // "행복 +0.3~+1.0, 안정 +1.2~+1.8": each index the answer moves, as its forecast range
+        static string RangeText(Delta low, Delta high)
+        {
+            var parts = new List<string>();
+            foreach (var index in IndexNames.All)
+            {
+                float a = low[index], b = high[index];
+                if (Math.Abs(a) < 0.05f && Math.Abs(b) < 0.05f)
+                    continue;
+                parts.Add($"{IndexNames.Short(index)} {Signed(a)}~{Signed(b)}");
+            }
+            return string.Join(", ", parts);
+        }
+
+        // Forecast against what happened, index by index, and what the model learns from the gap.
+        void ShowOutcome(VisualElement body, EventOutcome outcome)
+        {
+            if (outcome == null)
+                return;
+            var box = Add(body, "outcome");
+            Text(box, "예측과 실제", "outcome-title");
+            foreach (var index in IndexNames.All)
+            {
+                float a = outcome.Low[index], b = outcome.High[index], v = outcome.Actual[index];
+                if (Math.Abs(a) < 0.05f && Math.Abs(b) < 0.05f)
+                    continue;
+                var row = Add(box, "outcome-row");
+                Text(row, IndexNames.Short(index), "outcome-name");
+                Text(row, $"예측 {Signed(a)} ~ {Signed(b)}", "outcome-range num");
+                var actual = Text(row, $"실제 {Signed(v)}", "outcome-actual num");
+                // where it landed in the range, coloured by whether that end is the better one for this index
+                float t = b - a > 0.001f ? (v - a) / (b - a) : 0.5f;
+                bool better = HigherIsBetter(index) ? t > 0.6f : t < 0.4f;
+                bool worse = HigherIsBetter(index) ? t < 0.4f : t > 0.6f;
+                if (better) actual.AddToClassList("tone-good");
+                if (worse) actual.AddToClassList("tone--warn");
+            }
+            string who = outcome.Who != null ? Society.Get(outcome.Who.Value).Name + " 집단" : "주민";
+            string note = outcome.Surprise > 0.35f ? $"{who}의 반응이 예측보다 좋았다. 모델 갱신: 수용도를 과소평가했다."
+                : outcome.Surprise < -0.35f ? $"{who}의 반응이 예측보다 나빴다. 모델 갱신: 반발을 과소평가했다."
+                : "예측 범위 가운데에 들어왔다. 모델 유지.";
+            Text(box, note, "outcome-note");
         }
 
         // ----- end

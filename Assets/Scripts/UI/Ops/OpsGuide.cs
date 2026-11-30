@@ -66,7 +66,7 @@ namespace Sector.UI
         {
             CloseOverlay();
             GoTo(Page.Overview);
-            Toast("운영 가이드를 따라 첫 정책부터 정하세요.");
+            Toast(mainHud != null ? "오른쪽 '지금 할 일'을 따라 하세요. 반짝이는 단추부터." :"운영 가이드를 따라 첫 정책부터 정하세요.");
         }
 
         VisualElement Fact(VisualElement parent, string name, string value, string tone = null)
@@ -157,7 +157,7 @@ namespace Sector.UI
 
         IEnumerable<VisualElement> Q(string className) => root.Query(className: className).ToList();
 
-        List<TourStep> BuildTourSteps() => new List<TourStep>
+        List<TourStep> BuildTourSteps() => mainHud != null ? BuildHudTourSteps() : new List<TourStep>
         {
             new TourStep { Targets = () => Q("resource"), Title = "자원",
                 Text = "에너지(현재/최대, 주당 증감)는 정책·시설 유지비와 건설에 쓴다. 정보는 연구에 쓴다. 인구는 관리 구역에 사는 주민 수다." },
@@ -183,13 +183,50 @@ namespace Sector.UI
                 Text = "처음 할 일과 지금의 목표가 여기 나온다. 항목을 누르면 해당 화면으로 간다. 오른쪽 위 ⓘ 버튼으로 이 안내를 다시 볼 수 있다." },
         };
 
+        // The tour of the main HUD v2 (MainHud.uxml): the old top bar, side menu and overview panels are hidden there.
+        List<TourStep> BuildHudTourSteps() => new List<TourStep>
+        {
+            new TourStep { Targets = () => Q("mh-emblem").Concat(Q("mh-stage")), Title = "위임 단계",
+                Text = $"지금의 위임 단계와 그 아래 칸이다. 칸 하나가 한 달이다. 공개 지표(실제 자율성을 뺀 네 지표)의 합이 다음 단계 기준" +
+                       $"(지금 {session.NextThreshold:0}, 현재 {session.Gauge:0})을 넘은 채로 한 달을 마치면 한 칸이 차고, {OpsTuning.StreakMonths}칸이 다 차면 단계가 오른다. " +
+                       "기준 아래로 한 달을 마치면 처음부터 다시. 엠블럼을 누르면 결산 보고서로 간다." },
+            new TourStep { Targets = () => Q("mh-clock"), Title = "시간",
+                Text = "▶로 시간을 흐르게 하고 1×·2×·4×로 빠르게 한다 (하루 = 8초). 지금은 멈춰 있다. 매달 1일에 결산이 나오고 위임이 판정된다." },
+            new TourStep { Targets = () => Q("mh-crisis"), Title = "위기 예보",
+                Text = "다가오는 위기와 남은 날(D-), 준비 정도다. 누르면 예보를 본다. 준비가 될수록 위기의 피해가 줄어든다." },
+            new TourStep { Targets = () => Q("mh-res"), Title = "자원",
+                Text = "에너지는 정책·시설 유지비와 건설에 쓴다. 정보는 연구에 쓴다. 마지막은 관리 구역에 사는 주민 수다. 오른쪽 끝 버튼은 도움말·저장·초기화 메뉴다." },
+            new TourStep { Targets = () => Q("mh-gauges"), Title = "핵심 지표",
+                Text = "행복·사회 안정·사회 정합과 자율성 두 가지다. 사회 안정이 0이 되면 끝난다. " +
+                       "체감 자율성은 주민이 느끼는 것으로 통제 정책에 떨어지고, 실제 자율성은 유도 정책에 조용히 떨어진다. 누르면 결산 보고서로 간다." },
+            new TourStep { Targets = () => Q("city-window"), Title = "도시",
+                Text = "구역에 마우스를 올리면 그 구역이 빛나고 상태가 보인다. 누르면 구역 카드(긴장, 원인, 시설, 건설)가 열린다. " +
+                       "드래그로 이동, 휠로 확대, 더블클릭으로 처음 위치로 돌아온다. 사건이 나면 그 구역에서 붉은 파동이 퍼진다." },
+            new TourStep { Targets = () => Q("mh-feed"), Title = "소식",
+                Text = "가장 긴장한 구역과 최근 기록이 카드로 올라온다. 누르면 해당 화면으로 간다." },
+            new TourStep { Targets = () => Q("mh-corner"), Title = "지도 겹과 보기",
+                Text = "지도·긴장·만족·인구·에너지 겹으로 구역을 색칠해 본다. 아래 단추로 도시 그림과 입체 모형을 바꾼다." },
+            new TourStep { Targets = () => Q("mh-mini"), Title = "미니맵",
+                Text = "도시 전체 모습이다. 누르면 처음 위치로 돌아온다." },
+            new TourStep { Targets = () => Q("mh-dock"), Title = "명령",
+                Text = "도시·정책·연구·시민·관찰·시설·보고서·기록 화면으로 간다. 같은 단추를 다시 누르면 도시로 돌아온다. " +
+                       (session.PolicyWindowOpen ? "지금은 결산 직후라 '정책'에서 정책을 켜고 끌 수 있다." : "정책을 켜고 끄는 것은 다음 결산 직후에 열린다.") },
+            new TourStep { Targets = () => Q("mh-todo"), Title = "지금 할 일",
+                Text = "무엇을 할지 모르겠으면 여기를 본다. 다음에 할 일 하나가 크게 나오고, 누르면 그 화면으로 간다. 필요한 단추는 금색으로 반짝인다. " +
+                       "처음 한 달은 첫 걸음을, 그 뒤로는 기다리는 일과 목표를 보여 준다. 이 안내는 오른쪽 위 메뉴의 '도움말'에서 다시 볼 수 있다." },
+        };
+
+        // a step whose targets are all hidden (e.g. no crisis ahead) is passed over
+        bool TourVisible(TourStep step) => step.Targets().Any(e =>
+            e.resolvedStyle.display != DisplayStyle.None && e.worldBound.width > 0f && !float.IsNaN(e.worldBound.width));
+
         void StartTour()
         {
             GoTo(Page.Overview);
             paused = true;
             RefreshTime();
             overlayOpen = true;
-            tourSteps = BuildTourSteps();
+            tourSteps = BuildTourSteps().Where(TourVisible).ToList();
             tourAt = 0;
             if (tour == null)
                 BuildTour();
@@ -248,7 +285,8 @@ namespace Sector.UI
             tour.style.display = DisplayStyle.None;
             overlayOpen = false;
             Refresh();
-            Toast("▶를 눌러 시간을 흐르게 하세요. 먼저 운영 가이드의 할 일부터.");
+            Toast(mainHud != null ? "오른쪽 '지금 할 일'을 따라 하세요. 반짝이는 단추부터."
+                : "▶를 눌러 시간을 흐르게 하세요. 먼저 운영 가이드의 할 일부터.");
         }
 
         // Shades the screen except the step's targets, frames them and puts the card beside them.

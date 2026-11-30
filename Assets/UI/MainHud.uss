@@ -79,6 +79,40 @@
 .mh-card--bad { border-color: rgba(238, 90, 90, 0.7); }
 .mh-card--bad .mh-card-pic { border-color: rgb(238, 90, 90); background-color: rgb(58, 18, 24); }
 
+/* ---------- '지금 할 일' (OpsTodo.cs): the next step large, the rest small, then the goals ---------- */
+.mh-todo { position: absolute; right: 26px; bottom: 170px; width: 396px; padding: 14px 16px; border-radius: 19px; border-width: 1px; border-color: rgba(255, 214, 110, 0.5); background-color: rgba(8, 20, 40, 0.86); }
+.mh-todo--empty { display: none; }
+.mh-todo-head { flex-direction: row; align-items: center; margin-bottom: 8px; }
+.mh-todo-title { flex-grow: 1; font-size: 20px; -unity-font-style: bold; color: rgb(255, 214, 110); }
+.mh-todo-count { font-size: 20px; color: rgb(255, 214, 110); }
+.mh-todo-next { padding: 12px 14px; margin-bottom: 6px; border-radius: 14px; border-width: 1px; border-color: rgb(53, 201, 232); background-color: rgba(47, 116, 220, 0.28); transition-property: scale, background-color; transition-duration: 0.15s; }
+.mh-todo-next:hover { scale: 1.02 1.02; background-color: rgba(47, 116, 220, 0.45); }
+.mh-todo-next-top { flex-direction: row; align-items: center; }
+.mh-todo-arrow { font-size: 16px; color: rgb(53, 201, 232); margin-right: 8px; }
+.mh-todo-next-title { flex-shrink: 1; font-size: 20px; -unity-font-style: bold; white-space: normal; }
+.mh-todo-hint { margin-top: 6px; font-size: 16px; color: rgb(200, 222, 244); white-space: normal; }
+.mh-todo-go { margin-top: 8px; font-size: 16px; -unity-font-style: bold; color: rgb(120, 220, 255); -unity-text-align: middle-right; }
+.mh-todo-item { flex-direction: row; align-items: center; padding: 4px 6px; border-radius: 8px; }
+.mh-todo-item:hover { background-color: rgba(76, 141, 255, 0.18); }
+.mh-todo-item--done { opacity: 0.5; }
+.mh-todo-mark { width: 22px; font-size: 14px; color: rgb(120, 220, 255); }
+.mh-todo-text { flex-shrink: 1; font-size: 17px; color: rgb(220, 236, 250); }
+.mh-todo-sub { margin-top: 10px; margin-bottom: 4px; font-size: 15px; letter-spacing: 1px; color: rgb(143, 180, 216); }
+.mh-todo-goal { padding: 6px; border-radius: 8px; }
+.mh-todo-goal:hover { background-color: rgba(76, 141, 255, 0.18); }
+.mh-todo-goal-top { flex-direction: row; align-items: center; }
+.mh-todo-goal-src { font-size: 14px; color: rgb(255, 214, 110); margin-right: 8px; }
+.mh-todo-goal-title { flex-grow: 1; flex-shrink: 1; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-todo-goal-due { font-size: 17px; color: rgb(169, 198, 228); margin-left: 8px; }
+.mh-todo-bar { height: 6px; margin-top: 5px; border-radius: 3px; background-color: rgba(140, 180, 220, 0.2); overflow: hidden; }
+.mh-todo-fill { height: 6px; border-radius: 3px; background-color: rgb(53, 201, 232); }
+.mh-todo-fill--met { background-color: rgb(90, 214, 140); }
+.mh-todo-goal-text { margin-top: 3px; font-size: 14px; color: rgb(169, 198, 228); }
+/* the command the next step needs pulses (toggled about twice a second) */
+.mh-cmd--hint .mh-cmd-hex { scale: 1.12 1.12; border-color: rgb(255, 214, 110); background-color: rgb(60, 70, 50); }
+.mh-cmd--hint .mh-cmd-label { color: rgb(255, 214, 110); }
+.mh-round--hint { scale: 1.15 1.15; border-color: rgb(255, 214, 110); }
+
 /* ---------- round minimap ---------- */
 .mh-mini { position: absolute; left: 29px; bottom: 26px; width: 204px; height: 204px; border-radius: 102px; border-width: 3px; border-color: rgba(120, 200, 240, 0.5); background-color: rgb(6, 16, 32); overflow: hidden; -unity-background-scale-mode: scale-and-crop; }
 
@@ -124,11 +158,18 @@
 .mh-bar-name { font-size: 16px; color: rgb(159, 192, 224); -unity-text-align: middle-center; }
 
 /* in the model view the side bars replace the gauges; the cards, banner and map controls stay out of the monitor */
-.mh--model .mh-gauges, .mh--model .mh-feed, .mh--model .mh-crisis, .mh--model .mh-mini, .mh--model .mh-seg--layers { display: none; }
+.mh--model .mh-todo, .mh--model .mh-gauges, .mh--model .mh-feed, .mh--model .mh-crisis, .mh--model .mh-mini, .mh--model .mh-seg--layers { display: none; }
 
 /* a page is open: the side gauges, cards, banner, minimap and map controls make room */
-.mh--page .mh-gauges, .mh--page .mh-feed, .mh--page .mh-crisis, .mh--page .mh-corner, .mh--page .mh-mini, .mh--page .mh-side, .mh--page .mh-bezel { display: none; }
+.mh--page .mh-todo, .mh--page .mh-gauges, .mh--page .mh-feed, .mh--page .mh-crisis, .mh--page .mh-corner, .mh--page .mh-mini, .mh--page .mh-side, .mh--page .mh-bezel { display: none; }
 
 /* the game's old frame steps aside */
 .ops--hud2 .topbar, .ops--hud2 .sidebar, .ops--hud2 .ov-col, .ops--hud2 .city-caption, .ops--hud2 .map-layers, .ops--hud2 .map-mode, .ops--hud2 .map-legend, .ops--hud2 .guide { display: none; }
 .ops--hud2 .page-host { left: 26px; right: 26px; top: 160px; bottom: 160px; }
+/* the painting fills the screen here, so district glows may rise past the page area (the HUD draws over them) */
+.ops--hud2 .city, .ops--hud2 .city-window, .ops--hud2 .zones { overflow: visible; }
+
+/* the 3D model is the only main view (2026-11-30): no view switch, no monitor frame */
+.mh-seg--views, .mh-bezel, .mh-side, .mh-power { display: none; }
+/* the district card (OpsMap.OpenZoneCard) sits left of the feed column, under the clock */
+.ops--hud2 .zone-card { right: 440px; top: 132px; width: 400px; padding: 16px 18px; border-radius: 19px; background-color: rgba(8, 20, 40, 0.92); }

@@ -62,6 +62,20 @@ namespace Sector.Ops
         public const int AnomalyDays = 4;
         public const int MaxAnomalies = 4;
 
+        // 번지는 불 (2026-11-30): a tense district heats its neighbours, one at 100 goes out of control for a while,
+        // and a forecast crisis arrives as a wave over every district.
+        public const float SpreadFrom = 55f, SpreadRate = 0.06f, LostAt = 100f, LostReturn = 60f, CrisisWave = 16f;
+        public const int LostDays = 28;
+        // Weekly while a district is out of control: the city's indices take this, its people leave.
+        public static readonly Delta LostWeekly = new Delta(happiness: -0.5f, stability: -1.5f);
+        public const float LostLeave = 0.02f;
+        // Neighbouring districts (Society.Zones order), from the model's plan (ModelCity.Base).
+        public static readonly int[][] Neighbors =
+        {
+            new[] { 1, 2, 3, 4, 7, 9 }, new[] { 0, 2, 3, 4, 5, 6, 7, 8, 9 }, new[] { 0, 1, 8 }, new[] { 0, 1, 4, 6, 7, 8, 10 },
+            new[] { 0, 1, 3 }, new[] { 1, 6, 9 }, new[] { 1, 3, 5 }, new[] { 0, 1, 3, 10 }, new[] { 1, 2, 3 }, new[] { 0, 1, 5 }, new[] { 3, 7 },
+        };
+
         public static int StageOf(float tension) => tension < 20f ? 0 : tension < 40f ? 1 : tension < 60f ? 2 : tension < SparkAt ? 3 : 4;
 
         // Starting tension per zone (Society.Zones order): the first year is restless.

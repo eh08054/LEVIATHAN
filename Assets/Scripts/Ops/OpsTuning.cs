@@ -36,6 +36,11 @@ namespace Sector.Ops
         // Event answers are this strong relative to the numbers written on them.
         public const float EventScale = 0.5f;
 
+        // Event answers land within a range (2026-11-30, GDD '선택의 원칙'): each index of the effect is multiplied by
+        // its own roll in [lo, hi]. Control is predictable; guiding and accepting depend on how people take it.
+        public static (float lo, float hi) EventSpread(ResponseTag tag) =>
+            tag == ResponseTag.Control ? (0.8f, 1.2f) : tag == ResponseTag.Guide ? (0.4f, 1.5f) : (0.5f, 1.5f);
+
         // Unrest events: daily chance.
         public const float EventBase = 0.03f;
         public const float EventPerStability = 0.002f;   // per point under 60

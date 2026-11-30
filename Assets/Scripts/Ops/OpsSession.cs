@@ -627,7 +627,8 @@ namespace Sector.Ops
 
         // A facility in a zone it suits works half again as well.
         public float FacilityBoost(int builtIndex) =>
-            builtIndex < BuiltZone.Count && Suits(Built[builtIndex], BuiltZone[builtIndex]) ? 1.5f : 1f;
+            builtIndex < BuiltZone.Count && ZoneLost(BuiltZone[builtIndex]) ? 0f   // out of control: nothing there works
+            : builtIndex < BuiltZone.Count && Suits(Built[builtIndex], BuiltZone[builtIndex]) ? 1.5f : 1f;
 
         // The zone a facility would go to when none is named: a suited zone with room, else any zone with room.
         public int BestZone(string id)
@@ -760,7 +761,11 @@ namespace Sector.Ops
             if (!CanChoose(option, out _))
                 return null;
             Energy -= option.Energy;
-            Indices.Apply(CrisisScaled(option.Effect * OpsTuning.EventScale));
+            // the answer lands somewhere in its forecast range (OpsOutcome.cs)
+            var (low, high) = EventRange(option);
+            var actual = RollEffect(option);
+            Indices.Apply(actual);
+            LastOutcome = MakeOutcome(def, option, low, high, actual);
             option.Apply?.Invoke(this);
             ApplyEventToGroups(def, option.Tag);
             PendingCrisis = null;
