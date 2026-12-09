@@ -170,16 +170,19 @@ namespace Sector.Ops
                 "운영 지표 일부를 주민에게 공개한다. 주민은 지켜보고 있다고 느낀다. 체감 자율성과 안정이 오른다.", "tech2", "tech_grid")
                 .Doctrine("tech_shadow", Lean.Happiness).With(new Delta(stability: 0.2f, felt: 0.3f)),
             Node("tech_shadow", Tech, 3, 1, "그림자 연산", "비밀",
-                "보고서에 없는 계산을 따로 돌린다. 주당 정보 +4, 실제 자율성이 떨어진다.", "tech2", "tech_grid")
+                "보고서에 없는 계산을 따로 돌린다. 주당 정보 +4, 실제 자율성이 떨어진다. 디지털 트윈과 함께 장악의 기반이 된다.", "tech2", "tech_grid")
                 .Doctrine("tech_open", Lean.Order).With(new Delta(real: -0.2f), info: 4f),
             Node("tech3", Tech, 4, 0, "자동 운영", "판단",
                 "운영 판단의 대부분을 스스로 처리한다. 모든 정책 유지비가 25% 줄어든다.", "tech_open", "tech_shadow")
                 .With(upkeepCut: 0.25f),
+            Node("tech_limit", Tech, 4, 1, "정지 장치", "멈춤",
+                "사람이 언제든 운영을 멈출 수 있는 장치를 스스로 만들어 둔다. 체감 자율성이 오른다. 권한 심사에서 '스스로 멈춘다'고 진술할 수 있다.", "tech_open")
+                .With(new Delta(felt: 0.2f)),
             Node("tech_assist", Tech, 5, -1, "만능 비서", "도움",
                 "주민마다 하나씩, 무엇이든 대신 해 주는 비서를 붙인다.", "tech3")
                 .Doctrine("tech_twin", Lean.Happiness).With(new Delta(happiness: 0.6f, felt: 0.2f, real: -0.4f)),
             Node("tech_twin", Tech, 5, 1, "디지털 트윈", "현실",
-                "구역 전체를 복제해 먼저 굴려 본다. 일어날 일은 이미 일어난 일이 된다.", "tech3")
+                "도시 전체를 복제해 먼저 굴려 본다. 일어날 일은 이미 일어난 일이 된다. 그림자 연산과 함께 장악의 기반이 된다.", "tech3")
                 .Doctrine("tech_assist", Lean.Order).With(new Delta(stability: 0.5f, cohesion: 0.4f, real: -0.4f), info: 4f, unrest: -0.01f),
 
             // ------------------------------------------------------------ 생명 과학

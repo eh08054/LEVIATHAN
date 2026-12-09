@@ -459,7 +459,7 @@ namespace Sector.Ops.Tests
         public void ResearchTreeHasDoctrinesAndAnyOfPrerequisites()
         {
             foreach (var branch in Research.AllBranches)
-                Assert.AreEqual(8, Research.In(branch).Count(), branch.ToString());
+                Assert.AreEqual(branch == Branch.Technology ? 9 : 8, Research.In(branch).Count(), branch.ToString()); // + the stop node
             foreach (var r in Research.All)
             {
                 foreach (var a in r.After)
