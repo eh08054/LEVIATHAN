@@ -31,57 +31,59 @@ namespace Sector.Ops
         static List<CrisisBeat> Beats(params (int days, string channel, string text)[] beats) =>
             beats.Select(b => new CrisisBeat { DaysBefore = b.days, Channel = b.channel, Text = b.text }).ToList();
 
+        // One per year (GDD '예고 위기', 2026-12-09). Each comes with a sensible World Union rule that weighs on
+        // someone; refusing it is one of the moments the endings count (OpsSession.RefuseUnion).
         public static readonly IReadOnlyList<CrisisDef> All = new List<CrisisDef>
         {
             new CrisisDef
             {
-                Id = "heatwave", Title = "폭염과 전력 부족", Date = new DateTime(2071, 7, 20), Zone = 6,
-                Prepare = "에너지 비축(120 이상), 발전소·저장소",
-                Readiness = s => Clamp(s.Energy / 140f + s.Built.Count(b => b == "plant" || b == "storage") * 0.2f),
+                Id = "epidemic", Title = "입주 첫해의 감염병", Date = new DateTime(2071, 5, 10), Zone = 3,
+                Prepare = "돌봄 센터·센서망, 정보 비축(60 이상)",
+                Readiness = s => Clamp(s.Built.Count(b => b == "care") * 0.3f + s.Built.Count(b => b == "sensors") * 0.2f + s.Info / 150f),
                 Beats = Beats(
-                    (42, "뉴스", "기상청: 올여름 기록적인 더위 예상. 7월 하순이 고비."),
-                    (21, "보고", "냉방 전력 수요가 지난해보다 빠르게 늘고 있다. 예비 전력이 부족하다."),
-                    (7, "엿들은 말", "에너지·발전 지구 노동자: \"변압기가 벌써 뜨거워. 다음 주가 걱정이야.\"")),
+                    (30, "뉴스", "세계연합 보건국: 재건 지역에서 호흡기 감염병 확산. 새 도시 입주민도 주의."),
+                    (14, "보고", "주거 지구 진료 건수가 지난주의 두 배다. 기침 환자가 많다."),
+                    (5, "엿들은 말", "한소미: \"오늘 열 나는 아이만 여섯 명 봤어요. 같은 동에 사는 아이들이에요.\"")),
             },
             new CrisisDef
             {
-                Id = "logistics_strike", Title = "물류 대파업", Date = new DateTime(2072, 10, 12), Zone = 5,
-                Prepare = "노동자 만족 55 이상, 물류·산업 지구 긴장 낮추기",
-                Readiness = s => Clamp(s.GroupSat[(int)Group.Workers] / 70f * 0.6f + (1f - s.ZoneTension[5] / 100f) * 0.4f),
+                Id = "heat2072", Title = "폭염과 전력 배분", Date = new DateTime(2072, 7, 20), Zone = 6,
+                Prepare = "발전소·저장소, 행정력 비축(80 이상), 주민 신뢰",
+                Readiness = s => Clamp(s.Built.Count(b => b == "plant" || b == "storage") * 0.2f + s.Energy / 200f + s.CharterValue(Charter.Trust) / 200f),
                 Beats = Beats(
-                    (49, "뉴스", "인접 도시 물류 노조, 자동 배차 도입에 반발해 파업 투표."),
-                    (24, "보고", "물류·산업 지구 교대 근무 불만 신고가 늘었다. 노동자 만족이 떨어지는 중."),
-                    (8, "엿들은 말", "배달 노동자: \"다음 달 둘째 주에 다 같이 멈춘대. 우리 쪽도.\"")),
+                    (35, "뉴스", "기상청: 올여름 기록적인 더위. 7월 하순이 고비."),
+                    (16, "보고", "냉방 전력 수요가 공급 계획을 넘는다. 세계연합 배분 규칙이 적용될 수 있다."),
+                    (6, "엿들은 말", "박만수: \"아들이 그러는데 발전소 변압기가 벌써 뜨겁대.\"")),
             },
             new CrisisDef
             {
-                Id = "blackout", Title = "대정전", Date = new DateTime(2073, 8, 6), Zone = -1,
-                Prepare = "발전소 2곳 이상, 저장소, 에너지 비축",
-                Readiness = s => Clamp(s.Built.Count(b => b == "plant") * 0.3f + s.Built.Count(b => b == "storage") * 0.2f + s.Energy / 300f),
+                Id = "supply_cut", Title = "보급 축소", Date = new DateTime(2073, 5, 15), Zone = 5,
+                Prepare = "물류·산업 지구 긴장 낮추기, 생활 복지, 행정력 비축",
+                Readiness = s => Clamp((1f - s.ZoneTension[5] / 100f) * 0.4f + s.CharterValue(Charter.Welfare) / 200f + s.Energy / 300f),
                 Beats = Beats(
-                    (45, "뉴스", "광역 전력망 노후 설비 교체 공사, 8월 초 일시 감전력 예정."),
-                    (20, "보고", "자동 운영 이후 구역 전력 사용이 최고치를 갱신했다."),
-                    (6, "엿들은 말", "강태오: \"정전되면 신호등부터 꺼진대. 순찰 동선 다시 짜야겠어.\"")),
+                    (40, "뉴스", "기후 재난으로 바깥 곡창 지대 수확 절반. 세계연합, 재건 지역에 보급을 우선 배정."),
+                    (18, "보고", "다음 분기 자재·식료 보급량이 줄 것으로 보인다. 공사 일정 재검토 필요."),
+                    (6, "엿들은 말", "이서아: \"창고 선반이 비어 가요. 다음 차는 언제 오는지 아무도 몰라요.\"")),
             },
             new CrisisDef
             {
-                Id = "other_ai", Title = "다른 구역 AI 사고 소식", Date = new DateTime(2074, 6, 3), Zone = -1,
-                Prepare = "사회 안정 60 이상, 체감 자율성 높게 유지",
-                Readiness = s => Clamp(s.Indices[Index.Stability] / 80f * 0.5f + s.Indices[Index.AutonomyFelt] / 80f * 0.5f),
+                Id = "assembly", Title = "주민 총회", Date = new DateTime(2074, 9, 12), Zone = 0,
+                Prepare = "주민 신뢰, 구역 긴장 낮추기",
+                Readiness = s => Clamp(s.CharterValue(Charter.Trust) / 100f * 0.6f + (1f - s.ZoneTension.Average() / 100f) * 0.4f),
                 Beats = Beats(
-                    (40, "뉴스", "타 시범 구역 운영 AI, 배급 오류로 사흘간 식료품 공급 중단."),
-                    (18, "보고", "구역 게시판에 '우리 AI는 괜찮나' 글이 늘었다."),
-                    (5, "엿들은 말", "윤재희: \"다음 주에 언론이 우리 구역도 취재하러 온대요.\"")),
+                    (40, "뉴스", "주민 모임, 9월 중순 광장 총회 예고. 안건은 '도시 운영에 주민 위원회를 둘 것인가'."),
+                    (18, "보고", "총회 참석 의사를 밝힌 주민이 늘고 있다. 의견은 둘로 갈린다."),
+                    (5, "엿들은 말", "정우진: \"이번엔 말로 합니다. 다들 와 주세요.\"")),
             },
             new CrisisDef
             {
-                Id = "hearing", Title = "도시 전체 위임 공청회", Date = new DateTime(2075, 5, 2), Zone = 0,
-                Prepare = "구역 긴장 낮게, 행복 60 이상",
-                Readiness = s => Clamp((1f - s.ZoneTension.Average() / 100f) * 0.5f + s.Indices[Index.Happiness] / 80f * 0.5f),
+                Id = "review2075", Title = "권한 갱신 심사", Date = new DateTime(2075, 12, 31), Zone = -1,
+                Prepare = "헌장 지표 기준 지키기",
+                Readiness = s => 1f,
                 Beats = Beats(
-                    (60, "뉴스", "시의회, 도시 전체 운영 위임 여부를 묻는 공청회 일정 발표."),
-                    (30, "보고", "공청회 발언 신청 312건. 구역별 여론이 갈린다."),
-                    (7, "엿들은 말", "정우진: \"공청회에서 한마디는 해야지. 무슨 말을 할지는… 아직 모르겠어.\"")),
+                    (120, "뉴스", "세계연합, 섹터 알파 시범 운영 5년 심사를 연말에 연다고 발표."),
+                    (60, "보고", "심사 자료 준비: 5년의 헌장 판정, 운영 기록, 주민 의견서가 제출된다."),
+                    (14, "엿들은 말", "윤재희: \"심사장에서는 당신도 진술하게 될 거예요.\"")),
             },
         };
 

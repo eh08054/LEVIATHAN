@@ -62,6 +62,8 @@ namespace Sector.Ops
         public bool Survey;
         public float AdminEarned;
         public YearJudgment Year;
+        // Links of the chain this month: "<earlier answer> → <event title>" (EventDef.Because).
+        public List<string> Chains = new List<string>();
     }
 
     // One playthrough of era 1 (2071 pilot district): indices, resources, policy, research, facilities, delegation.
@@ -107,6 +109,10 @@ namespace Sector.Ops
         float monthEnergy, monthInfo;
         int monthEvents;
         readonly List<string> monthEventIds = new List<string>();
+        readonly List<string> monthChains = new List<string>();
+
+        // What earlier answers left behind (YearEvents): later events read these. Saved.
+        public readonly HashSet<string> Flags = new HashSet<string>();
 
         // Each fixed resident's mood at every weekly tick (newest last, at most 26).
         public readonly Dictionary<string, List<float>> MoodHistory = new Dictionary<string, List<float>>();
@@ -143,6 +149,7 @@ namespace Sector.Ops
             monthInfo = Info;
             monthEvents = 0;
             monthEventIds.Clear();
+            monthChains.Clear();
             BeginMonthSociety();
         }
 
@@ -302,7 +309,7 @@ namespace Sector.Ops
             {
                 Month = Date.AddDays(-1), Before = monthStart, After = Indices.Copy(),
                 EnergyChange = Energy - monthEnergy, InfoChange = Info - monthInfo, Events = monthEvents,
-                EventIds = new List<string>(monthEventIds),
+                EventIds = new List<string>(monthEventIds), Chains = new List<string>(monthChains),
                 GroupsBefore = (float[])monthGroups.Clone(), GroupsAfter = (float[])GroupSat.Clone(),
                 PopulationBefore = monthPopulation, PopulationAfter = ManagedPopulation,
                 Effects = new Dictionary<string, Delta>(MonthEffects),
@@ -718,6 +725,12 @@ namespace Sector.Ops
             EventCounts[(int)def.Kind]++;
             if (def.Kind == EventKind.Crowd)
                 NoteIncident();
+            var because = def.Because?.Invoke(this);
+            if (!string.IsNullOrEmpty(because))
+            {
+                monthChains.Add($"{because} → {def.Title}");
+                Write($"[연쇄] {because} → {def.Title}");
+            }
             Write($"[{OpsEvents.KindName(def.Kind)}] {def.Title}");
         }
 

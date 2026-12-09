@@ -57,7 +57,7 @@ namespace Sector.Ops
         {
             switch (s)
             {
-                case Stance.Trust: return "신뢰";
+                case Stance.Trust: return "지지";
                 case Stance.Reliance: return "의존";
                 case Stance.Suspicion: return "의심";
                 default: return "저항";
@@ -387,7 +387,7 @@ namespace Sector.Ops
             new SceneDef
             {
                 Id = "s2", Arc = "c06", Step = 2, A = "c06", B = "c09", Title = "첫 검진표",
-                Condition = s => s.Seen.Contains("birth") || s.Year >= 2,
+                Condition = s => s.Seen.Contains("y72_birth") || s.Year >= 2,
                 Lines = Talk(
                     "A|아이 첫 검진표에 학습 경로가 같이 왔어요. 이미 '추천 경로'에 체크가 돼 있어요.",
                     "B|체크를 빼면요?",

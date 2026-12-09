@@ -64,7 +64,8 @@ namespace Sector.Ops
             var st = CharterParts[(int)Charter.Stability];
             st[0] = Clamp(100f - PopulationWeightedTension());
             st[1] = Clamp(100f - incidentDays.Count * 15f - lost * 25f);
-            st[2] = Clamp(Indices[Index.Stability]);
+            // police and medical slack never sit full: a growing city keeps them stretched
+            st[2] = Clamp(Indices[Index.Stability] * 0.85f);
 
             // 생활 복지: income (group satisfaction), services (care facilities and how people feel), housing.
             var we = CharterParts[(int)Charter.Welfare];
@@ -98,8 +99,9 @@ namespace Sector.Ops
                 int against = Residents.Cast.Count(r => Dominant(r.Id) == (int)Stance.Resistance);
                 // Seen control weighs on whether people accept the rule, however content they are.
                 float control = Active.Where(p => Policies.Get(p.Key).Kind == PolicyKind.Control).Sum(p => p.Value.Intensity);
-                tr[0] = Clamp(PopulationSatisfaction * 0.6f + support * 3f + 10f - control * OpsTuning.TrustPerControl);
-                tr[1] = Clamp(Indices[Index.AutonomyFelt]);
+                tr[0] = Clamp(PopulationSatisfaction * 0.5f + support * 2.5f + 5f - control * OpsTuning.TrustPerControl);
+                // whether people feel their say counts; the felt autonomy reading tops out below full
+                tr[1] = Clamp(Indices[Index.AutonomyFelt] * 0.85f);
                 tr[2] = Clamp(100f - against * 8f - incidentDays.Count * 5f - (100f - st[0]) * 0.5f);
             }
 

@@ -592,16 +592,32 @@ namespace Sector.Ops.Tests
         }
 
         [Test]
+        public void AnAnswerLeavesAFlagThatOpensALaterEventAsALinkOfTheChain()
+        {
+            var s = New();
+            s.Fire(OpsEvents.Get("epidemic"));
+            s.Resolve(0); // lockdown and tracking
+            Assert.IsTrue(s.Flags.Contains("lockdown"));
+            var closure = OpsEvents.Get("y71_closure");
+            Assert.IsTrue(closure.Condition(s));
+            s.Fire(closure);
+            Assert.IsTrue(s.Log.Any(l => l.Contains("[연쇄]") && l.Contains("봉쇄")), "the link is written");
+            var copy = OpsSession.Load(s.Save());
+            Assert.IsTrue(copy.Flags.Contains("tracking"), "flags are saved");
+        }
+
+        [Test]
         public void CrisesAreForetoldThenSoftenedByReadiness()
         {
             foreach (var c in Crises.All)
             {
-                Assert.NotNull(OpsEvents.Get(c.Id), c.Id);
+                if (c.Id != "review2075") // the review is the hearing itself, not an event
+                    Assert.NotNull(OpsEvents.Get(c.Id), c.Id);
                 Assert.AreEqual(3, c.Beats.Count, c.Id);
             }
             var s = New();
             s.ChooseDirective(-1);
-            s.Day = (int)(new System.DateTime(2071, 6, 1) - OpsSession.Start).TotalDays;
+            s.Day = (int)(new System.DateTime(2071, 4, 1) - OpsSession.Start).TotalDays;
             for (int i = 0; i < 60 && s.PendingCrisis == null; i++)
             {
                 if (s.PendingEvent != null)
@@ -612,8 +628,8 @@ namespace Sector.Ops.Tests
                 if (s.PendingScene != null)
                     s.ResolveScene(Story.Scene(s.PendingScene).Options.Count > 0 ? 0 : -1);
             }
-            Assert.AreEqual("heatwave", s.PendingCrisis);
-            Assert.AreEqual(3, s.CrisisBeatsSeen.Count(k => k.StartsWith("heatwave")), "three warnings came first");
+            Assert.AreEqual("epidemic", s.PendingCrisis);
+            Assert.AreEqual(3, s.CrisisBeatsSeen.Count(k => k.StartsWith("epidemic")), "three warnings came first");
             StringAssert.Contains("준비도", s.PendingCause);
             s.Energy = 0f;
             float happy = s.Indices[Index.Happiness];

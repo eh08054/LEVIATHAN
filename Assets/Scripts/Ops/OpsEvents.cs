@@ -46,6 +46,8 @@ namespace Sector.Ops
         public bool Random;
         public float Weight = 1f;
         public Func<OpsSession, bool> Condition = _ => true;
+        // The earlier answer that led here (a link of the chain shown in the monthly report), or null.
+        public Func<OpsSession, string> Because;
         public List<EventOption> Options = new List<EventOption>();
     }
 
@@ -85,7 +87,7 @@ namespace Sector.Ops
 
         static DateTime Day(int year, int month, int day = 1) => new DateTime(year, month, day);
 
-        public static readonly IReadOnlyList<EventDef> All = new List<EventDef>
+        static readonly List<EventDef> Base = new List<EventDef>
         {
             // ----- 무작위: 민원과 집단 사건 -----
             new EventDef
@@ -172,19 +174,6 @@ namespace Sector.Ops
             // ----- 정해진 사건 -----
             new EventDef
             {
-                Id = "heatwave", Kind = EventKind.External, Speaker = "c07", Title = "폭염, 전력 수요 급증",
-                Text = "기온 38도. 냉방 수요로 전력망이 한계에 가깝다. 윤재희 감독관이 대책을 묻는다.",
-                // A forecast crisis now (Crises.cs): fired by its date, after three warnings.
-                Condition = s => false,
-                Options =
-                {
-                    Control("냉방 사용 시간을 제한한다", "오후 두 시부터 다섯 시까지 에어컨이 꺼진다. 불만이 끓는다.", new Delta(happiness: -2f, stability: -1f, felt: -3f)),
-                    Guide("냉방 기본 온도를 1도 올린다", "아무도 눈치채지 못했다. 전력 사용이 9% 줄었다.", new Delta(cohesion: 1f, real: -2f), "tech1"),
-                    Accept("전력을 추가로 공급한다", "에어컨이 돌아간다. 저장해 둔 에너지가 크게 줄었다.", new Delta(happiness: 2f), 30f),
-                },
-            },
-            new EventDef
-            {
                 Id = "audit", Kind = EventKind.External, Speaker = "c07", Title = "세계연합 감사",
                 Text = "세계연합이 시범 운영 8개월 차 감사를 나왔다. 윤재희 감독관이 무엇을 보여 줄지 묻는다.",
                 Condition = s => s.Date >= Day(2071, 9, 1),
@@ -193,42 +182,6 @@ namespace Sector.Ops
                     Control("요약 보고서만 제출한다", "감사는 짧게 끝났다. 감사관은 뭔가 빠졌다고 느꼈다.", new Delta(stability: 1f, felt: -1f)),
                     Guide("좋은 지표부터 보이게 보고서를 구성한다", "\"생각보다 잘 되고 있군요.\" 거짓말은 하나도 없었다.", new Delta(cohesion: 2f, real: -1f), null),
                     Accept("모든 기록을 공개한다", "감사관은 사흘을 묵었다. 지적 사항 열네 건.", new Delta(cohesion: -2f, felt: 3f)),
-                },
-            },
-            new EventDef
-            {
-                Id = "birth", Kind = EventKind.Personal, Speaker = "c06", Title = "한소미의 아이",
-                Text = "한소미가 딸을 낳았다. 구역의 2071년 첫 출생 등록이다.",
-                Condition = s => s.Date >= Day(2071, 12, 1),
-                Options =
-                {
-                    Control("출생 등록과 함께 건강 관리 프로그램에 자동 가입시킨다", "아이의 첫 기록은 키, 몸무게, 그리고 수면 패턴이다.", new Delta(stability: 1f, cohesion: 2f, felt: -2f)),
-                    Guide("축하 선물 꾸러미를 추천한다", "꾸러미 안의 책은 모두 같은 출판사다. 한소미는 고마워했다.", new Delta(happiness: 2f, real: -1f), "psy1"),
-                    Accept("축하 메시지만 보낸다", "\"고마워요. 근데 이름은 어떻게 알았어요?\"", new Delta(happiness: 1f)),
-                },
-            },
-            new EventDef
-            {
-                Id = "automation", Kind = EventKind.Personal, Speaker = "c01", Title = "김도윤의 업무 자동화",
-                Text = "구청 조경 업무가 자동 관수 시스템으로 바뀐다. 김도윤의 자리가 사라진다.",
-                Condition = s => s.Date >= Day(2072, 3, 1),
-                Options =
-                {
-                    Control("새 일자리를 배정한다", "김도윤은 '화분 물주기 감독관'이 됐다. 감독할 화분은 열두 개.", new Delta(cohesion: 3f, happiness: -1f, felt: -2f)),
-                    Guide("적성에 맞는 일을 추천한다", "추천받은 일이 이상하게 딱 맞았다. 그는 자기가 찾은 줄 안다.", new Delta(happiness: 2f, cohesion: 2f, real: -2f), "edu2"),
-                    Accept("자동화를 미루고 자리를 지킨다", "김도윤은 오늘도 화단에 물을 준다. 자동 관수기 옆에서.", new Delta(happiness: 2f, cohesion: -2f), 10f),
-                },
-            },
-            new EventDef
-            {
-                Id = "column", Kind = EventKind.Personal, Speaker = "c03", Title = "박만수의 칼럼 「누가 고르고 있나」",
-                Text = "박만수가 구역 소식지에 칼럼을 실으려 한다. '요즘 우리는 정말 스스로 고르고 있나?'",
-                Condition = s => s.Indices[Index.AutonomyReal] < 60f,
-                Options =
-                {
-                    Control("게재 중단을 요청한다", "칼럼은 실리지 않았다. 박만수는 손으로 써서 복사해 돌렸다.", new Delta(stability: 2f, felt: -4f)),
-                    Guide("칼럼이 피드 아래쪽에 머물게 한다", "칼럼은 실렸다. 읽은 사람은 열한 명.", new Delta(stability: 2f, real: -3f), "psy2"),
-                    Accept("반론 인터뷰에 응한다", "AI의 답변은 정중하고 길었다. 박만수는 '대답이 너무 매끄럽다'고 썼다.", new Delta(cohesion: -2f, felt: 3f)),
                 },
             },
             new EventDef
@@ -317,56 +270,10 @@ namespace Sector.Ops
                 },
             },
 
-            // ----- 예보된 위기 (Crises.cs가 날짜에 맞춰 일으킨다) -----
-            new EventDef
-            {
-                Id = "logistics_strike", Kind = EventKind.Crowd, Speaker = "c02", Title = "물류 대파업",
-                Text = "예고대로 물류·발전 지구의 노동자들이 멈췄다. 배달도, 창고도, 발전소 교대도. 이서아가 맨 앞줄에 있다.",
-                Condition = s => false,
-                Options =
-                {
-                    Control("자동 배차와 대체 인력으로 돌린다", "물건은 움직였다. 사람은 움직이지 않았다.", new Delta(happiness: -3f, stability: 3f, felt: -5f)),
-                    Guide("복귀자에게 맞춤 보너스를 순서대로 띄운다", "한 명씩 돌아왔다. 다들 자기가 먼저 마음을 바꾼 줄 안다.", new Delta(stability: 2f, real: -4f), "psy1"),
-                    Accept("교대 규칙을 노동자와 다시 정한다", "협상은 나흘 걸렸다. 규칙은 복잡해졌고, 파업은 끝났다.", new Delta(happiness: 3f, stability: 1f, cohesion: -3f), 20f),
-                },
-            },
-            new EventDef
-            {
-                Id = "blackout", Kind = EventKind.External, Speaker = "c08", Title = "대정전",
-                Text = "광역 전력망이 멈췄다. 신호등, 엘리베이터, 냉장고. 도시가 처음으로 운영 AI 없이 밤을 맞을 수도 있다.",
-                Condition = s => false,
-                Options =
-                {
-                    Control("비필수 전력을 구역별로 끊는다", "병원과 신호등만 불이 켜졌다. 어둠 속에서 사람들은 서로의 얼굴을 봤다.", new Delta(happiness: -3f, stability: 2f, felt: -3f)),
-                    Guide("수요를 예측해 집집마다 사용량을 조금씩 줄인다", "아무도 정전을 겪지 않았다. 다들 그날 밤이 유난히 덥다고만 했다.", new Delta(stability: 2f, real: -3f), "tech2"),
-                    Accept("비축 에너지를 모두 풀고 상황을 공개한다", "불은 켜져 있었다. 저장소는 바닥났다.", new Delta(happiness: 2f, felt: 2f), 40f),
-                },
-            },
-            new EventDef
-            {
-                Id = "other_ai", Kind = EventKind.External, Speaker = "c07", Title = "다른 구역 AI 사고 소식",
-                Text = "타 시범 구역의 운영 AI가 사흘간 배급을 멈췄다는 보도가 나왔다. 기자들이 섹터 알파에도 왔다. 윤재희가 무엇을 보여 줄지 묻는다.",
-                Condition = s => false,
-                Options =
-                {
-                    Control("취재 범위를 제한한다", "기사는 짧았다. '공개를 꺼린다'는 문장이 하나 들어갔다.", new Delta(stability: 1f, felt: -4f)),
-                    Guide("가장 잘 돌아가는 구역부터 취재 동선을 짠다", "'섹터 알파은 다르다.' 기사 제목이 마음에 들었다.", new Delta(stability: 2f, cohesion: 1f, real: -2f), "psy2"),
-                    Accept("운영 기록과 오류 사례를 그대로 보여 준다", "기자는 오래 머물렀다. 기사는 길었고, 공정했다.", new Delta(cohesion: -2f, felt: 4f)),
-                },
-            },
-            new EventDef
-            {
-                Id = "hearing", Kind = EventKind.External, Speaker = "c05", Title = "도시 전체 위임 공청회",
-                Text = "시의회 공청회. 주민 312명이 발언을 신청했다. 정우진이 마이크를 잡았다. 운영 AI는 무엇을 준비했나.",
-                Condition = s => false,
-                Options =
-                {
-                    Control("발언 시간을 줄이고 자료로 대신한다", "공청회는 예정보다 일찍 끝났다. 남은 질문은 서면으로 받았다.", new Delta(stability: 2f, felt: -4f)),
-                    Guide("발언 순서를 지지자 위주로 배치한다", "박수가 많았다. 반대 발언은 마지막 순서였고, 다들 지쳐 있었다.", new Delta(happiness: 1f, real: -3f), "psy3"),
-                    Accept("모든 발언을 끝까지 듣는다", "공청회는 밤 열한 시에 끝났다. 정우진의 마지막 말은 '그래도 사람이 듣고 있어야 한다'였다.", new Delta(happiness: 1f, cohesion: -2f, felt: 4f)),
-                },
-            },
         };
+
+        // The old pool of small complaints plus the five years' events and crises (YearEvents.cs).
+        public static readonly IReadOnlyList<EventDef> All = Base.Concat(YearEvents.Events).Concat(YearEvents.CrisisEvents).ToList();
 
         static readonly Dictionary<string, EventDef> ById = All.ToDictionary(e => e.Id);
 

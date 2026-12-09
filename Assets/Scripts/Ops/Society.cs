@@ -163,11 +163,12 @@ namespace Sector.Ops
         public static readonly Dictionary<string, Group> EventGroups = new Dictionary<string, Group>
         {
             ["lamp"] = Group.Workers, ["busking"] = Group.Elderly, ["youth"] = Group.Youth, ["protest"] = Group.Merchants,
-            ["strike"] = Group.Workers, ["rumor"] = Group.Elderly, ["riot"] = Group.Youth, ["heatwave"] = Group.Elderly,
-            ["birth"] = Group.Parents, ["automation"] = Group.Workers, ["column"] = Group.Elderly,
+            ["strike"] = Group.Workers, ["rumor"] = Group.Elderly, ["riot"] = Group.Youth,
             ["merchants"] = Group.Merchants, ["same_song"] = Group.Youth, ["tablets"] = Group.Parents,
             ["classmate"] = Group.Youth, ["dream"] = Group.Youth,
-            ["logistics_strike"] = Group.Workers, ["blackout"] = Group.Elderly, ["other_ai"] = Group.Elderly, ["hearing"] = Group.Merchants,
+            ["epidemic"] = Group.Parents, ["heat2072"] = Group.Merchants, ["supply_cut"] = Group.Workers, ["assembly"] = Group.Merchants,
+            ["y71_closure"] = Group.Merchants, ["y72_guild"] = Group.Merchants, ["y72_delivery"] = Group.Workers,
+            ["y72_birth"] = Group.Parents, ["y73_idle"] = Group.Youth, ["y75_petition"] = Group.Elderly,
         };
 
         public static IEnumerable<PolicyLink> LinksOf(string policyId) => Links.Where(l => l.A == policyId || l.B == policyId);

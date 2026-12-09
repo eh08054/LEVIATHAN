@@ -48,6 +48,8 @@ namespace Sector.Ops
             foreach (var pair in MoodHistory)
                 Line("mood", pair.Key + ":" + string.Join(",", pair.Value.Select(F)));
             Line("monthevents", string.Join(",", monthEventIds));
+            Line("monthchains", string.Join("	", monthChains));
+            Line("flags", string.Join(",", Flags.OrderBy(f => f)));
             Line("groups", string.Join(",", GroupSat.Select(F)));
             Line("zonepop", string.Join(",", ZonePop.Select(F)));
             Line("monthgroups", string.Join(",", monthGroups.Select(F)) + ";" + F(monthPopulation));
@@ -77,6 +79,7 @@ namespace Sector.Ops
                     F(r.PopulationBefore) + "," + F(r.PopulationAfter), Effects(r.Effects),
                     string.Join(",", r.CharterBefore.Select(F)), string.Join(",", r.CharterAfter.Select(F)),
                     (r.Survey ? "1" : "0") + "," + F(r.AdminEarned) + "," + (r.Year?.Year ?? 0).ToString(Inv),
+                    string.Join("	", r.Chains),
                 }));
             }
             return sb.ToString();
@@ -188,6 +191,9 @@ namespace Sector.Ops
                     s.MoodHistory[line.value.Substring(0, colon)] = List(line.value.Substring(colon + 1)).Select(P).ToList();
                 }
                 s.monthEventIds.AddRange(List(Get("monthevents")));
+                s.monthChains.AddRange(Get("monthchains").Split('	').Where(c => c.Length > 0));
+                foreach (var f in List(Get("flags")))
+                    s.Flags.Add(f);
                 var groups = Floats(Get("groups"));
                 if (groups.Length == s.GroupSat.Length)
                     groups.CopyTo(s.GroupSat, 0);
@@ -245,6 +251,8 @@ namespace Sector.Ops
                         s.Report.AdminEarned = P(extra[1]);
                         int judged = int.Parse(extra[2], Inv);
                         s.Report.Year = s.Judgments.FirstOrDefault(j => j.Year == judged);
+                        if (r.Length > 21)
+                            s.Report.Chains = r[21].Split('	').Where(c => c.Length > 0).ToList();
                     }
                     if (r.Length > 16)
                     {
