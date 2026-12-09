@@ -118,17 +118,19 @@ namespace Sector.UI
                 Banner(BannerKind.Core, "연구 완료 · 개념 습득", After("연구 완료: "), dash >= 0 ? line.Substring(dash + 3) : null);
                 sfx?.Play(Cue.Reveal);
             }
-            else if (line.Contains(" 결산. "))
+            else if (line.Contains("년 판정: "))
             {
-                if (line.Contains("위임 단계 상승"))
-                {
-                    Banner(BannerKind.Good, "권한 위임", line.Substring(line.IndexOf("위임 단계 상승", StringComparison.Ordinal)));
-                    sfx?.Play(Cue.Success);
-                }
+                // "2071년 판정: 다섯 조항 중 4개 충족. 권한 +1단계"
+                int at = line.IndexOf("중 ", StringComparison.Ordinal);
+                int kept = at >= 0 && at + 2 < line.Length && char.IsDigit(line[at + 2]) ? line[at + 2] - '0' : 3;
+                Banner(kept >= 4 ? BannerKind.Good : kept <= 2 ? BannerKind.Bad : BannerKind.Info, "연말 헌장 판정", line);
+                sfx?.Play(kept >= 4 ? Cue.Success : Cue.Deny);
             }
-            else if (line.StartsWith("새 분야 위임") || line.StartsWith("정책 슬롯 +1") || line.StartsWith("관리 구역 확장"))
+            else if (line.StartsWith("긴급 감사"))
+                Banner(BannerKind.Bad, "세계연합 긴급 감사", line);
+            else if (line.StartsWith("새 권한 분야") || line.StartsWith("정책 슬롯 +1") || line.StartsWith("관리 구역 확장"))
                 Banner(BannerKind.Good, "새 권한", line);
-            else if (line.StartsWith("위임 단계 하락"))
+            else if (line.StartsWith("권한 단계 하락"))
                 Banner(BannerKind.Bad, "권한 축소", line);
             else if (line.StartsWith("시설 건설: "))
                 Banner(BannerKind.Info, "시설 건설", After("시설 건설: "), null, 2.6f);

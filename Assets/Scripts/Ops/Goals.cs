@@ -180,7 +180,7 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_shops", Source = GoalSource.City, Kind = GoalKind.Directive, Title = "상가 민심",
-                Text = "상인회 항의 전화가 시장실까지 온다. 이번 분기 안에 상인 만족도를 55까지 올려라.",
+                Text = "상인회의 항의가 감독관실까지 올라온다. 이번 분기 안에 상인 만족도를 55까지 올려라.",
                 Progress = (s, g) => AtLeast(Sat(s, Group.Merchants), 55f),
                 Offerable = s => Sat(s, Group.Merchants) < 50f,
                 RewardText = "행정력 +35 · 상인 만족 +5",
@@ -195,7 +195,7 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_youth", Source = GoalSource.City, Kind = GoalKind.Directive, Title = "청년 일자리",
-                Text = "청년 실업 기사가 또 났다. 이번 분기 안에 청년 만족도 55.",
+                Text = "일자리를 못 구한 청년이 늘었다는 보고다. 이번 분기 안에 청년 만족도 55.",
                 Progress = (s, g) => AtLeast(Sat(s, Group.Youth), 55f),
                 Offerable = s => Sat(s, Group.Youth) < 50f,
                 RewardText = "정보 +15 · 시설 해금: 홍보 전광판",
@@ -210,7 +210,7 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_elderly", Source = GoalSource.City, Kind = GoalKind.Directive, Title = "노인 돌봄",
-                Text = "경로당 민원이 쌓였다. 이번 분기 안에 노인 만족도 55.",
+                Text = "노인 돌봄 민원이 쌓였다. 이번 분기 안에 노인 만족도 55.",
                 Progress = (s, g) => AtLeast(Sat(s, Group.Elderly), 55f),
                 Offerable = s => Sat(s, Group.Elderly) < 50f,
                 RewardText = "행정력 +25 · 사회 안정 +3",
@@ -225,21 +225,17 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_quiet", Source = GoalSource.City, Kind = GoalKind.Directive, Check = GoalCheck.Hold, Title = "조용한 분기",
-                Text = "다음 분기에 시의회 예산 심의가 있다. 그때까지 시위나 파업 같은 집단 사건은 1건 이하로.",
+                Text = "다음 분기에 세계연합의 예산 심의가 있다. 그때까지 시위나 파업 같은 집단 사건은 1건 이하로.",
                 Progress = (s, g) => AtMost(s.EventCounts[(int)EventKind.Crowd] - g.StartCrowd, 1f, "건"),
-                RewardText = "위임 칸 +1 · 행정력 +20",
-                Reward = s =>
-                {
-                    Streak(s, 1);
-                    s.Energy = Math.Min(s.EnergyCap, s.Energy + 20f);
-                },
-                PenaltyText = "시의회 질타: 위임 칸 초기화",
-                Penalty = s => s.RiseStreak = 0,
+                RewardText = "행정력 +40",
+                Reward = s => s.Energy = Math.Min(s.EnergyCap, s.Energy + 40f),
+                PenaltyText = "예산 삭감: 행정력 -25",
+                Penalty = s => s.Energy = Math.Max(0f, s.Energy - 25f),
             },
             new GoalDef
             {
-                Id = "c_power", Source = GoalSource.City, Kind = GoalKind.Directive, Title = "에너지 자립",
-                Text = "시 전력망에서 끌어 쓰는 양을 줄여라. 주당 순에너지 +6 이상.",
+                Id = "c_power", Source = GoalSource.City, Kind = GoalKind.Directive, Title = "운영 효율",
+                Text = "운영에 드는 몫보다 들어오는 몫을 늘려라. 행정력 수지: 주당 +6 이상.",
                 Progress = (s, g) => AtLeast(s.PowerPerWeek - s.UpkeepPerWeek, 6f, "/주"),
                 Offerable = s => s.PowerPerWeek - s.UpkeepPerWeek < 4f,
                 RewardText = "행정력 +50 · 저장 상한 +50",
@@ -254,9 +250,9 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_pop", Source = GoalSource.City, Kind = GoalKind.Directive, Check = GoalCheck.Hold, Title = "인구 유지",
-                Text = "전출 신고가 늘었다는 보고다. 분기 말 관리 인구가 지금보다 줄면 안 된다.",
+                Text = "도시를 떠나겠다는 신청이 늘었다는 보고다. 분기 말 관리 인구가 지금보다 줄면 안 된다.",
                 Progress = (s, g) => AtLeast(s.ManagedPopulation, g.StartPopulation, "명"),
-                RewardText = "행복 +3 · 정보 +10",
+                RewardText = "주민 만족 +3 · 정보 +10",
                 Reward = s =>
                 {
                     s.Indices[Index.Happiness] += 3f;
@@ -271,8 +267,8 @@ namespace Sector.Ops
                 Text = "밤거리가 불안하다는 여론이다. 이번 분기 안에 사회 안정을 8 올려라.",
                 Progress = (s, g) => AtLeast(s.Indices[Index.Stability] - g.Start[Index.Stability], 8f),
                 Offerable = s => s.Indices[Index.Stability] < 85f,
-                RewardText = "위임 칸 +1",
-                Reward = s => Streak(s, 1),
+                RewardText = "행정력 +30",
+                Reward = s => s.Energy = Math.Min(s.EnergyCap, s.Energy + 30f),
                 PenaltyText = "예산 삭감: 행정력 -15",
                 Penalty = s => s.Energy = Math.Max(0f, s.Energy - 15f),
             },

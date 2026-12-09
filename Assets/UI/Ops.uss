@@ -3900,8 +3900,10 @@
 }
 .fx-sweep--go { left: 102%; opacity: 0; }
 
-.directive-intro { flex-direction: row; align-items: center; }
-.directive-intro .ops-para { flex-grow: 1; flex-shrink: 1; margin-right: 12px; }
+/* the sentence on its own line, the opt-out button under it on the right (side by side they overlapped) */
+.directive-intro { flex-direction: column; align-items: stretch; }
+.directive-intro .ops-para { white-space: normal; }
+.directive-intro .ops-small { align-self: flex-end; margin-top: 8px; margin-bottom: 8px; }
 
 /* ---------------------------------------------------------------- research tree v2: tabs, left to right */
 

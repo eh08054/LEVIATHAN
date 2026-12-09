@@ -183,6 +183,24 @@ namespace Sector.Ops.Tests
         }
 
         [Test]
+        public void ResearchGatedOptionsLeaveEveryEventAnswerable()
+        {
+            var gated = OpsEvents.All.Where(e => e.Options.Any(o => o.Requires != null)).ToList();
+            Assert.GreaterOrEqual(gated.Count(e => YearEvents.Events.Contains(e)), 5);
+            foreach (var e in gated)
+            {
+                foreach (var o in e.Options.Where(o => o.Requires != null))
+                    Assert.IsNotNull(Research.Get(o.Requires), $"{e.Id}: {o.Requires}");
+                Assert.IsTrue(e.Options.Any(o => o.Requires == null), $"{e.Id} needs an option without research");
+            }
+            var s = New();
+            var predict = OpsEvents.Get("y72_predict");
+            var pilot = predict.Options.First(o => o.Requires == "tech2");
+            Assert.IsFalse(s.CanChoose(pilot, out var reason));
+            StringAssert.StartsWith("연구 필요", reason);
+        }
+
+        [Test]
         public void TheYearIsJudgedClauseByClauseAndRotatesUnlocks()
         {
             var s = New();

@@ -300,8 +300,9 @@ namespace Sector.UI
                 if (sat < OpsTuning.GroupUnrestPoint)
                     items.Add((sat < 25f ? 2 : 1, $"{Society.Get(group).Name} 불만 누적 ({sat:0})", "집단 시위와 민원이 늘어난다. 이 집단이 반기는 정책을 고려하라."));
             }
-            if (session.Indices[Index.Stability] < OpsTuning.FallStability)
-                items.Add((2, $"사회 안정 기준 미달 ({session.FallStreak}/{OpsTuning.FallMonths}개월)", "3개월 이어지면 위임 단계가 내려간다."));
+            if (session.LowStabilityMonths > 0)
+                items.Add((2, $"사회 안정 {OpsTuning.EmergencyStability:0} 미만 ({session.LowStabilityMonths}/{OpsTuning.EmergencyMonths}개월)",
+                    $"{OpsTuning.EmergencyMonths}개월 이어지면 세계연합의 긴급 감사로 권한이 한 단계 내려간다."));
             float net = session.PowerPerWeek - session.UpkeepPerWeek;
             if (net < 0f)
                 items.Add((net < -5f ? 2 : 1, $"행정력 적자 ({net:0.#}/주)", "바닥나면 강도가 가장 높은 정책부터 자동으로 내려간다. 발전소를 짓거나 강도를 낮춰라."));

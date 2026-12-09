@@ -8,8 +8,8 @@ namespace Sector.Ops
     {
         None,
         Collapsed, // 사회 안정 0: 폭동으로 붕괴
-        Revoked,   // 위임 게이지가 바닥 아래로: 권한 회수
-        Cleared,   // 위임 최고 단계: 구역 확대
+        Revoked,   // 권한 회수
+        Cleared,   // 권한 최고 단계
         Ended,     // 5년이 지남
     }
 
@@ -357,7 +357,7 @@ namespace Sector.Ops
                     int batch = Unlocks.Count(u => u == UnlockKind.Field) - 1;
                     var fields = FieldBatches[Math.Min(batch, FieldBatches.Length - 1)].Where(f => !OpenFields.Contains(f)).ToList();
                     OpenFields.AddRange(fields);
-                    text = "새 분야 위임: " + string.Join(", ", fields.Select(Policies.FieldName));
+                    text = "새 권한 분야: " + string.Join(", ", fields.Select(Policies.FieldName));
                     break;
                 case UnlockKind.Slot:
                     Slots++;
@@ -370,7 +370,7 @@ namespace Sector.Ops
             }
             Write(text);
             if (Stage >= OpsTuning.MaxStage)
-                Write("위임 최고 단계. 남은 것은 시범 운영 마지막 날의 최종 결정이다.");
+                Write("권한 최고 단계. 남은 것은 시범 운영 마지막 해의 심사다.");
             return text;
         }
 
@@ -408,7 +408,7 @@ namespace Sector.Ops
                         break;
                 }
             }
-            var text = $"위임 단계 하락: {Stage}단계. 마지막으로 넘겨받은 권한을 돌려준다.";
+            var text = $"권한 단계 하락: {Stage}단계. 마지막으로 넘겨받은 권한을 돌려준다.";
             Write(text);
             return text;
         }
@@ -484,7 +484,7 @@ namespace Sector.Ops
             if (IsActive(id))
                 reason = "이미 시행 중";
             else if (!OpenFields.Contains(def.Field))
-                reason = "위임되지 않은 분야";
+                reason = "아직 권한이 없는 분야";
             else if (!IsUnlocked(def))
                 reason = $"연구 필요: {Research.Get(def.Requires).Name}";
             else if (!PolicyWindowOpen)
@@ -644,7 +644,7 @@ namespace Sector.Ops
             else if (zone >= 0 && !ZoneOpen(zone))
                 reason = "아직 열리지 않은 지구 (유전 상담 연구 필요)";
             else if (zone < 0 || UsedSlots(zone) >= ZoneSlots)
-                reason = "이 지구에 부지가 없다 (위임으로 부지 확장)";
+                reason = "이 지구에 부지가 없다 (권한 단계가 오르면 늘어난다)";
             else if (Energy < def.Cost)
                 reason = $"행정력 부족 ({def.Cost:0} 필요)";
             return reason == null;
@@ -661,6 +661,17 @@ namespace Sector.Ops
             BuiltZone.Add(zone);
             Write($"시설 건설: {Facilities.Get(id).Name} ({Society.Zones[zone].Name}" + (Suits(id, zone) ? ", 어울리는 구역 +50%)" : ")"));
             return true;
+        }
+
+        // For forecasts: a facility standing in `zone` (or the best one) regardless of cost and sites.
+        public void ForceBuild(string id, int zone = -1)
+        {
+            if (zone < 0)
+                zone = BestZone(id);
+            if (zone < 0)
+                return;
+            Built.Add(id);
+            BuiltZone.Add(zone);
         }
 
         public bool Demolish(int index)

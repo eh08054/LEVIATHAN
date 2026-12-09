@@ -24,13 +24,6 @@ namespace Sector.UI
             (Page.Report, "보고서", "한 달의 결산"),
             (Page.Log, "기록", "리바이어던이 한 일"),
         };
-        static readonly Dictionary<Index, IconKind> IndexIcons = new Dictionary<Index, IconKind>
-        {
-            [Index.Happiness] = IconKind.Smile, [Index.Stability] = IconKind.Shield, [Index.Cohesion] = IconKind.Link,
-            [Index.AutonomyFelt] = IconKind.Target, [Index.AutonomyReal] = IconKind.Eye,
-        };
-        static string IndexShort(Index i) => i == Index.AutonomyFelt ? "자율 (체감)" : i == Index.AutonomyReal ? "자율 (실제)" :
-            i == Index.Happiness ? "행복" : i == Index.Stability ? "안정" : "정합";
         static readonly Color[] StanceTints = { new Color32(53, 201, 232, 255), new Color32(160, 140, 255, 255), new Color32(242, 160, 61, 255), new Color32(238, 90, 90, 255) };
 
         // ------------------------------------------------------------------ frame
@@ -70,17 +63,72 @@ namespace Sector.UI
             return Text(pill, text, "pg2-pill-text");
         }
 
-        // a short ▲▲ / ▼ mark for a weekly change, coloured by meaning
-        void EffectPill(VisualElement parent, Index index, float weekly)
+        // What a policy, research or facility does to the charter readings (and to real autonomy, the AI's own
+        // reading): the city played ahead FxWeeks with it against without it. Cached until the city's state moves.
+        const int FxWeeks = ForecastWeeks;   // the same horizon as the policy forecast panel
+        readonly Dictionary<string, float[]> charterFx = new Dictionary<string, float[]>();
+        string charterFxState;
+        float[] charterFxBase;
+
+        float[] CharterFx(string key, Action<OpsSession> change, bool removing = false)
         {
-            int n = Math.Abs(weekly) >= 0.6f ? 2 : 1;
-            bool good = IsGood(index, weekly);
-            string arrow = new string(weekly > 0 ? '▲' : '▼', n);
+            string state = $"{session.Day}|{session.Built.Count}|{session.Done.Count}|" +
+                           string.Join(",", session.Active.Select(p => p.Key + p.Value.Intensity));
+            if (state != charterFxState)
+            {
+                charterFx.Clear();
+                charterFxState = state;
+                charterFxBase = PlayAhead(null);
+            }
+            if (!charterFx.TryGetValue(key, out var d))
+            {
+                var with = PlayAhead(change);
+                d = new float[with.Length];
+                for (int i = 0; i < d.Length; i++)
+                    d[i] = (with[i] - charterFxBase[i]) * (removing ? -1f : 1f);
+                charterFx[key] = d;
+            }
+            return d;
+        }
+
+        // the five charter readings and real autonomy at the end of the forecast
+        float[] PlayAhead(Action<OpsSession> change)
+        {
+            var weeks = session.Forecast(change, FxWeeks, out var charter);
+            var all = new float[CharterInfo.Count + 1];
+            Array.Copy(charter, all, CharterInfo.Count);
+            all[CharterInfo.Count] = weeks.Last()[Index.AutonomyReal];
+            return all;
+        }
+
+        void CharterPills(VisualElement parent, float[] d)
+        {
+            bool any = false;
+            foreach (var (clause, icon) in CharterDials.OrderByDescending(c => Math.Abs(d[(int)c.clause])))
+            {
+                float v = d[(int)clause];
+                if (Math.Abs(v) < 0.5f)
+                    continue;
+                any = true;
+                FxPill(parent, icon, CharterInfo.Name(clause), v, v > 0 ? Good : Bad);
+            }
+            float auto = d[CharterInfo.Count];
+            if (Math.Abs(auto) >= 0.5f)
+            {
+                any = true;
+                FxPill(parent, IconKind.Eye, "자율성(실질)", auto, IsGood(Index.AutonomyReal, auto) ? Good : Caution);
+            }
+            if (!any)
+                Pill(parent, null, $"{FxWeeks}주 안에는 지표 변화가 거의 없다");
+        }
+
+        void FxPill(VisualElement parent, IconKind icon, string name, float v, Color color)
+        {
             var pill = Add(parent, "pg2-pill");
-            pill.Add(new LineIcon(IndexIcons[index]) { style = { width = 22, height = 22 } });
-            Text(pill, IndexShort(index), "pg2-pill-text");
-            var a = Text(pill, arrow, "pg2-pill-arrow");
-            a.style.color = good ? Good : index == Index.AutonomyReal ? Caution : Bad;
+            pill.Add(new LineIcon(icon) { style = { width = 22, height = 22 } });
+            Text(pill, name, "pg2-pill-text");
+            var a = Text(pill, (v > 0 ? "▲" : "▼") + $"{Math.Abs(v):0}", "pg2-pill-arrow num");
+            a.style.color = color;
         }
 
         VisualElement Face(VisualElement parent, string id, string classes)
@@ -164,10 +212,10 @@ namespace Sector.UI
             int dot = def.Description.IndexOf(". ", StringComparison.Ordinal);
             Text(card, dot > 0 ? def.Description.Substring(dot + 2) : def.Description, "pg2-choice-line");
 
-            int level = Math.Max(1, session.IntensityOf(def.Id));
             var effects = Add(card, "pg2-effects");
-            foreach (var i in IndexNames.All.Where(i => Math.Abs(def.Weekly[i]) >= 0.05f).OrderByDescending(i => Math.Abs(def.Weekly[i])))
-                EffectPill(effects, i, def.Weekly[i] * level);
+            int level = Math.Max(1, session.IntensityOf(def.Id));
+            bool on = active;
+            CharterPills(effects, CharterFx("p:" + def.Id, s => s.ForceActive(def.Id, !on), removing: on));
 
             var likes = Residents.Cast.Where(r => r.Likes.Contains(def.Id)).ToList();
             var dislikes = Residents.Cast.Where(r => r.Dislikes.Contains(def.Id)).ToList();
@@ -328,8 +376,8 @@ namespace Sector.UI
             var opens = Add(side, "pg2-effects");
             foreach (var p in Research.Unlocks(def.Id))
                 Pill(opens, IconKind.Policy, "정책 · " + p.Name);
-            foreach (var i in IndexNames.All.Where(i => Math.Abs(def.Passive[i]) >= 0.05f))
-                EffectPill(opens, i, def.Passive[i]);
+            if (!session.Done.Contains(def.Id))
+                CharterPills(opens, CharterFx("r:" + def.Id, s => s.Done.Add(def.Id)));
             if (def.IsDoctrine)
                 Text(side, $"'{Research.Get(def.Excludes).Name}'과 둘 중 하나만 고를 수 있다.", "pg2-note pg2-note--warn");
             var foot = Add(side, "pg2-side-foot");
@@ -552,8 +600,8 @@ namespace Sector.UI
                 var fx = Add(card, "pg2-effects");
                 if (def.Power > 0) Pill(fx, IconKind.Bolt, $"+{def.Power:0}/주");
                 if (def.Info > 0) Pill(fx, IconKind.Data, $"+{def.Info:0}/주");
-                foreach (var i in IndexNames.All.Where(i => Math.Abs(def.Weekly[i]) >= 0.05f))
-                    EffectPill(fx, i, def.Weekly[i] * (suits ? 1.5f : 1f));
+                int zone = buildZone;
+                CharterPills(fx, CharterFx($"f:{def.Id}@{zone}", s => s.ForceBuild(def.Id, zone)));
                 if (suits) Text(card, "이 구역에 어울림 · ×1.5", "pg2-note pg2-note--good");
                 var foot = Add(card, "pg2-fac-foot");
                 var cost = Add(foot, "pg2-pips");

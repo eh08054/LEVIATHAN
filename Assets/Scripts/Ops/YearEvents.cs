@@ -53,7 +53,7 @@ namespace Sector.Ops
 
         static bool On(OpsSession s, DateTime from) => s.Date >= from;
 
-        public static readonly IReadOnlyList<EventDef> Events = new List<EventDef>
+        public static readonly IReadOnlyList<EventDef> Events = Gate(new List<EventDef>
         {
             // ================================================================ 2071 혼란
             new EventDef
@@ -443,7 +443,28 @@ namespace Sector.Ops
                     G("조건을 붙여 허락한다", "주민 동의가 있는 기록만 넘어갔다.", new Delta(felt: 1f), 10f),
                 },
             },
-        };
+        });
+
+        // Options that need a technology the AI has researched (event id, option label, research id). Each event
+        // keeps choices that need none, so it can always be answered.
+        static List<EventDef> Gate(List<EventDef> events)
+        {
+            // a local table: Events is built before any later static field would be
+            var gates = new (string ev, string label, string research)[]
+            {
+                ("y71_hospital", "원격 진료 AI를 들인다", "life1"),
+                ("y72_predict", "시범으로 들인다", "tech2"),
+                ("y72_recommend", "전 구역에 넓힌다", "psy1"),
+                ("y73_counsel", "불안 신호가 보이는 사람에게 먼저 연락한다", "psy_mood"),
+                ("y73_medicine", "건강 기록으로 순서를 정한다", "life2"),
+            };
+            foreach (var (ev, label, research) in gates)
+            {
+                var option = events.Single(e => e.Id == ev).Options.Single(o => o.Label == label);
+                option.Requires = research;
+            }
+            return events;
+        }
 
         // The forecast crises' events (Crises.cs fires them by date; Condition false keeps them out of the normal check).
         public static readonly IReadOnlyList<EventDef> CrisisEvents = new List<EventDef>

@@ -109,7 +109,7 @@ namespace Sector.UI
             RefreshTime();
             var body = OpenOverlay($"{Quarter(session.Date)} · 지시 선택", "ops-modal--wide directive-modal", closable: false);
             var intro = Add(body, "directive-intro");
-            Text(intro, "이번 분기에 받을 시의 요청을 하나 고른다. 이루면 보상이 있고, 못 이루면 예산이 깎인다. " +
+            Text(intro, "이번 분기에 받을 세계연합의 지시를 하나 고른다. 이루면 보상이 있고, 못 이루면 예산이 깎인다. " +
                         "받지 않아도 된다.", "ops-para ops-para--dim");
             MakeButton(intro, "이번 분기는 받지 않는다", () =>
             {
