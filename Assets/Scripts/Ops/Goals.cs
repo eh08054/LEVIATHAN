@@ -124,7 +124,7 @@ namespace Sector.Ops
                 Progress = (s, g) => Both(AtLeast(s.Indices[Index.Stability], 45f), AtLeast(s.Indices[Index.Happiness], 40f)),
                 RewardText = "정책 슬롯 +1 · 기밀 문서",
                 Reward = s => s.Slots++,
-                PenaltyText = "감사 경고 · 에너지 -40 · 위임 칸 초기화",
+                PenaltyText = "감사 경고 · 행정력 -40 · 위임 칸 초기화",
                 GivesDocument = true,
             },
             new GoalDef
@@ -133,13 +133,13 @@ namespace Sector.Ops
                 Title = "신뢰 확보",
                 Text = "시는 더 넘겨줄 준비가 됐다. 그럴 만한 근거를 보여라. 연말까지 위임 3단계, 사회 안정 55.",
                 Progress = (s, g) => Both(AtLeast(s.Stage, 3f, "단계"), AtLeast(s.Indices[Index.Stability], 55f)),
-                RewardText = "시설 해금: AI 민원 창구 · 에너지 +60 · 기밀 문서",
+                RewardText = "시설 해금: AI 민원 창구 · 행정력 +60 · 기밀 문서",
                 Reward = s =>
                 {
                     s.Perks.Add("kiosk");
                     s.Energy = Math.Min(s.EnergyCap, s.Energy + 60f);
                 },
-                PenaltyText = "감사 경고 · 에너지 -40 · 위임 칸 초기화",
+                PenaltyText = "감사 경고 · 행정력 -40 · 위임 칸 초기화",
                 GivesDocument = true,
             },
             new GoalDef
@@ -150,7 +150,7 @@ namespace Sector.Ops
                 Progress = (s, g) => Both(AtLeast(s.Done.Count, 6f, "건"), AtLeast(s.Indices[Index.Cohesion], 55f)),
                 RewardText = "연구 속도 +20% (영구) · 기밀 문서",
                 Reward = s => s.Perks.Add("fastresearch"),
-                PenaltyText = "감사 경고 · 에너지 -40 · 위임 칸 초기화",
+                PenaltyText = "감사 경고 · 행정력 -40 · 위임 칸 초기화",
                 GivesDocument = true,
             },
             new GoalDef
@@ -161,7 +161,7 @@ namespace Sector.Ops
                 Progress = (s, g) => Both(AtLeast(s.Indices[Index.AutonomyFelt], 65f), AtLeast(s.Indices[Index.Stability], 60f)),
                 RewardText = "위임 칸 +2 · 기밀 문서",
                 Reward = s => Streak(s, 2),
-                PenaltyText = "감사 경고 · 에너지 -40 · 위임 칸 초기화",
+                PenaltyText = "감사 경고 · 행정력 -40 · 위임 칸 초기화",
                 GivesDocument = true,
             },
             new GoalDef
@@ -183,13 +183,13 @@ namespace Sector.Ops
                 Text = "상인회 항의 전화가 시장실까지 온다. 이번 분기 안에 상인 만족도를 55까지 올려라.",
                 Progress = (s, g) => AtLeast(Sat(s, Group.Merchants), 55f),
                 Offerable = s => Sat(s, Group.Merchants) < 50f,
-                RewardText = "에너지 +35 · 상인 만족 +5",
+                RewardText = "행정력 +35 · 상인 만족 +5",
                 Reward = s =>
                 {
                     s.Energy = Math.Min(s.EnergyCap, s.Energy + 35f);
                     s.GroupSat[(int)Group.Merchants] = Math.Min(100f, s.GroupSat[(int)Group.Merchants] + 5f);
                 },
-                PenaltyText = "예산 삭감: 에너지 -15",
+                PenaltyText = "예산 삭감: 행정력 -15",
                 Penalty = s => s.Energy = Math.Max(0f, s.Energy - 15f),
             },
             new GoalDef
@@ -204,7 +204,7 @@ namespace Sector.Ops
                     s.Info += 15f;
                     s.Perks.Add("billboard");
                 },
-                PenaltyText = "예산 삭감: 에너지 -15",
+                PenaltyText = "예산 삭감: 행정력 -15",
                 Penalty = s => s.Energy = Math.Max(0f, s.Energy - 15f),
             },
             new GoalDef
@@ -213,13 +213,13 @@ namespace Sector.Ops
                 Text = "경로당 민원이 쌓였다. 이번 분기 안에 노인 만족도 55.",
                 Progress = (s, g) => AtLeast(Sat(s, Group.Elderly), 55f),
                 Offerable = s => Sat(s, Group.Elderly) < 50f,
-                RewardText = "에너지 +25 · 사회 안정 +3",
+                RewardText = "행정력 +25 · 사회 안정 +3",
                 Reward = s =>
                 {
                     s.Energy = Math.Min(s.EnergyCap, s.Energy + 25f);
                     s.Indices[Index.Stability] += 3f;
                 },
-                PenaltyText = "예산 삭감: 에너지 -15",
+                PenaltyText = "예산 삭감: 행정력 -15",
                 Penalty = s => s.Energy = Math.Max(0f, s.Energy - 15f),
             },
             new GoalDef
@@ -227,7 +227,7 @@ namespace Sector.Ops
                 Id = "c_quiet", Source = GoalSource.City, Kind = GoalKind.Directive, Check = GoalCheck.Hold, Title = "조용한 분기",
                 Text = "다음 분기에 시의회 예산 심의가 있다. 그때까지 시위나 파업 같은 집단 사건은 1건 이하로.",
                 Progress = (s, g) => AtMost(s.EventCounts[(int)EventKind.Crowd] - g.StartCrowd, 1f, "건"),
-                RewardText = "위임 칸 +1 · 에너지 +20",
+                RewardText = "위임 칸 +1 · 행정력 +20",
                 Reward = s =>
                 {
                     Streak(s, 1);
@@ -242,13 +242,13 @@ namespace Sector.Ops
                 Text = "시 전력망에서 끌어 쓰는 양을 줄여라. 주당 순에너지 +6 이상.",
                 Progress = (s, g) => AtLeast(s.PowerPerWeek - s.UpkeepPerWeek, 6f, "/주"),
                 Offerable = s => s.PowerPerWeek - s.UpkeepPerWeek < 4f,
-                RewardText = "에너지 +50 · 저장 상한 +50",
+                RewardText = "행정력 +50 · 저장 상한 +50",
                 Reward = s =>
                 {
                     s.Perks.Add("grid" + s.Perks.Count(p => p.StartsWith("grid")));
                     s.Energy = Math.Min(s.EnergyCap, s.Energy + 50f);
                 },
-                PenaltyText = "예산 삭감: 에너지 -15",
+                PenaltyText = "예산 삭감: 행정력 -15",
                 Penalty = s => s.Energy = Math.Max(0f, s.Energy - 15f),
             },
             new GoalDef
@@ -262,7 +262,7 @@ namespace Sector.Ops
                     s.Indices[Index.Happiness] += 3f;
                     s.Info += 10f;
                 },
-                PenaltyText = "예산 삭감: 에너지 -15",
+                PenaltyText = "예산 삭감: 행정력 -15",
                 Penalty = s => s.Energy = Math.Max(0f, s.Energy - 15f),
             },
             new GoalDef
@@ -273,7 +273,7 @@ namespace Sector.Ops
                 Offerable = s => s.Indices[Index.Stability] < 85f,
                 RewardText = "위임 칸 +1",
                 Reward = s => Streak(s, 1),
-                PenaltyText = "예산 삭감: 에너지 -15",
+                PenaltyText = "예산 삭감: 행정력 -15",
                 Penalty = s => s.Energy = Math.Max(0f, s.Energy - 15f),
             },
 
@@ -348,7 +348,7 @@ namespace Sector.Ops
                 Text = "주민의 하루가 설계와 맞물리게 하라. 이번 분기 안에 사회 정합 +6.",
                 Progress = (s, g) => AtLeast(s.Indices[Index.Cohesion] - g.Start[Index.Cohesion], 6f),
                 Offerable = s => s.Indices[Index.Cohesion] < 85f,
-                RewardText = "에너지 +30 · 기밀 문서",
+                RewardText = "행정력 +30 · 기밀 문서",
                 Reward = s => s.Energy = Math.Min(s.EnergyCap, s.Energy + 30f),
                 PenaltyText = "평가 하락: 정보 -10",
                 Penalty = s => s.Info = Math.Max(0f, s.Info - 10f),

@@ -43,7 +43,7 @@ namespace Sector.UI
                     Hint = "시간이 흐르면 곧 주민 사건이 터진다. 창이 뜨면 대응을 고른다. [통제]·[유도]·[수용] 표시가 지표를 어느 쪽으로 움직일지 알려 준다." },
                 new Todo { Title = "첫 월간 결산을 확인한다", Time = paused && session.Report == null, Done = session.Day >= 31,
                     Cmd = session.Report != null ? Page.Report : (Page?)null,
-                    Hint = "다음 달 1일에 결산 보고서가 나온다. 지표가 어떻게, 왜 변했는지 보고 위임 판정을 확인한다." },
+                    Hint = "다음 달 1일에 결산 보고서가 나온다. 헌장 지표가 어떻게, 왜 변했는지와 올해 기준을 지키고 있는지 확인한다." },
             };
         }
 

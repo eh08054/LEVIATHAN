@@ -627,17 +627,23 @@ namespace Sector.UI
             }
 
             var mid = Add(body, "pg2-rmid");
+            // the five charter readings at the month's end, against the threshold of that year
             var ich = Glass2(mid, "pg2-ichanges");
-            foreach (var index in IndexNames.All)
+            int year = Math.Max(2071, Math.Min(2075, r.Month.Year));
+            foreach (var (clause, icon) in CharterDials)
             {
                 var c = Add(ich, "pg2-ich");
-                c.Add(new LineIcon(IndexIcons[index]) { style = { width = 34, height = 34 } });
-                float a = r.After[index], d = a - r.Before[index];
-                Text(c, $"{a:0}", "pg2-ich-value num");
+                c.Add(new LineIcon(icon) { style = { width = 34, height = 34 } });
+                float a = r.CharterAfter[(int)clause], d = a - r.CharterBefore[(int)clause];
+                float need = CharterInfo.Threshold(year, clause);
+                var v = Text(c, $"{a:0}", "pg2-ich-value num");
+                if (a < need) v.style.color = a >= need - 8f ? Caution : Bad;
                 var dl = Text(c, Math.Abs(d) < 0.05f ? "–" : (d > 0 ? "▲" : "▼") + $"{Math.Abs(d):0.#}", "pg2-ich-delta num");
-                if (Math.Abs(d) >= 0.05f) dl.style.color = IsGood(index, d) ? Good : index == Index.AutonomyReal ? Caution : Bad;
-                Text(c, IndexShort(index), "pg2-ich-name");
+                if (Math.Abs(d) >= 0.05f) dl.style.color = d > 0 ? Good : Bad;
+                Text(c, $"{CharterInfo.Name(clause)}\n기준 {need:0} · {(a >= need ? "지킴" : "못 지킴")}", "pg2-ich-name");
             }
+            if (r.Survey)
+                Text(ich, "분기 설문: 주민 신뢰가 이번 결산에서 새로 정해졌다.", "pg2-note");
             var rows = Add(mid, "pg2-rrow");
             var groups = Glass2(rows, "pg2-rbox");
             Text(groups, "집단", "pg2-h4");
@@ -658,7 +664,37 @@ namespace Sector.UI
             {
                 var e = OpsEvents.Get(id); if (e != null) TimelineItem(why, null, e.Title, OpsEvents.KindName(e.Kind), "warn");
             }
-            TimelineItem(why, null, $"인구 {Signed(r.PopulationAfter - r.PopulationBefore)} · {Population(r.PopulationAfter)}", $"에너지 {Signed(r.EnergyChange)} · 정보 {Signed(r.InfoChange)}", "");
+            TimelineItem(why, null, $"인구 {Signed(r.PopulationAfter - r.PopulationBefore)} · {Population(r.PopulationAfter)}",
+                $"행정력 {Signed(r.EnergyChange)} (지표 상승으로 얻음 {r.AdminEarned:0}) · 정보 {Signed(r.InfoChange)}", "");
+
+            // links of the chain: an earlier answer that brought this month's event (EventDef.Because)
+            if (r.Chains.Count > 0)
+            {
+                var chain = Glass2(rows, "pg2-rbox");
+                Text(chain, "이번 달의 연쇄", "pg2-h4");
+                foreach (var link in r.Chains)
+                {
+                    int arrow = link.LastIndexOf(" → ", StringComparison.Ordinal);
+                    TimelineItem(chain, null, arrow > 0 ? link.Substring(arrow + 3) : link, arrow > 0 ? "앞의 일: " + link.Substring(0, arrow) : null, "warn");
+                }
+            }
+
+            // the year-end clause judgment (January's settlement)
+            if (r.Year != null)
+            {
+                var judged = Glass2(body, "pg2-rbox");
+                Text(judged, $"{r.Year.Year}년 헌장 판정 · {r.Year.KeptCount}개 조항 충족 · {CharterInfo.Outcome(r.Year.KeptCount)}", "pg2-h4");
+                foreach (var clause in CharterInfo.All)
+                {
+                    float a = r.Year.Values[(int)clause], need = r.Year.Needed[(int)clause];
+                    var row = Add(judged, "pg2-bar-row");
+                    Text(row, CharterInfo.Name(clause), "pg2-bar-name");
+                    var bar = Add(row, "pg2-bar"); var f = Add(bar, "pg2-bar-fill"); f.style.width = Length.Percent(a);
+                    f.style.backgroundColor = a >= need ? (Color)Palette.Cyan : Bad;
+                    Text(row, $"{a:0} / {need:0}", "pg2-bar-value num");
+                    Text(row, a >= need ? "지킴" : "못 지킴", "pg2-bar-value");
+                }
+            }
         }
 
         void TimelineItem(VisualElement parent, string date, string title, string sub, string tone)

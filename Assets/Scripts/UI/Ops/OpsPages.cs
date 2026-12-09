@@ -337,7 +337,7 @@ namespace Sector.UI
                 if (tone != null)
                     v.AddToClassList(tone);
             }
-            Info("에너지 유지비", $"{session.PolicyUpkeep(def.Id, level):0.#} / 주");
+            Info("행정력 유지비", $"{session.PolicyUpkeep(def.Id, level):0.#} / 주");
             Info("상태", active ? $"시행 {Math.Max(0, session.WeeksActive(def.Id))}주째 · 강도 {level}" : "미시행");
             var nextMonth = new DateTime(session.Date.Year, session.Date.Month, 1).AddMonths(1);
             Info("시행·중단", session.PolicyWindowOpen ? "지금 가능 (결정 기간)" : $"다음 결산 {nextMonth:yyyy.MM.dd}", session.PolicyWindowOpen ? "tone-good" : null);
@@ -490,7 +490,7 @@ namespace Sector.UI
         {
             if (session.CurrentResearch != null)
                 Text(tools, $"진행 중: {Research.Get(session.CurrentResearch).Name} {session.ResearchProgress * 100f:0}% · 속도 ×{session.ResearchSpeed:0.##}", "ops-badge");
-            Text(tools, $"정보 {session.Info:0} · 에너지 {session.Energy:0}", "pill");
+            Text(tools, $"정보 {session.Info:0} · 행정력 {session.Energy:0}", "pill");
 
             body.AddToClassList("pg-row");
             // Open on the branch being researched the first time.
@@ -634,7 +634,7 @@ namespace Sector.UI
                 Row("교리 선택", $"'{other.Name}'과 둘 중 하나만. 고르면 다른 쪽은 영구히 닫힌다.", session.IsForsaken(def) ? "tone--bad" : "tone--warn");
                 Row("성향", def.Lean == Lean.Happiness ? "행복 쪽 · 사람들을 만족시킨다" : "질서 쪽 · 사람들을 맞춰 둔다");
             }
-            Row("연구 비용", $"정보 {def.Info:0} · 에너지 {def.Energy:0}");
+            Row("연구 비용", $"정보 {def.Info:0} · 행정력 {def.Energy:0}");
             Row("연구 기간", $"{def.Weeks}주 (속도 ×{session.ResearchSpeed:0.##})");
             foreach (var index in IndexNames.All)
             {
@@ -1035,7 +1035,7 @@ namespace Sector.UI
                 delta.EnableInClassList("report-delta--down", Math.Abs(after - before) >= 0.05f && !IsGood(index, after - before));
             }
             var misc = Add(changes, "report-row");
-            Text(misc, "에너지 · 정보", "report-name");
+            Text(misc, "행정력 · 정보", "report-name");
             Text(misc, $"{Signed(r.EnergyChange)} · {Signed(r.InfoChange)}", "report-value");
 
             // Outlook: the next four weeks played ahead from now, without events.

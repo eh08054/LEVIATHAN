@@ -143,7 +143,7 @@ namespace Sector.UI
                 if (r.Defuses)
                     gains += " · 계기 해소";
                 if (r.Energy > 0f)
-                    gains += $" · 에너지 {r.Energy:0}";
+                    gains += $" · 행정력 {r.Energy:0}";
                 bool can = session.CanRespond(a, r, out var reason);
                 Text(button, can ? gains : reason, can ? "ops-card-foot" : "ops-reason");
                 button.SetEnabled(can);
@@ -285,9 +285,9 @@ namespace Sector.UI
         void RenderFacility(VisualElement body, VisualElement tools)
         {
             Text(tools, $"건설 부지 {session.Built.Count}/{session.FacilitySlots}", "ops-badge");
-            Text(tools, $"에너지 {session.Energy:0}", "pill");
+            Text(tools, $"행정력 {session.Energy:0}", "pill");
             var scroll = Scroll(body, "page-scroll");
-            Text(scroll, "시설은 운영 AI가 에너지로 직접 짓는다. 구역마다 부지가 있고, 그 구역에 어울리는 시설은 효과가 50% 크다. 시설은 들어선 구역의 긴장도 가라앉힌다.", "ops-note");
+            Text(scroll, "시설은 운영 AI가 행정력으로 직접 짓는다. 구역마다 부지가 있고, 그 구역에 어울리는 시설은 효과가 50% 크다. 시설은 들어선 구역의 긴장도 가라앉힌다.", "ops-note");
             var zones = Add(scroll.contentContainer, "build-zones");
             for (int z = 0; z < session.Zones; z++)
             {
@@ -317,7 +317,7 @@ namespace Sector.UI
                     Text(row, name, "effect-name");
                     Text(row, value, "effect-value");
                 }
-                Row("건설 비용", $"에너지 {def.Cost:0}");
+                Row("건설 비용", $"행정력 {def.Cost:0}");
                 if (def.Upkeep > 0f)
                     Row("유지비", $"{def.Upkeep:0} / 주");
                 if (!def.Weekly.IsZero)

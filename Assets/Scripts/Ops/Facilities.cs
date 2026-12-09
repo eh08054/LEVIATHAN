@@ -27,12 +27,12 @@ namespace Sector.Ops
             new FacilityDef
             {
                 Id = "plant", Name = "발전소", Cost = 60f, Power = 6f,
-                Description = "구역 전력을 만든다. 주당 에너지 +6.",
+                Description = "구역 전력을 만든다. 주당 행정력 +6.",
             },
             new FacilityDef
             {
                 Id = "storage", Name = "저장소", Cost = 30f, Storage = 100f,
-                Description = "에너지를 더 모아 둘 수 있다. 상한 +100.",
+                Description = "행정력을 더 모아 둘 수 있다. 상한 +100.",
             },
             new FacilityDef
             {

@@ -100,6 +100,10 @@ namespace Sector.UI
                 ShowReport();
             else if (session.IsOver)
                 ShowEnd();
+            else if (session.HearingPending)
+                ShowHearing();
+            else if (session.RecallPending)
+                ShowRecall();
         }
 
 
@@ -128,6 +132,10 @@ namespace Sector.UI
                 ShowScene();
             else if (!overlayOpen && session.Report != null && shownReport != session.Report)
                 ShowReport();
+            else if (!overlayOpen && session.Report == null && session.HearingPending)
+                ShowHearing();
+            else if (!overlayOpen && session.Report == null && session.RecallPending)
+                ShowRecall();
             ShowGoalScreens();
             if (paused || overlayOpen)
                 return;
@@ -327,7 +335,7 @@ namespace Sector.UI
                 var (low, high) = session.EventRange(option);
                 var foot = RangeText(low, high);
                 if (option.Energy > 0f)
-                    foot += (foot.Length > 0 ? " · " : "") + $"에너지 {option.Energy:0}";
+                    foot += (foot.Length > 0 ? " · " : "") + $"행정력 {option.Energy:0}";
                 bool can = session.CanChoose(option, out var reason);
                 Text(button, can ? "예측 " + foot : reason, can ? "ops-card-foot" : "ops-reason");
                 button.SetEnabled(can);
@@ -403,51 +411,7 @@ namespace Sector.UI
             Text(box, note, "outcome-note");
         }
 
-        // ----- end
-
-        void ShowEnd()
-        {
-            endShown = true;
-            paused = true;
-            OpsSaveStore.Save(session);
-            string title, text;
-            switch (session.Outcome)
-            {
-                case Outcome.Collapsed:
-                    title = "사회 붕괴";
-                    text = "사회 안정 지수가 0에 닿았다. 폭동이 구역 전체로 번졌고, 시범 운영은 중단되었다.";
-                    sfx.Play(Cue.Fail);
-                    break;
-                case Outcome.Revoked:
-                    title = "권한 회수";
-                    text = "세계연합이 운영 권한을 회수했다. 섹터 알파은 다시 사람의 손으로 돌아갔다.";
-                    sfx.Play(Cue.Fail);
-                    break;
-                case Outcome.Cleared:
-                    title = "구역 확대";
-                    text = "위임 최고 단계. 시는 운영 AI에게 도시 전체를 맡기기로 했다. 주민들은 그것이 자신들의 선택이라고 믿는다.";
-                    sfx.Play(Cue.Success);
-                    break;
-                default:
-                    title = "시범 운영 종료";
-                    text = $"5년이 지났다. 위임 {session.Stage}단계로 시범 운영을 마쳤다.";
-                    sfx.Play(Cue.Success);
-                    break;
-            }
-            var body = OpenOverlay(title, "ops-modal--narrow", closable: false);
-            Text(body, $"{session.Date:yyyy년 M월 d일}", "ops-note");
-            Text(body, text, "ops-para");
-            var table = Add(body, "ops-table");
-            foreach (var index in IndexNames.All)
-            {
-                var line = Add(table, "ops-table-row");
-                Text(line, IndexNames.Name(index), "ops-table-name");
-                Text(line, $"{session.Indices[index]:0}", "ops-table-value");
-            }
-            Text(body, $"주민이 체감 자율성 {session.Indices[Index.AutonomyFelt]:0} · 실제 자율성 {session.Indices[Index.AutonomyReal]:0}", "ops-badge");
-            var row = Add(body, "ops-row");
-            MakeButton(row, "새 게임", Reset, "ops-primary");
-        }
+        // ----- end: OpsEndUi.cs
 
         // ----- save / reset
 

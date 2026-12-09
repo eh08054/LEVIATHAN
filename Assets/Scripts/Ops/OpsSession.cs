@@ -316,7 +316,7 @@ namespace Sector.Ops
                 Gauge = Gauge, Needed = NextThreshold,
             };
 
-            report.Judgment = "위임 단계 유지";
+            report.Judgment = $"권한 {Stage}단계 · 지금 지키는 조항 {ClausesKeptNow}개";
             CharterMonthly(report, Date.AddDays(-1));
             CheckCollapseMonthly();
             if (report.Year != null)

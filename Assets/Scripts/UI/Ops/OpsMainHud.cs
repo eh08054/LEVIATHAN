@@ -23,7 +23,7 @@ namespace Sector.UI
         VisualElement mhEnergyBar; Label mhEnergyBarValue;
         Button mhPause;
         readonly Button[] mhSpeeds = new Button[3];
-        readonly List<(Index index, HudRing ring, Label value, VisualElement item)> mhGauges = new List<(Index, HudRing, Label, VisualElement)>();
+        readonly List<(Charter clause, HudRing ring, Label value, Label name, VisualElement item)> mhGauges = new List<(Charter, HudRing, Label, Label, VisualElement)>();
         readonly Dictionary<Page, (Button button, Label badge)> mhCommands = new Dictionary<Page, (Button, Label)>();
         readonly List<Button> mhLayers = new List<Button>(), mhViews = new List<Button>();
         [NonSerialized] string feedKey;   // a script reload rebuilds the UI, so the key must not survive it
@@ -38,6 +38,15 @@ namespace Sector.UI
             (Page.Facility, IconKind.Facility, "시설"),
             (Page.Report, IconKind.Star, "보고서"),
             (Page.Log, IconKind.Log, "기록"),
+        };
+        // The five charter readings on the dials (GDD '지표 계산과 판정'): each against this year's threshold.
+        static readonly (Charter clause, IconKind icon)[] CharterDials =
+        {
+            (Charter.Stability, IconKind.Shield),
+            (Charter.Welfare, IconKind.Smile),
+            (Charter.Development, IconKind.Facility),
+            (Charter.Trust, IconKind.People),
+            (Charter.Balance, IconKind.Link),
         };
         static readonly (Index index, IconKind icon, string name)[] GaugeDefs =
         {
@@ -89,12 +98,12 @@ namespace Sector.UI
                 if (c != null) { sfx.Play(Cue.Select); ShowCrisis(c); }
             });
 
-            mhEnergy = Chip("res-energy", IconKind.Bolt, Caution, "에너지: 정책과 시설에 쓴다. 매주 생산에서 유지비를 뺀 만큼 쌓인다.");
+            mhEnergy = Chip("res-energy", IconKind.Bolt, Caution, "행정력: 정책과 시설에 쓴다. 매주 생산에서 유지비를 뺀 만큼 쌓인다.");
             mhInfo = Chip("res-info", IconKind.Data, Palette.Cyan, "정보: 연구에 쓴다.");
             mhPop = Chip("res-pop", IconKind.People, new Color(0.75f, 0.88f, 1f), "관리 구역의 인구");
 
             var gauges = mainHud.Q("gauges");
-            foreach (var (index, icon, name) in GaugeDefs)
+            foreach (var (clause, icon) in CharterDials)
             {
                 var item = new VisualElement(); item.AddToClassList("mh-gauge");
                 var dial = new VisualElement(); dial.AddToClassList("mh-gauge-dial"); item.Add(dial);
@@ -103,11 +112,10 @@ namespace Sector.UI
                 var gi = new LineIcon(icon, Palette.Cyan); gi.AddToClassList("mh-gauge-icon"); inner.Add(gi); ring.userData = gi;
                 var text = new VisualElement(); text.AddToClassList("mh-gauge-text"); item.Add(text);
                 var value = new Label(); value.AddToClassList("mh-gauge-value"); value.AddToClassList("num"); text.Add(value);
-                var label = new Label(name); label.AddToClassList("mh-gauge-name"); text.Add(label);
-                item.tooltip = IndexNames.Name(index);
+                var label = new Label(CharterInfo.Name(clause)); label.AddToClassList("mh-gauge-name"); text.Add(label);
                 item.RegisterCallback<ClickEvent>(_ => GoTo(Page.Report));
                 gauges.Add(item);
-                mhGauges.Add((index, ring, value, item));
+                mhGauges.Add((clause, ring, value, label, item));
             }
 
             feedBox = mainHud.Q("feed");
@@ -121,7 +129,7 @@ namespace Sector.UI
                 var (item, fill, value) = Bar(i < 3 ? left : right, name.Replace("자율성 ", "자율 "));
                 mhBars.Add((index, fill, value));
             }
-            (_, mhEnergyBar, mhEnergyBarValue) = Bar(right, "에너지");
+            (_, mhEnergyBar, mhEnergyBarValue) = Bar(right, "행정력");
 
             var mini = mainHud.Q("mini");
             var vista = Resources.Load<Texture2D>("Macro/city_main");
@@ -216,13 +224,15 @@ namespace Sector.UI
             if (mainHud == null)
                 return;
             RefreshMainHudControls();
-            mhStage.text = $"위임 {session.Stage}단계";
+            // the authority stage and, one cell per clause, the clauses this year's readings keep right now
+            int kept = session.ClausesKeptNow;
+            mhStage.text = $"권한 {session.Stage}단계 · 조항 {kept}/{CharterInfo.Count}";
+            mhStage.tooltip = "연말에 조항 4개 이상을 지키면 권한이 한 단계 오르고, 1개 이하면 내려간다. 2개 이하인 해가 두 번 이어지면 권한이 회수된다.";
             mhCells.Clear();
-            for (int i = 0; i < OpsTuning.StreakMonths; i++)
+            for (int i = 0; i < CharterInfo.Count; i++)
             {
                 var c = new VisualElement(); c.AddToClassList("mh-cell");
-                if (i < session.RiseStreak) c.AddToClassList("mh-cell--on");
-                else if (i == session.RiseStreak && session.Gauge >= session.NextThreshold) c.AddToClassList("mh-cell--part");
+                if (i < kept) c.AddToClassList("mh-cell--on");
                 mhCells.Add(c);
             }
             mhStageRing.Set(Mathf.Clamp01(session.Stage / (float)Math.Max(1, OpsTuning.MaxStage)), Palette.Cyan);
@@ -231,15 +241,19 @@ namespace Sector.UI
             mhInfo.text = $"{session.Info:0}";
             mhPop.text = Population(session.ManagedPopulation);
 
-            foreach (var (index, ring, value, item) in mhGauges)
+            foreach (var (clause, ring, value, name, item) in mhGauges)
             {
-                float v = session.Indices[index];
-                var color = index == Index.AutonomyReal ? (v < 45 ? Caution : Palette.Cyan) : ToneColor(v);
+                float v = session.CharterValue(clause), need = session.ThisYearThreshold(clause);
+                bool ok = v >= need, close = !ok && v >= need - 8f;
+                var color = ok ? Palette.Cyan : close ? Caution : Bad;
                 ring.Set(v / 100f, color);
-                ((LineIcon)ring.userData).Set(GaugeDefs.First(g => g.index == index).icon, color);
+                ((LineIcon)ring.userData).Set(CharterDials.First(g => g.clause == clause).icon, color);
                 value.text = $"{v:0}";
-                item.EnableInClassList("mh-gauge--warn", v < 45 && v >= 30);
-                item.EnableInClassList("mh-gauge--bad", v < 30);
+                name.text = $"{CharterInfo.Name(clause)} · 기준 {need:0}";
+                item.tooltip = $"{CharterInfo.Name(clause)} {v:0} / 올해 기준 {need:0} · {(ok ? "지키는 중" : "기준 아래")}"
+                               + (clause == Charter.Trust ? "\n주민 신뢰는 분기마다 세계연합 설문으로 정해진다." : "");
+                item.EnableInClassList("mh-gauge--warn", close);
+                item.EnableInClassList("mh-gauge--bad", !ok && !close);
             }
 
             foreach (var (index, fill, value) in mhBars)

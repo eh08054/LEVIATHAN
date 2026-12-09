@@ -496,7 +496,7 @@ namespace Sector.UI
             energyLabel.text = $"{session.Energy:0}/{session.EnergyCap:0}";
             energyRate.text = $"{Signed(net)}/주";
             energyRate.EnableInClassList("resource-rate--down", net < 0f);
-            energyLabel.parent.tooltip = $"에너지: 생산 {session.PowerPerWeek:0.#}/주, 유지비 {session.UpkeepPerWeek:0.#}/주";
+            energyLabel.parent.tooltip = $"행정력: 생산 {session.PowerPerWeek:0.#}/주, 유지비 {session.UpkeepPerWeek:0.#}/주";
             Count(infoLabel, session.Info, v => $"{v:0}");
             infoRate.text = $"+{session.InfoPerWeek:0.#}/주";
             infoLabel.parent.tooltip = "정보: 연구에 쓴다. 다섯 지표의 평균에 비례해 매주 들어오고, 사건 해결과 도감에서도 얻는다.";
@@ -685,7 +685,7 @@ namespace Sector.UI
             {
                 researchBranch.text = "대기";
                 researchName.text = "진행 중인 연구 없음";
-                researchText.text = "연구 목록에서 다음 과제를 고른다. 정보와 에너지가 든다.";
+                researchText.text = "연구 목록에서 다음 과제를 고른다. 정보와 행정력이 든다.";
                 researchFill.style.width = 0f;
                 researchPercent.text = "";
                 researchEta.text = "";

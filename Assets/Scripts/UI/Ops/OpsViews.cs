@@ -304,7 +304,7 @@ namespace Sector.UI
                 items.Add((2, $"사회 안정 기준 미달 ({session.FallStreak}/{OpsTuning.FallMonths}개월)", "3개월 이어지면 위임 단계가 내려간다."));
             float net = session.PowerPerWeek - session.UpkeepPerWeek;
             if (net < 0f)
-                items.Add((net < -5f ? 2 : 1, $"에너지 적자 ({net:0.#}/주)", "바닥나면 강도가 가장 높은 정책부터 자동으로 내려간다. 발전소를 짓거나 강도를 낮춰라."));
+                items.Add((net < -5f ? 2 : 1, $"행정력 적자 ({net:0.#}/주)", "바닥나면 강도가 가장 높은 정책부터 자동으로 내려간다. 발전소를 짓거나 강도를 낮춰라."));
             foreach (var id in session.Active.Keys)
             {
                 float h = session.Habituation(id);
