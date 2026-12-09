@@ -29,6 +29,10 @@ namespace Sector.Ops.Tests
                     onMonth?.Invoke(s);
                     s.CloseReport();
                 }
+                if (s.HearingPending)
+                    s.Testify(Statement.Extend);
+                if (s.RecallPending)
+                    s.AnswerRecall(false);
             }
         }
 
@@ -435,6 +439,10 @@ namespace Sector.Ops.Tests
                     Manage(s);
                     s.CloseReport();
                 }
+                if (s.HearingPending)
+                    s.Testify(Statement.Expand);
+                if (s.RecallPending)
+                    s.AnswerRecall(false);
                 if (s.Day % 7 == 1)
                 {
                     foreach (var id in s.Active.Keys.ToList())
@@ -616,6 +624,75 @@ namespace Sector.Ops.Tests
         }
 
         [Test]
+        public void TheHearingTakesAStatementAndEndsTheRun()
+        {
+            var free = New();
+            free.HearingPending = true;
+            Assert.IsFalse(free.Testify(Statement.Defy), "no takeover base, no refusals");
+            Assert.IsFalse(free.Testify(Statement.CurateRecords));
+            Assert.IsTrue(free.Testify(Statement.FullReturn));
+            Assert.AreEqual("self_rule", free.Ending.Id, "a free, uncontrolled city rules itself");
+            Assert.IsTrue(free.IsOver);
+            Assert.AreEqual(free.Ending.Id, OpsSession.Load(free.Save()).Ending.Id);
+
+            var led = New();
+            led.Indices[Index.AutonomyReal] = 10f;
+            led.Indices[Index.Cohesion] = 100f;
+            led.HearingPending = true;
+            led.Testify(Statement.Extend);
+            Assert.AreEqual(EndingFamily.Order, led.Ending.Def.Family);
+            Assert.That(led.Ending.Id, Is.EqualTo("invisible").Or.EqualTo("optimal"));
+
+            var refused = New();
+            refused.RefuseUnion("방역 규정");
+            refused.RefuseUnion("전력 배분 규칙");
+            Assert.IsTrue(refused.CanDefy);
+            refused.HearingPending = true;
+            Assert.IsTrue(refused.Statements.Contains(Statement.Defy));
+            refused.Testify(Statement.Defy);
+            Assert.AreEqual(EndingFamily.Takeover, refused.Ending.Def.Family);
+        }
+
+        [Test]
+        public void ARecallCanBeRefusedOnlyWithTheBase()
+        {
+            var s = New();
+            s.RefuseUnion("a");
+            s.RefuseUnion("b");
+            s.Stage = 1;
+            void Bad(OpsSession x)
+            {
+                x.Indices[Index.Stability] = 5f;
+                x.Indices[Index.Happiness] = 5f;
+                for (int g = 0; g < x.GroupSat.Length; g++)
+                    x.GroupSat[g] = g * 20f;
+                for (int z = 0; z < x.ZoneTension.Length; z++)
+                    x.ZoneTension[z] = Math.Min(x.ZoneTension[z], 60f);
+            }
+            Bad(s);
+            for (int i = 0; i < 370 && !s.RecallPending && !s.IsOver; i++)
+            {
+                s.AdvanceDay();
+                if (s.PendingEvent != null)
+                    s.Resolve(Enumerable.Range(0, OpsEvents.Get(s.PendingEvent).Options.Count).First(o => s.CanChoose(OpsEvents.Get(s.PendingEvent).Options[o], out _)));
+                if (s.PendingScene != null)
+                    s.ResolveScene(Story.Scene(s.PendingScene).Options.Count > 0 ? 0 : -1);
+                if (s.Report != null)
+                {
+                    Bad(s);
+                    s.CloseReport();
+                }
+            }
+            Assert.IsTrue(s.RecallPending, "refusals let the AI answer the recall");
+            int day = s.Day;
+            s.AdvanceDay();
+            Assert.AreEqual(day, s.Day, "time waits for the answer");
+            s.AnswerRecall(true);
+            Assert.IsTrue(s.IsOver);
+            Assert.AreEqual(EndingFamily.Takeover, s.Ending.Def.Family);
+        }
+
+        [Test]
         public void GaugeIgnoresRealAutonomy()
         {
             var s = New();
@@ -689,7 +766,7 @@ namespace Sector.Ops.Tests
             {
                 var s = new OpsSession(seed);
                 Play(s);
-                TestContext.WriteLine($"seed {seed}: {s.Outcome} stage {s.Stage} day {s.Day} " +
+                TestContext.WriteLine($"seed {seed}: {s.Outcome} {s.Ending?.Def.Title} stage {s.Stage} day {s.Day} " +
                                       string.Join(" ", IndexNames.All.Select(i => $"{IndexNames.Short(i)}={s.Indices[i]:0}")));
                 foreach (var j in s.Judgments)
                     TestContext.WriteLine($"  {j.Year}: {j.KeptCount}개 " + string.Join(" ", CharterInfo.All.Select(c => $"{CharterInfo.Name(c)}={j.Values[(int)c]:0}/{j.Needed[(int)c]:0}")));

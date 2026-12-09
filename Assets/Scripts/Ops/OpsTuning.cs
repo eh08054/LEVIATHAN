@@ -79,6 +79,13 @@ namespace Sector.Ops
         public const int MaxStage = 7;
         // Districts out of control at once that end the run in a riot.
         public const int RiotZones = 5;
+        // Endings: delegation stage the takeover needs, refusals of the World Union's rules that let the AI defy for
+        // the people, the population share under which the city is empty, welfare under which institutions stop.
+        public const int TakeoverStage = 4;
+        public const int RefusalsToDefy = 2;
+        public const float EmptyShare = 0.5f;
+        public const float StoppedWelfare = 20f;
+        public const int StoppedMonths = 3;
 
         // Seen (control) policies wear off: effect -HabitPerWeek per week active, never below HabitFloor.
         public const float HabitPerWeek = 0.012f;

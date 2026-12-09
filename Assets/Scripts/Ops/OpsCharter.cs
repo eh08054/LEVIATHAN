@@ -197,9 +197,7 @@ namespace Sector.Ops
             int change = CharterInfo.StageChange(kept);
             if (WeakYears >= 2)
             {
-                Stage = 1;
-                Outcome = Outcome.Revoked;
-                Write("세계연합이 운영 권한을 회수했다: 기준에 못 미친 해가 두 번 이어졌다.");
+                Recall("기준에 못 미친 해가 두 번 이어졌다. 세계연합이 운영 권한을 회수한다.");
             }
             else if (change > 0 && Stage < OpsTuning.MaxStage)
                 StageUp();

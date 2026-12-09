@@ -160,7 +160,7 @@ namespace Sector.Ops
         // Advances one day. Does nothing while an event or the monthly report waits, or the game is over.
         public void AdvanceDay()
         {
-            if (IsOver || PendingEvent != null || PendingScene != null || Report != null)
+            if (IsOver || PendingEvent != null || PendingScene != null || Report != null || HearingPending || RecallPending)
                 return;
             // Policies can be switched only while the month-start pause lasts.
             PolicyWindowOpen = false;
@@ -174,10 +174,7 @@ namespace Sector.Ops
                 Monthly();
             if (!IsOver && Date >= End)
             {
-                Outcome = LastJudgment != null && LastJudgment.KeptCount >= 4 ? Outcome.Cleared : Outcome.Ended;
-                Write(Outcome == Outcome.Cleared
-                    ? "시험 운영 5년이 끝났다. 세계연합은 리바이어던의 권한을 연장하기로 했다."
-                    : "시험 운영 5년이 끝났다.");
+                OpenHearing();
                 return;
             }
             if (!IsOver)
@@ -240,6 +237,7 @@ namespace Sector.Ops
             TensionWeekly();
             StoryWeekly();
             CharterWeekly();
+            HistoryWeekly();
 
             Energy += PowerPerWeek - UpkeepPerWeek;
             if (Energy < 0f)
@@ -286,8 +284,8 @@ namespace Sector.Ops
             // 폭동: half of the districts out of control at once (GDD 결말, 붕괴·파괴).
             if (Outcome == Outcome.None && Enumerable.Range(0, Zones).Count(ZoneLost) >= OpsTuning.RiotZones)
             {
-                Outcome = Outcome.Collapsed;
-                Write("통제할 수 없는 구역이 도시의 절반을 넘었다. 폭동으로 운영이 멈췄다.");
+                Write("통제할 수 없는 구역이 도시의 절반을 넘었다.");
+                Finish("riot", Hearing.None);
             }
         }
 
@@ -313,6 +311,7 @@ namespace Sector.Ops
 
             report.Judgment = "위임 단계 유지";
             CharterMonthly(report, Date.AddDays(-1));
+            CheckCollapseMonthly();
             if (report.Year != null)
                 report.Judgment = $"{report.Year.Year}년 판정: {report.Year.KeptCount}개 조항 충족 · {CharterInfo.Outcome(report.Year.KeptCount)}";
             report.RiseStreak = RiseStreak;
@@ -373,8 +372,7 @@ namespace Sector.Ops
             if (Stage < 1)
             {
                 Stage = 1;
-                Outcome = Outcome.Revoked;
-                Write("세계연합이 운영 권한을 회수했다.");
+                Recall("최하 단계에서 더 내려갔다. 세계연합이 운영 권한을 회수한다.");
                 return "권한 회수";
             }
             if (Unlocks.Count > 0)

@@ -58,6 +58,10 @@ namespace Sector.Ops
     {
         public const int Tiers = 5;
 
+        // The research that gives the takeover base (GDD 결말 '장악·반란'), and the node that lets the AI stop itself.
+        public static readonly string[] TakeoverNodes = { "tech_shadow", "tech_twin" };
+        public const string StopNode = "tech_limit";
+
         public static string BranchName(Branch branch)
         {
             switch (branch)
