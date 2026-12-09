@@ -18,10 +18,15 @@ namespace Sector.ModelCity
         public Camera cam;
         [Range(0, 24)] public float hour = 16;
         public float speed = 0;   // game hours per real second / 20 (1 = one hour in 20 s)
+        // The unfinished city (trial, 2026-12-07, GDD '미완성 도시'): how much of the city stands. Changing it in play mode
+        // (the inspector slider) rebuilds the city once the value has rested for a moment (Rebuild).
+        // Lots fill outward from the AI centre: built, then under construction (a concrete frame rising inside its
+        // hologram, a crane), then opened but empty (the AI's plan as a cyan hologram), then not yet opened (a dormant deck panel).
+        [Range(0, 1)] public float growth = 1f;
 
         const float S = 0.1f;
         static readonly string[] Base = { "HHHMMHHHS", "HHCCMHHRR", "EECAACCRR", "ELCAACUUH", "LLKUUDDHH", "LKKUUDDHH" };
-        const int Cell = 100, St = 18, Av = 40;
+        const int Cell = 170, St = 26, Av = 60;
         public static readonly string[] Keys = { "H", "M", "S", "C", "R", "E", "A", "L", "U", "K", "Dd" };
         static readonly Dictionary<string, Color32> Tint = new Dictionary<string, Color32>
         {
@@ -60,7 +65,7 @@ namespace Sector.ModelCity
             foreach (var l in lots) if (x >= l.x0 - St / 2f && x <= l.x1 + St / 2f && y >= l.y0 - St / 2f && y <= l.y1 + St / 2f) return l.k;
             return null;
         }
-        public void FlyTo(string k, float d = 150) { var c = centres[k]; goal = new Vector3(c.x, c.z, d); }
+        public void FlyTo(string k, float d = 300) { var c = centres[k]; goal = new Vector3(c.x, c.z, d); }
         public void GoHome() { goal = new Vector3(cw * S / 2, ch * S * 0.42f, Home); tiltGoal = 0; }
         public Rect PlanRect => new Rect(0, 0, cw * S, ch * S);
         public Vector2 Target => target;
@@ -162,8 +167,211 @@ namespace Sector.ModelCity
         void Rect(string mat, float x0, float y0, float x1, float y1, float z = 1.6f, float h = 0.4f) => Box(mat, mat, x0, y0, x1, y1, z, h);
         void Ring(string mat, float cx, float cy, float rad, float z, float width) => Disc(mat, cx, cy, rad + width / 2, z, 32, rad - width / 2);
 
+        // ------------------------------------------------------------------ the building kit (2026-11-30)
+        // Buildings come from the Blender kit (Tools/Blender/city_kit.py → Resources/ModelCity/Kit/kit_<name>.fbx, look:
+        // Tools/Art/painted/style_board/c2_v4.png and its sheets). Each placement is copied into the combined meshes per
+        // material, windows per district (win_home_<k>, win_glass_<k>) so a district's lights and burn stay its own; the
+        // window UVs (world units in the kit) are shifted by a random number of cells per building so no two match.
+        class Kit
+        {
+            public Vector3[] v, n; public Vector2[] uv;
+            public readonly List<(string mat, int[] tri)> subs = new List<(string, int[])>();
+            public readonly List<(string name, Vector3 pos, Mesh mesh, string[] mats)> children = new List<(string, Vector3, Mesh, string[])>();
+            public Vector3 centre; public Vector2 size;
+        }
+        readonly Dictionary<string, Kit> kits = new Dictionary<string, Kit>();
+        readonly List<Transform> aiRings = new List<Transform>();
+        static string MatName(Material m) => m == null ? "shell" : m.name.Replace(" (Instance)", "");
+        Kit LoadKit(string name)
+        {
+            if (kits.TryGetValue(name, out var kit)) return kit;
+            var go = Resources.Load<GameObject>("ModelCity/Kit/kit_" + name);
+            if (go == null) { Debug.LogWarning("ModelCity: kit missing " + name); return kits[name] = null; }
+            kit = new Kit();
+            var mesh = go.GetComponent<MeshFilter>().sharedMesh; var mats = go.GetComponent<MeshRenderer>().sharedMaterials;
+            kit.v = mesh.vertices; kit.n = mesh.normals; kit.uv = mesh.uv;
+            for (int i = 0; i < mesh.subMeshCount; i++) kit.subs.Add((MatName(i < mats.Length ? mats[i] : null), mesh.GetTriangles(i)));
+            var b = mesh.bounds;
+            foreach (Transform c in go.transform)
+            {
+                var cm = c.GetComponent<MeshFilter>()?.sharedMesh; if (cm == null) continue;
+                var names = new List<string>(); foreach (var m in c.GetComponent<MeshRenderer>().sharedMaterials) names.Add(MatName(m));
+                kit.children.Add((c.name, c.localPosition, cm, names.ToArray()));
+                b.Encapsulate(new Bounds(c.localPosition + cm.bounds.center, cm.bounds.size));
+            }
+            kit.centre = new Vector3(b.center.x, 0, b.center.z); kit.size = new Vector2(b.size.x, b.size.z);
+            return kits[name] = kit;
+        }
+        const float WinHome = 0.62f, WinGlass = 1.0f, Storey = 0.55f;
+        string KitKey(string mat, string k) => mat == "home" ? "win_home_" + k : mat == "glass" ? "win_glass_" + k : mat;
+        // a kit building centred (by its footprint) on plan point (x, y), turned by rot degrees (0 = its front to the camera)
+        // How the next Put draws (the unfinished city): built, the plan as a hologram, a frame rising to putRise of the
+        // building's height inside its hologram, or nothing (the random draws still happen, so every lot keeps its plan).
+        const int Built = 0, Planned = 1, Rising = 2, Closed = 3;
+        int putMode = Built; float putRise = 1f;
+        void Put(string name, string k, float x, float y, float rot)
+        {
+            var kit = LoadKit(name); if (kit == null) return;
+            if (putMode == Closed) { Rand2(); Rand2(); foreach (var ch in kit.children) if (ch.name == "crane_jib") Rand2(); return; }
+            var q = Quaternion.Euler(0, rot + 180, 0);   // the FBX arrives turned half round (Blender -y front → Unity +z)
+            float lim = (Cell - 12) * S, sz = Mathf.Max(kit.size.x, kit.size.y), sc = k == "A" || sz <= lim ? 1 : lim / sz;
+            var pos = P(x, y, 1.5f) - q * (kit.centre * sc);
+            var remap = new int[kit.v.Length];
+            float du = Mathf.Floor(Rand2() * 64), dv = Mathf.Floor(Rand2() * 64);
+            if (putMode != Built)
+            {
+                PutAs(kit, "holo", pos, q, sc, 1f);
+                if (putMode == Rising) PutAs(kit, "frame", pos, q, sc, putRise);
+                foreach (var (cname, cpos, cmesh, cmats) in kit.children)
+                {
+                    var go = new GameObject(name + "_" + cname + "_plan"); go.transform.SetParent(built, false);
+                    go.transform.SetPositionAndRotation(pos + q * (cpos * sc), q); go.transform.localScale = Vector3.one * sc;
+                    go.AddComponent<MeshFilter>().sharedMesh = cmesh;
+                    var mr = go.AddComponent<MeshRenderer>(); mr.shadowCastingMode = ShadowCastingMode.Off;
+                    var ms = new Material[cmats.Length]; for (int i = 0; i < ms.Length; i++) ms[i] = Material("holo");
+                    mr.sharedMaterials = ms;
+                    if (cname == "crane_jib") Rand2();   // as the built one does
+                }
+                return;
+            }
+            foreach (var (mat, tri) in kit.subs)
+            {
+                var b = B(KitKey(mat, k));
+                bool win = mat == "home" || mat == "glass";
+                var shift = win ? new Vector2(du * (mat == "home" ? WinHome : WinGlass), dv * Storey) : Vector2.zero;
+                for (int i = 0; i < remap.Length; i++) remap[i] = -1;
+                foreach (int vi in tri)
+                {
+                    if (remap[vi] < 0)
+                    {
+                        remap[vi] = b.v.Count;
+                        b.v.Add(pos + q * (kit.v[vi] * sc)); b.n.Add(q * kit.n[vi]); b.uv.Add(kit.uv[vi] + shift);
+                    }
+                    b.t.Add(remap[vi]);
+                }
+            }
+            foreach (var (cname, cpos, cmesh, cmats) in kit.children)
+            {
+                var go = new GameObject(name + "_" + cname); go.transform.SetParent(built, false);
+                go.transform.SetPositionAndRotation(pos + q * (cpos * sc), q); go.transform.localScale = Vector3.one * sc;
+                go.AddComponent<MeshFilter>().sharedMesh = cmesh;
+                var mr = go.AddComponent<MeshRenderer>(); var ms = new Material[cmats.Length];
+                for (int i = 0; i < ms.Length; i++) ms[i] = Material(KitKey(cmats[i], k));
+                mr.sharedMaterials = ms;
+                if (cname.StartsWith("ring")) aiRings.Add(go.transform);
+                if (cname == "crane_jib") cranes.Add((x, y, 0, Rand2() * 6, go.transform, null));
+            }
+        }
+
+        // a kit in one material; rise < 1 flattens everything above that share of its height (a frame still going up)
+        void PutAs(Kit kit, string mat, Vector3 pos, Quaternion q, float sc, float rise)
+        {
+            var b = B(mat);
+            float top = 0; foreach (var v in kit.v) top = Mathf.Max(top, v.y);
+            float cap = top * rise;
+            var remap = new int[kit.v.Length];
+            foreach (var (_, tri) in kit.subs)
+            {
+                for (int i = 0; i < remap.Length; i++) remap[i] = -1;
+                foreach (int vi in tri)
+                {
+                    if (remap[vi] < 0)
+                    {
+                        var v = kit.v[vi]; v.y = Mathf.Min(v.y, cap);
+                        remap[vi] = b.v.Count;
+                        b.v.Add(pos + q * (v * sc)); b.n.Add(q * kit.n[vi]); b.uv.Add(Vector2.zero);
+                    }
+                    b.t.Add(remap[vi]);
+                }
+            }
+        }
+
+        // which state a lot is in for the unfinished city: by distance from the AI centre, roughened per lot
+        float farR = 1;
+        readonly List<int> lotStates = new List<int>();   // per lot (same order as lots)
+        int LotState(float cx, float cy, out float rise)
+        {
+            float h = Mathf.Repeat(Mathf.Sin(cx * 12.9898f + cy * 78.233f) * 43758.5453f, 1f);
+            rise = 0.2f + 0.6f * Mathf.Repeat(h * 7.31f, 1f);
+            if (growth >= 0.999f) return Built;
+            float d = Vector2.Distance(new Vector2(cx, cy), new Vector2(ax, ay)) / farR + (h - 0.5f) * 0.16f;
+            return d < growth ? Built : d < growth + 0.07f ? Rising : d < growth + 0.3f ? Planned : Closed;
+        }
+        // a lot's edge as four thin strips (draws no random numbers, so lots keep the same plan in every state)
+        void Outline(string mat, float x0, float y0, float x1, float y1, float z, float w)
+        {
+            int s = seed2;
+            Box(mat, mat, x0, y0, x1, y0 + w, z, 0.3f); Box(mat, mat, x0, y1 - w, x1, y1, z, 0.3f);
+            Box(mat, mat, x0, y0, x0 + w, y1, z, 0.3f); Box(mat, mat, x1 - w, y0, x1, y1, z, 0.3f);
+            seed2 = s;
+        }
+        // land not opened yet: a dormant deck panel of the World Union's ground, the lot's own shape but lower and
+        // darker, cut into four by faint cyan seams with small marks at its corners (lit up when the land opens);
+        // draws one random number like the lot box it stands in for
+        void Wild(float x0, float y0, float x1, float y1)
+        {
+            Box("deck", "deck", x0, y0, x1, y1, 0, 0.7f);
+            int s = seed2;
+            float mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+            Outline("gridline", x0 + 3, y0 + 3, x1 - 3, y1 - 3, 0.7f, 0.8f);
+            Box("gridline", "gridline", mx - 0.4f, y0 + 3, mx + 0.4f, y1 - 3, 0.7f, 0.2f);
+            Box("gridline", "gridline", x0 + 3, my - 0.4f, x1 - 3, my + 0.4f, 0.7f, 0.2f);
+            foreach (var (cx, cy) in new[] { (x0 + 9, y0 + 9), (x1 - 9, y0 + 9), (x0 + 9, y1 - 9), (x1 - 9, y1 - 9) })
+                Box("deckmark", "deckmark", cx - 2.5f, cy - 2.5f, cx + 2.5f, cy + 2.5f, 0.7f, 0.3f);
+            seed2 = s;
+        }
+        // a lot being built: a slab, and a tower crane over the frame
+        void Works(float x0, float y0, float x1, float y1, float rise)
+        {
+            int s = seed2; WorksDraw(x0, y0, x1, y1, rise); seed2 = s;
+        }
+        void WorksDraw(float x0, float y0, float x1, float y1, float rise)
+        {
+            Rect("concrete", x0 + 8, y0 + 8, x1 - 8, y1 - 8, 1.6f, 0.6f);
+            float cx = x0 + 22, cy = y0 + 22, h = 120 + rise * 220;
+            Box("crane", "crane", cx - 2, cy - 2, cx + 2, cy + 2, 1.5f, h);
+            Box("crane", "crane", cx - 25, cy - 1.5f, cx + 110, cy + 1.5f, h, 3);
+            Box("concrete", "concrete", cx - 25, cy - 4, cx - 12, cy + 4, h - 6, 6);
+            Box("red", "red", cx + 108, cy - 1, cx + 110, cy + 1, h + 3, 1.5f);
+        }
+
+        // what stands on a lot: t is how central it is (1 at the AI centre, 0 at the edge); half the lots hold the
+        // district's landmark, the rest its fillers
+        void Fill(string k, float cx, float cy, float t, int r, int c)
+        {
+            float R90() => Mathf.Floor(Rand2() * 4) * 90;
+            bool alt = (r + c) % 2 == 0;
+            float u = Cell / 220f;
+            void At(string n, float dx, float dy, float rot) => Put(n, k, cx + dx * u, cy + dy * u, rot);
+            string Tower() { float v = Rand2() * 0.6f + t * 0.7f; return v > 1.0f ? "res_a50" : v > 0.8f ? "res_b40" : v > 0.6f ? "res_a" : v > 0.4f ? "res_b" : v > 0.25f ? "res_a28" : "res_b20"; }
+            switch (k)
+            {
+                case "H":
+                {
+                    float v = Rand2();
+                    if (v < 0.5f) foreach (var (a, b) in new[] { (-1, -1), (1, -1), (-1, 1), (1, 1) }) At(Tower(), a * 55, b * 55, R90());
+                    else if (v < 0.75f && t > 0.4f) { At("res_c", 0, 40, 0); At("res_low", -55, -60, 0); At("res_low", 55, -60, 0); }
+                    else { At(Tower(), -55, 50, R90()); At(Tower(), 55, 50, R90()); At("res_low", -50, -60, 0); At("res_low", 50, -60, 180); }
+                    break;
+                }
+                case "C":
+                    At(alt ? "com_crystal" : "com_sign", -40, 40, R90());
+                    At(Rand2() < 0.5f ? "off_mid" : "off_low", 50, -50, alt ? 0 : 90);
+                    break;
+                case "M": if (alt) At("medical", 0, 0, 0); else { At("off_mid", -40, 30, 0); At("res_low", 50, -50, 90); } break;
+                case "E": At(alt ? "energy" : "solar_field", 0, 0, alt ? 0 : R90()); break;
+                case "R": if (alt) At("sci_lab", 0, 0, 0); else { At("off_mid", -45, 35, 90); At("off_low", 45, -50, 0); } break;
+                case "L": At("logistics", 0, 0, alt ? 0 : 180); break;
+                case "K": if (alt) At("security", 0, 0, 0); else { At("off_mid", 0, 30, 0); At("off_low", 0, -60, 0); } break;
+                case "U": if (alt) At("culture", 0, 0, 0); else { if (putMode == Built) Disc("plaza", cx - 30 * u, cy + 20 * u, 70 * u, 1.7f, 32); At("off_low", 40, -50, 0); } break;
+                case "Dd": At("edu_school", 0, (alt ? 20 : -20), alt ? 0 : 180); if (!alt) At("off_low", 0, 60, 0); break;
+                case "S": if (alt) At("site", 0, 0, R90()); else if (putMode == Built) Rect("dirt", cx - 90 * u, cy - 90 * u, cx + 90 * u, cy + 90 * u); else Rand2(); break;
+            }
+        }
+
         void Build()
         {
+            built = new GameObject("city").transform; built.SetParent(transform, false);
             plan = new string[Base.Length * 2];
             for (int i = 0; i < Base.Length; i++) { var r = ""; foreach (var c in Base[i]) r += c.ToString() + c; plan[i * 2] = plan[i * 2 + 1] = r; }
             rows = plan.Length; cols = plan[0].Length;
@@ -176,93 +384,42 @@ namespace Sector.ModelCity
                 float t = Mathf.Round(Rand() * 85), pop = k == "H" ? 58000 : Mathf.Round(1500 + Rand() * 9000), lit = 0.4f + Rand() * 0.5f;
                 state[k] = (t, pop, lit);
             }
-
-            float[][] containers = { new[] { 80f, 120, 170 }, new[] { 200f, 110, 80 }, new[] { 120f, 150, 100 } };
             for (int r = 0; r < rows; r++) for (int c = 0; c < cols; c++)
             {
                 string k = plan[r][c] == 'D' ? "Dd" : plan[r][c].ToString();
-                float x0 = xs[c], y0 = ys[rows - 1 - r], x1 = x0 + Cell, y1 = y0 + Cell, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+                float x0 = xs[c], y0 = ys[rows - 1 - r], x1 = x0 + Cell, y1 = y0 + Cell;
                 lots.Add((x0, y0, x1, y1, k));
-                Box("lotside", "lot_" + k, x0, y0, x1, y1, 0, 1.5f);
-                float t = r <= 3 ? 1 : r <= 7 ? 0.65f : 0.35f;
-                if (k == "H")
-                {
-                    float v = Rand();
-                    if (v < 0.45f)
-                    {
-                        Slab(k, x0 + 4, y0 + 4, 92, 16, 40 + 60 * t * Rand() + 20 * t); Slab(k, x0 + 4, y0 + 80, 92, 16, 50 + 80 * t);
-                        Slab(k, x0 + 4, y0 + 24, 16, 52, 30 + 40 * t); Rect("court", x0 + 28, y0 + 28, x1 - 10, y1 - 28);
-                    }
-                    else if (v < 0.85f)
-                    {
-                        Tower(k, x0 + 6, y0 + 50, 38, 38, 70 + 110 * t * (0.6f + Rand() * 0.6f)); Tower(k, x0 + 56, y0 + 54, 36, 36, 60 + 90 * t * (0.6f + Rand() * 0.6f));
-                        Slab(k, x0 + 6, y0 + 6, 88, 22, 12);
-                    }
-                    else Tower(k, x0 + 22, y0 + 22, 56, 56, 140 + 120 * t);
-                }
-                else if (k == "C")
-                {
-                    float v = Rand();
-                    if (v < 0.5f) { Tower(k, x0 + 8, y0 + 8, 50, 50, 90 + 160 * t * Rand() + 40); Slab(k, x0 + 64, y0 + 8, 30, 86, 24 + Rand() * 30); }
-                    else if (v < 0.8f) { foreach (var (a, b) in new[] { (0, 0), (1, 0), (0, 1), (1, 1) }) Tower(k, x0 + 6 + a * 50, y0 + 6 + b * 50, 40, 40, 40 + Rand() * 120 * (0.5f + t)); }
-                    else { Disc("plaza", cx, cy, 34, 1.7f, 24); Prism("glow", "glow", cx, cy, 10, 0, 18, 12); Ring("glow", cx, cy, 22, 30, 1.2f); Item(); }
-                }
-                else if (k == "M")
-                {
-                    if ((c + r) % 2 == 0) { Box(Face(k), Roof(k), x0 + 6, y0 + 6, x1 - 6, y1 - 6, 0, 16); Box(Face(k), Roof(k), x0 + 18, y0 + 30, x1 - 18, y1 - 14, 16, 34); Ring("glow", (x0 + x1) / 2, (y0 + 30 + y1 - 14) / 2, 12, 50.2f, 1.5f); Item(); }
-                    else { Slab(k, x0 + 8, y0 + 8, 84, 30, 22); Disc("pool", cx, cy + 20, 22, 1.7f, 24); }
-                }
-                else if (k == "E")
-                {
-                    if ((c + r) % 2 == 0) { for (float y = y0 + 4; y < y1 - 10; y += 10) Box("solar", "solar", x0 + 4, y, x1 - 4, y + 7, 2, 2.5f); }
-                    else
-                    {
-                        foreach (var (a, b) in new[] { (0, 0), (1, 0), (0, 1) }) { float px = x0 + 28 + a * 46, py = y0 + 28 + b * 46; Prism("tank", "tanktop", px, py, 18, 0, 26, 16); Prism("glow", null, px, py, 18.4f, 12, 2, 16); Item(); }
-                        Slab(k, x0 + 56, y0 + 56, 38, 38, 12);
-                    }
-                }
-                else if (k == "R")
-                {
-                    if ((c * 3 + r) % 3 == 0) { Box(Face(k), Roof(k), x0 + 10, y0 + 10, x1 - 10, y1 - 10, 0, 14); Dome(cx, cy, 24, 14); Item(); }
-                    else { Slab(k, x0 + 6, y0 + 6, 56, 30, 18); Tower(k, x0 + 60, y0 + 40, 34, 50, 50 + Rand() * 50); Rect("court", x0 + 8, y0 + 50, x0 + 52, y1 - 8); }
-                }
-                else if (k == "L")
-                {
-                    Box(Face(k), Roof(k), x0 + 4, y0 + 10, x1 - 4, y1 - 24, 0, 16); Ring("glow", cx, (y0 + 10 + y1 - 24) / 2, 14, 16.2f, 1.5f); Item();
-                    for (int i = 0; i < 5; i++) { var col = containers[(int)(Rand() * 3)]; Box(Mat(col), Mat(col), x0 + 6 + i * 18, y0 + 80, x0 + 20 + i * 18, y0 + 92, 1.5f, 6); }
-                }
-                else if (k == "K")
-                {
-                    if ((c + r) % 2 == 0) { Prism(Face(k), Roof(k), cx, cy, 12, 0, 90, 8); Prism(Face(k), Roof(k), cx, cy, 20, 90, 10, 8); Prism("glow", null, cx, cy, 20.4f, 94, 1.2f, 8); Item(); }
-                    else Slab(k, x0 + 8, y0 + 8, 84, 60, 20);
-                }
-                else if (k == "U")
-                {
-                    int v = (c * 7 + r * 3) % 4;
-                    if (v == 0) { Prism("panel", "panel", cx, cy, 44, 0, 16, 24); Disc("grass", cx, cy, 32, 16.1f, 24); Item(); }
-                    else if (v == 1) Rect("water", x0 + 10, y0 + 30, x1 - 10, y1 - 30);
-                    else { Disc("plaza", cx, cy, 38, 1.7f, 24); Prism("glow", "glow", cx, cy, 8, 0, 6, 12); Ring("glow", cx, cy, 18, 20, 1f); Item(); }
-                }
-                else if (k == "Dd")
-                {
-                    if ((c + r) % 2 == 0) { Rect("track", x0 + 6, y0 + 30, x1 - 6, y1 - 6); Rect("grass", x0 + 14, y0 + 38, x1 - 14, y1 - 14, 2.0f); Slab(k, x0 + 6, y0 + 4, 88, 20, 14); }
-                    else { Slab(k, x0 + 8, y0 + 8, 50, 84, 18); Tower(k, x0 + 64, y0 + 50, 30, 42, 46); }
-                }
-                else if (k == "S")
-                {
-                    foreach (var (a, b, w, l) in new[] { (0, 0, 100, 4), (0, 96, 100, 4), (0, 0, 4, 100), (96, 0, 4, 100) }) { Box("panel", "panel", x0 + a, y0 + b, x0 + a + w, y0 + b + l, 0, 7); Item(); }
-                    Rect("dirt", x0 + 4, y0 + 4, x1 - 4, y1 - 4);
-                    if ((c + r) % 2 == 0)
-                    {
-                        Frame(cx - 22, cy - 22, cx + 22, cy + 22, 40); Item();
-                        cranes.Add((cx + 30, cy + 30, 110, Rand() * 6, null, null));
-                    }
-                }
             }
-            // the AI centre
+            // the AI centre: the middle of its lots, a round plaza, the spire, four halls facing it
             float ax0 = 1e9f, ax1 = -1e9f, ay0 = 1e9f, ay1 = -1e9f;
             foreach (var l in lots) if (l.k == "A") { ax0 = Mathf.Min(ax0, l.x0); ax1 = Mathf.Max(ax1, l.x1); ay0 = Mathf.Min(ay0, l.y0); ay1 = Mathf.Max(ay1, l.y1); }
             ax = (ax0 + ax1) / 2; ay = (ay0 + ay1) / 2;
+            float reach = Mathf.Max(ax1 - ax0, ay1 - ay0) / 2;
+            Disc("plaza", ax, ay, reach * 0.95f, 1.8f, 64);
+            Put("ai_centre", "A", ax, ay, 0);
+            Put("gov_hall", "A", ax, ay - reach * 0.62f, 0); Put("gov_hall", "A", ax, ay + reach * 0.62f, 180);
+            Put("gov_hall", "A", ax - reach * 0.62f, ay, 90); Put("gov_hall", "A", ax + reach * 0.62f, ay, 270);
+            foreach (var (a, b) in new[] { (-1, -1), (1, -1), (-1, 1), (1, 1) }) Put("off_mid", "A", ax + a * reach * 0.68f, ay + b * reach * 0.68f, 0);
+            float far = Mathf.Sqrt(cw * cw + ch * ch) / 2;
+            farR = far;
+            for (int r = 0; r < rows; r++) for (int c = 0; c < cols; c++)
+            {
+                var l = lots[r * cols + c];
+                float cx = (l.x0 + l.x1) / 2, cy = (l.y0 + l.y1) / 2;
+                int st = l.k == "A" ? Built : LotState(cx, cy, out putRise);
+                lotStates.Add(st);
+                if (st == Closed) Wild(l.x0, l.y0, l.x1, l.y1);
+                else
+                {
+                    Box("lotside", "lot_" + l.k, l.x0, l.y0, l.x1, l.y1, 0, 1.5f);
+                    if (st == Planned) Outline("holoedge", l.x0 + 4, l.y0 + 4, l.x1 - 4, l.y1 - 4, 1.6f, 1.2f);
+                }
+                if (l.k == "A") continue;
+                putMode = st;
+                Fill(l.k, cx, cy, 1 - Mathf.Clamp01(Vector2.Distance(new Vector2(cx, cy), new Vector2(ax, ay)) / far), r, c);
+                putMode = Built;
+                if (st == Rising) Works(l.x0, l.y0, l.x1, l.y1, putRise);
+            }
             // a district's tag and fly-to point: its own block nearest its average (commerce rings the AI centre)
             foreach (var k in Keys)
             {
@@ -273,64 +430,86 @@ namespace Sector.ModelCity
                 foreach (var l in lots) if (l.k == k) { float cx = (l.x0 + l.x1) / 2, cy = (l.y0 + l.y1) / 2, d = (cx - mx) * (cx - mx) + (cy - my) * (cy - my); if (d < bd) { bd = d; best = P(cx, cy, 0); } }
                 centres[k] = best;
             }
-            Disc("plaza", ax, ay, 200, 1.8f, 48); Rect("water", ax - 40, ay - 230, ax + 40, ay - 70, 1.9f);
-            Prism("glass", "lot", ax, ay, 110, 0, 40, 32); Prism("glass", "lot", ax, ay, 70, 40, 90, 28); Prism("glow", "glow", ax, ay, 26, 130, 120, 16);
-            Prism("glow", null, ax, ay, 110.5f, 36, 2, 32); Prism("glow", null, ax, ay, 70.5f, 126, 2, 28);
-            Item();
 
-            // maglev loop and roads
+            // maglev loop (raised over the podiums) and roads
             loop = new[] { new Vector2(xs[3] - Av / 2f, ys[3] - Av / 2f), new Vector2(xs[15] - Av / 2f, ys[3] - Av / 2f), new Vector2(xs[15] - Av / 2f, ys[9] - Av / 2f), new Vector2(xs[3] - Av / 2f, ys[9] - Av / 2f) };
             loopLen = 2 * ((loop[1].x - loop[0].x) + (loop[2].y - loop[1].y));
             for (int i = 0; i < 4; i++)
             {
                 var a = loop[i]; var b = loop[(i + 1) % 4];
-                Box("beam", "beam", Mathf.Min(a.x, b.x) - 3, Mathf.Min(a.y, b.y) - 3, Mathf.Max(a.x, b.x) + 3, Mathf.Max(a.y, b.y) + 3, 23, 3);
-                Box("glow", "glow", Mathf.Min(a.x, b.x) - 0.5f, Mathf.Min(a.y, b.y) - 0.5f, Mathf.Max(a.x, b.x) + 0.5f, Mathf.Max(a.y, b.y) + 0.5f, 26, 0.6f);
+                Box("beam", "beam", Mathf.Min(a.x, b.x) - 5, Mathf.Min(a.y, b.y) - 5, Mathf.Max(a.x, b.x) + 5, Mathf.Max(a.y, b.y) + 5, LoopZ - 6, 6);
+                Box("glow", "glow", Mathf.Min(a.x, b.x) - 0.6f, Mathf.Min(a.y, b.y) - 0.6f, Mathf.Max(a.x, b.x) + 0.6f, Mathf.Max(a.y, b.y) + 0.6f, LoopZ, 0.8f);
             }
-            for (float s = 0; s < loopLen; s += 90) { var p = OnLoop(s); Box("beam", "beam", p.x - 1.5f, p.y - 1.5f, p.x + 1.5f, p.y + 1.5f, 0, 23); }
+            for (float s = 0; s < loopLen; s += 160) { var p = OnLoop(s); Box("beam", "beam", p.x - 3, p.y - 3, p.x + 3, p.y + 3, 0, LoopZ - 6); }
             roadsX.Add(Av / 2f); roadsY.Add(Av / 2f);
             for (int c = 0; c < cols; c++) roadsX.Add(xs[c] + Cell + Gap(c + 1) / 2f);
             for (int r = 0; r < rows; r++) roadsY.Add(ys[r] + Cell + Gap(r + 1) / 2f);
-            // avenue lamps
-            for (int i = 0; i < roadsY.Count; i += 3) for (float x = 0; x < cw; x += 60) Box("lamp", "lamp", x - 0.8f, roadsY[i] - 0.8f, x + 0.8f, roadsY[i] + 0.8f, 0, 3);
+            for (int i = 0; i < roadsY.Count; i += 3) for (float x = 0; x < cw; x += 90) Box("lamp", "lamp", x - 1, roadsY[i] - 1, x + 1, roadsY[i] + 1, 0, 4);
 
-            Outskirts();
-            // the ground: city roads, the outside ground beyond
-            Rect("road", -40, -40, cw + 40, ch + 40, -0.5f, 0.5f);
-            Rect("outside", -9000, -9000, 9000 + cw, 9000 + ch, -1.2f, 0.4f);
+            Platform();
 
             foreach (var kv in bufs)
             {
                 var b = kv.Value;
-                var mesh = new Mesh { name = kv.Key, indexFormat = IndexFormat.UInt32 };
+                var mesh = new Mesh { name = kv.Key, indexFormat = IndexFormat.UInt32 }; made.Add(mesh);
                 mesh.SetVertices(b.v); mesh.SetNormals(b.n); mesh.SetUVs(0, b.uv); mesh.SetTriangles(b.t, 0); mesh.RecalculateBounds();
                 var go = new GameObject(kv.Key);
-                go.transform.SetParent(transform, false);
+                go.transform.SetParent(built, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = Material(kv.Key);
-                if (kv.Key == "glow" || kv.Key.StartsWith("outside") || kv.Key == "road") mr.shadowCastingMode = ShadowCastingMode.Off;
+                if (kv.Key == "glow" || kv.Key == "holo" || kv.Key == "holoedge" || kv.Key == "gridline" || kv.Key == "deckmark" || kv.Key == "deck" || kv.Key.StartsWith("outside") || kv.Key == "road" || kv.Key == "sign" || kv.Key == "shop") mr.shadowCastingMode = ShadowCastingMode.Off;
             }
             bufs.Clear();
+        }
+        const float LoopZ = 70;
 
-            // cranes: a mast, a jib that turns, a blinking lamp
-            for (int i = 0; i < cranes.Count; i++)
-            {
-                var cr = cranes[i];
-                var mast = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(mast.GetComponent<Collider>());
-                mast.transform.SetParent(transform); mast.transform.localScale = new Vector3(0.3f, cr.h * S, 0.3f); mast.transform.position = P(cr.x, cr.y, cr.h / 2);
-                mast.GetComponent<Renderer>().sharedMaterial = Material("crane");
-                var jib = new GameObject("jib").transform; jib.SetParent(transform); jib.position = P(cr.x, cr.y, cr.h);
-                var arm = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(arm.GetComponent<Collider>());
-                arm.transform.SetParent(jib, false); arm.transform.localScale = new Vector3(9.2f, 0.25f, 0.25f); arm.transform.localPosition = new Vector3(2.4f, 0, 0);
-                arm.GetComponent<Renderer>().sharedMaterial = Material("crane");
-                var lamp = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(lamp.GetComponent<Collider>());
-                lamp.transform.SetParent(jib, false); lamp.transform.localScale = Vector3.one * 0.45f; lamp.transform.localPosition = new Vector3(0, 0.4f, 0);
-                lamp.GetComponent<Renderer>().sharedMaterial = Material("red");
-                cranes[i] = (cr.x, cr.y, cr.h, cr.ph, jib, lamp.GetComponent<Renderer>());
-            }
-            // the ring over the AI centre
-            ringA = RingObject(150, 290, 2.5f); ringB = RingObject(150, 290, 7f);
-            ringB.GetComponent<Renderer>().sharedMaterial = Material("glowsoft");
+        // The city stands on the World Union's built ground (the deck): level with the streets and with no wall around
+        // it, so the city can grow outward. Inside the hexagon (hexR) are the city's lots: the district grid and, in
+        // the corners beyond it, buildings of no district. Around it a ragged ring of dormant deck panels (land the
+        // city may open later) fades into the fog over bare dark ground.
+        float hexR; Vector2 hexC;
+        public bool OnPlatform(Vector2 planPt) => HexInside(planPt - hexC, hexR);
+        static bool HexInside(Vector2 d, float r) => Mathf.Abs(d.y) <= r * 0.866f && Mathf.Abs(d.x) + Mathf.Abs(d.y) * 0.577f <= r;
+        static float HexRadius(Vector2 d) => Mathf.Max(Mathf.Abs(d.y) / 0.866f, Mathf.Abs(d.x) + Mathf.Abs(d.y) * 0.577f);
+        void Platform()
+        {
+            hexC = new Vector2(cw / 2, ch / 2);
+            hexR = Mathf.Max(cw / 2 + ch / 2 * 0.577f, ch * 0.577f) + 120;
+            const int Ring = 4;   // dormant panels reach this many lots past the city's edge
+            float step = Cell + St, x0 = hexC.x - hexR - Ring * step, y0 = hexC.y - hexR - Ring * step;
+            float x1 = hexC.x + hexR + Ring * step, y1 = hexC.y + hexR + Ring * step;
+            for (float x = x0; x < x1; x += step)
+                for (float y = y0; y < y1; y += step)
+                {
+                    var cpt = new Vector2(x + Cell / 2, y + Cell / 2);
+                    if (cpt.x > -Cell / 2 && cpt.x < cw + Cell / 2 && cpt.y > -Cell / 2 && cpt.y < ch + Cell / 2) continue;
+                    float hr = HexRadius(cpt - hexC);
+                    if (hr > hexR - Cell * 0.75f)
+                    {
+                        // beyond the city: a dormant panel, thinning out towards the ring's ragged edge
+                        float h = Mathf.Repeat(Mathf.Sin(cpt.x * 12.9898f + cpt.y * 78.233f) * 43758.5453f, 1f);
+                        if (hr < hexR - Cell * 0.75f + Ring * step * (0.55f + 0.45f * h)) { int s = seed2; Wild(x, y, x + Cell, y + Cell); seed2 = s; }
+                        continue;
+                    }
+                    int st = LotState(cpt.x, cpt.y, out putRise);
+                    if (st == Closed) Wild(x, y, x + Cell, y + Cell);
+                    else
+                    {
+                        Box("lotside", "lot", x, y, x + Cell, y + Cell, 0, 1.5f);
+                        if (st == Planned) Outline("holoedge", x + 4, y + 4, x + Cell - 4, y + Cell - 4, 1.6f, 1.2f);
+                    }
+                    putMode = st;
+                    float v = Rand2();
+                    if (v < 0.3f) Put("off_low", "X", cpt.x, cpt.y, Mathf.Floor(Rand2() * 4) * 90);
+                    else if (v < 0.55f) { Put("res_low", "X", cpt.x - 50, cpt.y + 40, 0); Put("res_a28", "X", cpt.x + 50, cpt.y - 40, 0); }
+                    else if (v < 0.75f) Put("off_mid", "X", cpt.x, cpt.y, 0);
+                    else if (v < 0.88f) Put("solar_field", "X", cpt.x, cpt.y, 0);
+                    else if (st == Built) Disc("plaza", cpt.x, cpt.y, 80, 1.7f, 32);
+                    putMode = Built;
+                    if (st == Rising) Works(x, y, x + Cell, y + Cell, putRise);
+                }
+            // the deck's streets, level everywhere, and the bare ground past the panels
+            { int s = seed2; Rect("road", x0 - step, y0 - step, x1 + step, y1 + step, -0.4f, 0.4f); Rect("outside", -20000, -20000, 20000 + cw, 20000 + ch, -1.2f, 0.4f); seed2 = s; }
         }
 
         void Dome(float cx, float cy, float rad, float z)
@@ -379,8 +558,8 @@ namespace Sector.ModelCity
         Transform RingObject(float rad, float z, float width)
         {
             var b = new Buf(); Disc2(b, ax, ay, rad, z, width);
-            var mesh = new Mesh(); mesh.SetVertices(b.v); mesh.SetNormals(b.n); mesh.SetUVs(0, b.uv); mesh.SetTriangles(b.t, 0); mesh.RecalculateBounds();
-            var go = new GameObject("ring"); go.transform.SetParent(transform, false);
+            var mesh = new Mesh(); made.Add(mesh); mesh.SetVertices(b.v); mesh.SetNormals(b.n); mesh.SetUVs(0, b.uv); mesh.SetTriangles(b.t, 0); mesh.RecalculateBounds();
+            var go = new GameObject("ring"); go.transform.SetParent(built, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = Material("glow"); mr.shadowCastingMode = ShadowCastingMode.Off;
             return go.transform;
@@ -411,6 +590,26 @@ namespace Sector.ModelCity
         Material Material(string key)
         {
             if (mats.TryGetValue(key, out var m)) return m;
+            if (key.StartsWith("win_"))
+            {
+                bool home = key.StartsWith("win_home_");
+                m = new Material(lit) { name = key };
+                m.SetTexture("_BaseMap", home ? winHome : winGlass); m.SetColor("_BaseColor", Color.white);
+                float cw0 = home ? WinHome : WinGlass;
+                m.SetTextureScale("_BaseMap", new Vector2(1 / (64 * cw0), 1 / (64 * Storey)));
+                m.SetFloat("_Smoothness", 1f); m.SetFloat("_SmoothnessTextureChannel", 1); m.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+                m.SetFloat("_Metallic", 0.25f);
+                m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", home ? winHomeLit : winGlassLit); m.SetColor("_EmissionColor", Color.black);
+                m.enableInstancing = true; facades.Add(m);
+                return mats[key] = m;
+            }
+            if (key == "sign" || key == "shop")
+            {
+                m = new Material(lit) { name = key };
+                m.SetColor("_BaseColor", key == "sign" ? new Color(0.7f, 0.85f, 0.95f) : new Color(0.45f, 0.5f, 0.58f)); m.SetFloat("_Smoothness", 0.7f);
+                m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", key == "sign" ? new Color(1.1f, 1.6f, 2.0f) : new Color(1.6f, 1.25f, 0.85f));
+                return mats[key] = m;
+            }
             if (key.StartsWith("face_") || key == "outface" || key == "glass")
             {
                 string k = key.StartsWith("face_") ? key.Substring(5) : key == "glass" ? "A" : null;
@@ -422,6 +621,22 @@ namespace Sector.ModelCity
                 m.EnableKeyword("_EMISSION"); m.SetTexture("_EmissionMap", painted ? (home ? homeLit : glassLit) : winEmit); m.SetColor("_EmissionColor", Color.black);
                 m.name = key; facades.Add(m);
             }
+            else if (key == "holo")
+            {
+                // the AI's plan for a lot: faint additive cyan, both sides, no depth write (overlaps brighten the edges)
+                m = new Material(unlit) { name = key };
+                m.SetColor("_BaseColor", new Color(0.025f, 0.11f, 0.15f, 1f));
+                m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 2); m.SetFloat("_Cull", 0); m.SetFloat("_ZWrite", 0);
+                m.SetFloat("_SrcBlend", (float)BlendMode.One); m.SetFloat("_DstBlend", (float)BlendMode.One);
+                m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                m.renderQueue = (int)RenderQueue.Transparent;
+                return mats[key] = m;
+            }
+            else if (key == "holoedge" || key == "gridline" || key == "deckmark")
+            {
+                m = new Material(unlit) { name = key };
+                m.SetColor("_BaseColor", key == "holoedge" ? new Color(0.4f, 1.5f, 1.9f) : key == "deckmark" ? new Color(0.2f, 0.7f, 0.85f) : new Color(0.09f, 0.26f, 0.33f));
+            }
             else if (key == "glow" || key == "glowsoft" || key == "red" || key == "lamp")
             {
                 m = new Material(unlit);
@@ -432,18 +647,18 @@ namespace Sector.ModelCity
             else
             {
                 Color c; float sm = 0.15f;
-                if (key.StartsWith("lot_")) c = new Color32(178, 184, 188, 255);
+                if (key.StartsWith("lot_")) c = new Color32(92, 100, 112, 255);
                 else if (key.StartsWith("roof_")) { var t = (Color)Tint[key.Substring(5)]; c = roofTex != null ? Color.Lerp(Color.white, t, 0.4f) : t * 1.02f; }
                 else if (key.StartsWith("col_")) c = colours[key];
                 else switch (key)
                 {
-                    case "lot": c = new Color32(178, 184, 188, 255); break;
-                    case "lotside": c = new Color32(150, 156, 162, 255); break;
-                    case "road": c = new Color32(70, 78, 92, 255); sm = 0.3f; break;
-                    case "outside": c = new Color32(128, 134, 144, 255); break;
+                    case "lot": c = new Color32(92, 100, 112, 255); break;
+                    case "lotside": c = new Color32(150, 156, 166, 255); break;
+                    case "road": c = new Color32(48, 55, 68, 255); sm = 0.35f; break;
+                    case "outside": c = new Color32(30, 35, 46, 255); break;
                     case "outroof": c = new Color32(150, 156, 164, 255); break;
                     case "court": c = new Color32(200, 214, 206, 255); break;
-                    case "plaza": c = new Color32(200, 206, 210, 255); break;
+                    case "plaza": c = new Color32(150, 156, 166, 255); break;
                     case "pool": c = new Color32(140, 196, 226, 255); sm = 0.9f; break;
                     case "water": c = new Color32(90, 170, 220, 255); sm = 0.95f; break;
                     case "solar": c = new Color32(40, 66, 130, 255); sm = 0.85f; break;
@@ -454,8 +669,17 @@ namespace Sector.ModelCity
                     case "grass": c = new Color32(100, 160, 100, 255); break;
                     case "track": c = new Color32(190, 92, 78, 255); break;
                     case "dirt": c = new Color32(190, 168, 130, 255); break;
+                    case "deck": c = new Color32(66, 74, 90, 255); sm = 0.25f; break;
                     case "beam": c = new Color32(232, 236, 240, 255); sm = 0.4f; break;
-                    case "crane": c = new Color32(236, 232, 220, 255); break;
+                    case "crane": c = new Color32(242, 168, 40, 255); break;
+                    case "shell": c = new Color32(204, 204, 214, 255); sm = 0.35f; break;
+                    case "edge": c = new Color32(196, 198, 208, 255); sm = 0.3f; break;
+                    case "ramp": c = new Color32(64, 72, 86, 255); sm = 0.3f; break;
+                    case "dark": c = new Color32(82, 90, 102, 255); sm = 0.3f; break;
+                    case "rail": c = new Color32(26, 36, 52, 255); sm = 0.9f; break;
+                    case "cont": c = new Color32(184, 84, 40, 255); sm = 0.3f; break;
+                    case "concrete": c = new Color32(132, 135, 140, 255); sm = 0.1f; break;
+                    case "frame": c = new Color32(168, 172, 178, 255); sm = 0.1f; break;
                     case "pod": c = new Color32(250, 252, 255, 255); break;
                     default: c = Color.magenta; break;
                 }
@@ -507,8 +731,40 @@ namespace Sector.ModelCity
             winTex.SetPixels32(a); winTex.Apply(true); winEmit.SetPixels32(e); winEmit.Apply(true);
         }
 
+        // the kit's windows (2026-11-30): 64 x 64 cells of 16 px, white frame on the left and bottom, blue glass (glossy,
+        // smoothness in alpha); the emission map lights a share of the cells, mostly warm, some cool, each its own brightness
+        Texture2D winHome, winHomeLit, winGlass, winGlassLit;
+        void MakeKitWindows()
+        {
+            (winHome, winHomeLit) = Windows(2, 3, 0.26f, new Color(0.16f, 0.24f, 0.36f), new Color(0.82f, 0.85f, 0.88f), 4321);
+            (winGlass, winGlassLit) = Windows(1, 1, 0.2f, new Color(0.14f, 0.24f, 0.38f), new Color(0.7f, 0.76f, 0.82f), 8765);
+        }
+        static (Texture2D, Texture2D) Windows(int frameX, int frameY, float lit, Color glass, Color frame, int seed)
+        {
+            const int n = 64, px = 16;
+            var a = new Color32[n * px * n * px]; var e = new Color32[a.Length];
+            int s4 = seed; float R() { s4 = (int)((s4 * 48271L) % 2147483647L); return s4 / 2147483647f; }
+            for (int cy = 0; cy < n; cy++) for (int cx = 0; cx < n; cx++)
+            {
+                float g = 0.92f + R() * 0.16f; bool on = R() < lit; float r2 = R();
+                var light = (R() < 0.75f ? new Color(1f, 0.78f, 0.5f) : new Color(0.75f, 0.88f, 1f)) * (0.3f + 0.7f * r2);
+                for (int y = 0; y < px; y++) for (int x = 0; x < px; x++)
+                {
+                    bool fr = x < frameX || y < frameY;
+                    int i = (cy * px + y) * n * px + cx * px + x;
+                    var gc = Color.Lerp(glass * g, glass * 1.5f, y / (float)px * 0.35f);
+                    a[i] = fr ? new Color(frame.r, frame.g, frame.b, 0.3f) : new Color(gc.r, gc.g, gc.b, 0.88f);
+                    e[i] = !fr && on ? light : Color.black;
+                }
+            }
+            var t = new Texture2D(n * px, n * px, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 8, name = "kit_windows" };
+            var l = new Texture2D(n * px, n * px, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 8, name = "kit_windows_lit" };
+            t.SetPixels32(a); t.Apply(true); l.SetPixels32(e); l.Apply(true);
+            return (t, l);
+        }
+
         // ------------------------------------------------------------------ camera
-        const float Home = 300, DMin = 60, DMax = 460;
+        const float Home = 470, DMin = 90, DMax = 820;
         Vector2 target; float dist = Home, yaw; Vector3? goal;
         // Alt + drag: a tilt added to the zoom's own pitch (degrees), eased back to 0 by GoHome
         float tilt; float? tiltGoal; bool tilting;
@@ -586,20 +842,20 @@ namespace Sector.ModelCity
             // morning sun on the right, evening sun on the left, noon behind the viewer
             var pos = day ? new Vector3(Mathf.Cos(Mathf.PI * t), Mathf.Max(0.06f, up) * 0.9f, -Mathf.Sin(Mathf.PI * t) * 0.7f) : new Vector3(-0.3f, 0.8f, 0.4f);
             sun.transform.rotation = Quaternion.LookRotation(-pos.normalized);
-            sun.intensity = day ? Mathf.Lerp(1.5f, 2.2f, Mathf.Clamp01(up * 1.6f)) * (1 - n * 0.8f) : 0.12f;
+            sun.intensity = day ? Mathf.Lerp(1.5f, 2.2f, Mathf.Clamp01(up * 1.6f)) * (1 - n * 0.8f) : 0.45f;
             sun.color = day ? Color.Lerp(new Color(1f, 0.78f, 0.56f), new Color(1f, 0.95f, 0.88f), Mathf.Clamp01((up - 0.3f) * 2.2f)) : new Color(0.55f, 0.65f, 1f);
             var haze = Color.Lerp(new Color(0.66f, 0.73f, 0.82f), new Color(0.086f, 0.133f, 0.25f), n);
             if (day && up < 0.5f) haze = Color.Lerp(haze, new Color(0.86f, 0.72f, 0.62f), (0.5f - up) * 0.8f * (1 - n));
             RenderSettings.fogColor = haze;
             RenderSettings.fogStartDistance = dist * 1.05f; RenderSettings.fogEndDistance = dist * 2.1f;   // clear over the city, thick beyond it
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.40f, 0.46f, 0.58f), new Color(0.07f, 0.09f, 0.18f), n);
-            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.36f, 0.37f, 0.40f), new Color(0.06f, 0.07f, 0.13f), n);
-            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.32f, 0.33f, 0.36f), new Color(0.03f, 0.03f, 0.06f), n);
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.40f, 0.46f, 0.58f), new Color(0.22f, 0.27f, 0.40f), n);   // dusk keeps the white city readable (c2_v4)
+            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.36f, 0.37f, 0.40f), new Color(0.17f, 0.20f, 0.30f), n);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.32f, 0.33f, 0.36f), new Color(0.07f, 0.08f, 0.12f), n);
             if (sky != null) { sky.SetFloat("_Exposure", Mathf.Lerp(1.25f, 0.12f, n)); sky.SetFloat("_AtmosphereThickness", day && up < 0.4f ? 1.6f : 1f); }
             cam.backgroundColor = haze;
             // each district's ground: a map layer's tint, else its tension burning through (번지는 불); hover and the open card brighten it
             float now = Time.time;
-            Color ground = new Color32(178, 184, 188, 255);
+            Color ground = new Color32(92, 100, 112, 255);
             foreach (var k in Keys) if (mats.TryGetValue("lot_" + k, out var lm))
             {
                 var c = ground;
@@ -614,9 +870,10 @@ namespace Sector.ModelCity
             }
             foreach (var f in facades)
             {
-                string k = f.name.StartsWith("face_") ? f.name.Substring(5) : f.name == "glass" ? "A" : null;
-                float litK = k != null ? Live(k).lit : 0.03f;   // the outside city: few lights
-                var warm = new Color(1f, 0.85f, 0.62f) * (Mathf.Max(n, hour > 15.5f && hour < 20 ? 0.12f : 0) * litK * 2.4f);
+                string k = f.name.StartsWith("win_home_") ? f.name.Substring(9) : f.name.StartsWith("win_glass_") ? f.name.Substring(10) : f.name.StartsWith("face_") ? f.name.Substring(5) : f.name == "glass" ? "A" : null;
+                if (k == "X") k = null;
+                float litK = k != null ? Live(k).lit : 0.55f;   // buildings of no district: an average city
+                var warm = (f.name.StartsWith("win_") ? Color.white * 1.6f : new Color(1f, 0.85f, 0.62f)) * (Mathf.Max(n, hour > 15.5f && hour < 20 ? 0.12f : 0) * litK * 2.4f);
                 // a burning district's windows glow red, day or night, pulsing; hover and the card lift the lights a little
                 float b = k != null && groundTint == null ? BurnAmount(k, now) : 0f;
                 var e = Color.Lerp(warm, new Color(1f, 0.22f, 0.12f) * 1.6f, Mathf.Clamp01((b - 0.25f) * 2.5f));   // only the hot ones
@@ -639,10 +896,11 @@ namespace Sector.ModelCity
             foreach (var k in Keys)
             {
                 var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
-                const float H = 9f;
-                foreach (var l in lots)
+                const float H = 16f;
+                for (int li = 0; li < lots.Count; li++)
                 {
-                    if (l.k != k) continue;
+                    var l = lots[li];
+                    if (l.k != k || (li < lotStates.Count && lotStates[li] != Built && lotStates[li] != Rising)) continue;
                     float x0 = l.x0 * S, x1 = l.x1 * S, z0 = l.y0 * S, z1 = l.y1 * S;
                     var c = new[] { new Vector3(x0, 0.2f, z0), new Vector3(x1, 0.2f, z0), new Vector3(x1, 0.2f, z1), new Vector3(x0, 0.2f, z1) };
                     for (int i = 0; i < 4; i++)
@@ -654,13 +912,13 @@ namespace Sector.ModelCity
                     }
                 }
                 if (v.Count == 0) continue;
-                var mesh = new Mesh { name = "glow_" + k }; mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0); mesh.RecalculateBounds();
+                var mesh = new Mesh { name = "glow_" + k }; made.Add(mesh); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0); mesh.RecalculateBounds();
                 var m = new Material(unlit) { name = "glow_" + k };
                 m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 2); m.SetFloat("_Cull", 0); m.SetFloat("_ZWrite", 0);
                 m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.One);
                 m.SetOverrideTag("RenderType", "Transparent"); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
                 m.renderQueue = (int)RenderQueue.Transparent; m.SetTexture("_BaseMap", fade); m.SetColor("_BaseColor", Color.clear);
-                var go = new GameObject("glow_" + k); go.transform.SetParent(transform, false);
+                var go = new GameObject("glow_" + k); go.transform.SetParent(built, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
                 glows[k] = m;
@@ -721,7 +979,7 @@ namespace Sector.ModelCity
             }
             var lanes = new[] { (new Vector2(0, ch * 0.3f), new Vector2(cw, ch * 0.45f)), (new Vector2(cw * 0.2f, 0), new Vector2(cw * 0.5f, ch)), (new Vector2(cw, ch * 0.8f), new Vector2(0, ch * 0.65f)) };
             foreach (var (a, b) in lanes)
-                for (int i = 0; i < 10; i++) { float t = Mod(time * 0.00004f + i / 10f, 1); var p = Vector2.Lerp(a, b, t); drones.Add(Matrix4x4.TRS(P(p.x, p.y, 110), Quaternion.identity, Vector3.one * 0.35f)); }
+                for (int i = 0; i < 10; i++) { float t = Mod(time * 0.00004f + i / 10f, 1); var p = Vector2.Lerp(a, b, t); drones.Add(Matrix4x4.TRS(P(p.x, p.y, 420), Quaternion.identity, Vector3.one * 0.5f)); }
             foreach (var o in new[] { 0f, 0.5f })
             {
                 float s = time * 0.12f + o * loopLen;
@@ -729,7 +987,7 @@ namespace Sector.ModelCity
                 {
                     var a = OnLoop(s - i * 30); var b = OnLoop(s - i * 30 - 26); var mid = (a + b) / 2; var d = b - a;
                     if (d.sqrMagnitude < 1) continue;
-                    cars.Add(Matrix4x4.TRS(P(mid.x, mid.y, 29), Quaternion.LookRotation(new Vector3(d.x, 0, d.y)), new Vector3(0.7f, 0.55f, 2.5f)));
+                    cars.Add(Matrix4x4.TRS(P(mid.x, mid.y, LoopZ + 4), Quaternion.LookRotation(new Vector3(d.x, 0, d.y)), new Vector3(1.0f, 0.75f, 3.4f)));
                 }
             }
             var rp = new RenderParams(podWarm) { shadowCastingMode = ShadowCastingMode.Off };
@@ -744,9 +1002,9 @@ namespace Sector.ModelCity
             {
                 if (cr.jib == null) continue;
                 cr.jib.rotation = Quaternion.Euler(0, -(cr.ph + tt * 0.15f) * Mathf.Rad2Deg, 0);
-                cr.lamp.enabled = Mathf.Sin(tt * 4) > 0;
+                if (cr.lamp != null) cr.lamp.enabled = Mathf.Sin(tt * 4) > 0;
             }
-            if (ringB != null) ringB.localPosition = new Vector3(0, Mathf.Sin(tt) * 0.6f, 0);
+            for (int i = 0; i < aiRings.Count; i++) aiRings[i].Rotate(0, Time.deltaTime * (i % 2 == 0 ? 6 : -4), 0);
         }
         static float Mod(float a, float m) => ((a % m) + m) % m;
 
@@ -755,9 +1013,11 @@ namespace Sector.ModelCity
         {
             lit = Shader.Find("Universal Render Pipeline/Lit"); unlit = Shader.Find("Universal Render Pipeline/Unlit");
             MakeWindowTextures();
+            MakeKitWindows();
             LoadPainted();
             Build();
             MakeGlows();
+            builtGrowth = growthSeen = growth;
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube); cube = go.GetComponent<MeshFilter>().sharedMesh; Destroy(go);
             podWarm = new Material(unlit) { enableInstancing = true }; podWarm.SetColor("_BaseColor", new Color(3f, 2.4f, 1.6f));
             podCool = new Material(unlit) { enableInstancing = true }; podCool.SetColor("_BaseColor", new Color(1.2f, 3f, 3.6f));
@@ -765,18 +1025,40 @@ namespace Sector.ModelCity
             target = new Vector2(cw * S / 2, ch * S * 0.42f);
             // the lens sits low (as in the browser model): the city settles in the lower part, the sky above holds data
             cam.usePhysicalProperties = true; cam.gateFit = Camera.GateFitMode.Vertical; cam.fieldOfView = 32.8f; cam.lensShift = new Vector2(0, 0.18f);
-            cam.farClipPlane = 2500; cam.nearClipPlane = 1;
+            cam.farClipPlane = 9000; cam.nearClipPlane = 1;
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.ambientMode = AmbientMode.Trilight;
             sky = new Material(Shader.Find("Skybox/Procedural")); sky.SetFloat("_SunDisk", 0); RenderSettings.skybox = sky; RenderSettings.sun = sun;
             urp = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
-            if (urp != null) { shadowWas = urp.shadowDistance; urp.shadowDistance = 700; }
+            if (urp != null) { shadowWas = urp.shadowDistance; urp.shadowDistance = 1400; }
             Place();
         }
         // the model wants long shadows; the setting lives in the shared URP asset, so it is put back when the model hides
-        void OnEnable() { if (urp != null) { shadowWas = urp.shadowDistance; urp.shadowDistance = 700; } }
+        void OnEnable() { if (urp != null) { shadowWas = urp.shadowDistance; urp.shadowDistance = 1400; } }
         void OnDisable() { if (urp != null) urp.shadowDistance = shadowWas; }
+        // everything Build and MakeGlows make lives under `built`, so the city can be made again (growth changed)
+        Transform built; readonly List<Mesh> made = new List<Mesh>();
+        float builtGrowth = -1, growthSeen = -1, growthAt;
+        void Rebuild()
+        {
+            if (built != null) Destroy(built.gameObject);
+            foreach (var m in made) Destroy(m);
+            made.Clear();
+            foreach (var m in glows.Values) Destroy(m);
+            glows.Clear();
+            lots.Clear(); cranes.Clear(); roadsX.Clear(); roadsY.Clear(); aiRings.Clear(); lotStates.Clear(); centres.Clear(); state.Clear(); bufs.Clear();
+            seed = 7; seed2 = 99; putMode = Built; putRise = 1;
+            Build();
+            MakeGlows();
+            builtGrowth = growth;
+        }
+        void WatchGrowth()
+        {
+            if (growth != growthSeen) { growthSeen = growth; growthAt = Time.realtimeSinceStartup; }
+            if (growth != builtGrowth && Time.realtimeSinceStartup - growthAt > 0.25f) Rebuild();
+        }
         void Update()
         {
+            WatchGrowth();
             if (speed > 0) hour = Mod(hour + Time.deltaTime * speed / 20f, 24);
             UpdateCamera();
             UpdateLight();

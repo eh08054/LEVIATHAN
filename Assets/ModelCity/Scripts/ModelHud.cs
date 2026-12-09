@@ -265,7 +265,7 @@ namespace Sector.ModelCity
             }
 
             // tags: a district's data on a stick, fading as the camera comes close
-            float near = 1 - Mathf.Clamp01((city.Dist - 60) / (240 - 60));
+            float near = 1 - Mathf.Clamp01((city.Dist - 120) / (520 - 120));
             float a = Mathf.Clamp01(1 - near / 0.7f);
             leaders.Clear();
             var placed = new List<Rect>();
