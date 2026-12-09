@@ -173,7 +173,7 @@ namespace Sector.Ops
             {
                 LowStabilityMonths = 0;
                 Write("긴급 감사: 사회 안정이 두 달 연속 기준 아래. 세계연합이 권한 한 단계를 회수한다.");
-                report.Judgment = StageDown();
+                report.Judgment = StageDown("권한 1단계에서 긴급 감사를 받았다: 사회 안정이 두 달 연속 " + OpsTuning.EmergencyStability.ToString("0") + " 아래였다.");
             }
 
             if (ended.Month == 12)
@@ -205,7 +205,7 @@ namespace Sector.Ops
             else if (change > 0 && Stage < OpsTuning.MaxStage)
                 StageUp();
             else if (change < 0)
-                StageDown();
+                StageDown("권한 1단계에서 연말 판정이 조항 1개 이하였다.");
 
             // A new year's best starts from where the city is.
             for (int i = 0; i < CharterInfo.Count; i++)

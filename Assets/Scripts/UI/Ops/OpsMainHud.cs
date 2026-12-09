@@ -268,7 +268,8 @@ namespace Sector.UI
             mhEnergyBarValue.text = $"{session.Energy:0}";
 
             var crisis = session.NextCrisis;
-            mhCrisis.style.display = crisis == null ? DisplayStyle.None : DisplayStyle.Flex;
+            // inline display wins over .mh--page, so the page check is made here too
+            mhCrisis.style.display = crisis == null || currentPage != Page.Overview ? DisplayStyle.None : DisplayStyle.Flex;
             if (crisis != null)
             {
                 mhCrisisDd.text = $"D-{Math.Max(0, session.CrisisDay(crisis) - session.Day)}";

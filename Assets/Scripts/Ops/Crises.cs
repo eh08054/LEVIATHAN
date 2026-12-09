@@ -39,7 +39,7 @@ namespace Sector.Ops
             {
                 Id = "epidemic", Title = "입주 첫해의 감염병", Date = new DateTime(2071, 5, 10), Zone = 3,
                 Prepare = "돌봄 센터·센서망, 정보 비축(60 이상)",
-                Readiness = s => Clamp(s.Built.Count(b => b == "care") * 0.3f + s.Built.Count(b => b == "sensors") * 0.2f + s.Info / 150f),
+                Readiness = s => Clamp(s.Built.Count(b => b == "care") * 0.3f + s.Built.Count(b => b == "sensors") * 0.2f + Math.Min(0.4f, s.Info / 250f)),
                 Beats = Beats(
                     (30, "뉴스", "세계연합 보건국: 재건 지역에서 호흡기 감염병 확산. 새 도시 입주민도 주의."),
                     (14, "보고", "주거 지구 진료 건수가 지난주의 두 배다. 기침 환자가 많다."),

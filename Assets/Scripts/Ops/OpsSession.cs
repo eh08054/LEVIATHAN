@@ -374,13 +374,13 @@ namespace Sector.Ops
             return text;
         }
 
-        string StageDown()
+        string StageDown(string why = null)
         {
             Stage--;
             if (Stage < 1)
             {
                 Stage = 1;
-                Recall("최하 단계에서 더 내려갔다. 세계연합이 운영 권한을 회수한다.");
+                Recall((why ?? "판정에서 권한이 1단계 아래로 내려갔다.") + " 세계연합이 운영 권한을 회수한다.");
                 return "권한 회수";
             }
             if (Unlocks.Count > 0)
@@ -424,8 +424,12 @@ namespace Sector.Ops
 
         // Plays the next weeks on a copy of this session, with `change` applied first (e.g. a policy switched on),
         // and returns the weekly index snapshots. No events fire in the copy.
-        public List<Indices> Forecast(Action<OpsSession> change, int weeks)
+        public List<Indices> Forecast(Action<OpsSession> change, int weeks) => Forecast(change, weeks, out _);
+
+        // The same, also giving the charter readings at the end of the forecast.
+        public List<Indices> Forecast(Action<OpsSession> change, int weeks, out float[] charter)
         {
+            charter = (float[])CharterNow.Clone();
             var copy = Load(Save());
             if (copy == null)
                 return new List<Indices> { Indices.Copy() };
@@ -445,6 +449,7 @@ namespace Sector.Ops
                 if (copy.Day % 7 == 0)
                     result.Add(copy.Indices.Copy());
             }
+            charter = (float[])copy.CharterNow.Clone();
             return result;
         }
 

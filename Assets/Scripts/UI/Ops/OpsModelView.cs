@@ -208,6 +208,8 @@ namespace Sector.UI
             // pages sit in the middle of the screen: the side gauges and cards make room
             mainHud?.EnableInClassList("mh--page", !overview);
             RefreshMainHudControls();
+            if (mhCrisis != null && session != null)
+                RefreshMainHud();
         }
 
         // ------------------------------------------------------------------ data for the model HUD

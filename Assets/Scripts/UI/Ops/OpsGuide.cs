@@ -95,7 +95,7 @@ namespace Sector.UI
             Text(body, "해마다 연말에 헌장의 다섯 조항(사회 안정·생활 복지·도시 발전·주민 신뢰·사회 균형)을 그해 기준과 비교한다. 기준표는 처음부터 공개되어 있다.", "ops-para brief-lead");
             var table = Add(body, "brief-facts");
             foreach (var c in CharterInfo.All)
-                Fact(table, CharterInfo.Name(c), string.Join(" · ", Enumerable.Range(2071, 5).Select(y => $"{y % 100:00}년 {CharterInfo.Threshold(y, c):0}")));
+                Fact(table, CharterInfo.Name(c), string.Join(" · ", Enumerable.Range(2071, 5).Select(y => $"{y % 100:00}년 {CharterInfo.Threshold(y - 2070, c):0}")));
             var box = Add(body, "brief-box brief-box--good");
             Text(box, "연말 판정", "brief-box-title");
             Text(box, "· 조항 5개를 지키면 권한 +1단계와 행정력 상한 +30, 4개면 +1단계, 3개면 유지, 2개면 경고, 1개 이하면 -1단계.\n" +

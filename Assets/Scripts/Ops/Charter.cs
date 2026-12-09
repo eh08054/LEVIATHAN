@@ -64,6 +64,7 @@ namespace Sector.Ops
             new[] { 60f, 65f, 85f, 60f, 60f }, // 2075
         };
 
+        // year: the year of the trial, 1 (2071) .. 5 (2075)
         public static float Threshold(int year, Charter c) =>
             Thresholds[Math.Max(0, Math.Min(Thresholds.Length - 1, year - 1))][(int)c];
 

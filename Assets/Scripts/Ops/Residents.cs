@@ -81,7 +81,7 @@ namespace Sector.Ops
             },
             new ResidentDef
             {
-                Id = "c05", Name = "정우진", Age = 41, Job = "상인회장", Theme = "저항",
+                Id = "c05", Name = "정우진", Age = 41, Job = "식당 주인·상인회장", Theme = "저항",
                 Bio = "상가 운영자 공모로 들어와 식당을 연다. 전쟁 중에는 무료 급식소를 운영했다. 가게를 넓히지도 물려주지도 못한다는 조건을 알고 들어왔다. 강태오는 그의 식당 단골이다.",
                 Likes = new[] { "siting" }, Dislikes = new[] { "hours", "redevelop", "assembly" },
                 Reactions = new Dictionary<string, string>

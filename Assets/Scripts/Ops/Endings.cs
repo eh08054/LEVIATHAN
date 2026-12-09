@@ -56,7 +56,7 @@ namespace Sector.Ops
             E("stopped", EndingFamily.Collapse, "기관 정지",
                 "의료와 배급이 몇 주째 감당할 수 있는 양을 넘었다. 병원과 배급소가 문을 닫았고, 도시는 바깥의 구호를 기다리는 곳이 되었다."),
             E("halted", EndingFamily.Collapse, "시험 중단",
-                "기준에 못 미친 판정이 이어졌다. 세계연합은 시험을 끝내고 사람 관리자를 보냈다. 섹터 알파는 평범한 재건 도시가 되었다."),
+                "세계연합은 시험을 끝내고 사람 관리자를 보냈다. 섹터 알파는 평범한 재건 도시가 되었다."),
 
             // 최적화·안정·통제
             E("invisible", EndingFamily.Order, "보이지 않는 손",

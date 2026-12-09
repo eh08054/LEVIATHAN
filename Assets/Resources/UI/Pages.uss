@@ -139,6 +139,9 @@
 .pg2-bar { flex-grow: 1; height: 12px; border-radius: 6px; background-color: rgba(140, 180, 220, 0.2); margin: 0 10px; }
 .pg2-bar-fill { height: 12px; border-radius: 6px; background-color: rgb(53, 201, 232); }
 .pg2-bar-value { width: 40px; font-size: 19px; -unity-text-align: middle-right; }
+.pg2-bar-value.pg2-bar-pair { width: 84px; }
+.pg2-bar-value.pg2-bar-state { width: 76px; }
+.pg2-bar-name.pg2-bar-name--wide { width: 96px; }
 
 /* facilities */
 .pg2-fscroll { flex-grow: 1; flex-shrink: 1; }
@@ -162,7 +165,8 @@
 .pg2-ich { flex-grow: 1; flex-basis: 0; align-items: center; }
 .pg2-ich-value { font-size: 48px; }
 .pg2-ich-delta { font-size: 24px; color: rgb(159, 192, 224); }
-.pg2-ich-name { font-size: 18px; color: rgb(169, 198, 228); }
+.pg2-ich-name { font-size: 18px; color: rgb(169, 198, 228); -unity-text-align: middle-center; }
+.pg2-ich-need { font-size: 15px; color: rgb(128, 160, 196); -unity-text-align: middle-center; }
 .pg2-rrow { flex-grow: 1; flex-direction: row; }
 .pg2-rbox { flex-grow: 1; flex-basis: 0; padding: 26px; margin-right: 19px; }
 .pg2-event { flex-direction: row; padding: 14px; margin-bottom: 12px; }
@@ -257,3 +261,11 @@
 .ops--hud2 .outcome-range { font-size: 18px; }
 .ops--hud2 .outcome-actual { font-size: 20px; }
 .ops--hud2 .outcome-note { font-size: 16px; }
+
+/* scrollbars: thin and dark instead of Unity's default white bar */
+.ops--hud2 .unity-scroller--vertical { width: 10px; background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.ops--hud2 .unity-scroller__low-button,
+.ops--hud2 .unity-scroller__high-button { display: none; }
+.ops--hud2 .unity-scroller .unity-base-slider__tracker { background-color: rgba(140, 180, 220, 0.1); border-width: 0; border-radius: 5px; }
+.ops--hud2 .unity-scroller .unity-base-slider__dragger { background-color: rgba(53, 201, 232, 0.45); border-width: 0; border-radius: 5px; left: 1px; right: 1px; }
+.ops--hud2 .unity-scroller .unity-base-slider__dragger-border { display: none; }

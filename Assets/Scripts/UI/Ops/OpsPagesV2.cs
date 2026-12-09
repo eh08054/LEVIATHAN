@@ -213,21 +213,27 @@ namespace Sector.UI
         {
             bool active = session.IsActive(def.Id);
             Text(side, $"{ForecastWeeks}주 뒤 · '{def.Name}' {(active ? "중단하면" : "시행하면")}", "pg2-h4");
-            var baseline = session.Forecast(null, ForecastWeeks);
-            var changed = session.Forecast(s => s.ForceActive(def.Id, !active), ForecastWeeks);
-            foreach (var index in IndexNames.All)
+            // the charter readings the World Union judges, against this year's thresholds (the delta is against leaving it as is)
+            session.Forecast(null, ForecastWeeks, out var keep);
+            session.Forecast(s => s.ForceActive(def.Id, !active), ForecastWeeks, out var with);
+            int keptBefore = 0, keptAfter = 0;
+            foreach (var (clause, icon) in CharterDials)
             {
+                int i = (int)clause;
+                float need = session.ThisYearThreshold(clause), d = with[i] - keep[i];
+                if (keep[i] >= need) keptBefore++;
+                if (with[i] >= need) keptAfter++;
                 var row = Add(side, "pg2-frow");
-                row.Add(new LineIcon(IndexIcons[index]) { style = { width = 26, height = 26 } });
-                Text(row, IndexShort(index), "pg2-frow-name");
-                float with = changed.Last()[index], keep = baseline.Last()[index], d = with - keep;
-                Text(row, $"{with:0}", "pg2-frow-value num");
+                row.Add(new LineIcon(icon) { style = { width = 26, height = 26 } });
+                Text(row, CharterInfo.Name(clause), "pg2-frow-name");
+                var v = Text(row, $"{with[i]:0}", "pg2-frow-value num");
+                if (with[i] < need) v.style.color = Bad;
                 var dl = Text(row, Math.Abs(d) < 0.5f ? "–" : (d > 0 ? "▲" : "▼") + $"{Math.Abs(d):0}", "pg2-frow-delta num");
-                if (Math.Abs(d) >= 0.5f) dl.style.color = IsGood(index, d) ? Good : index == Index.AutonomyReal ? Caution : Bad;
+                if (Math.Abs(d) >= 0.5f) dl.style.color = d > 0 ? Good : Bad;
             }
             var box = Add(side, "pg2-gaugebox");
-            Text(box, "위임 게이지", "pg2-gaugebox-label");
-            Text(box, $"{baseline.Last().Sum:0} → {changed.Last().Sum:0}", "pg2-gaugebox-value num");
+            Text(box, "올해 기준을 지키는 조항", "pg2-gaugebox-label");
+            Text(box, $"{keptBefore}개 → {keptAfter}개", "pg2-gaugebox-value num");
         }
 
         // ------------------------------------------------------------------ research
@@ -635,12 +641,15 @@ namespace Sector.UI
                 var c = Add(ich, "pg2-ich");
                 c.Add(new LineIcon(icon) { style = { width = 34, height = 34 } });
                 float a = r.CharterAfter[(int)clause], d = a - r.CharterBefore[(int)clause];
-                float need = CharterInfo.Threshold(year, clause);
+                float need = CharterInfo.Threshold(year - 2070, clause); // takes the year of the trial, 1..5
                 var v = Text(c, $"{a:0}", "pg2-ich-value num");
                 if (a < need) v.style.color = a >= need - 8f ? Caution : Bad;
                 var dl = Text(c, Math.Abs(d) < 0.05f ? "–" : (d > 0 ? "▲" : "▼") + $"{Math.Abs(d):0.#}", "pg2-ich-delta num");
                 if (Math.Abs(d) >= 0.05f) dl.style.color = d > 0 ? Good : Bad;
-                Text(c, $"{CharterInfo.Name(clause)}\n기준 {need:0} · {(a >= need ? "지킴" : "못 지킴")}", "pg2-ich-name");
+                Text(c, CharterInfo.Name(clause), "pg2-ich-name");
+                Text(c, $"기준 {need:0}", "pg2-ich-need");
+                var kept = Text(c, a >= need ? "지킴" : "못 지킴", "pg2-ich-need");
+                if (a < need) kept.style.color = Bad;
             }
             if (r.Survey)
                 Text(ich, "분기 설문: 주민 신뢰가 이번 결산에서 새로 정해졌다.", "pg2-note");
@@ -683,16 +692,18 @@ namespace Sector.UI
             if (r.Year != null)
             {
                 var judged = Glass2(body, "pg2-rbox");
-                Text(judged, $"{r.Year.Year}년 헌장 판정 · {r.Year.KeptCount}개 조항 충족 · {CharterInfo.Outcome(r.Year.KeptCount)}", "pg2-h4");
+                Text(judged, $"{r.Year.Year}년 헌장 판정 · {r.Year.KeptCount}개 조항 충족", "pg2-h4");
+                Text(judged, "결과: " + CharterInfo.Outcome(r.Year.KeptCount), "pg2-note");
                 foreach (var clause in CharterInfo.All)
                 {
                     float a = r.Year.Values[(int)clause], need = r.Year.Needed[(int)clause];
                     var row = Add(judged, "pg2-bar-row");
-                    Text(row, CharterInfo.Name(clause), "pg2-bar-name");
+                    Text(row, CharterInfo.Name(clause), "pg2-bar-name pg2-bar-name--wide");
                     var bar = Add(row, "pg2-bar"); var f = Add(bar, "pg2-bar-fill"); f.style.width = Length.Percent(a);
                     f.style.backgroundColor = a >= need ? (Color)Palette.Cyan : Bad;
-                    Text(row, $"{a:0} / {need:0}", "pg2-bar-value num");
-                    Text(row, a >= need ? "지킴" : "못 지킴", "pg2-bar-value");
+                    Text(row, $"{a:0} / {need:0}", "pg2-bar-value pg2-bar-pair num");
+                    var st = Text(row, a >= need ? "지킴" : "못 지킴", "pg2-bar-value pg2-bar-state");
+                    if (a < need) st.style.color = Bad;
                 }
             }
         }

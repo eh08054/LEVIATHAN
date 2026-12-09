@@ -2864,6 +2864,9 @@
     color: var(--text-1);
 }
 
+.ops-table-value.tone-good { color: var(--good); }
+.ops-table-value.tone--bad { color: var(--bad); }
+
 .ops-toast {
     position: absolute;
     top: 96px;

@@ -132,7 +132,10 @@ namespace Sector.UI
                 Text(body, kicker, "event-cause");
             }
             Text(body, $"{session.Date:yyyy년 M월 d일}", "ops-note");
-            Text(body, def?.Text ?? $"5년이 지났다. 위임 {session.Stage}단계로 시범 운영을 마쳤다.", "ops-para");
+            // why the authority was taken back (an emergency audit, weak years), before what became of the city
+            if (ending != null && ending.Hearing == Hearing.Halt && !string.IsNullOrEmpty(session.RecallReason))
+                Text(body, session.RecallReason, "ops-para");
+            Text(body, def?.Text ?? $"5년이 지났다. 권한 {session.Stage}단계로 시험 운영을 마쳤다.", "ops-para");
             if (ending != null && ending.Fallen.Count > 0)
                 Text(body, "무너진 조항이 남긴 모습: " + string.Join(", ", ending.Fallen), "ops-para");
             JudgmentTable(body);
