@@ -89,7 +89,8 @@ namespace Sector.Ops
             float work = (ZoneSatisfaction(1) + ZoneSatisfaction(5) + ZoneSatisfaction(6)) / 3f;
             de[1] = Clamp(work * 0.55f + 6f * Math.Min(4, CountBuilt("plant", "storage", "drones", "sensors")));
             de[2] = Clamp(22f + 10f * Math.Min(4, CountBuilt("learning_center", "care")) + 2.5f * Done.Count);
-            de[3] = Clamp(30f + 70f * Built.Count / Math.Max(1f, OpsTuning.PlannedFacilities) + DistrictBuildBonus());
+            // infrastructure: how much of the planned city stands, plus the AI's own facilities
+            de[3] = Clamp(15f + 50f * CityBuilt + 35f * Built.Count / Math.Max(1f, OpsTuning.PlannedFacilities) + DistrictBuildBonus());
 
             // 주민 신뢰: the World Union's quarterly survey.
             var tr = CharterParts[(int)Charter.Trust];

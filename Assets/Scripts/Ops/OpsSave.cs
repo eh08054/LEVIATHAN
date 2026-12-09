@@ -62,6 +62,7 @@ namespace Sector.Ops
             SaveDistricts(Line);
             SaveCharter(Line);
             SaveEnding(Line);
+            SaveGrowth(Line);
             foreach (var entry in Log.Skip(Math.Max(0, Log.Count - 60)))
                 Line("log", entry.Replace("\n", " "));
             if (Report != null)
@@ -222,6 +223,7 @@ namespace Sector.Ops
                 s.LoadDistricts(Get, lines.Where(l => l.key == "plan").Select(l => l.value));
                 s.LoadCharter(Get);
                 s.LoadEnding(Get);
+                s.LoadGrowth(Get);
                 foreach (var line in lines.Where(l => l.key == "history"))
                     s.History.Add(ParseIndices(line.value));
                 foreach (var line in lines.Where(l => l.key == "log"))

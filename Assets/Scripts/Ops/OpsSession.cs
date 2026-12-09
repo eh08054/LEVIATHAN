@@ -245,6 +245,7 @@ namespace Sector.Ops
             StoryWeekly();
             CharterWeekly();
             HistoryWeekly();
+            GrowthWeekly();
 
             Energy += PowerPerWeek - UpkeepPerWeek;
             if (Energy < 0f)

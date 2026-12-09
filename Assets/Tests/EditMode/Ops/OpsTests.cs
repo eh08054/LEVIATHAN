@@ -592,6 +592,21 @@ namespace Sector.Ops.Tests
         }
 
         [Test]
+        public void TheCityIsBuiltOverFiveYearsAndStopsDuringTheSupplyCut()
+        {
+            var s = New();
+            Assert.AreEqual(OpsSession.StartBuilt, s.CityBuilt, 0.001f);
+            Run(s, 7 * 8);
+            Assert.Greater(s.CityBuilt, OpsSession.StartBuilt, "lots fill as weeks pass");
+            s.Day = (int)(new System.DateTime(2073, 6, 1) - OpsSession.Start).TotalDays;
+            s.Seen.Add("supply_cut"); // answered without the AI factories
+            float before = s.CityBuilt;
+            Run(s, 7 * 4);
+            Assert.AreEqual(before, s.CityBuilt, 0.001f, "no materials, no building");
+            Assert.AreEqual(s.CityBuilt, OpsSession.Load(s.Save()).CityBuilt, 0.001f);
+        }
+
+        [Test]
         public void AnAnswerLeavesAFlagThatOpensALaterEventAsALinkOfTheChain()
         {
             var s = New();
