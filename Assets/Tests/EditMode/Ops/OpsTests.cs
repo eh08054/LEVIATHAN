@@ -122,9 +122,13 @@ namespace Sector.Ops.Tests
             s.Enable("patrol");
             Assert.IsFalse(s.SetIntensity("patrol", 2), "just enabled this week");
             for (int i = 0; i < 7; i++)
+            {
                 s.AdvanceDay();
-            if (s.PendingEvent != null)
-                s.Resolve(0);
+                if (s.PendingEvent != null)
+                    s.Resolve(0);
+                if (s.PendingScene != null)
+                    s.ResolveScene(Story.Scene(s.PendingScene).Options.Count > 0 ? 0 : -1);
+            }
             Assert.IsTrue(s.SetIntensity("patrol", 2));
             Assert.IsFalse(s.SetIntensity("patrol", 3));
             Assert.AreEqual(2, s.IntensityOf("patrol"));
@@ -158,6 +162,8 @@ namespace Sector.Ops.Tests
                 s.AdvanceDay();
                 if (s.PendingEvent != null)
                     s.Resolve(0);
+                if (s.PendingScene != null)
+                    s.ResolveScene(Story.Scene(s.PendingScene).Options.Count > 0 ? 0 : -1);
             }
             Assert.AreEqual(2, s.IntensityOf("ration"));
             Assert.GreaterOrEqual(s.Energy, 0f);
@@ -204,11 +210,11 @@ namespace Sector.Ops.Tests
                 for (int g = 0; g < x.GroupSat.Length; g++)
                     x.GroupSat[g] = g * 20f;
                 for (int z = 0; z < x.ZoneTension.Length; z++)
-                    x.ZoneTension[z] = Math.Min(x.ZoneTension[z], 60f);
+                    x.ZoneTension[z] = Math.Min(x.ZoneTension[z], 30f); // weak, but not burning (the crises' waves would riot it)
             }
             Bad(s);
             Run(s, 370, Bad);
-            Assert.AreEqual(Outcome.Revoked, s.Outcome);
+            Assert.AreEqual(Outcome.Revoked, s.Outcome, s.Ending?.Id + " " + string.Join(" / ", s.Log.Skip(s.Log.Count - 8)));
         }
 
         [Test]
@@ -495,8 +501,8 @@ namespace Sector.Ops.Tests
             var s = New();
             float suspicion = s.StanceValue("c03", Stance.Suspicion);
             Run(s, 60);
-            Assert.IsTrue(s.ScenesSeen.Contains("m1"), "만수's first scene by day 40");
-            Assert.IsTrue(s.ScenesSeen.Contains("w1"));
+            Assert.IsTrue(s.ScenesSeen.Contains("y1"), "재희 hands over the contract in the first days");
+            Assert.IsTrue(s.ScenesSeen.Contains("r1"), "시온 plays after the night shift in February");
             Assert.IsFalse(s.ScenesSeen.Contains("y3"), "later steps wait for their time");
             Assert.Greater(s.StanceValue("c03", Stance.Suspicion), suspicion - 5f);
             Assert.IsNotEmpty(s.Overheard);
@@ -509,16 +515,16 @@ namespace Sector.Ops.Tests
         public void ScenesBlockTimeUntilAnswered()
         {
             var s = New();
-            s.Day = 39;
+            s.Day = 4;
             s.LastEventDay = -10;
             s.AdvanceDay();
-            Assert.AreEqual("m1", s.PendingScene);
+            Assert.AreEqual("y1", s.PendingScene);
             int day = s.Day;
             s.AdvanceDay();
             Assert.AreEqual(day, s.Day);
             Assert.NotNull(s.ResolveScene(-1));
             Assert.IsNull(s.PendingScene);
-            Assert.AreEqual(1, s.ArcStep("c03"));
+            Assert.AreEqual(1, s.ArcStep("c07"));
         }
 
         [Test]
@@ -698,7 +704,7 @@ namespace Sector.Ops.Tests
                 for (int g = 0; g < x.GroupSat.Length; g++)
                     x.GroupSat[g] = g * 20f;
                 for (int z = 0; z < x.ZoneTension.Length; z++)
-                    x.ZoneTension[z] = Math.Min(x.ZoneTension[z], 60f);
+                    x.ZoneTension[z] = Math.Min(x.ZoneTension[z], 30f); // weak, but not burning (the crises' waves would riot it)
             }
             Bad(s);
             for (int i = 0; i < 370 && !s.RecallPending && !s.IsOver; i++)
