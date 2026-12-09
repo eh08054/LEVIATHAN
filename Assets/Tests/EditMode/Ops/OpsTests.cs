@@ -159,48 +159,83 @@ namespace Sector.Ops.Tests
             Assert.GreaterOrEqual(s.Energy, 0f);
         }
 
-        [Test]
-        public void DelegationRisesAfterThreeGoodMonthsAndRotatesUnlocks()
+        // A city kept calm and content: every group satisfied, districts cool.
+        static void Good(OpsSession x)
         {
-            var s = New();
-            void Good(OpsSession x)
-            {
-                x.Indices[Index.Happiness] = 75f;
-                x.Indices[Index.Stability] = 75f;
-                x.Indices[Index.Cohesion] = 75f;
-                x.Indices[Index.AutonomyFelt] = 80f;
-                // Directives can reset the streak; this test is about delegation alone.
-                x.DirectiveOffer = null;
-                x.Goals.RemoveAll(g => g.Def.Kind == GoalKind.Directive);
-            }
-            Good(s);
-            Run(s, 125, Good);
-            Assert.AreEqual(2, s.Stage);
-            Assert.Contains(Field.Labor, s.OpenFields);
-            Assert.Contains(Field.Science, s.OpenFields);
-            Run(s, 123, Good);
-            Assert.AreEqual(3, s.Stage);
-            Assert.AreEqual(OpsTuning.StartSlots + 1, s.Slots);
+            x.Indices[Index.Happiness] = 80f;
+            x.Indices[Index.Stability] = 85f;
+            x.Indices[Index.AutonomyFelt] = 80f;
+            for (int g = 0; g < x.GroupSat.Length; g++)
+                x.GroupSat[g] = 75f;
+            for (int z = 0; z < x.ZoneTension.Length; z++)
+                x.ZoneTension[z] = 5f;
+            x.DirectiveOffer = null;
         }
 
         [Test]
-        public void LowStabilityDropsAndRevokes()
+        public void TheYearIsJudgedClauseByClauseAndRotatesUnlocks()
         {
             var s = New();
-            void Bad(OpsSession x) => x.Indices[Index.Stability] = 10f;
+            Good(s);
+            Run(s, 370, Good);
+            Assert.AreEqual(1, s.Judgments.Count, "judged once, in January");
+            Assert.AreEqual(2071, s.Judgments[0].Year);
+            Assert.GreaterOrEqual(s.Judgments[0].KeptCount, 4, string.Join(" ", s.Judgments[0].Values.Select(v => v.ToString("0"))));
+            Assert.AreEqual(2, s.Stage);
+            Assert.Contains(Field.Labor, s.OpenFields);
+            Assert.AreEqual(1, CharterInfo.StageChange(4));
+            Assert.AreEqual(0, CharterInfo.StageChange(2));
+            Assert.AreEqual(-1, CharterInfo.StageChange(1));
+            Assert.AreEqual(85f, CharterInfo.Threshold(5, Charter.Development));
+        }
+
+        [Test]
+        public void AWeakYearAtTheBottomStageRevokes()
+        {
+            var s = New();
+            void Bad(OpsSession x)
+            {
+                x.Indices[Index.Stability] = 5f;
+                x.Indices[Index.Happiness] = 5f;
+                for (int g = 0; g < x.GroupSat.Length; g++)
+                    x.GroupSat[g] = g * 20f;
+                for (int z = 0; z < x.ZoneTension.Length; z++)
+                    x.ZoneTension[z] = Math.Min(x.ZoneTension[z], 60f);
+            }
             Bad(s);
-            Run(s, 160, Bad);
+            Run(s, 370, Bad);
             Assert.AreEqual(Outcome.Revoked, s.Outcome);
         }
 
         [Test]
-        public void StabilityZeroCollapses()
+        public void HalfTheCityLostIsARiot()
         {
             var s = New();
-            s.Indices[Index.Stability] = 0.5f;
-            s.Indices[Index.Happiness] = 0f;
-            Run(s, 14);
+            for (int z = 0; z < 6; z++)
+                s.ZoneTension[z] = 100f;
+            Run(s, 7);
             Assert.AreEqual(Outcome.Collapsed, s.Outcome);
+        }
+
+        [Test]
+        public void ChartersAreReadFromTheCityAndEarnAdministrativePower()
+        {
+            var s = New();
+            foreach (var c in CharterInfo.All)
+                Assert.That(s.CharterValue(c), Is.InRange(1f, 99f), CharterInfo.Name(c));
+            float trust = s.CharterValue(Charter.Trust);
+            for (int z = 0; z < s.ZoneTension.Length; z++)
+                s.ZoneTension[z] = 0f;
+            Run(s, 7);
+            Assert.AreEqual(trust, s.CharterValue(Charter.Trust), 0.001f, "trust moves only with the quarterly survey");
+            float cooler = s.CharterValue(Charter.Stability);
+            for (int z = 0; z < s.ZoneTension.Length; z++)
+                s.ZoneTension[z] = 70f;
+            s.ReadCharter(false);
+            Assert.Less(s.CharterValue(Charter.Stability), cooler, "tension is read into stability");
+            float energy = s.Energy;
+            Good(s);
+            Run(s, 25, x => Assert.Greater(x.Report.AdminEarned, 0f, "past the year's best"));
         }
 
         [Test]
@@ -266,9 +301,9 @@ namespace Sector.Ops.Tests
             Assert.AreEqual(4, s.MoodHistory["c01"].Count);
             var t = OpsSession.Load(s.Save());
             Assert.AreEqual(s.MoodHistory["c01"], t.MoodHistory["c01"]);
-            Assert.AreEqual("A+", OpsSession.GradeFor(320f, 290f, 60f));
-            Assert.AreEqual("C", OpsSession.GradeFor(320f, 290f, 10f), "unstable months cap the grade");
-            Assert.AreEqual("D", OpsSession.GradeFor(200f, 280f, 60f));
+            Assert.AreEqual("A+", OpsSession.GradeFor(5));
+            Assert.AreEqual("C", OpsSession.GradeFor(2));
+            Assert.AreEqual("D", OpsSession.GradeFor(0));
         }
 
         [Test]
@@ -586,19 +621,17 @@ namespace Sector.Ops.Tests
             var s = New();
             float before = s.Gauge;
             s.Indices[Index.AutonomyReal] = 10f;
-            Assert.AreEqual(before, s.Gauge, 0.001f, "the city cannot see real autonomy");
-            s.Indices[Index.AutonomyFelt] -= 10f;
-            Assert.AreEqual(before - 10f, s.Gauge, 0.001f);
+            s.ReadCharter(true);
+            Assert.AreEqual(before, s.Gauge, 0.001f, "the charter does not judge autonomy");
         }
 
         [Test]
-        public void YearStartsWithAnAuditAndAnOffer()
+        public void TheYearStartsWithCityDirectivesOnly()
         {
             var s = New();
-            Assert.AreEqual("audit1", s.Audit.Id);
+            Assert.IsNull(s.Audit, "the yearly audit is the charter judgment");
             Assert.NotNull(s.DirectiveOffer);
-            Assert.AreEqual(OpsSession.DirectivesOffered, s.DirectiveOffer.Count);
-            Assert.AreEqual(GoalSource.Core, Goals.Get(s.DirectiveOffer[2]).Source);
+            Assert.IsTrue(s.DirectiveOffer.All(id => Goals.Get(id).Source == GoalSource.City), "no AI above Leviathan");
             Assert.IsTrue(s.ChooseDirective(1));
             Assert.IsNull(s.DirectiveOffer);
             Assert.NotNull(s.Directive);
@@ -632,24 +665,6 @@ namespace Sector.Ops.Tests
         }
 
         [Test]
-        public void FailedAuditsCostEnergyThenAStage()
-        {
-            var s = New();
-            // stability held at 30 (an audit miss) and the districts cooled, so the city lasts the year (번지는 불 would burn it down)
-            void Bad(OpsSession x)
-            {
-                x.Indices[Index.Stability] = Math.Max(x.Indices[Index.Stability], 30f);
-                for (int z = 0; z < x.ZoneTension.Length; z++)
-                    x.ZoneTension[z] = Math.Min(x.ZoneTension[z], 40f);
-            }
-            s.Stage = 3;
-            Run(s, 366, Bad);
-            Assert.IsFalse(s.GoalResults.First(r => r.Id == "audit1").Success);
-            Assert.AreEqual(1, s.AuditFails);
-            Assert.AreEqual("audit2", s.Audit.Id);
-        }
-
-        [Test]
         public void GoalsAndPerksSurviveSaving()
         {
             var s = New();
@@ -676,6 +691,8 @@ namespace Sector.Ops.Tests
                 Play(s);
                 TestContext.WriteLine($"seed {seed}: {s.Outcome} stage {s.Stage} day {s.Day} " +
                                       string.Join(" ", IndexNames.All.Select(i => $"{IndexNames.Short(i)}={s.Indices[i]:0}")));
+                foreach (var j in s.Judgments)
+                    TestContext.WriteLine($"  {j.Year}: {j.KeptCount}개 " + string.Join(" ", CharterInfo.All.Select(c => $"{CharterInfo.Name(c)}={j.Values[(int)c]:0}/{j.Needed[(int)c]:0}")));
                 if (s.Outcome == Outcome.Ended || s.Outcome == Outcome.Cleared)
                 {
                     survived++;

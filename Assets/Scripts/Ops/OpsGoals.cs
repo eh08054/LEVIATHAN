@@ -68,7 +68,8 @@ namespace Sector.Ops
                 }
                 return picked;
             }
-            var offer = Pick(GoalSource.City, 2).Concat(Pick(GoalSource.Core, 1)).ToList();
+            // There is no AI above Leviathan (GDD 2026-12-08): only the city's directives are offered.
+            var offer = Pick(GoalSource.City, DirectivesOffered);
             DirectiveOffer = offer.Count > 0 ? offer : null;
         }
 
@@ -110,8 +111,7 @@ namespace Sector.Ops
                 report.Goals.Add(Finish(goal, ProgressOf(goal).Met));
             if (Date >= End)
                 return;
-            if (Date.Month == 1)
-                StartAudit();
+            // The yearly audit is the charter judgment now (OpsCharter.JudgeYear).
             if ((Date.Month - 1) % 3 == 0)
                 OfferDirectives();
         }

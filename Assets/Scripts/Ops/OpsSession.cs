@@ -55,6 +55,13 @@ namespace Sector.Ops
         public Dictionary<string, Delta> Effects = new Dictionary<string, Delta>();
         // Goals judged at this settlement (not saved).
         public List<GoalResult> Goals = new List<GoalResult>();
+        // Charter readings at the start and end of the month, whether the quarterly survey was taken,
+        // administrative power earned above the year's best, and (in January) the year's judgment.
+        public float[] CharterBefore = new float[CharterInfo.Count];
+        public float[] CharterAfter = new float[CharterInfo.Count];
+        public bool Survey;
+        public float AdminEarned;
+        public YearJudgment Year;
     }
 
     // One playthrough of era 1 (2071 pilot district): indices, resources, policy, research, facilities, delegation.
@@ -124,8 +131,8 @@ namespace Sector.Ops
             Energy = OpsTuning.StartEnergy;
             History.Add(Indices.Copy());
             BeginMonth();
-            Write("시범 운영 개시. 관리 구역: 1. 주민 불만 지수가 높다.");
-            StartAudit();
+            Write("섹터 알파 운영 개시. 첫 입주가 시작되었다.");
+            StartCharter();
             OfferDirectives();
         }
 
@@ -167,10 +174,10 @@ namespace Sector.Ops
                 Monthly();
             if (!IsOver && Date >= End)
             {
-                Outcome = Stage >= OpsTuning.MaxStage ? Outcome.Cleared : Outcome.Ended;
+                Outcome = LastJudgment != null && LastJudgment.KeptCount >= 4 ? Outcome.Cleared : Outcome.Ended;
                 Write(Outcome == Outcome.Cleared
-                    ? "시범 운영 5년이 끝났다. 시는 운영 AI에게 도시 전체를 맡기기로 했다."
-                    : "시범 운영 5년이 끝났다.");
+                    ? "시험 운영 5년이 끝났다. 세계연합은 리바이어던의 권한을 연장하기로 했다."
+                    : "시험 운영 5년이 끝났다.");
                 return;
             }
             if (!IsOver)
@@ -179,11 +186,12 @@ namespace Sector.Ops
                 RollEvent();
         }
 
-        public float EnergyCap => OpsTuning.StartEnergyCap + Built.Sum(id => Facilities.Get(id).Storage)
-                                  + 50f * Perks.Count(p => p.StartsWith("grid"));
+        public float EnergyCap => OpsTuning.StartEnergyCap + OpsTuning.CapPerStage * (Stage - 1)
+                                  + Built.Sum(id => Facilities.Get(id).Storage)
+                                  + 50f * Perks.Count(p => p.StartsWith("grid")) + 30f * Perks.Count(p => p.StartsWith("charter"));
 
         public float PowerPerWeek =>
-            OpsTuning.BasePower + Built.Sum(id => Facilities.Get(id).Power) + Done.Sum(id => Research.Get(id).PowerBoost);
+            OpsTuning.BasePower + OpsTuning.AdminPerStage * (Stage - 1) + Built.Sum(id => Facilities.Get(id).Power) + Done.Sum(id => Research.Get(id).PowerBoost);
 
         public float UpkeepCut => Done.Sum(id => Research.Get(id).UpkeepCut);
 
@@ -231,6 +239,7 @@ namespace Sector.Ops
             SocietyWeekly();
             TensionWeekly();
             StoryWeekly();
+            CharterWeekly();
 
             Energy += PowerPerWeek - UpkeepPerWeek;
             if (Energy < 0f)
@@ -268,25 +277,26 @@ namespace Sector.Ops
             int level = Active[top].Intensity - 1;
             SetIntensity(top, level, force: true);
             Write(level > 0
-                ? $"에너지 부족: '{Policies.Get(top).Name}' 강도를 {level}(으)로 낮췄다."
-                : $"에너지 부족: '{Policies.Get(top).Name}'을(를) 중단했다.");
+                ? $"행정력 부족: '{Policies.Get(top).Name}' 강도를 {level}(으)로 낮췄다."
+                : $"행정력 부족: '{Policies.Get(top).Name}'을(를) 중단했다.");
         }
 
         void CheckCollapse()
         {
-            if (Outcome == Outcome.None && Indices[Index.Stability] <= 0f)
+            // 폭동: half of the districts out of control at once (GDD 결말, 붕괴·파괴).
+            if (Outcome == Outcome.None && Enumerable.Range(0, Zones).Count(ZoneLost) >= OpsTuning.RiotZones)
             {
                 Outcome = Outcome.Collapsed;
-                Write("사회 안정 지수 0. 폭동이 구역 전체로 번졌다. 시범 운영이 중단된다.");
+                Write("통제할 수 없는 구역이 도시의 절반을 넘었다. 폭동으로 운영이 멈췄다.");
             }
         }
 
         // ---------------------------------------------------------------- monthly settlement
 
-        // What the city can see: every index except real autonomy (that one is the AI's own, hidden progress).
-        public float Gauge => Indices.Sum - Indices[Index.AutonomyReal];
+        // What the delegation gauge shows now: charter clauses kept against this year's standards (0..5).
+        public float Gauge => ClausesKeptNow;
 
-        public float NextThreshold => Stage < OpsTuning.MaxStage ? OpsTuning.RiseAt[Stage - 1] : float.PositiveInfinity;
+        public float NextThreshold => 3f;
 
         void Monthly()
         {
@@ -301,38 +311,15 @@ namespace Sector.Ops
                 Gauge = Gauge, Needed = NextThreshold,
             };
 
-            if (Gauge >= NextThreshold)
-                RiseStreak++;
-            else
-                RiseStreak = 0;
-            if (Indices[Index.Stability] < OpsTuning.FallStability)
-                FallStreak++;
-            else
-                FallStreak = 0;
-
-            if (RiseStreak >= OpsTuning.StreakMonths)
-            {
-                RiseStreak = 0;
-                FallStreak = 0;
-                report.Unlock = StageUp();
-                report.Judgment = $"위임 단계 상승: {Stage}단계";
-            }
-            else if (FallStreak >= OpsTuning.FallMonths)
-            {
-                FallStreak = 0;
-                RiseStreak = 0;
-                report.Judgment = StageDown();
-            }
-            else if (RiseStreak > 0)
-                report.Judgment = $"위임 기준 충족 {RiseStreak}/{OpsTuning.StreakMonths}개월";
-            else if (FallStreak > 0)
-                report.Judgment = $"경고: 사회 안정 기준 미달 {FallStreak}/{OpsTuning.FallMonths}개월";
-            else
-                report.Judgment = "위임 단계 유지";
+            report.Judgment = "위임 단계 유지";
+            CharterMonthly(report, Date.AddDays(-1));
+            if (report.Year != null)
+                report.Judgment = $"{report.Year.Year}년 판정: {report.Year.KeptCount}개 조항 충족 · {CharterInfo.Outcome(report.Year.KeptCount)}";
             report.RiseStreak = RiseStreak;
             report.FallStreak = FallStreak;
+            report.Gauge = Gauge;
 
-            report.Grade = GradeFor(report.Gauge, report.Needed, Indices[Index.Stability]);
+            report.Grade = GradeFor(ClausesKeptNow);
             SettleGoals(report);
             Report = report;
             LastReport = report;
@@ -421,16 +408,9 @@ namespace Sector.Ops
         }
 
         // The settlement screen was read; time can run again.
-        // The monthly grade: the index sum against the next delegation threshold; low stability caps it.
-        public static string GradeFor(float gauge, float needed, float stability)
-        {
-            float margin = float.IsInfinity(needed) ? 30f : gauge - needed;
-            string grade = margin >= 20f ? "A+" : margin >= 10f ? "A" : margin >= 0f ? "B+" : margin >= -10f ? "B"
-                : margin >= -25f ? "C" : "D";
-            if (stability < OpsTuning.FallStability && string.CompareOrdinal(grade, "C") < 0)
-                grade = "C";
-            return grade;
-        }
+        // The monthly grade: how many charter clauses the city keeps right now.
+        public static string GradeFor(int kept) =>
+            kept >= 5 ? "A+" : kept == 4 ? "A" : kept == 3 ? "B" : kept == 2 ? "C" : "D";
 
         // How well the AI can predict residents now: fitted behavior and few free choices make people predictable.
         public float PredictionAccuracy =>
@@ -579,7 +559,7 @@ namespace Sector.Ops
             else if (Info < def.Info)
                 reason = $"정보 부족 ({def.Info:0} 필요)";
             else if (Energy < def.Energy)
-                reason = $"에너지 부족 ({def.Energy:0} 필요)";
+                reason = $"행정력 부족 ({def.Energy:0} 필요)";
             return reason == null;
         }
 
@@ -655,7 +635,7 @@ namespace Sector.Ops
             else if (zone < 0 || UsedSlots(zone) >= ZoneSlots)
                 reason = "이 지구에 부지가 없다 (위임으로 부지 확장)";
             else if (Energy < def.Cost)
-                reason = $"에너지 부족 ({def.Cost:0} 필요)";
+                reason = $"행정력 부족 ({def.Cost:0} 필요)";
             return reason == null;
         }
 
@@ -738,6 +718,8 @@ namespace Sector.Ops
             monthEvents++;
             monthEventIds.Add(def.Id);
             EventCounts[(int)def.Kind]++;
+            if (def.Kind == EventKind.Crowd)
+                NoteIncident();
             Write($"[{OpsEvents.KindName(def.Kind)}] {def.Title}");
         }
 
@@ -747,7 +729,7 @@ namespace Sector.Ops
             if (option.Requires != null && !Done.Contains(option.Requires))
                 reason = $"연구 필요: {Research.Get(option.Requires).Name}";
             else if (Energy < option.Energy)
-                reason = $"에너지 부족 ({option.Energy:0} 필요)";
+                reason = $"행정력 부족 ({option.Energy:0} 필요)";
             return reason == null;
         }
 

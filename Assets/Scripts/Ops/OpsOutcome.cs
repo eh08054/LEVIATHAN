@@ -60,9 +60,9 @@ namespace Sector.Ops
         }
 
         // The criteria each option of an event is best under (ties share it; a criterion all options share says nothing).
-        // The masters disagree: the World Union scores the public indices, the core AI wants real autonomy down,
-        // the residents' side keeps it up.
-        public static readonly string[] Criteria = { "세계연합 평가", "당장의 안정", "상위 AI 목표", "자율성 보존", "확실함", "에너지 절약" };
+        // There is no AI above Leviathan (GDD 2026-12-08): the World Union scores the public values, the residents'
+        // side keeps autonomy up.
+        public static readonly string[] Criteria = { "세계연합 평가", "당장의 안정", "자율성 보존", "확실함", "행정력 절약" };
 
         public List<string>[] OptimalFor(EventDef def)
         {
@@ -73,7 +73,6 @@ namespace Sector.Ops
             {
                 i => PublicSum(Mid(i)),
                 i => Mid(i).Stability,
-                i => -Mid(i).AutonomyReal,
                 i => Mid(i).AutonomyFelt + Mid(i).AutonomyReal,
                 i => -IndexNames.All.Sum(x => ranges[i].high[x] - ranges[i].low[x]),
                 i => -options[i].Energy,

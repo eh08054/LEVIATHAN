@@ -197,7 +197,7 @@ namespace Sector.Ops
             if (!Anomalies.Contains(anomaly))
                 reason = "이미 지나갔다";
             else if (Energy < response.Energy)
-                reason = $"에너지 부족 ({response.Energy:0} 필요)";
+                reason = $"행정력 부족 ({response.Energy:0} 필요)";
             return reason == null;
         }
 
@@ -234,6 +234,8 @@ namespace Sector.Ops
                 }
             }
             Anomalies.Remove(anomaly);
+            // Resolving people's troubles earns the city's cooperation (행정력).
+            Energy = Math.Min(EnergyCap, Energy + OpsTuning.AdminPerResolved);
             Write($"관찰 대응 [{OpsEvents.TagName(r.Tag)}] {Society.Zones[z].Name}: {r.Label}");
             return r.Result;
         }

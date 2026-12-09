@@ -58,6 +58,7 @@ namespace Sector.Ops
             SaveTension(Line);
             SaveCrisis(Line);
             SaveDistricts(Line);
+            SaveCharter(Line);
             foreach (var entry in Log.Skip(Math.Max(0, Log.Count - 60)))
                 Line("log", entry.Replace("\n", " "));
             if (Report != null)
@@ -73,6 +74,8 @@ namespace Sector.Ops
                     r.Judgment ?? "", r.Unlock ?? "", r.Grade ?? "", string.Join(",", r.EventIds),
                     string.Join(",", r.GroupsBefore.Select(F)), string.Join(",", r.GroupsAfter.Select(F)),
                     F(r.PopulationBefore) + "," + F(r.PopulationAfter), Effects(r.Effects),
+                    string.Join(",", r.CharterBefore.Select(F)), string.Join(",", r.CharterAfter.Select(F)),
+                    (r.Survey ? "1" : "0") + "," + F(r.AdminEarned) + "," + (r.Year?.Year ?? 0).ToString(Inv),
                 }));
             }
             return sb.ToString();
@@ -210,6 +213,7 @@ namespace Sector.Ops
                 s.LoadTension(Get);
                 s.LoadCrisis(Get);
                 s.LoadDistricts(Get, lines.Where(l => l.key == "plan").Select(l => l.value));
+                s.LoadCharter(Get);
                 foreach (var line in lines.Where(l => l.key == "history"))
                     s.History.Add(ParseIndices(line.value));
                 foreach (var line in lines.Where(l => l.key == "log"))
@@ -230,6 +234,16 @@ namespace Sector.Ops
                         GroupsAfter = r.Length > 15 ? Floats(r[15]) : new float[0],
                         Effects = r.Length > 17 ? ParseEffects(r[17]) : new Dictionary<string, Delta>(),
                     };
+                    if (r.Length > 20)
+                    {
+                        s.Report.CharterBefore = Floats(r[18]);
+                        s.Report.CharterAfter = Floats(r[19]);
+                        var extra = r[20].Split(',');
+                        s.Report.Survey = extra[0] == "1";
+                        s.Report.AdminEarned = P(extra[1]);
+                        int judged = int.Parse(extra[2], Inv);
+                        s.Report.Year = s.Judgments.FirstOrDefault(j => j.Year == judged);
+                    }
                     if (r.Length > 16)
                     {
                         var pop = Floats(r[16]);

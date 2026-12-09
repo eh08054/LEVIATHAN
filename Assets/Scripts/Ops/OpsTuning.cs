@@ -23,6 +23,21 @@ namespace Sector.Ops
         public const float StartEnergy = 100f;
         public const float StartEnergyCap = 150f;
         public const float BasePower = 8f;
+        // Administrative power (행정력, GDD 2장, 2026-12-09): the cap grows with each delegation stage; it is earned
+        // monthly for every point an indicator goes past its best this year, and for each answered anomaly.
+        public const float CapPerStage = 15f;
+        public const float AdminPerStage = 1f;
+        public const float AdminPerPoint = 1.5f;
+        public const float AdminPerResolved = 3f;
+
+        // Charter readings: facilities counted as fully built infrastructure, and the emergency audit
+        // (stability under EmergencyStability for EmergencyMonths settlements in a row costs a stage).
+        public const float PlannedFacilities = 20f;
+        public const float EmergencyStability = 20f;
+        public const int EmergencyMonths = 2;
+        // Survey acceptance lost per intensity level of seen control; income gap per point of development over 35.
+        public const float TrustPerControl = 4f;
+        public const float GapPerGrowth = 1.2f;
 
         // Info: weekly income at an average index of 100.
         public const float InfoPerWeek = 4f;
@@ -62,6 +77,8 @@ namespace Sector.Ops
         public const float FallStability = 25f;
         public const int FallMonths = 3;
         public const int MaxStage = 7;
+        // Districts out of control at once that end the run in a riot.
+        public const int RiotZones = 5;
 
         // Seen (control) policies wear off: effect -HabitPerWeek per week active, never below HabitFloor.
         public const float HabitPerWeek = 0.012f;
