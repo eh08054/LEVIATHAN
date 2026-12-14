@@ -207,7 +207,7 @@ namespace Sector.UI
             else if (districtTool == "demolish")
             {
                 Text(districtInfo, "철거", "detail-title");
-                Text(districtInfo, "건물을 누르면 헌다. 집을 헐면 사는 사람이 이주해야 하고, 한동안 긴장이 오른다.", "detail-text");
+                Text(districtInfo, "건물을 누르면 그 건물을 철거한다. 주택을 철거하면 그곳에 살던 주민이 이주해야 하고, 한동안 이 지구의 긴장 수치가 오른다.", "detail-text");
             }
             else
             {

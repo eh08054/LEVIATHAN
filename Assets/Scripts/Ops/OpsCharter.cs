@@ -172,7 +172,7 @@ namespace Sector.Ops
             if (LowStabilityMonths >= OpsTuning.EmergencyMonths)
             {
                 LowStabilityMonths = 0;
-                Write("긴급 감사: 사회 안정이 두 달 연속 기준 아래. 세계연합이 권한 한 단계를 회수한다.");
+                Write("긴급 감사: 사회 안정 값이 두 달 연속 기준보다 낮았다. 세계연합이 권한을 한 단계 회수한다.");
                 report.Judgment = StageDown("권한 1단계에서 긴급 감사를 받았다: 사회 안정이 두 달 연속 " + OpsTuning.EmergencyStability.ToString("0") + " 아래였다.");
             }
 
@@ -192,7 +192,7 @@ namespace Sector.Ops
             }
             Judgments.Add(j);
             int kept = j.KeptCount;
-            Write($"{year}년 판정: 다섯 조항 중 {kept}개 충족. {CharterInfo.Outcome(kept)}");
+            Write($"{year}년 판정: 다섯 지표 중 {kept}개가 기준치 이상. {CharterInfo.Outcome(kept)}");
 
             WeakYears = kept <= 2 ? WeakYears + 1 : 0;
             if (kept >= 5)
@@ -205,7 +205,7 @@ namespace Sector.Ops
             else if (change > 0 && Stage < OpsTuning.MaxStage)
                 StageUp();
             else if (change < 0)
-                StageDown("권한 1단계에서 연말 판정이 조항 1개 이하였다.");
+                StageDown("권한 1단계에서 연말 판정 결과 기준치 이상인 지표가 1개 이하였다.");
 
             // A new year's best starts from where the city is.
             for (int i = 0; i < CharterInfo.Count; i++)

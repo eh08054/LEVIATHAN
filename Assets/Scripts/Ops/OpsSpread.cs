@@ -28,7 +28,7 @@ namespace Sector.Ops
                 float t = ZoneTension[n];
                 if (t < Tension.SpreadFrom)
                     continue;
-                float heat = (t - Tension.SpreadFrom) * Tension.SpreadRate * (ZoneLost(n) ? 1.5f : 1f);
+                float heat = (t - Tension.SpreadFrom) * Tension.SpreadRate * (ZoneLost(n) ? 1.5f : 1f) * (WallIn(n) ? 0.5f : 1f);
                 yield return ($"{Society.Zones[n].Name}에서 번짐", heat);
             }
         }
@@ -63,7 +63,7 @@ namespace Sector.Ops
             ZoneTension[z] = 100f;
             Sparks.RemoveAll(s => s.Zone == z);
             Anomalies.RemoveAll(a => a.Zone == z);
-            Write($"[통제 불능] {Society.Zones[z].Name}: 폭동. {Tension.LostDays / 7}주 동안 이 구역은 운영 밖이다.");
+            Write($"[통제 불능] {Society.Zones[z].Name}: 폭동이 일어났다. 앞으로 {Tension.LostDays / 7}주 동안 리바이어던은 이 지구를 운영할 수 없다.");
             ZoneLostEvent?.Invoke(z);
         }
 
@@ -74,7 +74,7 @@ namespace Sector.Ops
             for (int z = 0; z < Zones; z++)
                 if (ZoneOpen(z) && !ZoneLost(z))
                     ZoneTension[z] = Math.Min(100f, ZoneTension[z] + push);
-            Write($"[위기 파도] 모든 구역 긴장 +{push:0}");
+            Write($"[위기 여파] 모든 지구의 긴장 수치가 {push:0} 올랐다.");
         }
 
         void SaveSpread(Action<string, string> line) =>

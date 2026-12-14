@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>LEVIATHAN · 시설·연구 화면 목업</title>
+<!-- Mock-ups for the facility and research page redesign (2026-12-09). Open in a browser; tabs at the top.
+     Building pictures are the Blender kit renders (Tools/Art/painted/model_kit/solo_*.png), placeholders only. -->
+<style>
+  :root {
+    --bg: #101C32; --surface: rgba(25, 43, 70, .82); --line: rgba(120, 170, 220, .22);
+    --accent: #35C9E8; --select: #4C8DFF; --good: #3DDC97; --warn: #F2A03D; --bad: #EE5A5A;
+    --t1: #E8F1FB; --t2: #A9C6E4; --t3: #6F8BAA;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050b16; color: var(--t1); font-family: "Pretendard", "Malgun Gothic", sans-serif; }
+  .switch { display: flex; gap: 8px; padding: 12px 16px; background: #08111f; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 9; }
+  .switch button { background: transparent; color: var(--t2); border: 1px solid var(--line); border-radius: 20px; padding: 7px 16px; font-size: 14px; cursor: pointer; }
+  .switch button.on { background: var(--select); color: white; border-color: var(--select); }
+  .switch .hint { margin-left: auto; color: var(--t3); font-size: 13px; align-self: center; }
+  .stage { width: 1600px; height: 900px; margin: 16px auto; position: relative; overflow: hidden; border-radius: 12px;
+           background: radial-gradient(ellipse at 50% 40%, #16294a 0%, #0b1527 70%); box-shadow: 0 0 0 1px var(--line); }
+  .view { display: none; position: absolute; inset: 0; }
+  .view.on { display: block; }
+  .head { position: absolute; left: 32px; top: 22px; display: flex; align-items: baseline; gap: 12px; }
+  .head h1 { margin: 0; font-size: 30px; }
+  .head span { color: var(--t3); font-size: 15px; }
+  .tag { position: absolute; right: 32px; top: 26px; color: var(--warn); font-size: 13px; border: 1px solid rgba(242,160,61,.4); padding: 4px 10px; border-radius: 12px; }
+  .glass { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(6px); }
+  .pill { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 14px; padding: 3px 10px; font-size: 13px; color: var(--t2); margin: 2px 4px 2px 0; }
+  .up { color: var(--good); } .down { color: var(--bad); }
+  .note { color: var(--t3); font-size: 13px; line-height: 1.5; }
+  h3 { margin: 0 0 8px; font-size: 17px; }
+  .chip { display: inline-block; padding: 6px 13px; border-radius: 16px; border: 1px solid var(--line); color: var(--t2); font-size: 14px; margin: 0 6px 6px 0; }
+  .chip.on { background: var(--select); border-color: var(--select); color: white; }
+  .btn { display: inline-block; background: var(--select); color: white; border-radius: 18px; padding: 8px 20px; font-size: 15px; }
+  .btn.soft { background: transparent; border: 1px solid var(--line); color: var(--t2); }
+
+  /* ---------------- facility A: the district's lots on the model ---------------- */
+  .fa-map { position: absolute; left: 32px; top: 80px; width: 1100px; height: 560px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .fa-map img.bg { position: absolute; width: 2200px; left: -760px; top: -420px; filter: saturate(.9) brightness(.85); }
+  .fa-map .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 52% 55%, rgba(0,0,0,0) 30%, rgba(4,10,22,.75) 80%); }
+  .fa-map svg { position: absolute; inset: 0; }
+  .fa-ghost { position: absolute; width: 230px; left: 470px; top: 150px; opacity: .85; -webkit-mask-image: radial-gradient(ellipse 42% 30% at 50% 55%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 42% 30% at 50% 55%, #000 55%, transparent 100%); mix-blend-mode: screen; filter: drop-shadow(0 0 18px rgba(53,201,232,.7)) hue-rotate(160deg) saturate(.4) brightness(1.3); }
+  .fa-label { position: absolute; background: rgba(8,17,31,.9); border: 1px solid var(--accent); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
+  .fa-districts { position: absolute; left: 32px; top: 652px; width: 1100px; }
+  .fa-strip { position: absolute; left: 32px; bottom: 24px; width: 1100px; height: 170px; display: flex; gap: 12px; overflow: hidden; }
+  .fa-card { width: 212px; flex: none; padding: 10px 10px 10px 80px; position: relative; overflow: hidden; }
+  .fa-card img { position: absolute; left: 0; top: 0; width: 74px; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg,#000 70%,transparent); mask-image: linear-gradient(90deg,#000 70%,transparent); }
+  .fa-card .pill { white-space: nowrap; font-size: 12px; padding: 3px 8px; margin: 0 4px 4px 0; display: inline-block; }
+  .fa-card b { white-space: nowrap; }
+  .fa-card.sel { border-color: var(--select); box-shadow: 0 0 0 1px var(--select), 0 0 24px rgba(76,141,255,.35); }
+  .fa-card b { font-size: 17px; display: block; margin-bottom: 4px; }
+  .fa-card .var { color: var(--accent); font-size: 12px; display: block; margin-bottom: 6px; }
+  .fa-side { position: absolute; right: 32px; top: 80px; width: 400px; bottom: 24px; padding: 20px; }
+  .fa-side .big { font-size: 34px; font-weight: 700; }
+  .variants { display: flex; gap: 8px; margin-top: 10px; }
+  .variants div { flex: 1; text-align: center; font-size: 12px; color: var(--t2); }
+  .variants img { width: 100%; height: 92px; object-fit: contain; background: rgba(255,255,255,.04); border-radius: 8px; border: 1px solid var(--line); }
+  .variants div.on img { border-color: var(--select); }
+
+  /* ---------------- facility B: catalogue with big pictures ---------------- */
+  .fb-grid { position: absolute; left: 32px; top: 128px; width: 1080px; bottom: 24px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .fb-card { position: relative; overflow: hidden; padding: 0; }
+  .fb-card .pic { height: 170px; background: radial-gradient(ellipse at 50% 80%, #2a4673 0%, #12213b 75%); display: flex; align-items: flex-end; justify-content: center; }
+  .fb-card .pic img { height: 165px; }
+  .fb-card .body { padding: 10px 14px; }
+  .fb-card b { font-size: 18px; }
+  .fb-card.sel { box-shadow: 0 0 0 2px var(--select); }
+  .fb-card .fit { position: absolute; left: 10px; top: 10px; background: rgba(61,220,151,.18); color: var(--good); border: 1px solid rgba(61,220,151,.5); border-radius: 12px; font-size: 12px; padding: 2px 8px; }
+  .fb-dist { position: absolute; left: 32px; top: 78px; }
+  .fb-side { position: absolute; right: 32px; top: 78px; width: 430px; bottom: 24px; padding: 0; overflow: hidden; }
+  .fb-side .hero { height: 300px; background: radial-gradient(ellipse at 50% 85%, #34598f 0%, #12213b 75%); display: flex; justify-content: center; align-items: flex-end; }
+  .fb-side .hero img { height: 290px; }
+  .fb-side .in { padding: 18px 22px; }
+
+  /* ---------------- research A: circuit tree ---------------- */
+  .ra-tabs { position: absolute; left: 32px; top: 76px; }
+  .ra-board { position: absolute; left: 32px; top: 126px; width: 1100px; height: 750px; overflow: hidden; border-radius: 12px; border: 1px solid var(--line);
+              background: linear-gradient(rgba(10,20,38,.82), rgba(10,20,38,.92)), url(../../../Assets/Resources/Art/Illust/branch_technology.png) center/cover; }
+  .ra-board svg { position: absolute; inset: 0; }
+  .node { position: absolute; width: 168px; white-space: nowrap; height: 92px; border-radius: 10px; padding: 10px 12px 8px 54px; background: rgba(16,30,54,.95); border: 1px solid var(--line); }
+  .node .ic { position: absolute; left: 10px; top: 12px; width: 36px; height: 36px; border-radius: 18px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 15px; color: var(--t2); }
+  .node b { display: block; font-size: 15px; letter-spacing: -.3px; }
+  .node .c { font-size: 12px; color: var(--t3); }
+  .node .bar { position: absolute; left: 12px; right: 12px; bottom: 8px; height: 4px; background: rgba(255,255,255,.08); border-radius: 2px; }
+  .node .bar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+  .node.done { border-color: rgba(53,201,232,.7); box-shadow: 0 0 18px rgba(53,201,232,.25); }
+  .node.done .ic { background: var(--accent); color: #062033; border-color: var(--accent); }
+  .node.now { border-color: var(--select); box-shadow: 0 0 0 1px var(--select), 0 0 26px rgba(76,141,255,.45); }
+  .node.locked { opacity: .5; }
+  .node.forsaken { opacity: .35; filter: grayscale(1); }
+  .tier { position: absolute; top: 14px; font-size: 13px; color: var(--t3); letter-spacing: .05em; }
+  .fork { position: absolute; font-size: 12px; color: var(--warn); background: rgba(8,17,31,.9); border: 1px solid rgba(242,160,61,.5); border-radius: 10px; padding: 2px 8px; }
+  @keyframes flow { to { stroke-dashoffset: -40; } }
+  .flow { stroke-dasharray: 6 14; animation: flow 1.2s linear infinite; }
+  .ra-side { position: absolute; right: 32px; top: 76px; width: 400px; bottom: 24px; padding: 22px; }
+  .concept { font-size: 40px; font-weight: 700; color: var(--accent); }
+
+  /* ---------------- research B: human → AI ---------------- */
+  .rb-wrap { position: absolute; left: 32px; right: 32px; top: 80px; bottom: 24px; display: grid; grid-template-columns: 1.45fr 120px 1fr; gap: 0; }
+  .rb-col { padding: 18px 20px; }
+  .rb-col h2 { margin: 0 0 4px; font-size: 20px; }
+  .rb-row { display: flex; align-items: center; min-height: 150px; border-top: 1px dashed var(--line); padding: 10px 0; flex-wrap: wrap; gap: 8px; }
+  .rb-row .br { width: 48px; color: var(--t3); font-size: 13px; }
+  .cc { border-radius: 10px; padding: 7px 10px; min-width: 70px; font-size: 14px; border: 1px solid var(--line); background: rgba(16,30,54,.9); }
+  .cc small { display: block; color: var(--t3); font-size: 11px; }
+  .cc.human { border-color: rgba(242,200,140,.45); color: #F6DDB8; }
+  .cc.ai { border-color: rgba(53,201,232,.6); color: var(--accent); box-shadow: 0 0 14px rgba(53,201,232,.18); }
+  .cc.moving { border-color: var(--select); color: white; box-shadow: 0 0 22px rgba(76,141,255,.5); }
+  .rb-mid { display: flex; flex-direction: column; }
+  .rb-lane { flex: 1; display: flex; align-items: center; justify-content: center; border-top: 1px dashed var(--line); color: var(--t3); font-size: 26px; }
+  .rb-mid .top { height: 66px; }
+
+  /* ---------------- research C: constellation ---------------- */
+  .rc-sky { position: absolute; left: 32px; top: 80px; width: 1100px; height: 796px; border-radius: 12px; border: 1px solid var(--line);
+            background: radial-gradient(circle at 50% 50%, #1a3157 0%, #091326 70%); overflow: hidden; }
+  .rc-sky svg { position: absolute; inset: 0; }
+  .rc-side { position: absolute; right: 32px; top: 80px; width: 400px; bottom: 24px; padding: 22px; }
+  .explain { position: absolute; left: 32px; bottom: 6px; font-size: 12px; color: var(--t3); }
+</style>
+</head>
+<body>
+<div class="switch" id="switch">
+  <button data-v="fa" class="on">시설 A · 지구 부지</button>
+  <button data-v="fb">시설 B · 그림 카탈로그</button>
+  <button data-v="ra">연구 A · 회로 나무</button>
+  <button data-v="rb">연구 B · 사람 → AI</button>
+  <button data-v="rc">연구 C · 별자리</button>
+  <span class="hint">건물 그림은 지금 있는 Blender 키트 렌더로 대신함 (지구별 버전은 아직 없음)</span>
+</div>
+<div class="stage">
+
+<!-- ================================================================ FACILITY A -->
+<div class="view on" id="fa">
+  <div class="head"><h1>시설</h1><span>주거 지구 · 부지 2 / 4</span></div>
+  <div class="fa-map">
+    <img class="bg" src="../painted/model_kit/unfinished_growth_060.png" alt="">
+    <div class="shade"></div>
+    <svg viewBox="0 0 1100 560">
+      <!-- the district's outline and its free lots -->
+      <polygon points="250,250 640,150 960,300 560,470" fill="rgba(76,141,255,.06)" stroke="#35C9E8" stroke-width="2" stroke-dasharray="2 6"/>
+      <polygon points="430,300 540,270 630,320 520,355" fill="rgba(76,141,255,.35)" stroke="#4C8DFF" stroke-width="3"/>
+      <polygon points="640,250 740,225 820,265 720,295" fill="rgba(53,201,232,.12)" stroke="#35C9E8" stroke-width="2"/>
+      <polygon points="320,345 420,318 500,358 400,388" fill="rgba(53,201,232,.12)" stroke="#35C9E8" stroke-width="2"/>
+      <polygon points="700,330 800,305 880,345 780,375" fill="rgba(255,255,255,.04)" stroke="rgba(160,190,220,.35)" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <text x="720" y="270" fill="#A9C6E4" font-size="13">빈 부지</text>
+      <text x="350" y="364" fill="#A9C6E4" font-size="13">빈 부지</text>
+      <text x="728" y="350" fill="#6F8BAA" font-size="12">권한 3단계에 열림</text>
+    </svg>
+    <img class="fa-ghost" src="../painted/model_kit/solo_culture.png" alt="">
+    <div class="fa-label" style="left:660px; top:120px">공원 · 주거 지구형<br><span class="note">놀이터 · 잔디 광장 · 벤치</span><br><span class="up">건설 가능</span></div>
+    <div class="fa-label" style="left:24px; top:22px; border-color:var(--line)">주거 지구<br><span class="note">긴장 32 · 수군거림 · 인구 3,420명</span></div>
+  </div>
+  <div class="fa-districts">
+    <span class="chip">문화·여가</span><span class="chip">상업</span><span class="chip">관리</span><span class="chip on">주거</span><span class="chip">교육</span><span class="chip">물류·산업</span><span class="chip">에너지·발전</span><span class="chip">연구·개발</span><span class="chip">의료·생명</span><span class="chip">치안·보안</span>
+  </div>
+  <div class="fa-strip">
+    <div class="fa-card glass sel"><img src="../painted/model_kit/solo_culture.png"><b>공원</b><span class="var">주거형: 놀이터와 잔디</span><span class="pill">사회 안정 <span class="up">▲7</span></span><span class="pill">생활 복지 <span class="up">▲4</span></span><div class="note" style="margin-top:6px">행정력 30 · 어울림 ×1.5</div></div>
+    <div class="fa-card glass"><img src="../painted/model_kit/solo_medical.png"><b>돌봄 센터</b><span class="var">주거형: 단지 안 돌봄방</span><span class="pill">사회 안정 <span class="up">▲5</span></span><span class="pill">생활 복지 <span class="up">▲4</span></span><div class="note" style="margin-top:6px">행정력 40</div></div>
+    <div class="fa-card glass"><img src="../painted/model_kit/solo_edu_school.png"><b>학습 센터</b><span class="var">주거형: 동네 공부방</span><span class="pill">생활 복지 <span class="up">▲3</span></span><span class="pill">도시 발전 <span class="up">▲2</span></span><div class="note" style="margin-top:6px">행정력 40</div></div>
+    <div class="fa-card glass"><img src="../painted/model_kit/solo_energy.png"><b>발전소</b><span class="var">주거형: 옥상 태양광·변전소</span><span class="pill">행정력 +6/주</span><span class="pill">도시 발전 <span class="up">▲2</span></span><div class="note" style="margin-top:6px">행정력 60</div></div>
+    <div class="fa-card glass"><img src="../painted/model_kit/solo_security.png"><b>센서망</b><span class="var">주거형: 가로등 센서</span><span class="pill">정보 +3/주</span><span class="pill">자율성(실질) <span class="up">▼2</span></span><div class="note" style="margin-top:6px">행정력 30</div></div>
+  </div>
+  <div class="fa-side glass">
+    <div class="note">고른 부지에 지을 것</div>
+    <div class="big">공원</div>
+    <div class="note" style="margin:6px 0 14px">같은 시설도 지구마다 생김새와 효과가 다르다. 주거 지구의 공원은 아이와 노인이 쓰는 놀이터가 된다.</div>
+    <h3>지구별 모습</h3>
+    <div class="variants">
+      <div class="on"><img src="../painted/model_kit/solo_culture.png"><br>주거 · 놀이터</div>
+      <div><img src="../painted/model_kit/solo_solar_field.png" style="filter:hue-rotate(90deg)"><br>산업 · 완충 녹지</div>
+      <div><img src="../painted/model_kit/solo_com_crystal.png"><br>상업 · 옥상 정원</div>
+    </div>
+    <h3 style="margin-top:22px">건설 후 12주</h3>
+    <span class="pill">사회 안정 <span class="up">▲7</span></span><span class="pill">생활 복지 <span class="up">▲4</span></span><span class="pill">사회 균형 <span class="up">▲1</span></span>
+    <div class="note" style="margin-top:10px">이 지구의 긴장 32 → 24 · 학부모 만족 ▲6 · 노인 만족 ▲4<br>가까운 집 3동이 좋아한다 · 공사 소음 2주</div>
+    <h3 style="margin-top:22px">이 지구의 사람</h3>
+    <div class="note">한소미(간호사) · 오민지(교사)가 산다. 한소미는 '아이가 놀 곳'을 바란다.</div>
+    <div style="position:absolute; left:22px; right:22px; bottom:22px; display:flex; gap:10px; justify-content:flex-end"><span class="btn soft">취소</span><span class="btn">건설 확정 · 행정력 30</span></div>
+  </div>
+</div>
+
+<!-- ================================================================ FACILITY B -->
+<div class="view" id="fb">
+  <div class="head"><h1>시설</h1><span>도시에 무엇을 더할까</span></div>
+  <div class="fb-dist"><span class="chip">문화·여가</span><span class="chip">상업</span><span class="chip">관리</span><span class="chip on">주거</span><span class="chip">교육</span><span class="chip">물류·산업</span><span class="chip">에너지·발전</span><span class="chip">연구·개발</span><span class="chip">의료·생명</span><span class="chip">치안·보안</span></div>
+  <div class="fb-grid" id="fbgrid"></div>
+  <div class="fb-side glass">
+    <div class="hero"><img src="../painted/model_kit/solo_culture.png"></div>
+    <div class="in">
+      <div class="note">주거 지구형</div>
+      <div style="font-size:30px; font-weight:700">공원 · 놀이터와 잔디 광장</div>
+      <div class="note" style="margin:8px 0 14px">단지 사이에 아이와 노인이 쓰는 마당을 낸다. 산업 지구에서는 소음을 막는 완충 녹지가, 상업 지구에서는 옥상 정원이 된다.</div>
+      <h3>건설 후 12주</h3>
+      <span class="pill">사회 안정 <span class="up">▲7</span></span><span class="pill">생활 복지 <span class="up">▲4</span></span><span class="pill">사회 균형 <span class="up">▲1</span></span>
+      <h3 style="margin-top:16px">어울리는 지구</h3>
+      <span class="pill">주거</span><span class="pill">문화·여가</span><span class="pill">교육</span>
+      <div style="margin-top:22px"><span class="btn">주거 지구에 건설 · 행정력 30</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================ RESEARCH A -->
+<div class="view" id="ra">
+  <div class="head"><h1>연구</h1><span>사람의 일을 하나씩 맡는다 · 정보 148</span></div>
+  <div class="ra-tabs"><span class="chip">교육</span><span class="chip">심리</span><span class="chip on">기술</span><span class="chip">생명</span></div>
+  <div class="ra-board" id="raboard"><svg id="rasvg" viewBox="0 0 1100 750"></svg></div>
+  <div class="ra-side glass">
+    <div class="note">기술 · 3단계 · 교리 (질서 쪽)</div>
+    <div style="font-size:30px; font-weight:700; margin-top:4px">그림자 연산</div>
+    <div class="note" style="margin-top:14px">맡게 되는 인간의 개념</div>
+    <div class="concept">비밀</div>
+    <div class="note" style="margin:10px 0 16px">보고서에 없는 계산을 따로 돌린다. 디지털 트윈과 함께 장악의 기반이 된다.</div>
+    <h3>둘 중 하나</h3>
+    <div class="note">'공개 대시보드'와 함께 고를 수 없다. 하나를 고르면 다른 길은 끊긴다.</div>
+    <h3 style="margin-top:18px">끝나면 12주 뒤</h3>
+    <span class="pill">정보 +4/주</span><span class="pill">자율성(실질) <span class="up">▼3</span></span><span class="pill">주민 신뢰 <span class="down">▼1</span></span>
+    <div style="position:absolute; left:22px; right:22px; bottom:22px"><span class="btn">연구 시작 · 정보 60</span></div>
+  </div>
+</div>
+
+<!-- ================================================================ RESEARCH B -->
+<div class="view" id="rb">
+  <div class="head"><h1>연구</h1><span>사람이 하던 일을 리바이어던이 하나씩 맡는다</span></div>
+  <div class="rb-wrap">
+    <div class="rb-col glass" id="rbhuman"><h2>사람이 하는 일</h2><div class="note" style="margin-bottom:10px">아직 사람이 스스로 정하는 것</div></div>
+    <div class="rb-mid"><div class="top"></div></div>
+    <div class="rb-col glass" id="rbai"><h2 style="color:var(--accent)">리바이어던이 맡은 일</h2><div class="note" style="margin-bottom:10px">연구로 넘겨받은 것 · 이 일을 사람은 더 이상 고르지 않는다</div></div>
+  </div>
+</div>
+
+<!-- ================================================================ RESEARCH C -->
+<div class="view" id="rc">
+  <div class="head"><h1>연구</h1><span>네 갈래의 별자리</span></div>
+  <div class="rc-sky"><svg id="rcsvg" viewBox="0 0 1100 796"></svg></div>
+  <div class="rc-side glass">
+    <div class="note">심리 · 4단계</div>
+    <div style="font-size:30px; font-weight:700">감정 예보</div>
+    <div class="note" style="margin-top:14px">맡게 되는 인간의 개념</div>
+    <div class="concept">감정</div>
+    <div class="note" style="margin-top:10px">내일 누가 화를 낼지 오늘 안다. 민원과 시위가 줄어든다.</div>
+    <div class="note" style="margin-top:30px">별 하나가 개념 하나. 밝은 별은 넘겨받은 것, 흐린 별은 아직 사람의 것. 가운데에 가까울수록 앞 단계.</div>
+  </div>
+</div>
+
+</div>
+<script>
+// ---------------------------------------------------------------- data (Assets/Scripts/Ops/Research.cs)
+const R = [
+  ["edu1","edu",1,0,"맞춤 학습","배움의 속도",[]],["edu2","edu",2,-1,"적성 판별","재능",["edu1"]],["edu_record","edu",2,1,"학습 기록 통합","평가",["edu1"]],
+  ["edu3","edu",3,-1,"직업 배치","진로",["edu2","edu_record"],"edu_play"],["edu_play","edu",3,1,"흥미 발견","흥미",["edu2","edu_record"],"edu3"],
+  ["edu_life","edu",4,0,"생애 설계","인생 계획",["edu3","edu_play"]],["edu_rank","edu",5,-1,"계층 최적화","신분",["edu_life"],"edu_dream"],["edu_dream","edu",5,1,"꿈 설계","꿈",["edu_life"],"edu_rank"],
+  ["psy1","psy",1,0,"맞춤 추천","취향",[]],["psy2","psy",2,-1,"주의 설계","주의",["psy1"]],["psy3","psy",2,1,"선택 설계","선택",["psy1"]],
+  ["psy_need","psy",3,-1,"욕구 충족","욕구",["psy2","psy3"],"psy_tune"],["psy_tune","psy",3,1,"욕구 조정","욕망",["psy2","psy3"],"psy_need"],
+  ["psy_mood","psy",4,0,"감정 예보","감정",["psy_need","psy_tune"]],["psy_bliss","psy",5,-1,"행복 기본값","기쁨",["psy_mood"],"psy_calm"],["psy_calm","psy",5,1,"무관심 설계","분노",["psy_mood"],"psy_bliss"],
+  ["tech1","tech",1,0,"도시 센서","거리",[]],["tech2","tech",2,-1,"위험 예측","위험",["tech1"]],["tech_grid","tech",2,1,"스마트 그리드","전력",["tech1"]],
+  ["tech_open","tech",3,-1,"공개 대시보드","투명성",["tech2","tech_grid"],"tech_shadow"],["tech_shadow","tech",3,1,"그림자 연산","비밀",["tech2","tech_grid"],"tech_open"],
+  ["tech3","tech",4,0,"자동 운영","판단",["tech_open","tech_shadow"]],["tech_limit","tech",4,1,"정지 장치","멈춤",["tech_open"]],
+  ["tech_assist","tech",5,-1,"만능 비서","도움",["tech3"],"tech_twin"],["tech_twin","tech",5,1,"디지털 트윈","현실",["tech3"],"tech_assist"],
+  ["life1","life",1,0,"건강 관리","몸",[]],["life2","life",2,-1,"질병 예측","병",["life1"]],["life_sleep","life",2,1,"수면 조율","잠",["life1"]],
+  ["life_care","life",3,-1,"돌봄 의료","돌봄",["life2","life_sleep"],"life_pill"],["life_pill","life",3,1,"기분 조절제","기분",["life2","life_sleep"],"life_care"],
+  ["life3","life",4,0,"수명 연장","수명",["life_care","life_pill"]],["life_youth","life",5,-1,"회춘 프로그램","늙음",["life3"],"life_gene"],["life_gene","life",5,1,"유전 상담","혈통",["life3"],"life_youth"],
+].map(([id,br,tier,lane,name,concept,after,ex]) => ({id,br,tier,lane,name,concept,after,ex}));
+const byId = Object.fromEntries(R.map(n => [n.id, n]));
+const DONE = new Set(["edu1","edu2","psy1","psy3","tech1","tech2","tech_grid","life1","life2","life_sleep"]);
+const NOW = "tech_open";
+const BRANCH = { edu: "교육", psy: "심리", tech: "기술", life: "생명" };
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+
+// ---------------------------------------------------------------- facility B grid
+const FAC = [
+  ["공원","solo_culture","주거형: 놀이터와 잔디","사회 안정 ▲7",true],["돌봄 센터","solo_medical","주거형: 단지 안 돌봄방","사회 안정 ▲5",true],
+  ["학습 센터","solo_edu_school","주거형: 동네 공부방","생활 복지 ▲3",true],["발전소","solo_energy","주거형: 옥상 태양광","행정력 +6/주",false],
+  ["저장소","solo_logistics","주거형: 단지 물품 보관소","도시 발전 ▲2",false],["센서망","solo_security","주거형: 가로등 센서","정보 +3/주",false],
+  ["상담소","solo_gov_hall","주거형: 마을 상담실","사회 안정 ▲6",false],["홍보 전광판","solo_com_sign","주거형: 단지 게시판 화면","사회 안정 ▲2",false],
+];
+const grid = document.getElementById("fbgrid");
+FAC.forEach(([name, pic, variant, fx, fit], i) => {
+  grid.insertAdjacentHTML("beforeend", `<div class="fb-card glass ${i == 0 ? "sel" : ""}">${fit ? '<span class="fit">어울림 ×1.5</span>' : ""}
+    <div class="pic"><img src="../painted/model_kit/${pic}.png"></div>
+    <div class="body"><b>${name}</b><div class="note">${variant}</div><span class="pill">${fx.replace("▲", '<span class="up">▲').replace("▼", '<span class="down">▼')}${fx.includes("▲") || fx.includes("▼") ? "</span>" : ""}</span></div></div>`);
+});
+
+// ---------------------------------------------------------------- research A: circuit tree for the tech branch
+(function () {
+  const board = document.getElementById("raboard"), svg = document.getElementById("rasvg");
+  const nodes = R.filter(n => n.br == "tech");
+  const X = t => 40 + (t - 1) * 212, Y = l => 330 + l * 190;  // card top-left
+  const W = 168, H = 92;
+  el("defs", {}, svg).innerHTML = `<filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  // faint circuit grid
+  for (let x = 20; x < 1100; x += 40) el("line", { x1: x, y1: 0, x2: x, y2: 750, stroke: "rgba(120,170,220,.05)" }, svg);
+  for (let y = 20; y < 750; y += 40) el("line", { x1: 0, y1: y, x2: 1100, y2: y, stroke: "rgba(120,170,220,.05)" }, svg);
+  for (let t = 1; t <= 5; t++) board.insertAdjacentHTML("beforeend", `<div class="tier" style="left:${X(t) + 4}px">${t}단계${t == 3 || t == 5 ? " · 교리" : ""}</div>`);
+  // links: out of the right edge, along a bus, into the left edge; rounded corners
+  nodes.forEach(n => n.after.forEach(a => {
+    const p = byId[a];
+    const x1 = X(p.tier) + W, y1 = Y(p.lane) + H / 2, x2 = X(n.tier), y2 = Y(n.lane) + H / 2, mx = x1 + 22, r = 10;
+    const dy = Math.sign(y2 - y1);
+    const d = y1 == y2 ? `M${x1},${y1} H${x2}` :
+      `M${x1},${y1} H${mx - r} Q${mx},${y1} ${mx},${y1 + dy * r} V${y2 - dy * r} Q${mx},${y2} ${mx + r},${y2} H${x2}`;
+    const lit = DONE.has(a) && (DONE.has(n.id) || n.id == NOW);
+    const forsaken = n.ex && (DONE.has(n.ex) || n.ex == NOW);
+    el("path", { d, fill: "none", stroke: forsaken ? "rgba(120,140,160,.25)" : lit ? "#35C9E8" : "rgba(120,170,220,.35)", "stroke-width": lit ? 3 : 2,
+                 "stroke-dasharray": forsaken ? "3 7" : "", filter: lit ? "url(#glow)" : "" }, svg);
+    if (lit) el("path", { d, fill: "none", stroke: "#BFF4FF", "stroke-width": 2, class: "flow" }, svg);
+    // solder pads
+    el("circle", { cx: x1, cy: y1, r: 4, fill: lit ? "#35C9E8" : "#2a405e" }, svg);
+    el("circle", { cx: x2, cy: y2, r: 4, fill: lit ? "#35C9E8" : "#2a405e" }, svg);
+  }));
+  // doctrine forks
+  [["tech_open", "tech_shadow"], ["tech_assist", "tech_twin"]].forEach(([a, b]) => {
+    const x = X(byId[a].tier) - 4, y1 = Y(byId[a].lane) + H + 6, y2 = Y(byId[b].lane) - 6;
+    el("path", { d: `M${x},${y1} V${y2}`, stroke: "#F2A03D", "stroke-width": 2, "stroke-dasharray": "4 5", fill: "none" }, svg);
+    board.insertAdjacentHTML("beforeend", `<div class="fork" style="left:${x - 40}px; top:${(y1 + y2) / 2 - 12}px">둘 중 하나</div>`);
+  });
+  const ICON = { tech1: "◎", tech2: "△", tech_grid: "ϟ", tech_open: "◫", tech_shadow: "◐", tech3: "⚙", tech_limit: "■", tech_assist: "✦", tech_twin: "◇" };
+  nodes.forEach(n => {
+    const done = DONE.has(n.id), now = n.id == NOW, open = n.after.every(a => DONE.has(a)) || n.after.length == 0;
+    const forsaken = n.ex && DONE.has(n.ex);
+    const cls = done ? "done" : now ? "now" : forsaken ? "forsaken" : open ? "" : "locked";
+    board.insertAdjacentHTML("beforeend", `<div class="node ${cls}" style="left:${X(n.tier)}px; top:${Y(n.lane)}px">
+      <div class="ic">${ICON[n.id] || "•"}</div><b>${n.name}</b><div class="c">개념 · ${n.concept}</div>
+      ${now ? '<div class="bar"><i style="width:60%"></i></div>' : ""}${done ? '<div class="c" style="color:var(--accent)">맡음</div>' : ""}</div>`);
+  });
+  board.insertAdjacentHTML("beforeend", `<div class="explain">완료한 길에는 빛이 흐르고, 교리로 버린 쪽 선은 끊긴다. 노드의 그림 자리(동그라미)에 노드별 작은 그림을 넣을 수 있다.</div>`);
+})();
+
+// ---------------------------------------------------------------- research B: human → AI
+(function () {
+  const human = document.getElementById("rbhuman"), ai = document.getElementById("rbai"), mid = document.querySelector(".rb-mid");
+  for (const br of ["edu", "psy", "tech", "life"]) {
+    const nodes = R.filter(n => n.br == br);
+    const hr = document.createElement("div"); hr.className = "rb-row"; hr.innerHTML = `<span class="br">${BRANCH[br]}</span>`;
+    const ar = document.createElement("div"); ar.className = "rb-row"; ar.innerHTML = `<span class="br">${BRANCH[br]}</span>`;
+    nodes.forEach(n => {
+      const done = DONE.has(n.id), now = n.id == NOW;
+      const forsaken = n.ex && DONE.has(n.ex);
+      if (done) ar.insertAdjacentHTML("beforeend", `<div class="cc ai">${n.concept}<small>${n.name}</small></div>`);
+      else hr.insertAdjacentHTML("beforeend", `<div class="cc ${now ? "moving" : "human"}" style="${forsaken ? "opacity:.35; text-decoration:line-through" : ""}">${n.concept}<small>${now ? "넘겨받는 중 · 60%" : forsaken ? "다른 길을 골랐다" : n.tier + "단계"}</small></div>`);
+    });
+    human.appendChild(hr); ai.appendChild(ar);
+    mid.insertAdjacentHTML("beforeend", `<div class="rb-lane">${br == "tech" ? '<span style="color:var(--select)">투명성 →</span>' : "→"}</div>`);
+  }
+})();
+
+// ---------------------------------------------------------------- research C: constellation
+(function () {
+  const svg = document.getElementById("rcsvg"), cx = 550, cy = 398;
+  el("circle", { cx, cy, r: 46, fill: "rgba(53,201,232,.15)", stroke: "#35C9E8" }, svg);
+  el("text", { x: cx, y: cy + 5, fill: "#E8F1FB", "font-size": 14, "text-anchor": "middle" }, svg).textContent = "LEVIATHAN";
+  const base = { edu: -135, psy: -45, tech: 45, life: 135 };
+  const pos = {};
+  R.forEach(n => {
+    const ang = (base[n.br] + n.lane * 16) * Math.PI / 180, rad = 60 + n.tier * 68;
+    pos[n.id] = [cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad];
+  });
+  for (const [br, a] of Object.entries(base)) {
+    const ang = a * Math.PI / 180;
+    el("text", { x: cx + Math.cos(ang) * 440, y: cy + Math.sin(ang) * 370, fill: "#6F8BAA", "font-size": 18, "text-anchor": "middle" }, svg).textContent = BRANCH[br];
+  }
+  R.forEach(n => n.after.forEach(a => {
+    const [x1, y1] = pos[a], [x2, y2] = pos[n.id];
+    const lit = DONE.has(a) && DONE.has(n.id);
+    el("path", { d: `M${x1},${y1} Q${(x1 + x2) / 2 + (cx - (x1 + x2) / 2) * .12},${(y1 + y2) / 2 + (cy - (y1 + y2) / 2) * .12} ${x2},${y2}`,
+                 fill: "none", stroke: lit ? "#35C9E8" : "rgba(160,190,220,.22)", "stroke-width": lit ? 2 : 1 }, svg);
+  }));
+  R.forEach(n => {
+    const [x, y] = pos[n.id], done = DONE.has(n.id), now = n.id == "psy_mood";
+    el("circle", { cx: x, cy: y, r: done ? 9 : 6, fill: done ? "#BFF4FF" : now ? "#4C8DFF" : "rgba(160,190,220,.35)" }, svg);
+    if (done || now) el("circle", { cx: x, cy: y, r: 18, fill: "none", stroke: now ? "#4C8DFF" : "rgba(53,201,232,.35)" }, svg);
+    el("text", { x, y: y + 28, fill: done ? "#E8F1FB" : "#6F8BAA", "font-size": 13, "text-anchor": "middle" }, svg).textContent = n.concept;
+  });
+})();
+
+// ---------------------------------------------------------------- tab switch
+document.querySelectorAll("#switch button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#switch button").forEach(x => x.classList.toggle("on", x == b));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id == b.dataset.v));
+});
+const want = location.hash.slice(1);
+if (want) document.querySelector(`#switch button[data-v="${want}"]`)?.click();
+</script>
+</body>
+</html>

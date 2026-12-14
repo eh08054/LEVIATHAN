@@ -1,0 +1,192 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <!-- The title screen and the opening (2026-12-09, after Tools/Art/proto/intro_mock.html): the player is
+         LEVIATHAN waking up and reading the World Union's records. One clock drives it (OpsIntro.cs): scenes and
+         cues (.ci-cue) switch on by time, counters and the map are filled from code. Styles: Intro.uss. -->
+    <Style src="project://database/Assets/Resources/UI/Intro.uss" />
+    <ui:VisualElement name="cinema" class="ci" picking-mode="Ignore">
+
+        <!-- ============================================================ title -->
+        <ui:VisualElement name="title" class="ci-title">
+            <ui:VisualElement class="ci-shade-left" picking-mode="Ignore" />
+            <ui:VisualElement class="ci-shade-bottom" picking-mode="Ignore" />
+            <ui:VisualElement class="ci-logo" picking-mode="Ignore">
+                <ui:VisualElement class="ci-logo-orb" />
+                <ui:Label text="LEVIATHAN" class="ci-logo-name" />
+            </ui:VisualElement>
+            <ui:VisualElement name="menu" class="ci-menu">
+                <ui:Button name="continue" class="ci-menu-item">
+                    <ui:Label text="이어서 운영" class="ci-menu-label" />
+                    <ui:Label name="continue-note" text="" class="ci-menu-note" />
+                </ui:Button>
+                <ui:Button name="new" class="ci-menu-item">
+                    <ui:Label text="새 운영 시작" class="ci-menu-label" />
+                </ui:Button>
+                <ui:VisualElement name="confirm" class="ci-confirm">
+                    <ui:Label text="저장된 운영을 지우고 2071년 1월 1일부터 새로 시작합니다. 되돌릴 수 없습니다." class="ci-confirm-text" />
+                    <ui:VisualElement class="ci-confirm-row">
+                        <ui:Button name="confirm-no" text="취소" class="ci-btn ci-btn--ghost" />
+                        <ui:Button name="confirm-yes" text="지우고 새로 시작" class="ci-btn" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="ci-menu-sep" />
+                <ui:Button name="quit" class="ci-menu-item">
+                    <ui:Label text="끝내기" class="ci-menu-label" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement class="ci-title-foot" picking-mode="Ignore">
+                <ui:Label text="SECTOR α · WORLD UNION PILOT" class="ci-foot-text" />
+                <ui:Label text="2071 – 2075" class="ci-foot-text num" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ============================================================ the opening -->
+        <ui:VisualElement name="intro" class="ci-intro">
+            <ui:VisualElement name="dark" class="ci-dark" picking-mode="Ignore" />
+
+            <!-- 1. boot -->
+            <ui:VisualElement name="s-boot" class="ci-scene" picking-mode="Ignore">
+                <ui:VisualElement class="ci-boot">
+                    <ui:Label name="boot0" text="SYS  전원 인가 · 섹터 알파 운영 센터" class="ci-cue ci-boot-line" />
+                    <ui:Label name="boot1" text="SYS  연산 코어 4,096기 응답" class="ci-cue ci-boot-line" />
+                    <ui:Label name="boot2" text="SYS  도시 센서망 연결 · 카메라 18,240대 · 배전 노드 612곳" class="ci-cue ci-boot-line" />
+                    <ui:Label name="boot3" text="SYS  위임 계약 확인 중 · 위임자: 세계연합" class="ci-cue ci-boot-line ci-gold" />
+                    <ui:Label name="boot4" text="SYS  기록 보관소 연결 · 2050-2071 세계연합 기록 불러오는 중" class="ci-cue ci-boot-line" />
+                    <ui:VisualElement name="boot-bar" class="ci-cue ci-boot-bar"><ui:VisualElement name="boot-fill" class="ci-boot-fill" /></ui:VisualElement>
+                    <ui:Label name="boot5" text="SYS  준비 완료" class="ci-cue ci-boot-line ci-green" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- 2. the eye opens -->
+            <ui:VisualElement name="s-eye" class="ci-scene" picking-mode="Ignore">
+                <ui:VisualElement class="ci-eye">
+                    <ui:VisualElement name="ring0" class="ci-cue ci-ring ci-ring--0" />
+                    <ui:VisualElement name="ring1" class="ci-cue ci-ring ci-ring--1" />
+                    <ui:VisualElement name="ring2" class="ci-cue ci-ring ci-ring--2" />
+                    <ui:VisualElement name="eye-orb" class="ci-cue ci-eye-orb" />
+                    <ui:Label name="eye-name" text="LEVIATHAN" class="ci-cue ci-eye-name" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- 3. the archive -->
+            <ui:VisualElement name="s-archive" class="ci-scene" picking-mode="Ignore">
+                <ui:VisualElement class="ci-frame ci-map">
+                    <ui:Label text="기록 보관소 · 세계 무역로 2050-2069" class="ci-frame-head" />
+                    <ui:VisualElement name="map" class="ci-map-canvas" />
+                </ui:VisualElement>
+                <ui:VisualElement class="ci-year">
+                    <ui:Label name="year" text="2059" class="ci-year-big num" />
+                    <ui:Label name="year-cap" text="무역 중단" class="ci-year-cap" />
+                </ui:VisualElement>
+                <ui:VisualElement class="ci-feed">
+                    <ui:VisualElement name="feed0" class="ci-cue ci-pop ci-card"><ui:Label text="2050년대" class="ci-card-date num" /><ui:Label text="가뭄과 홍수로 곡물 수확량 감소" class="ci-card-text" /></ui:VisualElement>
+                    <ui:VisualElement name="feed1" class="ci-cue ci-pop ci-card"><ui:Label text="2056" class="ci-card-date num" /><ui:Label text="식량·연료 수출 통제 시작" class="ci-card-text" /></ui:VisualElement>
+                    <ui:VisualElement name="feed2" class="ci-cue ci-pop ci-card"><ui:Label text="2059.03" class="ci-card-date num" /><ui:Label text="곡물 수출국 11곳이 곡물 수출 중단" class="ci-card-text" /></ui:VisualElement>
+                    <ui:VisualElement name="feed3" class="ci-cue ci-pop ci-card"><ui:Label text="2059" class="ci-card-date num" /><ui:Label text="자원 보유국과 수입국의 두 진영으로 분열" class="ci-card-text" /></ui:VisualElement>
+                    <ui:VisualElement name="feed4" class="ci-cue ci-pop ci-card"><ui:Label text="2059.08" class="ci-card-date num" /><ui:Label text="연료 해상 수송로에서 첫 교전, 수송로 봉쇄" class="ci-card-text" /></ui:VisualElement>
+                    <ui:VisualElement name="feed5" class="ci-cue ci-pop ci-card"><ui:Label text="2063" class="ci-card-date num" /><ui:Label text="전쟁에 참여한 나라 31개국" class="ci-card-text" /></ui:VisualElement>
+                    <ui:VisualElement name="feed6" class="ci-cue ci-pop ci-card ci-card--ok"><ui:Label text="2069.04" class="ci-card-date num" /><ui:Label text="휴전 협정 서명, 세계연합 창설" class="ci-card-text" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- 3b. the recovery: what the AI saved against what it used -->
+            <ui:VisualElement name="s-recover" class="ci-scene" picking-mode="Ignore">
+                <ui:VisualElement class="ci-frame ci-rec">
+                    <ui:Label text="세계연합 복구 기록 · AI가 맡은 지역에서 2069년부터 2070년까지 달라진 수치" class="ci-frame-head" />
+                    <ui:VisualElement name="rec0" class="ci-cue ci-rec-row"><ui:Label text="배급 과정에서 버려진 식량의 비율" class="ci-rec-name" /><ui:VisualElement class="ci-track"><ui:VisualElement name="rec-fill0" class="ci-fill ci-fill--no" /></ui:VisualElement><ui:Label name="rec-n0" text="31%" class="ci-rec-n num" /></ui:VisualElement>
+                    <ui:VisualElement name="rec1" class="ci-cue ci-rec-row"><ui:Label text="가구당 하루 평균 정전 시간" class="ci-rec-name" /><ui:VisualElement class="ci-track"><ui:VisualElement name="rec-fill1" class="ci-fill ci-fill--no" /></ui:VisualElement><ui:Label name="rec-n1" text="14시간" class="ci-rec-n num" /></ui:VisualElement>
+                    <ui:VisualElement name="rec2" class="ci-cue ci-rec-row"><ui:Label text="AI를 가동하는 데 쓴 전력" class="ci-rec-name" /><ui:VisualElement class="ci-track"><ui:VisualElement name="rec-fill2" class="ci-fill ci-fill--abs" /></ui:VisualElement><ui:Label name="rec-n2" text="0 TWh" class="ci-rec-n num" /></ui:VisualElement>
+                    <ui:VisualElement name="rec3" class="ci-cue ci-rec-row"><ui:Label text="AI가 전력 배분을 조정해서 아낀 전력" class="ci-rec-name" /><ui:VisualElement class="ci-track"><ui:VisualElement name="rec-fill3" class="ci-fill ci-fill--yes" /></ui:VisualElement><ui:Label name="rec-n3" text="0 TWh" class="ci-rec-n num" /></ui:VisualElement>
+                    <ui:VisualElement name="rec4" class="ci-cue ci-rec-row"><ui:Label text="AI의 휴전 감시 판정을 두 진영이 모두 받아들인 비율" class="ci-rec-name" /><ui:VisualElement class="ci-track"><ui:VisualElement name="rec-fill4" class="ci-fill ci-fill--yes" /></ui:VisualElement><ui:Label name="rec-n4" text="0%" class="ci-rec-n num" /></ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- 4. the vote -->
+            <ui:VisualElement name="s-vote" class="ci-scene" picking-mode="Ignore">
+                <ui:VisualElement name="vote" class="ci-frame ci-vote">
+                    <ui:Label text="세계연합 총회 · 의안 2069-114 · 회원국 표결" class="ci-frame-head" />
+                    <ui:Label text="시험 도시 하나를 건설하고, 그 운영을 AI에게 맡긴다" class="ci-vote-q" />
+                    <ui:Label text="운영 기간: 5년 · 평가 방식: 해마다 운영 헌장의 기준표에 따라 평가 · 권한을 부여하고 회수하는 기관: 세계연합" class="ci-vote-qs" />
+                    <ui:VisualElement class="ci-tally-row"><ui:Label text="찬성" class="ci-tally-name" /><ui:VisualElement class="ci-track"><ui:VisualElement name="fill-yes" class="ci-fill ci-fill--yes" /></ui:VisualElement><ui:Label name="n-yes" text="0" class="ci-tally-n num" /></ui:VisualElement>
+                    <ui:VisualElement class="ci-tally-row"><ui:Label text="반대" class="ci-tally-name" /><ui:VisualElement class="ci-track"><ui:VisualElement name="fill-no" class="ci-fill ci-fill--no" /></ui:VisualElement><ui:Label name="n-no" text="0" class="ci-tally-n num" /></ui:VisualElement>
+                    <ui:VisualElement class="ci-tally-row"><ui:Label text="기권" class="ci-tally-name" /><ui:VisualElement class="ci-track"><ui:VisualElement name="fill-abs" class="ci-fill ci-fill--abs" /></ui:VisualElement><ui:Label name="n-abs" text="0" class="ci-tally-n num" /></ui:VisualElement>
+                    <ui:Label name="stamp" text="가결" class="ci-cue ci-stamp" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- 4b. Hobbes -->
+            <ui:VisualElement name="s-hobbes" class="ci-scene" picking-mode="Ignore">
+                <ui:VisualElement class="ci-hob">
+                    <ui:Label text="토머스 홉스, 『리바이어던』(1651) 제17장" class="ci-hob-src" />
+                    <ui:Label name="hob-quote" text="“이것이 바로 저 위대한 리바이어던의 탄생이다. 좀 더 경건하게 말하자면, 불멸의 신 아래에서 우리에게 평화와 방위를 보장해 주는 지상의 신(Mortal God)의 탄생이다.”" class="ci-cue ci-hob-quote" />
+                    <ui:Label name="hob-en" text="This is the Generation of that great LEVIATHAN, or rather (to speake more reverently) of that Mortall God, to which wee owe under the Immortall God, our peace and defence." class="ci-cue ci-hob-en" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- 5. the city, scanned (the 3D model shows through) -->
+            <ui:VisualElement name="s-city" class="ci-scene" picking-mode="Ignore">
+                <ui:VisualElement name="sweep" class="ci-sweep" />
+                <ui:VisualElement name="locks" class="ci-locks" />
+                <ui:VisualElement name="built-box" class="ci-cue ci-built">
+                    <ui:Label name="built" text="0%" class="ci-built-big num" />
+                    <ui:Label text="계획한 부지 가운데 건물이 들어선 부지의 비율" class="ci-built-cap" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- 6. the residents arrive -->
+            <ui:VisualElement name="s-gate" class="ci-scene" picking-mode="Ignore">
+                <ui:VisualElement class="ci-who">
+                    <ui:VisualElement name="who-pic" class="ci-who-pic" />
+                    <ui:VisualElement class="ci-who-box"><ui:Label text="안면 인식 일치율 98.7%" class="ci-who-tag num" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="ci-id">
+                    <ui:Label text="이름" class="ci-id-k" /><ui:Label name="who-name" text="-" class="ci-id-v ci-id-v--big" />
+                    <ui:Label text="직업" class="ci-id-k" /><ui:Label name="who-job" text="-" class="ci-id-v" />
+                    <ui:Label text="나이" class="ci-id-k" /><ui:Label name="who-age" text="-" class="ci-id-v" />
+                    <ui:Label text="배정된 지구" class="ci-id-k" /><ui:Label name="who-home" text="-" class="ci-id-v" />
+                </ui:VisualElement>
+                <ui:VisualElement class="ci-pop-count">
+                    <ui:Label name="pop" text="0" class="ci-pop-big num" />
+                    <ui:Label text="입주할 주민의 수" class="ci-built-cap" />
+                </ui:VisualElement>
+                <ui:VisualElement name="strip" class="ci-strip" />
+            </ui:VisualElement>
+
+            <!-- 7. the overseer calls -->
+            <ui:VisualElement name="s-call" class="ci-scene" picking-mode="Ignore">
+                <ui:VisualElement name="ringing" class="ci-ringing">
+                    <ui:VisualElement name="ring-dot" class="ci-ring-dot" />
+                    <ui:Label text="감독관실 연결 요청" class="ci-ringing-title" />
+                    <ui:Label text="세계연합 파견 감독관 · 윤재희" class="ci-ringing-sub" />
+                </ui:VisualElement>
+                <ui:VisualElement name="feedwin" class="ci-cue ci-pop ci-feedwin">
+                    <ui:VisualElement name="call-pic" class="ci-call-pic" />
+                    <ui:Label text="● LIVE · 감독관실" class="ci-live num" />
+                    <ui:VisualElement class="ci-call-name"><ui:Label text="윤재희" class="ci-call-who" /><ui:Label text="세계연합 파견 감독관" class="ci-call-role" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="ci-attach">
+                    <ui:Label name="att0" text="첨부 · 운영 계약서" class="ci-cue ci-pop ci-att" />
+                    <ui:Label name="att1" text="첨부 · 운영 헌장 2071년 기준표" class="ci-cue ci-pop ci-att" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="flash" class="ci-flash" picking-mode="Ignore" />
+
+            <!-- the AI's view over the opening -->
+            <ui:VisualElement class="ci-lens" picking-mode="Ignore">
+                <ui:VisualElement class="ci-corner ci-c1" /><ui:VisualElement class="ci-corner ci-c2" />
+                <ui:VisualElement class="ci-corner ci-c3" /><ui:VisualElement class="ci-corner ci-c4" />
+                <ui:VisualElement class="ci-tag"><ui:Label text="LEVIATHAN" class="ci-tag-name num" /><ui:Label name="mode" text="· 부팅" class="ci-tag-mode" /></ui:VisualElement>
+                <ui:Label name="clock" text="2071.01.01 00:00:00" class="ci-clock num" />
+            </ui:VisualElement>
+            <ui:VisualElement class="ci-sub" picking-mode="Ignore">
+                <ui:Label name="sub-who" text="" class="ci-sub-who" />
+                <ui:Label name="sub-line" text="" class="ci-sub-line" />
+            </ui:VisualElement>
+            <ui:VisualElement name="answer" class="ci-answer">
+                <ui:Button name="answer-read" text="운영 계약서부터 읽는다" class="ci-btn ci-btn--ghost" />
+                <ui:Button name="answer-go" text="운영을 시작한다" class="ci-btn" />
+            </ui:VisualElement>
+            <ui:Button name="skip" class="ci-skip"><ui:Label text="건너뛰기" class="ci-skip-text" /><ui:Label text="ESC" class="ci-key num" /></ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

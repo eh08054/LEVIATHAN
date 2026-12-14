@@ -107,7 +107,8 @@ namespace Sector.UI
             modelCity.cam.rect = new Rect(0, 0, 1, 1);
             if (modelHud != null) modelHud.frame = null;
             bool overview = currentPage == Page.Overview && !overlayOpen;
-            modelCity.selected = selectedZone >= 0 ? KeyOf(selectedZone) : null;
+            modelCity.selected = currentPage == Page.Facility ? KeyOf(buildZone)
+                : selectedZone >= 0 ? KeyOf(selectedZone) : null;
             // the unfinished city: how much of the plan stands (OpsGrowth.cs), in 2% steps so the model rebuilds rarely
             float built = Mathf.Round(session.CityBuilt * 50f) / 50f;
             if (Mathf.Abs(modelCity.growth - built) > 0.001f)

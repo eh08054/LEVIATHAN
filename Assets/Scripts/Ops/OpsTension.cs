@@ -214,6 +214,7 @@ namespace Sector.Ops
             if (!CanRespond(anomaly, r, out _))
                 return null;
             Energy -= r.Energy;
+            AnomaliesAnswered++;
             int z = anomaly.Zone;
             ZoneTension[z] = Math.Max(0f, Math.Min(100f, ZoneTension[z] + r.Tension));
             int g = (int)anomaly.Group;

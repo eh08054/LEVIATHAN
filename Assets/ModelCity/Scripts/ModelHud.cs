@@ -34,6 +34,8 @@ namespace Sector.ModelCity
         // the game's main view (2026-11-30): only the district tags stay (the game's HUD has the rest); a click on a
         // district goes to the game (its district card) instead of this HUD's card
         [System.NonSerialized] public bool minimal;
+        // hides everything (title screen and intro)
+        [System.NonSerialized] public bool hidden;
         public System.Action<string> onPick;
         VisualElement idxPanel, dockEl; Label helpEl;
         VisualElement idxBox; Label dateLabel; float refresh;
@@ -226,6 +228,8 @@ namespace Sector.ModelCity
         void Update()
         {
             if (city == null || root?.panel == null || city.Cam == null) return;
+            root.style.display = hidden ? DisplayStyle.None : DisplayStyle.Flex;
+            if (hidden) return;
             clock.text = $"{(int)city.hour:00}:{(int)(city.hour % 1 * 60):00}";
             if (data != null && (refresh -= Time.deltaTime) <= 0)
             {

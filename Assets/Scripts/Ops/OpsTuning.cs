@@ -42,6 +42,8 @@ namespace Sector.Ops
         // Info: weekly income at an average index of 100.
         public const float InfoPerWeek = 4f;
         public const float InfoFirstEvent = 6f;
+        // Share of a research's work cut once its boost condition holds (ResearchBoosts).
+        public const float ResearchBoost = 0.3f;
         public const float InfoRepeatEvent = 2f;
         public const float InfoFirstProfile = 4f;
 

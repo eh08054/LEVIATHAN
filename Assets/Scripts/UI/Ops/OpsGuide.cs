@@ -66,7 +66,7 @@ namespace Sector.UI
         {
             CloseOverlay();
             GoTo(Page.Overview);
-            Toast(mainHud != null ? "오른쪽 '지금 할 일'을 따라 하세요. 반짝이는 단추부터." :"운영 가이드를 따라 첫 정책부터 정하세요.");
+            Toast(mainHud != null ? "화면 오른쪽의 '지금 할 일'을 따라 진행하세요. 금색으로 반짝이는 단추부터 누르면 됩니다." : "운영 가이드를 따라 첫 정책부터 정하세요.");
         }
 
         VisualElement Fact(VisualElement parent, string name, string value, string tone = null)
@@ -81,45 +81,51 @@ namespace Sector.UI
 
         void BriefBackground(VisualElement body)
         {
-            Text(body, $"{OpsSession.Start:yyyy년 M월 d일}. 전쟁이 끝나고, 세계연합은 인공 대지 위에 새 도시 섹터 알파를 세웠다. 그 운영을 AI에게 맡기는 5년의 시험이 시작된다. 당신이 그 AI, 리바이어던이다.", "ops-para brief-lead");
-            Text(body, "주민은 세계연합이 초청한 사람들이다. 도시는 아직 다 지어지지 않았고, 사람들은 서로를 모른다. " +
-                       "세계연합은 운영 헌장의 다섯 조항으로 해마다 당신을 판정한다.", "ops-para");
+            Text(body, $"{OpsSession.Start:yyyy년 M월 d일}, 세계연합이 인공 대지 위에 세운 도시 섹터 알파에 첫 주민들이 입주한다. " +
+                       $"세계연합은 이 도시의 운영을 {OpsTuning.Years}년 동안 AI 리바이어던에게 맡기는 시험을 시작했다.", "ops-para brief-lead");
+            Text(body, "주민은 세계연합이 골라서 초청한 기술자와 노동자, 그리고 그 가족들이다. 도시는 아직 다 지어지지 않았고, 주민들은 서로를 알지 못한다. " +
+                       "세계연합은 해마다 연말에 운영 헌장의 다섯 지표를 확인해서 운영 결과를 평가한다.", "ops-para");
             var facts = Add(body, "brief-facts");
-            Fact(facts, "도시", $"{session.Zones}개 지구 · 인구 {Population(session.ManagedPopulation)}");
-            Fact(facts, "맡겨진 분야", string.Join(" · ", session.OpenFields.Select(Policies.FieldName)));
-            Fact(facts, "시험 기간", $"{OpsSession.Start:yyyy.MM} ~ {OpsSession.End.AddDays(-1):yyyy.MM} ({OpsTuning.Years}년)");
+            Fact(facts, "도시 규모", $"{session.Zones}개 지구 · 인구 {Population(session.ManagedPopulation)}");
+            Fact(facts, "리바이어던이 맡은 정책 분야", string.Join(" · ", session.OpenFields.Select(Policies.FieldName)));
+            Fact(facts, "시험 운영 기간", $"{OpsSession.Start:yyyy.MM} ~ {OpsSession.End.AddDays(-1):yyyy.MM} ({OpsTuning.Years}년)");
         }
 
         void BriefGoal(VisualElement body)
         {
-            Text(body, "해마다 연말에 헌장의 다섯 조항(사회 안정·생활 복지·도시 발전·주민 신뢰·사회 균형)을 그해 기준과 비교한다. 기준표는 처음부터 공개되어 있다.", "ops-para brief-lead");
+            Text(body, "세계연합은 해마다 연말에 헌장의 다섯 지표(사회 안정, 생활 복지, 도시 발전, 주민 신뢰, 사회 균형)를 확인하고, 각 지표가 그해의 기준치 이상인지 판정한다. " +
+                       "해마다의 기준치는 아래 기준표에 처음부터 공개되어 있다.", "ops-para brief-lead");
             var table = Add(body, "brief-facts");
             foreach (var c in CharterInfo.All)
                 Fact(table, CharterInfo.Name(c), string.Join(" · ", Enumerable.Range(2071, 5).Select(y => $"{y % 100:00}년 {CharterInfo.Threshold(y - 2070, c):0}")));
             var box = Add(body, "brief-box brief-box--good");
             Text(box, "연말 판정", "brief-box-title");
-            Text(box, "· 조항 5개를 지키면 권한 +1단계와 행정력 상한 +30, 4개면 +1단계, 3개면 유지, 2개면 경고, 1개 이하면 -1단계.\n" +
-                      "· 권한 단계가 오르면 새 분야와 정책 슬롯이 열린다.\n" +
-                      "· 주민 신뢰는 분기마다 세계연합 설문으로 정해진다. 그 사이에는 바뀌지 않는다.", "ops-para ops-para--dim");
+            Text(box, "· 다섯 지표가 모두 기준치 이상이면 권한이 한 단계 오르고, 행정력 상한이 30 늘어난다.\n" +
+                      "· 기준치 이상인 지표가 4개이면 권한이 한 단계 오르고, 3개이면 권한 단계가 그대로 유지된다.\n" +
+                      "· 기준치 이상인 지표가 2개뿐이면 세계연합이 경고하고, 1개 이하이면 권한이 한 단계 내려간다.\n" +
+                      "· 권한 단계가 오르면 리바이어던이 맡는 정책 분야가 늘어나고, 동시에 시행할 수 있는 정책의 수(정책 슬롯)도 늘어난다.\n" +
+                      "· 주민 신뢰 값은 세계연합이 분기마다 하는 주민 설문으로 정해지며, 설문과 설문 사이에는 바뀌지 않는다.", "ops-para ops-para--dim");
             var bad = Add(body, "brief-box brief-box--bad");
-            Text(bad, "끝나는 경우", "brief-box-title");
-            Text(bad, $"· 조항 2개 이하인 해가 두 번 이어지거나, 1단계에서 더 내려가면 권한이 회수된다.\n" +
-                      $"· 사회 안정 {OpsTuning.EmergencyStability:0} 미만이 {OpsTuning.EmergencyMonths}개월 이어지면 긴급 감사로 한 단계 내려간다.\n" +
-                      $"· 통제할 수 없는 지구가 {OpsTuning.RiotZones}곳을 넘거나, 사람들이 도시를 떠나거나, 의료와 배급이 무너지면 도시가 무너진다.\n" +
-                      "· 2075년 말에는 권한 갱신 심사가 열리고, 리바이어던이 진술한다. 결말은 도시가 된 모습과 심사 결과로 정해진다.", "ops-para ops-para--dim");
+            Text(bad, "운영이 끝나는 경우", "brief-box-title");
+            Text(bad, "· 기준치 이상인 지표가 2개 이하인 해가 두 해 연속으로 나오거나, 권한 1단계에서 한 단계 더 내려가게 되면 세계연합이 권한을 회수한다.\n" +
+                      $"· 사회 안정 값이 {OpsTuning.EmergencyStability:0} 미만인 상태가 {OpsTuning.EmergencyMonths}개월 동안 이어지면 긴급 감사가 열리고, 권한이 한 단계 내려간다.\n" +
+                      $"· 통제할 수 없게 된 지구가 {OpsTuning.RiotZones}곳을 넘거나, 주민들이 도시를 떠나거나, 의료와 배급 체계가 무너지면 도시가 무너지고 운영이 끝난다.\n" +
+                      "· 2075년 말에는 세계연합이 권한 갱신 심사를 열고, 리바이어던은 그 심사에서 진술한다. 게임의 결말은 그때까지 도시가 바뀐 모습과 심사 결과에 따라 정해진다.", "ops-para ops-para--dim");
         }
 
         void BriefNow(VisualElement body)
         {
-            Text(body, "도시는 막 문을 열었다. 서로 모르는 사람들이 한 도시에서 살기 시작했다. 아무것도 하지 않으면 지구마다 긴장이 쌓이고 번진다.", "ops-para brief-lead");
+            Text(body, "도시는 이제 막 문을 열었고, 서로 모르는 사람들이 한 도시에서 함께 살기 시작했다. " +
+                       "리바이어던이 아무것도 하지 않으면 지구마다 주민들의 긴장이 쌓이고, 쌓인 긴장은 이웃 지구로 번진다.", "ops-para brief-lead");
             var facts = Add(body, "brief-facts");
             foreach (var c in CharterInfo.All)
             {
                 float v = session.CharterValue(c), need = session.ThisYearThreshold(c);
-                Fact(facts, CharterInfo.Name(c), $"{v:0} / 올해 기준 {need:0}", v >= need ? "tone-good" : "tone--warn");
+                Fact(facts, CharterInfo.Name(c), $"현재 {v:0} · 올해 기준치 {need:0}", v >= need ? "tone-good" : "tone--warn");
             }
-            Fact(facts, "자율성(체감) · 실질", $"{session.Indices[Index.AutonomyFelt]:0} · {session.Autonomy:0}");
-            Text(body, "자율성은 판정 조항이 아니다. 주민이 스스로 고르는 정도이고, 결말이 그것을 본다.", "ops-para ops-para--dim");
+            Fact(facts, "자율성(체감) · 자율성(실질)", $"{session.Indices[Index.AutonomyFelt]:0} · {session.Autonomy:0}");
+            Text(body, "자율성은 연말 판정에 들어가는 지표가 아니다. 자율성은 주민이 자기 생활을 스스로 결정하는 정도를 나타내며, 게임의 결말에 영향을 준다. " +
+                       "체감 자율성은 주민이 느끼는 정도이고, 실질 자율성은 실제로 남아 있는 정도다.", "ops-para ops-para--dim");
         }
 
         void BriefHow(VisualElement body)
@@ -132,13 +138,21 @@ namespace Sector.UI
                 Text(t, title, "brief-item-title");
                 Text(t, text, "brief-item-desc");
             }
-            Item(IconKind.Policy, "정책", $"분야마다 [통제]와 [유도]가 있다. 슬롯 {session.Slots}개까지 동시에 시행한다. 켜고 끄는 것은 월간 결산 직후에만, 강도(1~3)는 주 1회 바꿀 수 있다. " +
-                                         "통제는 바로 쓸 수 있지만 주민이 알아채고(체감 자율성 하락) 효과가 점점 약해진다. 유도는 연구가 필요하지만 주민은 모른다.");
-            Item(IconKind.Research, "연구", "정보를 써서 교육·심리·기술·생명 과학을 연구한다. 유도 정책이 열리고, 행정력과 유지비가 나아진다. 한 번에 하나씩.");
-            Item(IconKind.Facility, "시설", "행정력으로 짓는다. 발전소는 기관의 여유(행정력)를, 센서망은 정보를, 공원·상담소는 행복과 안정을 준다.");
-            Item(IconKind.Bolt, "행정력과 정보", "행정력은 기관과 사람들이 지시를 따라 주는 양이다. 매주 기본 몫이 들어오고, 헌장 지표가 올해 최고값을 넘어설 때와 이상 징후를 해결할 때 더 얻는다. 정책 유지비와 대응에 쓴다. 정보는 아는 것으로, 연구와 분석에 쓴다.");
-            Item(IconKind.Alert, "사건", "사건이 오면 시간이 멈추고 대응을 고른다. 고른 답은 뒤의 사건으로 이어진다. 이어진 일은 운영 기록과 보고서의 '이번 달의 연쇄'에 남는다.");
-            Item(IconKind.Gauge, "시간", "▶로 시간을 흐르게 한다 (하루 = 8초, 1×·2×·4×). 매달 1일에 결산이 나오고, 1월 결산에서 지난해 조항을 판정한다.");
+            Item(IconKind.Policy, "정책", $"정책 분야마다 [통제] 정책과 [유도] 정책이 있으며, 정책 슬롯 수({session.Slots}개)만큼 동시에 시행할 수 있다. " +
+                                         "정책을 켜고 끄는 일은 월간 결산 직후에만 할 수 있고, 정책의 강도(1~3)는 일주일에 한 번 바꿀 수 있다. " +
+                                         "통제 정책은 처음부터 시행할 수 있지만, 주민이 통제를 알아채서 체감 자율성이 떨어지고, 시간이 지날수록 효과가 약해진다. " +
+                                         "유도 정책은 대부분 연구를 마쳐야 선택할 수 있지만, 주민은 유도를 알아채지 못한다.");
+            Item(IconKind.Research, "연구", "정보를 써서 교육, 심리, 기술, 생명 과학 분야를 연구한다. 연구를 마치면 리바이어던이 맡는 업무가 늘어나고, 일부 연구는 새 정책을 선택할 수 있게 해 준다. " +
+                                           "연구는 한 번에 하나씩만 진행할 수 있다.");
+            Item(IconKind.Facility, "시설", "행정력을 써서 지구에 시설을 짓는다. 발전소는 매주 들어오는 행정력을, 센서망은 매주 들어오는 정보를 늘린다. " +
+                                           "공원, 상담소, 돌봄 센터 같은 생활 시설은 생활 복지와 사회 안정을 높인다.");
+            Item(IconKind.Bolt, "행정력과 정보", "행정력은 기관과 주민이 리바이어던의 지시를 따라 주는 정도를 나타낸다. 행정력은 매주 기본 수입이 들어오고, " +
+                                              "헌장 지표가 올해의 최고값을 넘어섰을 때와 이상 징후에 대응했을 때 더 얻는다. 행정력은 정책 유지비와 사건 대응에 쓴다. " +
+                                              "정보는 리바이어던이 도시에 대해 알고 있는 양을 나타내며, 연구와 분석에 쓴다.");
+            Item(IconKind.Alert, "사건", "사건이 일어나면 시간이 멈추고, 리바이어던이 대응 방법을 고른다. 고른 대응은 이후의 사건으로 이어지며, " +
+                                        "이렇게 이어진 일은 운영 기록과 보고서의 '이번 달의 연쇄'에 기록된다.");
+            Item(IconKind.Gauge, "시간", "▶ 단추를 누르면 시간이 흐른다. 게임 속 하루는 실제 시간 8초이며, 1×·2×·4× 단추로 속도를 바꿀 수 있다. " +
+                                        "매달 1일에 월간 결산이 나오고, 1월 결산에서는 지난해 연말에 각 지표가 기준치 이상이었는지 판정한다.");
         }
 
         // ------------------------------------------------------------------ spotlight tour
@@ -189,32 +203,36 @@ namespace Sector.UI
         List<TourStep> BuildHudTourSteps() => new List<TourStep>
         {
             new TourStep { Targets = () => Q("mh-emblem").Concat(Q("mh-stage")), Title = "권한 단계",
-                Text = $"세계연합이 맡긴 권한 단계와, 지금 지키고 있는 헌장 조항 수(칸 다섯)다. 연말에 4개 이상이면 단계가 오르고 1개 이하면 내려간다. " +
-                       "엠블럼을 누르면 결산 보고서로 간다." },
+                Text = "세계연합이 리바이어던에게 맡긴 권한의 단계를 보여 준다. 아래 다섯 칸 가운데 불이 켜진 칸의 수는 지금 기준치 이상인 헌장 지표의 수다. " +
+                       "연말 판정에서 기준치 이상인 지표가 4개 이상이면 권한 단계가 오르고, 1개 이하이면 내려간다. 엠블럼을 누르면 결산 보고서 화면으로 간다." },
             new TourStep { Targets = () => Q("mh-clock"), Title = "시간",
-                Text = "▶로 시간을 흐르게 하고 1×·2×·4×로 빠르게 한다 (하루 = 8초). 지금은 멈춰 있다. 매달 1일에 결산이 나오고, 1월 결산에서 지난해 조항을 판정한다." },
+                Text = "▶ 단추를 누르면 시간이 흐르고, 1×·2×·4× 단추로 속도를 바꿀 수 있다. 게임 속 하루는 실제 시간 8초다. 지금은 시간이 멈춰 있다. " +
+                       "매달 1일에 월간 결산이 나오고, 1월 결산에서는 지난해 연말에 각 지표가 기준치 이상이었는지 판정한다." },
             new TourStep { Targets = () => Q("mh-crisis"), Title = "위기 예보",
-                Text = "다가오는 위기와 남은 날(D-), 준비 정도다. 누르면 예보를 본다. 준비가 될수록 위기의 피해가 줄어든다." },
+                Text = "다가오는 위기까지 남은 날 수(D-)와, 그 위기에 대비한 준비 정도를 보여 준다. 누르면 위기 예보를 볼 수 있다. " +
+                       "준비 정도가 높을수록 위기가 주는 피해가 줄어든다." },
             new TourStep { Targets = () => Q("mh-res"), Title = "자원",
-                Text = "행정력은 정책 유지비와 사건 대응, 건설에 쓴다. 정보는 연구와 분석에 쓴다. 마지막은 도시의 인구다. 오른쪽 끝 버튼은 도움말·저장·초기화 메뉴다." },
+                Text = "행정력은 정책 유지비와 사건 대응, 건설에 쓰고, 정보는 연구와 분석에 쓴다. 마지막 숫자는 도시의 인구다. " +
+                       "오른쪽 끝 단추를 누르면 도움말, 저장, 초기화 메뉴가 열린다." },
             new TourStep { Targets = () => Q("mh-gauges"), Title = "헌장 지표",
-                Text = "다섯 조항의 지금 값과 올해 기준이다. 기준 아래로 내려가면 주황, 한참 아래면 빨강이다. " +
-                       "주민 신뢰는 분기 설문 때만 바뀐다. 누르면 결산 보고서로 간다." },
+                Text = "헌장 다섯 지표의 현재 값과 올해의 기준치를 보여 준다. 현재 값이 기준치보다 조금 낮으면 주황색으로, 기준치보다 한참 낮으면 빨간색으로 표시된다. " +
+                       "주민 신뢰 값은 분기마다 하는 주민 설문 때만 바뀐다. 누르면 결산 보고서 화면으로 간다." },
             new TourStep { Targets = () => Q("city-window"), Title = "도시",
-                Text = "구역에 마우스를 올리면 그 구역이 빛나고 상태가 보인다. 누르면 구역 카드(긴장, 원인, 시설, 건설)가 열린다. " +
-                       "드래그로 이동, 휠로 확대, 더블클릭으로 처음 위치로 돌아온다. 사건이 나면 그 구역에서 붉은 파동이 퍼진다." },
+                Text = "지구에 마우스를 올리면 그 지구가 빛나고 상태가 표시된다. 지구를 누르면 긴장, 긴장의 원인, 시설, 건설 정보가 담긴 지구 카드가 열린다. " +
+                       "드래그하면 화면이 이동하고, 휠을 돌리면 확대하거나 축소하며, 더블클릭하면 처음 위치로 돌아온다. 긴장 수치가 높아질수록 지구는 점점 붉게 빛난다." },
             new TourStep { Targets = () => Q("mh-feed"), Title = "소식",
-                Text = "가장 긴장한 구역과 최근 기록이 카드로 올라온다. 누르면 해당 화면으로 간다." },
-            new TourStep { Targets = () => Q("mh-corner"), Title = "지도 겹과 보기",
-                Text = "지도·긴장·만족·인구·에너지 겹으로 구역을 색칠해 본다. 아래 단추로 도시 그림과 입체 모형을 바꾼다." },
+                Text = "긴장이 가장 높은 지구와 최근 운영 기록이 카드로 올라온다. 카드를 누르면 관련된 화면으로 간다." },
+            new TourStep { Targets = () => Q("mh-corner"), Title = "지도 보기 방식",
+                Text = "지도, 긴장, 만족, 인구, 에너지 가운데 하나를 고르면, 지구마다 그 값에 따라 색을 칠해서 보여 준다." },
             new TourStep { Targets = () => Q("mh-mini"), Title = "미니맵",
-                Text = "도시 전체 모습이다. 누르면 처음 위치로 돌아온다." },
+                Text = "도시 전체의 모습을 작게 보여 준다. 누르면 화면이 처음 위치로 돌아온다." },
             new TourStep { Targets = () => Q("mh-dock"), Title = "명령",
-                Text = "도시·정책·연구·시민·관찰·시설·보고서·기록 화면으로 간다. 같은 단추를 다시 누르면 도시로 돌아온다. " +
-                       (session.PolicyWindowOpen ? "지금은 결산 직후라 '정책'에서 정책을 켜고 끌 수 있다." : "정책을 켜고 끄는 것은 다음 결산 직후에 열린다.") },
+                Text = "도시, 정책, 연구, 시민, 관찰, 시설, 보고서, 기록 화면으로 이동하는 단추다. 지금 열린 화면의 단추를 한 번 더 누르면 도시 화면으로 돌아온다. " +
+                       (session.PolicyWindowOpen ? "지금은 월간 결산 직후라서 '정책' 화면에서 정책을 켜고 끌 수 있다." : "정책을 켜고 끄는 일은 다음 월간 결산 직후에 할 수 있다.") },
             new TourStep { Targets = () => Q("mh-todo"), Title = "지금 할 일",
-                Text = "무엇을 할지 모르겠으면 여기를 본다. 다음에 할 일 하나가 크게 나오고, 누르면 그 화면으로 간다. 필요한 단추는 금색으로 반짝인다. " +
-                       "처음 한 달은 첫 걸음을, 그 뒤로는 기다리는 일과 목표를 보여 준다. 이 안내는 오른쪽 위 메뉴의 '도움말'에서 다시 볼 수 있다." },
+                Text = "무엇을 해야 할지 모르겠으면 여기를 본다. 다음에 할 일 하나가 크게 표시되고, 누르면 그 일을 하는 화면으로 간다. 그 일에 필요한 단추는 금색으로 반짝인다. " +
+                       "첫 한 달 동안은 처음 해야 할 일을 차례로 보여 주고, 그 뒤로는 처리를 기다리는 일과 목표를 보여 준다. " +
+                       "브리핑과 이 화면 안내는 오른쪽 위 메뉴의 '도움말'에서 다시 볼 수 있다." },
         };
 
         // a step whose targets are all hidden (e.g. no crisis ahead) is passed over

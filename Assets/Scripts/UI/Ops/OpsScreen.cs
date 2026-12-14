@@ -42,26 +42,55 @@ namespace Sector.UI
             sfx = GetComponent<Sfx>();
             if (sfx == null)
                 sfx = gameObject.AddComponent<Sfx>();
+            // In the editor an asset refresh during play (saving the dynamic font assets, a USS edit) rebuilds the
+            // document and calls OnEnable again with the game still running: rebuild the UI and carry on where it was.
+            bool reload = session != null;
+            var wasCinema = cinema;
+            float wasT = cineT;
+            bool wasPaused = paused, wasReplay = introReplay;
+            modelMode = false;   // the new UI starts on the painting; SetModelMode(true) must switch it again
+            viewTabs.Clear();
+            vignetteEl = null;
+
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
             if (styleSheet != null)
                 root.styleSheets.Add(styleSheet);
             root.AddToClassList("ops");
             Build();
+            BuildCinema();
 
+            if (reload)
+            {
+                cinema = cine != null ? wasCinema : Cinema.None;
+                Begin(session);
+                if (cinema == Cinema.Title)
+                    ShowTitle(OpsSaveStore.Load() != null);
+                else if (cinema == Cinema.Intro)
+                {
+                    PlayIntro(wasReplay);
+                    cineT = wasT;
+                }
+                else
+                    paused = wasPaused;
+                return;
+            }
+
+            // the game opens on the title screen (OpsIntro.cs); a new game plays the opening from there
             var saved = OpsSaveStore.Load();
+            if (cine != null)
+                cinema = Cinema.Title;
             if (saved != null)
             {
                 shownAct = saved.Year;
                 Begin(saved);
-                if (!session.IsOver)
-                    Toast("저장된 운영 기록을 불러왔습니다.");
             }
             else
-            {
                 Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed));
+            if (cine != null)
+                ShowTitle(saved != null);
+            else if (saved == null)
                 ShowIntro();
-            }
         }
 
         void Begin(OpsSession next)
@@ -94,6 +123,8 @@ namespace Sector.UI
             shownReport = null;
             Refresh();
             GoTo(Page.Overview);
+            if (cinema != Cinema.None)
+                return;   // the title or the opening is up; Update shows what waits once it closes
             if (session.PendingEvent != null)
                 ShowEvent();
             else if (session.Report != null)
@@ -117,6 +148,11 @@ namespace Sector.UI
             TickDistrictKeys();
             TickMainHud();
             TickModelView();
+            if (cinema != Cinema.None)
+            {
+                TickCinema();
+                return;
+            }
             if (session.IsOver)
             {
                 if (!endShown && !overlayOpen)
@@ -442,7 +478,10 @@ namespace Sector.UI
             CloseOverlay();
             shownAct = 0;
             Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed));
-            ShowIntro();
+            if (cine != null)
+                PlayIntro(false);
+            else
+                ShowIntro();
         }
 
         // ------------------------------------------------------------------ helpers

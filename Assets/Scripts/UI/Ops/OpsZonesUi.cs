@@ -54,7 +54,7 @@ namespace Sector.UI
             Text(parent, $"이상 징후 {session.Anomalies.Count}건", "section-title");
             if (session.Anomalies.Count == 0)
             {
-                Text(parent, "지금은 카메라에 잡힌 이상 행동이 없다. 긴장이 높은 구역일수록 자주 나타난다.", "ops-note");
+                Text(parent, "지금은 카메라에 잡힌 이상 행동이 없다. 긴장 수치가 높은 지구일수록 이상 행동이 자주 나타난다.", "ops-note");
                 return;
             }
             foreach (var a in session.Anomalies.OrderByDescending(a => a.Kind).ThenBy(a => a.Expire))
@@ -180,7 +180,7 @@ namespace Sector.UI
         void OnCrisisWarned(CrisisDef crisis, CrisisBeat beat)
         {
             int days = session.CrisisDay(crisis) - session.Day;
-            Banner(BannerKind.Core, $"예보 · {beat.Channel}", crisis.Title, $"{beat.Text}\nD-{days} · 대비: {crisis.Prepare}", 5f);
+            Banner(BannerKind.Leviathan, $"예보 · {beat.Channel}", crisis.Title, $"{beat.Text}\nD-{days} · 대비: {crisis.Prepare}", 5f);
             sfx?.Play(Cue.Reveal, 0.6f);
         }
 
@@ -287,7 +287,7 @@ namespace Sector.UI
             Text(tools, $"건설 부지 {session.Built.Count}/{session.FacilitySlots}", "ops-badge");
             Text(tools, $"행정력 {session.Energy:0}", "pill");
             var scroll = Scroll(body, "page-scroll");
-            Text(scroll, "시설은 운영 AI가 행정력으로 직접 짓는다. 구역마다 부지가 있고, 그 구역에 어울리는 시설은 효과가 50% 크다. 시설은 들어선 구역의 긴장도 가라앉힌다.", "ops-note");
+            Text(scroll, "시설은 리바이어던이 행정력을 들여 직접 짓는다. 지구마다 지을 수 있는 부지가 있고, 그 지구에 어울리는 시설은 효과가 50% 크다. 시설을 지으면 그 지구의 긴장 수치도 내려간다.", "ops-note");
             var zones = Add(scroll.contentContainer, "build-zones");
             for (int z = 0; z < session.Zones; z++)
             {

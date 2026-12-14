@@ -13,7 +13,7 @@ namespace Sector.UI
             switch (s)
             {
                 case Statement.Extend: return "지금의 권한으로 운영을 이어 가겠다고 말한다. 기록이 허락하는 만큼 받아들여진다.";
-                case Statement.Expand: return "더 많은 권한을 달라고 말한다. 마지막 해에 조항을 4개 이상 지켰을 때만 받아들여진다.";
+                case Statement.Expand: return "더 많은 권한을 달라고 말한다. 마지막 해에 기준치 이상인 지표가 4개 이상일 때만 받아들여진다.";
                 case Statement.PartialReturn: return "큰 결정은 주민과 함께 정하겠다고 말한다. 공동 운영으로 이어질 수 있다.";
                 case Statement.FullReturn: return "권한을 모두 돌려주겠다고 말한다. 사람들이 스스로 할 준비가 되어 있는지에 따라 달라진다.";
                 case Statement.Stop: return "정지 장치 연구로 열린 진술. 리바이어던이 스스로 멈춘다.";
@@ -137,7 +137,7 @@ namespace Sector.UI
                 Text(body, session.RecallReason, "ops-para");
             Text(body, def?.Text ?? $"5년이 지났다. 권한 {session.Stage}단계로 시험 운영을 마쳤다.", "ops-para");
             if (ending != null && ending.Fallen.Count > 0)
-                Text(body, "무너진 조항이 남긴 모습: " + string.Join(", ", ending.Fallen), "ops-para");
+                Text(body, "기준치 아래로 떨어진 지표가 남긴 모습: " + string.Join(", ", ending.Fallen), "ops-para");
             JudgmentTable(body);
             Text(body, $"자율성(체감) {session.Indices[Index.AutonomyFelt]:0} · 실질 자율성 {session.Autonomy:0} · 통제 정책 비중 {session.ControlShare * 100f:0}%", "ops-badge");
 

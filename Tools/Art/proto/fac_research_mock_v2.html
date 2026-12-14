@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시설·연구 v2 (게임 톤)</title>
+<!-- Second round of the facility / research mock-ups: full-bleed pictures, warm accents, angular frames,
+     token nodes. Building cut-outs: city_kit.py --solo --cut <name> (Tools/Art/painted/model_kit/solo_*_cut.png). -->
+<style>
+  @font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Rajdhani"; src: url("../../../Assets/Fonts/Rajdhani/Rajdhani-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Rajdhani"; src: url("../../../Assets/Fonts/Rajdhani/Rajdhani-Bold.ttf"); font-weight: 700; }
+  :root {
+    --cyan: #35C9E8; --blue: #4C8DFF; --gold: #FFC566; --gold2: #FF9F3D; --rose: #FF6B8B; --good: #3DDC97; --bad: #EE5A5A;
+    --t1: #EEF4FF; --t2: #B4C3DA; --t3: #7E90AC; --panel: rgba(9, 18, 34, .78); --line: rgba(140, 190, 240, .25);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #03070f; color: var(--t1); font-family: "Pretendard", sans-serif; }
+  .num { font-family: "Rajdhani", "Pretendard", sans-serif; font-weight: 700; }
+  .tabs { position: fixed; top: 0; left: 0; right: 0; height: 52px; display: flex; gap: 8px; align-items: center; padding: 0 16px; background: #02050b; z-index: 9; }
+  .tabs button { background: none; border: 1px solid var(--line); color: var(--t2); border-radius: 18px; padding: 7px 16px; font: inherit; cursor: pointer; }
+  .tabs button.on { background: var(--blue); border-color: var(--blue); color: white; }
+  .stage { position: relative; width: 1600px; height: 900px; margin: 60px auto 0; overflow: hidden; display: none; }
+  .stage.on { display: block; }
+
+  /* shared frame: cut corners + corner brackets */
+  .frame { position: absolute; background: var(--panel); backdrop-filter: blur(6px);
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+  .frame::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(var(--cyan), var(--cyan)) left 14px top 0 / 40px 2px no-repeat,
+                linear-gradient(var(--cyan), var(--cyan)) right 14px bottom 0 / 40px 2px no-repeat;
+    border: 1px solid var(--line); clip-path: inherit; }
+  .kicker { font-size: 12px; letter-spacing: 2px; color: var(--t3); font-family: "Rajdhani", "Pretendard"; font-weight: 600; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; font-weight: 700; font-size: 17px; color: #2a1600; cursor: pointer;
+    background: linear-gradient(180deg, #FFD98A, #FFAE3D); clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    box-shadow: 0 0 24px rgba(255, 180, 70, .5); }
+  .btn.ghost { background: rgba(255,255,255,.08); color: var(--t2); box-shadow: none; }
+  .res { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; background: rgba(4,10,20,.7); border: 1px solid var(--line); border-radius: 20px; font-size: 13px; color: var(--t2); }
+  .res i { width: 22px; height: 22px; transform: rotate(45deg); display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; }
+  .res i span { transform: rotate(-45deg); font-style: normal; font-size: 11px; color: #08121f; font-weight: 700; }
+  .res b { font-size: 20px; color: var(--t1); }
+
+  /* ======================= facility ======================= */
+  .f-bg { position: absolute; inset: 0; background: url("../painted/model/model_target.png") 18% 88% / 2300px auto; filter: saturate(1.15) contrast(1.05); }
+  .f-shade { position: absolute; inset: 0; background:
+      radial-gradient(ellipse 52% 48% at 44% 52%, transparent 0%, rgba(3,8,18,.55) 70%, rgba(3,8,18,.9) 100%),
+      linear-gradient(180deg, rgba(3,8,18,.75) 0%, transparent 18%, transparent 60%, rgba(3,8,18,.95) 100%); }
+  .f-top { position: absolute; left: 24px; top: 18px; right: 24px; display: flex; gap: 10px; align-items: center; }
+  .f-top .sp { flex: 1; }
+  .plaque { position: absolute; left: 24px; top: 70px; width: 360px; padding: 16px 20px 16px 24px;
+    background: linear-gradient(90deg, rgba(255,232,180,.22), rgba(9,18,34,.75) 60%); border-left: 4px solid #FFE8B4;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+  .plaque h1 { margin: 2px 0 8px; font-size: 34px; letter-spacing: -1px; }
+  .plaque .row { display: flex; gap: 18px; font-size: 13px; color: var(--t2); }
+  .plaque .row b { font-size: 22px; color: var(--t1); display: block; }
+  .tbar { width: 120px; height: 6px; background: rgba(255,255,255,.12); margin-top: 6px; position: relative; }
+  .tbar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+  .f-map { position: absolute; inset: 0; }
+  @keyframes pulse { 0%,100% { opacity: .45 } 50% { opacity: 1 } }
+  @keyframes rise { 0% { transform: translateY(14px); opacity: 0 } 15% { opacity: 1 } 80% { opacity: 1 } 100% { transform: translateY(-46px); opacity: 0 } }
+  @keyframes scan { 0% { top: 0 } 100% { top: 100% } }
+  @keyframes dash { to { stroke-dashoffset: -40 } }
+  .lot-empty { animation: pulse 2.2s infinite; }
+  .holo { position: absolute; left: 600px; top: 380px; width: 250px; filter: drop-shadow(0 0 10px rgba(53,201,232,.9)) sepia(1) hue-rotate(150deg) saturate(2.5) brightness(1.15); opacity: .9; }
+  .holo-wrap { position: absolute; left: 600px; top: 330px; width: 250px; height: 170px; overflow: hidden; pointer-events: none; }
+  .holo-wrap::after { content: ""; position: absolute; left: 0; right: 0; height: 2px; background: rgba(180,250,255,.9); box-shadow: 0 0 10px var(--cyan); animation: scan 2.4s linear infinite; }
+  .float { position: absolute; font-weight: 700; font-size: 18px; text-shadow: 0 0 8px rgba(0,0,0,.9); animation: rise 3s infinite; white-space: nowrap; }
+  .tag { position: absolute; padding: 6px 12px; font-size: 13px; background: rgba(4,10,20,.85); border: 1px solid var(--cyan); border-radius: 4px; }
+  .tag b { color: var(--good); }
+
+  .buildbar { position: absolute; left: 24px; right: 420px; bottom: 18px; height: 250px; display: flex; gap: 12px; }
+  .cats { width: 66px; display: flex; flex-direction: column; gap: 8px; }
+  .cat { height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: var(--t2); background: rgba(4,10,20,.75); border: 1px solid var(--line); clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+  .cat i { width: 18px; height: 18px; transform: rotate(45deg); margin-bottom: 6px; }
+  .cat.on { background: rgba(61,220,151,.2); border-color: var(--good); color: white; }
+  .bcard { position: relative; width: 168px; height: 250px; flex: none; background: linear-gradient(180deg, rgba(15,28,50,.92), rgba(6,12,24,.96));
+    clip-path: polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px); cursor: pointer; transition: transform .15s; }
+  .bcard:hover { transform: translateY(-6px); }
+  .bcard .art { position: relative; height: 128px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 10px;
+    background: radial-gradient(ellipse 60% 45% at 50% 82%, var(--c) 0%, transparent 70%), linear-gradient(180deg, rgba(255,255,255,.03), transparent); }
+  .bcard .art img { max-width: 140px; max-height: 108px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.6)); }
+  .bcard .stripe { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--c); box-shadow: 0 0 12px var(--c); }
+  .bcard .cost { position: absolute; right: 8px; top: 8px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #2a1600;
+    background: linear-gradient(180deg, #FFD98A, #FFAE3D); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .bcard .fit { position: absolute; left: 8px; top: 10px; font-size: 11px; color: #062018; background: var(--good); padding: 2px 6px; border-radius: 3px; font-weight: 700; }
+  .bcard .body { padding: 8px 12px; }
+  .bcard b { font-size: 17px; display: block; }
+  .bcard .v { font-size: 12px; color: #FFE8B4; margin: 2px 0 8px; }
+  .fx { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fx span { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--t2); }
+  .fx span i { width: 9px; height: 9px; transform: rotate(45deg); display: inline-block; }
+  .fx .up { color: var(--good); font-family: "Rajdhani"; font-weight: 700; font-size: 15px; }
+  .fx .dn { color: var(--gold2); font-family: "Rajdhani"; font-weight: 700; font-size: 15px; }
+  .bcard.sel { outline: none; }
+  .bcard.sel::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--gold); clip-path: inherit; box-shadow: inset 0 0 26px rgba(255,197,102,.35); pointer-events: none; }
+  .bcard.locked { filter: grayscale(.9) brightness(.6); }
+  .bcard.locked .lockline { position: absolute; left: 0; right: 0; top: 50px; text-align: center; font-size: 12px; color: var(--t1); background: rgba(0,0,0,.6); padding: 6px 0; }
+
+  .f-side { right: 24px; top: 70px; width: 380px; bottom: 18px; padding: 22px 24px; }
+  .f-side h2 { margin: 4px 0 2px; font-size: 30px; }
+  .vars { display: flex; gap: 8px; margin: 12px 0 16px; }
+  .vars div { flex: 1; height: 96px; position: relative; text-align: center; font-size: 11px; color: var(--t2); background: radial-gradient(ellipse 70% 50% at 50% 75%, rgba(255,255,255,.12), transparent 70%), rgba(255,255,255,.03); border: 1px solid var(--line); padding-top: 4px; }
+  .vars div img { height: 60px; display: block; margin: 4px auto 4px; object-fit: contain; max-width: 90%; }
+  .vars div.on { border-color: #FFE8B4; color: white; background: radial-gradient(ellipse 70% 50% at 50% 75%, rgba(255,232,180,.35), transparent 70%), rgba(255,232,180,.06); }
+  .stat { display: grid; grid-template-columns: 70px 1fr 64px; align-items: center; gap: 10px; margin: 8px 0; font-size: 13px; color: var(--t2); }
+  .stat .bar { height: 8px; background: rgba(255,255,255,.08); position: relative; }
+  .stat .bar i { position: absolute; top: 0; bottom: 0; left: 0; background: rgba(53,201,232,.55); }
+  .stat .bar em { position: absolute; top: 0; bottom: 0; background: var(--good); box-shadow: 0 0 8px var(--good); }
+  .stat .n { font-size: 17px; text-align: right; }
+  .who { display: flex; gap: 12px; align-items: flex-end; margin-top: 14px; }
+  .who img { width: 86px; height: 104px; object-fit: cover; object-position: top; border: 1px solid var(--line); background: #1b2c48; }
+  .bubble { position: relative; flex: 1; background: rgba(255,255,255,.92); color: #13203a; padding: 10px 12px; font-size: 13px; border-radius: 10px 10px 10px 2px; margin-bottom: 18px; }
+  .who small { display: block; color: var(--t3); font-size: 11px; margin-top: 4px; }
+  .f-side .act { position: absolute; left: 24px; right: 24px; bottom: 22px; display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ======================= research ======================= */
+  .r-bg { position: absolute; inset: 0; background: url("../../../Assets/Resources/Art/Illust/branch_technology.png") center / cover; filter: brightness(.55) saturate(1.2); }
+  .r-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(3,7,15,.95) 0%, rgba(3,7,15,.55) 22%, rgba(3,7,15,.35) 55%, rgba(3,7,15,.9) 74%); }
+  .branches { position: absolute; left: 24px; top: 150px; width: 230px; display: flex; flex-direction: column; gap: 10px; }
+  .br { position: relative; height: 92px; padding: 12px 14px; background-size: cover; background-position: center; cursor: pointer;
+    clip-path: polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px); }
+  .br::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(3,7,15,.92) 35%, rgba(3,7,15,.35)); }
+  .br > * { position: relative; }
+  .br b { font-size: 20px; display: block; }
+  .br .en { font-family: "Rajdhani"; font-weight: 600; font-size: 11px; letter-spacing: 2px; color: var(--t3); }
+  .br .pips { display: flex; gap: 3px; margin-top: 10px; }
+  .br .pips i { width: 14px; height: 5px; background: rgba(255,255,255,.15); }
+  .br .pips i.d { background: var(--bc); box-shadow: 0 0 6px var(--bc); }
+  .br.on { outline: none; }
+  .br.on::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--bc); box-shadow: 0 0 14px var(--bc); }
+  .r-head { position: absolute; left: 24px; top: 70px; }
+  .r-head h1 { margin: 0; font-size: 40px; letter-spacing: -1px; display: flex; align-items: baseline; gap: 14px; }
+  .r-head h1 .en { font-family: "Rajdhani"; font-size: 18px; letter-spacing: 4px; color: var(--cyan); }
+  .r-tree { position: absolute; left: 280px; top: 70px; width: 900px; height: 810px; }
+  .tier { position: absolute; top: 18px; width: 120px; text-align: center; }
+  .tier .num { font-size: 30px; color: rgba(255,255,255,.22); line-height: 1; }
+  .tier div { font-size: 11px; color: var(--t3); letter-spacing: 1px; }
+  .tier.doct .num { color: rgba(255,197,102,.55); }
+  .tok { position: absolute; width: 150px; margin-left: -75px; text-align: center; }
+  .hex { width: 84px; height: 94px; margin: 0 auto; position: relative; display: flex; align-items: center; justify-content: center;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #0c1a30; }
+  .hex::before { content: ""; position: absolute; inset: 3px; clip-path: inherit; background: radial-gradient(circle at 50% 35%, #1d3456, #0a1527); }
+  .hex svg { position: relative; width: 38px; height: 38px; }
+  .tok .name { margin-top: 8px; font-size: 15px; font-weight: 700; white-space: nowrap; text-shadow: 0 1px 4px #000; }
+  .tok .cpt { font-size: 12px; color: var(--t3); }
+  .tok.done .hex { background: linear-gradient(180deg, #FFE3A3, #E08A2A); box-shadow: none; filter: drop-shadow(0 0 12px rgba(255,180,70,.7)); }
+  .tok.done .hex::before { background: radial-gradient(circle at 50% 35%, #4a3412, #20160a); }
+  .tok.done .hex svg { stroke: var(--gold); }
+  .tok.done .cpt { color: var(--gold); }
+  .tok.now .hex { background: var(--cyan); filter: drop-shadow(0 0 16px rgba(53,201,232,.9)); }
+  .tok.now .hex svg { stroke: #bff4ff; }
+  .tok.open .hex { background: rgba(220,235,255,.65); }
+  .tok.open .hex svg { stroke: #e6f0ff; }
+  .tok.locked .hex { background: #1b2840; }
+  .tok.locked .hex svg { stroke: #4b5d7a; }
+  .tok.locked .name { color: var(--t3); }
+  .tok.sel .name { color: var(--cyan); }
+  .tok .ring { position: absolute; left: 50%; top: -11px; width: 116px; height: 116px; margin-left: -58px; pointer-events: none; }
+  .tok .ring circle { fill: none; }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  .tok .ring .spin { transform-origin: 58px 58px; animation: spin 8s linear infinite; }
+  .lean { display: inline-block; margin-top: 4px; font-size: 11px; padding: 1px 7px; border-radius: 3px; font-weight: 700; }
+  .lean.h { background: rgba(255,107,139,.22); color: #ffb3c4; }
+  .lean.o { background: rgba(76,141,255,.25); color: #b9d0ff; }
+  .fork { position: absolute; border: 1px dashed rgba(255,197,102,.6); background: linear-gradient(180deg, rgba(255,107,139,.07), transparent 45%, transparent 55%, rgba(76,141,255,.08)); }
+  .fork span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #1a1206; color: var(--gold); border: 1px solid var(--gold); font-size: 12px; font-weight: 700; padding: 4px 10px; white-space: nowrap; }
+  .r-side { right: 24px; top: 70px; width: 380px; bottom: 18px; padding: 0 0 22px; overflow: hidden; }
+  .r-side .pic { height: 150px; background: url("../../../Assets/Resources/Art/Illust/branch_technology.png") center 40% / cover; position: relative; }
+  .r-side .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(9,18,34,1)); }
+  .r-side .in { padding: 0 24px; margin-top: -40px; position: relative; }
+  .r-side h2 { margin: 4px 0 14px; font-size: 30px; }
+  .transfer { display: flex; align-items: center; gap: 10px; padding: 14px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+  .transfer .side { text-align: center; width: 92px; font-size: 11px; color: var(--t3); }
+  .transfer .side .o { width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; }
+  .transfer .mid { flex: 1; text-align: center; }
+  .transfer .mid b { font-size: 34px; color: var(--cyan); display: block; line-height: 1.1; }
+  .transfer .mid svg { width: 100%; height: 14px; }
+  .doc { margin-top: 14px; display: flex; }
+  .doc div { flex: 1; padding: 10px 12px; font-size: 12px; color: var(--t2); }
+  .doc .a { background: rgba(255,107,139,.1); border-left: 3px solid var(--rose); opacity: .55; }
+  .doc .b { background: rgba(76,141,255,.14); border-left: 3px solid var(--blue); }
+  .doc b { display: block; font-size: 14px; color: var(--t1); margin-bottom: 2px; }
+  .eff { margin-top: 14px; }
+  .eff .stat { grid-template-columns: 96px 1fr 56px; }
+  .r-side .act { position: absolute; left: 24px; right: 24px; bottom: 22px; display: flex; justify-content: space-between; align-items: center; }
+  .r-side .act .cost { font-size: 13px; color: var(--t2); }
+  .r-side .act .cost b { font-size: 24px; color: var(--t1); }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <button data-v="f" class="on">시설 · 게임 톤</button>
+  <button data-v="r">연구 · 게임 톤</button>
+  <span style="flex:1"></span>
+  <span style="color:var(--t3);font-size:13px">건물은 Blender 키트를 배경 없이 다시 렌더한 것 (지구별 그림은 아직 없음)</span>
+</div>
+
+<!-- ================================================================ FACILITY -->
+<div class="stage on" id="f">
+  <div class="f-bg"></div>
+  <div class="f-shade"></div>
+  <svg class="f-map" viewBox="0 0 1600 900">
+    <defs>
+      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <radialGradient id="beam" cx="50%" cy="100%" r="80%"><stop offset="0" stop-color="#35C9E8" stop-opacity=".55"/><stop offset="1" stop-color="#35C9E8" stop-opacity="0"/></radialGradient>
+    </defs>
+    <!-- the district's ground -->
+    <polygon points="250,470 690,300 1130,430 700,700" fill="rgba(255,232,180,.07)" stroke="#FFE8B4" stroke-width="2.5" filter="url(#glow)" opacity=".9"/>
+    <!-- reach ring -->
+    <ellipse cx="725" cy="492" rx="210" ry="88" fill="rgba(61,220,151,.06)" stroke="#3DDC97" stroke-dasharray="6 8" stroke-width="1.5" style="animation: dash 3s linear infinite"/>
+    <!-- homes it helps -->
+    <g fill="#3DDC97" filter="url(#glow)"><circle cx="590" cy="470" r="5"/><circle cx="845" cy="455" r="5"/><circle cx="800" cy="545" r="5"/></g>
+    <!-- empty lots -->
+    <polygon class="lot-empty" points="420,470 490,445 560,470 490,497" fill="rgba(53,201,232,.12)" stroke="#35C9E8" stroke-width="1.5"/>
+    <polygon class="lot-empty" points="880,560 950,535 1020,560 950,587" fill="rgba(53,201,232,.12)" stroke="#35C9E8" stroke-width="1.5" style="animation-delay:.8s"/>
+    <!-- chosen lot -->
+    <polygon points="640,492 725,460 810,492 725,526" fill="rgba(53,201,232,.25)" stroke="#bff4ff" stroke-width="2.5" filter="url(#glow)"/>
+    <polygon points="640,492 725,460 810,492 810,330 640,330" fill="url(#beam)" opacity=".5"/>
+    <line x1="725" y1="330" x2="725" y2="240" stroke="#35C9E8" stroke-width="1"/>
+  </svg>
+  <div class="holo-wrap"><img class="holo" style="left:0;top:40px;position:absolute" src="../painted/model_kit/solo_culture_cut.png"></div>
+  <div class="float" style="left:640px;top:310px;color:var(--good)">사회 안정 +7</div>
+  <div class="float" style="left:760px;top:330px;color:var(--good);animation-delay:1s">생활 복지 +4</div>
+  <div class="float" style="left:690px;top:350px;color:var(--gold);animation-delay:2s">긴장 -8</div>
+  <div class="tag" style="left:650px;top:205px">공원 · 주거형 <b>건설 가능</b> · 4주</div>
+  <div class="tag" style="left:420px;top:505px;border-color:rgba(53,201,232,.5);color:var(--t2)">빈 부지</div>
+
+  <div class="f-top">
+    <span class="res"><i style="background:var(--gold)"><span>행</span></i>행정력 <b class="num">128</b></span>
+    <span class="res"><i style="background:var(--cyan)"><span>정</span></i>정보 <b class="num">148</b></span>
+    <span class="res"><i style="background:#b9c7dd"><span>인</span></i>건설 인력 <b class="num">1/2</b></span>
+    <span class="sp"></span>
+    <span class="res">2073년 4월 2주</span>
+  </div>
+  <div class="plaque">
+    <div class="kicker">DISTRICT 03 · 시설</div>
+    <h1>주거 지구</h1>
+    <div class="row">
+      <div>긴장<b class="num">32</b><div class="tbar"><i style="width:32%"></i></div></div>
+      <div>인구<b class="num">3,420</b></div>
+      <div>부지<b class="num">2/4</b></div>
+    </div>
+  </div>
+
+  <div class="buildbar">
+    <div class="cats">
+      <div class="cat on"><i style="background:var(--good)"></i>복지</div>
+      <div class="cat"><i style="background:var(--blue)"></i>안정</div>
+      <div class="cat"><i style="background:var(--gold2)"></i>발전</div>
+      <div class="cat"><i style="background:#B48CFF"></i>정보</div>
+    </div>
+    <div class="bcard sel" style="--c:rgba(61,220,151,.55)"><div class="stripe"></div><div class="art"><img src="../painted/model_kit/solo_culture_cut.png"></div><span class="fit">어울림 ×1.5</span><span class="cost num">30</span>
+      <div class="body"><b>공원</b><div class="v">놀이터와 잔디 광장</div><div class="fx"><span><i style="background:var(--blue)"></i>안정<em class="up">+7</em></span><span><i style="background:var(--good)"></i>복지<em class="up">+4</em></span></div></div></div>
+    <div class="bcard" style="--c:rgba(61,220,151,.45)"><div class="stripe"></div><div class="art"><img src="../painted/model_kit/solo_medical_cut.png"></div><span class="fit">어울림 ×1.5</span><span class="cost num">40</span>
+      <div class="body"><b>돌봄 센터</b><div class="v">단지 안 돌봄방</div><div class="fx"><span><i style="background:var(--blue)"></i>안정<em class="up">+5</em></span><span><i style="background:var(--good)"></i>복지<em class="up">+4</em></span></div></div></div>
+    <div class="bcard" style="--c:rgba(61,220,151,.45)"><div class="stripe"></div><div class="art"><img src="../painted/model_kit/solo_edu_school_cut.png"></div><span class="cost num">40</span>
+      <div class="body"><b>학습 센터</b><div class="v">동네 공부방</div><div class="fx"><span><i style="background:var(--good)"></i>복지<em class="up">+3</em></span><span><i style="background:var(--gold2)"></i>발전<em class="up">+2</em></span></div></div></div>
+    <div class="bcard" style="--c:rgba(255,159,61,.5)"><div class="stripe"></div><div class="art"><img src="../painted/model_kit/solo_energy_cut.png"></div><span class="cost num">60</span>
+      <div class="body"><b>발전소</b><div class="v">옥상 태양광·변전소</div><div class="fx"><span><i style="background:var(--gold)"></i>행정력<em class="up">+6/주</em></span></div></div></div>
+    <div class="bcard locked" style="--c:rgba(180,140,255,.5)"><div class="stripe"></div><div class="art"><img src="../painted/model_kit/solo_security_cut.png"></div><span class="cost num">30</span>
+      <div class="lockline">연구 필요: 위험 예측</div>
+      <div class="body"><b>센서망</b><div class="v">가로등 센서</div><div class="fx"><span><i style="background:#B48CFF"></i>정보<em class="up">+3/주</em></span><span>자율성<em class="dn">-2</em></span></div></div></div>
+  </div>
+
+  <div class="frame f-side">
+    <div class="kicker">SELECTED · 복지 시설</div>
+    <h2>공원</h2>
+    <div style="font-size:13px;color:var(--t2)">같은 공원도 지구마다 다르게 들어선다.</div>
+    <div class="vars">
+      <div class="on"><img src="../painted/model_kit/solo_culture_cut.png">주거 · 놀이터</div>
+      <div><img src="../painted/model_kit/solo_solar_field_cut.png" style="filter:hue-rotate(80deg) saturate(1.6)">산업 · 완충 녹지</div>
+      <div><img src="../painted/model_kit/solo_com_crystal_cut.png">상업 · 옥상 정원</div>
+    </div>
+    <div class="kicker">AFTER 12 WEEKS</div>
+    <div class="stat"><span>사회 안정</span><div class="bar"><i style="width:58%"></i><em style="left:58%;width:7%"></em></div><span class="n num" style="color:var(--good)">58→65</span></div>
+    <div class="stat"><span>생활 복지</span><div class="bar"><i style="width:61%"></i><em style="left:61%;width:4%"></em></div><span class="n num" style="color:var(--good)">61→65</span></div>
+    <div class="stat"><span>지구 긴장</span><div class="bar"><i style="width:24%;background:var(--gold)"></i></div><span class="n num" style="color:var(--gold)">32→24</span></div>
+    <div class="who">
+      <img src="../../../Assets/Resources/Art/Cast/c06_happy.png">
+      <div style="flex:1">
+        <div class="bubble">아이들이 놀 곳이 생기면 좋겠어요. 병원 앞 공터는 너무 좁거든요.</div>
+        <small>한소미 · 간호사 · 이 지구에 산다</small>
+      </div>
+    </div>
+    <div class="act"><span class="btn ghost">취소</span><span class="btn">건설 확정 <span class="num" style="font-size:20px">30</span></span></div>
+  </div>
+</div>
+
+<!-- ================================================================ RESEARCH -->
+<div class="stage" id="r">
+  <div class="r-bg"></div>
+  <div class="r-shade"></div>
+  <div class="f-top" style="left:280px">
+    <span class="sp"></span>
+    <span class="res"><i style="background:var(--cyan)"><span>정</span></i>정보 <b class="num">148</b></span>
+    <span class="res"><i style="background:var(--gold)"><span>개</span></i>넘겨받은 개념 <b class="num">10</b><span style="color:var(--t3)">/34</span></span>
+  </div>
+  <div class="r-head"><h1>연구 <span class="en">RESEARCH</span></h1></div>
+  <div class="branches" id="branches"></div>
+  <div class="r-tree" id="tree"></div>
+
+  <div class="frame r-side">
+    <div class="pic"></div>
+    <div class="in">
+      <div class="kicker">TECH · III · 교리</div>
+      <h2>그림자 연산</h2>
+      <div class="transfer">
+        <div class="side"><div class="o" style="background:rgba(255,232,180,.15);border:1px solid #FFE8B4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFE8B4" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/></svg></div>사람이 지키던</div>
+        <div class="mid"><b>비밀</b><svg viewBox="0 0 120 14"><line x1="0" y1="7" x2="112" y2="7" stroke="#35C9E8" stroke-width="2" stroke-dasharray="6 5" style="animation:dash 1.2s linear infinite"/><path d="M110 1 L119 7 L110 13" fill="none" stroke="#35C9E8" stroke-width="2"/></svg></div>
+        <div class="side"><div class="o" style="background:radial-gradient(circle,#bff4ff,#35C9E8 40%,#0a3a55);box-shadow:0 0 16px var(--cyan)"></div>리바이어던이 맡는</div>
+      </div>
+      <div style="font-size:13px;color:var(--t2);margin-top:12px;line-height:1.6">보고서에 없는 계산을 따로 돌린다. 감독관실은 결과만 본다.</div>
+      <div class="doc">
+        <div class="a"><b>공개 대시보드</b>행복 쪽 · 버려짐</div>
+        <div class="b"><b>그림자 연산</b>질서 쪽 · 고르는 중</div>
+      </div>
+      <div class="eff">
+        <div class="kicker">WHEN DONE</div>
+        <div class="stat"><span>정보</span><div class="bar"><i style="width:40%"></i><em style="left:40%;width:12%"></em></div><span class="n num" style="color:var(--good)">+4/주</span></div>
+        <div class="stat"><span>자율성(실질)</span><div class="bar"><i style="width:48%;background:rgba(255,159,61,.5)"></i></div><span class="n num" style="color:var(--gold2)">-3</span></div>
+        <div class="stat"><span>주민 신뢰</span><div class="bar"><i style="width:55%"></i></div><span class="n num" style="color:var(--bad)">-1</span></div>
+      </div>
+    </div>
+    <div class="act"><span class="cost">정보 <b class="num">60</b> · <b class="num">8</b>주</span><span class="btn">연구 시작</span></div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x == b));
+  document.querySelectorAll(".stage").forEach(s => s.classList.toggle("on", s.id == b.dataset.v));
+  location.hash = b.dataset.v;
+});
+if (location.hash) { const b = document.querySelector(`.tabs button[data-v="${location.hash.slice(1)}"]`); if (b) b.click(); }
+
+// branches
+const BR = [["교육", "EDUCATION", "education", "#FFC566", 2, 8], ["심리", "PSYCHOLOGY", "psychology", "#FF6B8B", 2, 8], ["기술", "TECHNOLOGY", "technology", "#35C9E8", 3, 9], ["생명", "LIFE", "life", "#3DDC97", 3, 9]];
+document.getElementById("branches").innerHTML = BR.map(([k, en, img, c, d, n]) =>
+  `<div class="br ${k == "기술" ? "on" : ""}" style="--bc:${c};background-image:url('../../../Assets/Resources/Art/Illust/branch_${img}.png')">
+     <span class="en">${en}</span><b>${k}</b><div class="pips">${Array.from({ length: n }, (_, i) => `<i class="${i < d ? "d" : ""}"></i>`).join("")}</div></div>`).join("");
+
+// tech tree
+const N = [
+  ["tech1", 1, 0, "도시 센서", "거리", [], "done"],
+  ["tech2", 2, -1, "위험 예측", "위험", ["tech1"], "done"],
+  ["tech_grid", 2, 1, "스마트 그리드", "전력", ["tech1"], "done"],
+  ["tech_open", 3, -1, "공개 대시보드", "투명성", ["tech2", "tech_grid"], "open", "h"],
+  ["tech_shadow", 3, 1, "그림자 연산", "비밀", ["tech2", "tech_grid"], "now", "o"],
+  ["tech3", 4, -1, "자동 운영", "판단", ["tech_open", "tech_shadow"], "locked"],
+  ["tech_limit", 4, 1, "정지 장치", "멈춤", ["tech_open"], "locked"],
+  ["tech_assist", 5, -1, "만능 비서", "도움", ["tech3"], "locked", "h"],
+  ["tech_twin", 5, 1, "디지털 트윈", "현실", ["tech3"], "locked", "o"],
+];
+const ICON = {
+  tech1: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  tech2: '<path d="M12 3 L22 20 H2 Z"/><path d="M12 10v4M12 17v.5"/>',
+  tech_grid: '<path d="M13 2 L5 13 h6 l-1 9 8-11 h-6 z"/>',
+  tech_open: '<rect x="3" y="4" width="18" height="14" rx="1"/><path d="M7 14v-3M11 14V8M15 14v-5M8 22h8"/>',
+  tech_shadow: '<path d="M12 3a9 9 0 1 0 0 18a6 9 0 0 1 0-18z"/><circle cx="12" cy="12" r="9"/>',
+  tech3: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  tech_limit: '<rect x="6" y="6" width="12" height="12"/><path d="M3 3l18 18"/>',
+  tech_assist: '<path d="M12 2l2.5 7H22l-6 4.5 2.5 7.5-6.5-4.5L5.5 21 8 13.5 2 9h7.5z"/>',
+  tech_twin: '<path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z"/><path d="M3 7 L12 12 L21 7M12 12v10"/>',
+};
+const X = t => 70 + (t - 1) * 190, Y = l => 420 + l * 190;
+const tree = document.getElementById("tree");
+let svg = `<svg width="900" height="810" style="position:absolute;left:0;top:0;overflow:visible"><defs>
+  <filter id="g2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+const by = Object.fromEntries(N.map(n => [n[0], n]));
+N.forEach(n => n[5].forEach(a => {
+  const p = by[a], x1 = X(p[1]) + 46, y1 = Y(p[2]), x2 = X(n[1]) - 46, y2 = Y(n[2]), mx = (x1 + x2) / 2;
+  const d = `M${x1} ${y1} H${mx - 14} Q${mx} ${y1} ${mx} ${y1 + Math.sign(y2 - y1) * 14} V${y2 - Math.sign(y2 - y1) * 14} Q${mx} ${y2} ${mx + 14} ${y2} H${x2}`;
+  const path = y1 == y2 ? `M${x1} ${y1} H${x2}` : d;
+  const lit = p[6] == "done" && (n[6] == "done" || n[6] == "now");
+  const dead = n[0] == "tech_open";
+  if (lit) svg += `<path d="${path}" fill="none" stroke="#FFC566" stroke-width="4" opacity=".35" filter="url(#g2)"/>
+                   <path d="${path}" fill="none" stroke="#FFE3A3" stroke-width="2"/>
+                   <path d="${path}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 37" style="animation:dash 1.1s linear infinite"/>`;
+  else svg += `<path d="${path}" fill="none" stroke="${dead ? "rgba(255,107,139,.35)" : "rgba(160,190,230,.28)"}" stroke-width="2" ${dead ? 'stroke-dasharray="4 6"' : ""}/>`;
+}));
+svg += "</svg>";
+let html = svg;
+[["I", "", 1], ["II", "", 2], ["III", "교리", 3], ["IV", "", 4], ["V", "교리", 5]].forEach(([r, s, t]) =>
+  html += `<div class="tier ${s ? "doct" : ""}" style="left:${X(t) - 60}px"><div class="num">${r}</div><div>${s || "&nbsp;"}</div></div>`);
+[[3], [5]].forEach(([t]) => html += `<div class="fork" style="left:${X(t) - 82}px;top:${Y(-1) - 70}px;width:164px;height:${Y(1) - Y(-1) + 160}px"><span>둘 중 하나</span></div>`);
+N.forEach(([id, t, l, name, cpt, after, st, lean]) => {
+  const ring = st == "now" ? `<svg class="ring" viewBox="0 0 116 116"><circle cx="58" cy="58" r="54" stroke="rgba(53,201,232,.2)" stroke-width="3"/>
+      <circle cx="58" cy="58" r="54" stroke="#35C9E8" stroke-width="3" stroke-dasharray="${2 * Math.PI * 54 * .6} 999" transform="rotate(-90 58 58)" stroke-linecap="round"/>
+      <g class="spin"><circle cx="58" cy="4" r="3" fill="#bff4ff"/></g></svg>` : "";
+  const lock = st == "locked" ? '<rect x="7" y="11" width="10" height="8" rx="1" fill="#4b5d7a" stroke="none"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>' : "";
+  html += `<div class="tok ${st} ${id == "tech_shadow" ? "sel" : ""}" style="left:${X(t)}px;top:${Y(l) - 47}px">${ring}
+    <div class="hex"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${st == "locked" ? lock : ICON[id]}</svg></div>
+    <div class="name">${name}</div><div class="cpt">${st == "done" ? "넘겨받음 · " : "개념 · "}${cpt}${st == "now" ? " · 60%" : ""}</div>
+    ${lean ? `<span class="lean ${lean}">${lean == "h" ? "행복 쪽" : "질서 쪽"}</span>` : ""}</div>`;
+});
+tree.innerHTML = html;
+</script>
+</body>
+</html>

@@ -9,6 +9,9 @@
    - Panels are near-opaque with a 1 px line; only selected, warning or key things glow. */
 
 .ops {
+    /* Korean wraps at spaces only under the standard generator (SectorTextSettings' modern Hangul rule); Unity 6's
+       default advanced generator splits words between syllables */
+    -unity-text-generator: standard;
     --bg: rgb(16, 28, 50);
     --surface: rgba(18, 32, 56, 0.72);
     --surface-2: rgba(31, 52, 84, 0.98);
@@ -3720,7 +3723,6 @@
 /* ---------------------------------------------------------------- goals (OpsGoalsUi.cs) */
 
 .src--city { --src: var(--accent); }
-.src--core { --src: var(--core); }
 
 .goal-card {
     padding: 14px 16px;
@@ -3733,7 +3735,6 @@
 }
 
 .goal-card.src--city { border-left-color: var(--accent); }
-.goal-card.src--core { border-left-color: var(--core); background-color: rgba(60, 40, 110, 0.18); }
 
 .goal-card-head { flex-direction: row; align-items: center; margin-bottom: 6px; }
 .goal-src {
@@ -3745,7 +3746,6 @@
     color: var(--bg);
     background-color: var(--accent);
 }
-.src--core .goal-src { background-color: var(--core); }
 .goal-check { font-size: 11px; color: var(--text-3); }
 .goal-card-title { font-size: 17px; -unity-font-style: bold; color: var(--text-1); margin-bottom: 6px; }
 .goal-card-head .goal-card-title { margin-bottom: 0; }
@@ -3754,8 +3754,6 @@
 .goal-progress .mini-bar { margin-right: 10px; }
 .goal-progress-text { font-size: 13px; color: var(--text-1); }
 .mini-fill--good { background-color: var(--good); }
-.src--core .goal-progress .mini-fill { background-color: var(--core); }
-.src--core .goal-progress .mini-fill--good { background-color: var(--good); }
 .goal-reward { flex-direction: row; margin-bottom: 4px; }
 .goal-reward-name { width: 56px; font-size: 12px; -unity-font-style: bold; }
 .goal-reward-text { flex-grow: 1; flex-shrink: 1; font-size: 12px; white-space: normal; color: var(--text-2); }
@@ -3783,25 +3781,6 @@
 .tracker-due { font-size: 12px; color: var(--text-3); }
 .tracker .goal-progress { margin-bottom: 0; }
 .tracker .goal-progress-text { font-size: 11px; color: var(--text-2); }
-
-.doc-card {
-    padding: 12px 16px;
-    margin: 8px 0;
-    border-width: 1px;
-    border-left-width: 3px;
-    border-radius: 8px;
-    border-color: var(--line);
-    border-left-color: var(--core);
-    background-color: rgba(60, 40, 110, 0.16);
-}
-.doc-card--locked { border-left-color: var(--line-strong); background-color: rgba(0, 0, 0, 0.15); }
-.doc-head { flex-direction: row; align-items: center; margin-bottom: 6px; }
-.doc-code { font-size: 14px; color: var(--core); margin-right: 12px; }
-.doc-title { font-size: 15px; -unity-font-style: bold; color: var(--text-1); }
-.doc-text { font-size: 13px; white-space: normal; color: var(--text-2); }
-.doc-card--locked .doc-title,
-.doc-card--locked .doc-text,
-.doc-card--locked .doc-code { color: var(--text-3); }
 
 /* ---------------------------------------------------------------- feedback (OpsFx.cs) */
 
@@ -3847,11 +3826,11 @@
     transition-timing-function: ease-out-cubic;
 }
 .fx-banner--in { opacity: 1; translate: 0 0; }
-.fx-banner--core { border-left-color: var(--core); }
+.fx-banner--leviathan { border-left-color: var(--core); }
 .fx-banner--good { border-left-color: var(--good); }
 .fx-banner--bad { border-left-color: var(--bad); }
 .fx-banner-kicker { font-size: 11px; -unity-font-style: bold; color: var(--accent); letter-spacing: 1px; }
-.fx-banner--core .fx-banner-kicker { color: var(--core); }
+.fx-banner--leviathan .fx-banner-kicker { color: var(--core); }
 .fx-banner--good .fx-banner-kicker { color: var(--good); }
 .fx-banner--bad .fx-banner-kicker { color: var(--bad); }
 .fx-banner-title { font-size: 17px; -unity-font-style: bold; color: var(--text-1); white-space: normal; }

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>LEVIATHAN · 도입 연출 (목업 2차)</title>
+<style>
+  @font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Rajdhani"; src: url("../../../Assets/Fonts/Rajdhani/Rajdhani-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Rajdhani"; src: url("../../../Assets/Fonts/Rajdhani/Rajdhani-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "RajLight"; src: url("../../../Assets/Fonts/Rajdhani/Rajdhani-Light.ttf"); }
+  :root { --cyan:#35C9E8; --gold:#FFB84D; --red:#FF5A5A; --text:#EAF3FF; --dim:#9FB4CC; --faint:#5E7390; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #02060d; color: var(--text); font-family: Pretendard, sans-serif; overflow: hidden; }
+  .num { font-family: Rajdhani, Pretendard, sans-serif; }
+
+  /* every scene and piece runs on one clock: --s is the scene start, --o the offset inside it (seconds) */
+  .scene { position: absolute; inset: 0; opacity: 0; animation: scene calc(var(--d) * 1s) linear calc(var(--s) * 1s) both; }
+  .scene.last { animation: fade .8s ease calc(var(--s) * 1s) both; }
+  @keyframes scene { 0% { opacity: 0; } 4% { opacity: 1; } 94% { opacity: 1; } 100% { opacity: 0; } }
+  .in { animation: pop .45s cubic-bezier(.2,.9,.3,1.3) calc((var(--s) + var(--o, 0)) * 1s) both; }
+  @keyframes pop { from { opacity: 0; transform: scale(.85); filter: brightness(3); } to { opacity: 1; transform: none; filter: none; } }
+  .fade { animation: fade .8s ease calc((var(--s) + var(--o, 0)) * 1s) both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* the AI's view over everything */
+  .lens { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  .lens .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(53,201,232,0.04) 0 1px, transparent 1px 3px); }
+  .lens .vig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.75) 100%); }
+  .lens .corner { position: absolute; width: 60px; height: 60px; border: 2px solid rgba(53,201,232,0.5); }
+  .lens .c1 { left: 40px; top: 40px; border-right: none; border-bottom: none; } .lens .c2 { right: 40px; top: 40px; border-left: none; border-bottom: none; }
+  .lens .c3 { left: 40px; bottom: 40px; border-right: none; border-top: none; } .lens .c4 { right: 40px; bottom: 40px; border-left: none; border-top: none; }
+  .lens .clock { position: absolute; right: 110px; top: 52px; font: 600 18px Rajdhani; color: var(--cyan); letter-spacing: 2px; text-align: right; }
+  .lens .tag { position: absolute; left: 110px; top: 52px; font: 600 15px Pretendard; color: var(--dim); letter-spacing: 2px; }
+  .lens .tag b { color: var(--cyan); }
+  .skip { position: fixed; right: 110px; bottom: 54px; z-index: 60; font-size: 15px; color: var(--dim); }
+  .skip kbd { font: 600 13px Rajdhani; border: 1px solid var(--faint); border-radius: 3px; padding: 1px 6px; margin-left: 6px; }
+
+  /* subtitles: one line at a time, typed */
+  .sub { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); z-index: 55; max-width: 1360px; text-align: center; padding: 12px 34px 14px 34px; background: radial-gradient(ellipse at center, rgba(2,6,13,.78) 30%, rgba(2,6,13,0) 75%); }
+  .sub .who { font: 600 14px Pretendard; letter-spacing: 3px; color: var(--cyan); margin-bottom: 8px; min-height: 18px; }
+  .sub .line { font-size: 31px; line-height: 1.5; text-shadow: 0 2px 12px #000, 0 0 2px #000; min-height: 46px; }
+  .sub .line i { font-style: normal; color: var(--cyan); animation: blink .6s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* 1. boot */
+  .boot { position: absolute; left: 160px; top: 170px; font: 600 22px Rajdhani; color: var(--cyan); line-height: 1.8; }
+  .boot div { opacity: 0; animation: on .01s calc((var(--s) + var(--o)) * 1s) both; }
+  @keyframes on { to { opacity: 1; } }
+  .boot .ok { color: #3DDC97; } .boot .w { color: var(--gold); }
+  .boot .bar { width: 520px; height: 6px; background: rgba(53,201,232,0.15); margin-top: 14px; }
+  .boot .bar i { display: block; height: 100%; background: var(--cyan); width: 0; animation: grow 2.6s linear calc((var(--s) + 2.4) * 1s) both; }
+  @keyframes grow { to { width: 100%; } }
+
+  /* 2. the eye opens */
+  .eye { position: absolute; left: 50%; top: 46%; width: 0; height: 0; }
+  .eye .ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 2px solid var(--cyan); transform: translate(-50%,-50%) scale(0); animation: ring 1.6s cubic-bezier(.2,.8,.2,1) calc((var(--s) + var(--o)) * 1s) both; box-shadow: 0 0 30px rgba(53,201,232,.5), inset 0 0 30px rgba(53,201,232,.3); }
+  @keyframes ring { from { transform: translate(-50%,-50%) scale(0); opacity: 1; } to { transform: translate(-50%,-50%) scale(1); opacity: .9; } }
+  .eye .core { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; background: url("../../../Assets/Resources/UiKit2/orb.png") center/contain no-repeat; filter: drop-shadow(0 0 40px rgba(53,201,232,.8)); animation: pop .8s ease calc((var(--s) + .3) * 1s) both; }
+  .eye .name { position: absolute; left: -500px; width: 1000px; text-align: center; top: 190px; padding-left: 26px; font: 700 64px Rajdhani; letter-spacing: 26px; white-space: nowrap; text-shadow: 0 0 20px rgba(53,201,232,.6); }
+  .flash { position: absolute; inset: 0; background: #bff3ff; opacity: 0; animation: flash .6s ease-out calc((var(--s) + var(--o)) * 1s) both; }
+  @keyframes flash { 0% { opacity: 0; } 15% { opacity: .85; } 100% { opacity: 0; } }
+
+  /* 3. the archive: map, routes, year */
+  .frame { position: absolute; border: 1px solid rgba(53,201,232,.35); background: rgba(6,16,30,.72); }
+  .frame h4 { font: 600 13px Pretendard; letter-spacing: 2px; color: var(--dim); padding: 8px 14px; border-bottom: 1px solid rgba(53,201,232,.2); }
+  .frame h4 b { color: var(--cyan); }
+  .map { left: 110px; top: 110px; width: 1180px; height: 640px; overflow: hidden; }
+  .map svg { position: absolute; left: 0; top: 36px; width: 100%; height: 604px; }
+  .year { position: absolute; right: 110px; top: 110px; text-align: right; }
+  .year .big { font-family: RajLight; font-size: 210px; line-height: .9; letter-spacing: 6px; }
+  .year .cap { font: 600 18px Pretendard; letter-spacing: 3px; color: var(--cyan); }
+  .feed { position: absolute; right: 110px; top: 370px; width: 520px; }
+  .feed .card { margin-bottom: 10px; padding: 10px 14px; border-left: 3px solid var(--red); background: rgba(40,10,14,.75); font-size: 18px; }
+  .feed .card b { font: 700 16px Rajdhani; color: var(--red); margin-right: 10px; letter-spacing: 1px; }
+  .feed .card.ok { border-color: var(--cyan); background: rgba(6,30,40,.75); } .feed .card.ok b { color: var(--cyan); }
+  .route { fill: none; stroke-width: 2.5; }
+  .route.live { stroke: var(--cyan); stroke-dasharray: 6 10; animation: flow 1s linear infinite, die .4s steps(2) calc((var(--s) + var(--o)) * 1s) both; }
+  .route.cut { stroke: var(--red); stroke-dasharray: 30 18; opacity: 0; animation: on .01s calc((var(--s) + var(--o)) * 1s) both, flick .25s steps(2) infinite; }
+  @keyframes flow { to { stroke-dashoffset: -32; } }
+  @keyframes die { to { opacity: 0; } }
+  @keyframes flick { 50% { stroke-opacity: .4; } }
+  .blast { fill: var(--red); opacity: 0; animation: blast 1.6s ease-out calc((var(--s) + var(--o)) * 1s) infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes blast { 0% { opacity: .9; transform: scale(.2); } 100% { opacity: 0; transform: scale(3); } }
+
+  /* 4. the vote */
+  .vote { left: 50%; top: 150px; transform: translateX(-50%); width: 1100px; padding: 0 0 120px 0; }
+  .vote .q { font-size: 34px; font-weight: 700; padding: 24px 34px 6px 34px; }
+  .vote .qs { font-size: 17px; color: var(--dim); padding: 0 34px 20px 34px; }
+  .tally { padding: 0 34px; }
+  .tally .row { display: flex; align-items: center; gap: 18px; margin: 14px 0; font-size: 22px; }
+  .tally .row span { width: 70px; } .tally .row .track { flex: 1; height: 22px; background: rgba(255,255,255,.06); }
+  .tally .row .fill { height: 100%; width: 0; }
+  .tally .row b { width: 80px; text-align: right; font: 700 34px Rajdhani; }
+  .stamp { position: absolute; right: 60px; bottom: 22px; font: 700 56px Pretendard; color: var(--gold); border: 5px solid var(--gold); padding: 4px 26px; transform: rotate(-8deg); opacity: 0; animation: slam .35s cubic-bezier(.3,1.6,.5,1) calc((var(--s) + var(--o)) * 1s) both; }
+  @keyframes slam { from { opacity: 0; transform: rotate(-8deg) scale(3); } to { opacity: 1; transform: rotate(-8deg) scale(1); } }
+  .shake { animation: shake .4s calc((var(--s) + var(--o)) * 1s) both; }
+  @keyframes shake { 20% { transform: translate(-50%, 0) translate(8px, -6px); } 40% { transform: translate(-50%, 0) translate(-7px, 5px); } 60% { transform: translate(-50%, 0) translate(4px, 2px); } 100% { transform: translate(-50%, 0); } }
+
+  /* 5. the city, scanned */
+  .city { position: absolute; inset: -6%; background: url("../../../Assets/Resources/Macro/city_main.png") center/cover; animation: dive 12s cubic-bezier(.3,0,.3,1) calc(var(--s) * 1s) both; filter: brightness(.8) saturate(.9); }
+  @keyframes dive { from { transform: scale(1.6) translate(0, 8%); filter: brightness(.2) blur(6px); } 30% { filter: brightness(.8) blur(0); } to { transform: scale(1.05); filter: brightness(.8); } }
+  .sweep { position: absolute; left: 0; right: 0; height: 160px; background: linear-gradient(180deg, transparent, rgba(53,201,232,.18) 80%, rgba(53,201,232,.7) 100%); animation: sweep 2.4s ease-in-out calc((var(--s) + 2) * 1s) 2 both; }
+  @keyframes sweep { from { top: -160px; } to { top: 100%; } }
+  .lock { position: absolute; border: 2px solid var(--cyan); }
+  .lock::before, .lock::after { content: ""; position: absolute; width: 10px; height: 10px; background: var(--cyan); }
+  .lock::before { left: -5px; top: -5px; } .lock::after { right: -5px; bottom: -5px; }
+  .lock .lab { position: absolute; left: -2px; top: -34px; white-space: nowrap; background: rgba(6,16,30,.9); border: 1px solid rgba(53,201,232,.5); padding: 3px 10px; font-size: 15px; }
+  .lock .lab b { font: 700 16px Rajdhani; color: var(--gold); margin-left: 8px; }
+  .built { position: absolute; right: 110px; top: 130px; text-align: right; }
+  .built .big { font: 700 120px Rajdhani; line-height: 1; color: var(--gold); text-shadow: 0 0 30px rgba(255,184,77,.4); }
+  .built .cap { font: 600 18px Pretendard; letter-spacing: 3px; color: var(--dim); }
+
+  /* 6. the gate: residents recognised */
+  .gate { position: absolute; inset: 0; background: radial-gradient(ellipse at 40% 40%, #12223a, #03070f 70%); }
+  .who-big { position: absolute; left: 260px; top: 120px; width: 420px; height: 620px; overflow: hidden; border: 1px solid rgba(53,201,232,.3); }
+  .who-big .pic { position: absolute; inset: 0; background-size: cover; background-position: center top; }
+  .who-big .box { position: absolute; left: 22%; top: 9%; width: 56%; height: 34%; border: 2px solid var(--cyan); box-shadow: 0 0 18px rgba(53,201,232,.5); }
+  .who-big .box::after { content: "인식 98.7%"; position: absolute; left: -2px; bottom: -26px; font: 700 15px Rajdhani; background: var(--cyan); color: #021018; padding: 1px 8px; }
+  .idcard { position: absolute; left: 720px; top: 180px; width: 560px; padding: 26px 30px; border-left: 4px solid var(--cyan); background: rgba(6,16,30,.85); }
+  .idcard .k { font: 600 13px Pretendard; letter-spacing: 2px; color: var(--dim); margin-top: 14px; }
+  .idcard .v { font-size: 26px; font-weight: 600; }
+  .idcard .v.big { font-size: 44px; font-weight: 700; }
+  .strip { position: absolute; left: 260px; right: 110px; bottom: 210px; display: flex; gap: 8px; }
+  .strip div { width: 74px; height: 74px; background-size: cover; background-position: center 15%; border: 1px solid rgba(53,201,232,.4); opacity: .15; }
+  .strip div.seen { opacity: 1; }
+  .pop { position: absolute; right: 110px; top: 130px; text-align: right; }
+  .pop .big { font: 700 110px Rajdhani; line-height: 1; }
+  .pop .cap { font: 600 18px Pretendard; letter-spacing: 3px; color: var(--dim); }
+
+  /* 7. the call */
+  .call-bg { position: absolute; inset: 0; background: url("../../../Assets/Resources/Macro/city_main.png") center/cover; filter: brightness(.35) blur(2px); }
+  .ringing { position: absolute; left: 50%; top: 40%; transform: translate(-50%,-50%); text-align: center; animation: ringout .3s ease calc((var(--s) + 2.2) * 1s) both; }
+  @keyframes ringout { to { opacity: 0; transform: translate(-50%,-50%) scale(.9); } }
+  .ringing .dot { width: 120px; height: 120px; margin: 0 auto 24px; border-radius: 50%; border: 3px solid var(--gold); animation: pulse 0.8s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,184,77,.6); } 100% { box-shadow: 0 0 0 50px rgba(255,184,77,0); } }
+  .ringing h2 { font-size: 30px; } .ringing p { color: var(--dim); font-size: 18px; margin-top: 6px; }
+  .feedwin { position: absolute; left: calc(50% - 380px); top: 100px; width: 760px; height: 470px; overflow: hidden; border: 1px solid rgba(53,201,232,.4); animation: pop .5s ease calc((var(--s) + 2.4) * 1s) both; }
+  .feedwin .pic { position: absolute; inset: 0; background: url("../../../Assets/Resources/Art/Cast/c07_neutral_tall.png") center 20%/cover; }
+  .feedwin .noise { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 4px); animation: roll 3s linear infinite; }
+  @keyframes roll { to { background-position: 0 60px; } }
+  .feedwin .live { position: absolute; left: 16px; top: 14px; font: 700 15px Rajdhani; letter-spacing: 2px; } .feedwin .live i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--red); margin-right: 8px; animation: blink 1s steps(1) infinite; }
+  .feedwin .nm { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 18px; background: linear-gradient(0deg, rgba(2,8,16,.95), transparent); font-size: 15px; color: var(--dim); } .feedwin .nm b { font-size: 22px; color: var(--text); margin-right: 10px; }
+  .attach { position: absolute; left: 50%; top: 590px; transform: translateX(-50%); display: flex; gap: 12px; }
+  .attach div { padding: 10px 16px; border: 1px solid rgba(255,184,77,.5); background: rgba(40,28,6,.75); font-size: 16px; }
+  .attach div b { color: var(--gold); margin-right: 8px; font-family: Rajdhani; }
+  .answer { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; gap: 14px; z-index: 56; }
+  .answer button { font: 700 20px Pretendard; padding: 13px 30px; border-radius: 4px; border: none; background: var(--gold); color: #2a1600; }
+  .answer button.g { background: rgba(6,16,30,.9); color: var(--text); border: 1px solid rgba(53,201,232,.5); font-weight: 600; }
+
+  .nav { position: fixed; left: 50%; top: 6px; transform: translateX(-50%); z-index: 99; display: flex; gap: 4px; font-size: 12px; }
+  .nav a { color: var(--faint); text-decoration: none; border: 1px solid #1a2433; padding: 1px 7px; }
+</style>
+</head>
+<body>
+<div class="nav" id="nav"></div>
+
+<!-- 1. boot (0-6) -->
+<section class="scene" style="--s:0;--d:6.5">
+  <div class="boot">
+    <div style="--o:.2">SYS  전원 인가 · 섹터 알파 운영 센터</div>
+    <div style="--o:.6">SYS  연산 코어 4,096기 응답</div>
+    <div style="--o:1.0">SYS  도시 센서망 연결 · 카메라 18,240대 · 배전 노드 612곳</div>
+    <div style="--o:1.5" class="w">SYS  위임 계약 확인 중 · 위임자: 세계연합</div>
+    <div style="--o:2.2">SYS  기록 보관소 연결 · 2059-2071 세계연합 기록 불러오는 중</div>
+    <div style="--o:2.3"><div class="bar"><i></i></div></div>
+    <div style="--o:5.0" class="ok">SYS  준비 완료</div>
+  </div>
+</section>
+
+<!-- 2. the eye (6-9) -->
+<section class="scene" style="--s:6;--d:3.4">
+  <div class="eye">
+    <div class="ring" style="--o:0;width:300px;height:300px"></div>
+    <div class="ring" style="--o:.2;width:520px;height:520px;opacity:.5"></div>
+    <div class="ring" style="--o:.4;width:820px;height:820px;opacity:.25"></div>
+    <div class="core"></div>
+    <div class="name in" style="--o:.9">LEVIATHAN</div>
+  </div>
+  <div class="flash" style="--o:.1"></div>
+</section>
+
+<!-- 3. the archive (9.4-24) -->
+<section class="scene" style="--s:9.4;--d:14.6">
+  <div class="frame map fade" style="--o:0">
+    <h4><b>기록 보관소</b> · 세계 무역로 2059-2069</h4>
+    <svg id="mapsvg" viewBox="0 0 1180 604"></svg>
+  </div>
+  <div class="year"><div class="big num" id="year">2059</div><div class="cap" id="yearcap">무역 중단</div></div>
+  <div class="feed">
+    <div class="card in" style="--o:2.4"><b>2059.03</b>곡물 수출국 열한 곳이 수출을 막음</div>
+    <div class="card in" style="--o:3.6"><b>2059.08</b>첫 교전 · 연료 항로 봉쇄</div>
+    <div class="card in" style="--o:6.0"><b>2063</b>참전국 31개국</div>
+    <div class="card ok in" style="--o:9.0"><b>2069.04</b>휴전 협정 서명</div>
+    <div class="card ok in" style="--o:10.6"><b>2069~</b>복구에 AI 투입 · 배급, 휴전 감시, 공사 일정</div>
+  </div>
+</section>
+
+<!-- 4. the vote (24-32) -->
+<section class="scene" style="--s:24;--d:8">
+  <div class="frame vote shake" style="--o:4.6">
+    <h4><b>세계연합 총회</b> · 의안 2069-114 · 표결</h4>
+    <div class="q">시험 도시 하나의 운영을 AI에게 맡긴다</div>
+    <div class="qs">기간 5년 · 매년 운영 헌장으로 판정 · 권한의 부여와 회수는 세계연합이 한다</div>
+    <div class="tally">
+      <div class="row"><span>찬성</span><div class="track"><div class="fill" id="fy" style="background:var(--cyan)"></div></div><b class="num" id="ny">0</b></div>
+      <div class="row"><span>반대</span><div class="track"><div class="fill" id="fn" style="background:var(--red)"></div></div><b class="num" id="nn">0</b></div>
+      <div class="row"><span>기권</span><div class="track"><div class="fill" id="fa" style="background:var(--faint)"></div></div><b class="num" id="na">0</b></div>
+    </div>
+    <div class="stamp" style="--o:4.6">가결</div>
+  </div>
+</section>
+
+<!-- 5. the city (32-44) -->
+<section class="scene" style="--s:32;--d:12">
+  <div class="city"></div>
+  <div class="sweep"></div>
+  <div class="lock in" style="--o:3.2;left:41%;top:30%;width:13%;height:30%"><div class="lab">관리 지구 · AI 운영 센터<b>가동</b></div></div>
+  <div class="lock in" style="--o:3.8;left:13%;top:48%;width:16%;height:22%"><div class="lab">주거 지구<b>34%</b></div></div>
+  <div class="lock in" style="--o:4.4;left:62%;top:44%;width:14%;height:22%"><div class="lab">상업 지구<b>41%</b></div></div>
+  <div class="lock in" style="--o:5.0;left:78%;top:28%;width:12%;height:18%"><div class="lab">에너지·발전 지구<b>공사 중</b></div></div>
+  <div class="lock in" style="--o:5.6;left:30%;top:72%;width:15%;height:16%"><div class="lab">교육 지구<b>12%</b></div></div>
+  <div class="built fade" style="--o:6.4"><div class="big num" id="built">0%</div><div class="cap">계획 대비 지어진 부지</div></div>
+</section>
+
+<!-- 6. the gate (44-55) -->
+<section class="scene" style="--s:44;--d:11">
+  <div class="gate"></div>
+  <div class="who-big"><div class="pic" id="whopic"></div><div class="box"></div></div>
+  <div class="idcard">
+    <div class="k">입주민 인식</div><div class="v big" id="whoname">-</div>
+    <div class="k">직업</div><div class="v" id="whojob">-</div>
+    <div class="k">초청 경로</div><div class="v" id="whoway">-</div>
+    <div class="k">배정</div><div class="v" id="whohome">-</div>
+  </div>
+  <div class="pop"><div class="big num" id="pop">0</div><div class="cap">입주 주민</div></div>
+  <div class="strip" id="strip"></div>
+</section>
+
+<!-- 7. the call (55-) -->
+<section class="scene last" style="--s:55;--d:1">
+  <div class="call-bg"></div>
+  <div class="ringing"><div class="dot"></div><h2>감독관실 연결 요청</h2><p>세계연합 파견 감독관 · 윤재희</p></div>
+  <div class="feedwin"><div class="pic"></div><div class="noise"></div><div class="live"><i></i>LIVE · 감독관실</div><div class="nm"><b>윤재희</b>세계연합 파견 감독관</div></div>
+  <div class="attach">
+    <div class="in" style="--o:9"><b>첨부</b>입주 계약서</div>
+    <div class="in" style="--o:9.3"><b>첨부</b>운영 헌장 · 2071년 기준표</div>
+  </div>
+</section>
+
+<div class="lens">
+  <div class="scan"></div><div class="vig"></div>
+  <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+  <div class="tag"><b>LEVIATHAN</b> · <span id="mode">부팅</span></div>
+  <div class="clock num" id="clock">2071.01.01 00:00:00</div>
+</div>
+<div class="sub"><div class="who" id="subwho"></div><div class="line" id="subline"></div></div>
+<div class="answer" id="answer" style="display:none"><button class="g">계약서부터 읽는다</button><button>운영을 시작한다</button></div>
+<div class="skip">건너뛰기<kbd>ESC</kbd></div>
+
+<script>
+  // ---------------------------------------------------------------- data
+  const SUBS = [
+    [10.0, 15.5, "기록", "2059년, 기후 변화로 식량과 에너지가 모자라자 나라들이 무역을 끊었다. 그해 전쟁이 시작되었다."],
+    [15.8, 19.0, "기록", "여러 나라가 차례로 뛰어들면서, 전쟁은 10년 동안 이어졌다."],
+    [19.3, 24.0, "기록", "2069년, 사람들이 휴전을 맺었다. 무너진 도시의 복구는 AI가 맡았다."],
+    [24.6, 28.4, "기록", "세계연합은 욕심도 감정도 없는 AI에게 도시 하나를 맡겨 보기로 했다."],
+    [28.6, 32.0, "기록", "그 AI의 이름은 리바이어던. 홉스가, 싸움을 끝내려고 사람들이 권한을 모아 맡긴 통치자를 부른 이름이다."],
+    [33.2, 38.0, "도시", "섹터 알파. 인공 대지 위에 2년 만에 세운 도시다. 계획의 30%만 지어졌다."],
+    [38.3, 43.8, "도시", "나머지는 사람들이 사는 동안 지어진다."],
+    [45.0, 50.0, "입주", "주민 약 2만 명. 도시를 짓고 돌릴 사람과 그 가족으로, 세계연합이 초청했다."],
+    [50.3, 55.0, "입주", "구조된 사람들이 아니다. 마음에 들지 않는 것은 요구하고 거부한다."],
+    [57.6, 999, "윤재희", "리바이어던, 들립니까? 감독관 윤재희입니다. 오늘부터 5년 동안 이 도시를 맡게 됩니다. 계약서와 올해 기준표를 보냅니다. 첫 주민은 오전 9시에 들어옵니다."],
+  ];
+  const MODES = [[0,"부팅"],[6,"가동"],[9.4,"기록 열람"],[24,"기록 열람"],[32,"도시 스캔"],[44,"입주민 인식"],[55,"통신"]];
+  const CAST = [
+    ["c01","김도윤","녹지·배수 관리 기술자","필요 인력","주거 지구 3-14 · 녹지 관리"],
+    ["c02","이서아","물류 센터 작업자","필요 인력","주거 지구 3-02 · 물류 센터"],
+    ["c03","박만수","은퇴 · 동네 소식지","동반 가족","주거 지구 3-21"],
+    ["c04","최하늘","직업 훈련 중","동반 가족","주거 지구 3-21 · 훈련 과정"],
+    ["c05","정우진","식당 주인 · 상인회장","상가 운영자 공모","상업 지구 1-07"],
+    ["c06","한소미","간호사","필요 인력","의료·생명 지구 8-03"],
+    ["c08","강태오","경찰","필요 인력","치안·보안 지구 9-01"],
+    ["c09","오민지","초등학교 교사","필요 인력","교육 지구 4-05"],
+    ["c10","류시온","건설 노동자","필요 인력","에너지·발전 지구 공사 현장"],
+  ];
+
+  // ---------------------------------------------------------------- map
+  (function () {
+    const svg = document.getElementById("mapsvg");
+    let s = 7; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const land = [[250,210,170,120],[330,420,90,120],[600,190,160,90],[620,360,110,130],[860,230,190,120],[960,450,80,60]];
+    let dots = "";
+    for (let x = 20; x < 1170; x += 14) for (let y = 20; y < 590; y += 14) {
+      if (land.some(([cx,cy,rx,ry]) => ((x-cx)/rx)**2 + ((y-cy)/ry)**2 < 1 - R()*0.25)) dots += `<circle cx="${x}" cy="${y}" r="2.2" fill="rgba(140,190,240,0.35)"/>`;
+    }
+    const hubs = [[230,200],[600,180],[880,220],[320,420],[640,360],[970,450],[150,260]];
+    const pairs = [[0,1,1.2],[1,2,1.6],[3,4,2.0],[4,5,2.4],[0,3,2.8],[2,5,3.1],[6,1,3.4],[1,4,3.8]];
+    let routes = "";
+    pairs.forEach(([a,b,o]) => {
+      const [x1,y1] = hubs[a], [x2,y2] = hubs[b], mx = (x1+x2)/2, my = Math.min(y1,y2) - 80;
+      const d = `M${x1},${y1} Q${mx},${my} ${x2},${y2}`;
+      routes += `<path class="route live" d="${d}" style="--s:9.4;--o:${o}"/><path class="route cut" d="${d}" style="--s:9.4;--o:${o}"/>`;
+    });
+    let blasts = "";
+    [[420,260,5],[700,280,6],[300,330,7],[900,340,7.5],[560,420,8]].forEach(([x,y,o]) => blasts += `<circle class="blast" cx="${x}" cy="${y}" r="16" style="--s:9.4;--o:${o}"/>`);
+    let hubdots = hubs.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#EAF3FF"/>`).join("");
+    svg.innerHTML = dots + routes + blasts + hubdots;
+  })();
+  const strip = document.getElementById("strip");
+  CAST.forEach(c => { const d = document.createElement("div"); d.style.backgroundImage = `url('../../../Assets/Resources/Art/Cast/${c[0]}_neutral.png')`; strip.appendChild(d); });
+
+  // ---------------------------------------------------------------- one clock
+  const q = new URLSearchParams(location.search), fixed = q.has("t") ? +q.get("t") : null;
+  const start = performance.now();
+  const T = () => fixed ?? (performance.now() - start) / 1000;
+  const clamp01 = v => Math.max(0, Math.min(1, v)), ease = v => 1 - Math.pow(1 - clamp01(v), 3);
+  const $ = id => document.getElementById(id);
+  function frame() {
+    const t = T();
+    $("mode").textContent = MODES.filter(m => t >= m[0]).pop()[1];
+    const secs = Math.floor(t * 9);
+    $("clock").textContent = `2071.01.01 0${Math.min(6, Math.floor(secs / 3600))}:${String(Math.floor(secs / 60) % 60).padStart(2,"0")}:${String(secs % 60).padStart(2,"0")}`;
+    const sub = SUBS.find(s => t >= s[0] && t < s[1]);
+    if (sub) { const n = Math.floor((t - sub[0]) * 34); $("subwho").textContent = sub[2]; $("subline").innerHTML = sub[3].slice(0, n) + (n < sub[3].length ? "<i>▌</i>" : ""); }
+    else { $("subwho").textContent = ""; $("subline").textContent = ""; }
+    // archive: the year rolls 2059 -> 2069
+    const yr = 2059 + Math.floor(10 * clamp01((t - 12) / 9));
+    $("year").textContent = yr; $("yearcap").textContent = yr < 2060 ? "무역 중단" : yr < 2069 ? "전쟁" : "휴전 · 복구";
+    $("year").style.color = yr < 2069 ? "#FF8A7A" : "#EAF3FF";
+    // vote: the tally races
+    const v = ease((t - 25) / 3.4), tot = 182;
+    [["y",118],["n",41],["a",23]].forEach(([k,n]) => { $("n"+k).textContent = Math.round(n * v); $("f"+k).style.width = (n / tot * 100 * v) + "%"; });
+    // city: built share counts up
+    $("built").textContent = Math.round(30 * ease((t - 38.4) / 2)) + "%";
+    // gate: one resident after another
+    const i = Math.floor((t - 44.6) / 1.05);
+    if (i >= 0) { const c = CAST[Math.min(i, CAST.length - 1)]; $("whopic").style.backgroundImage = `url('../../../Assets/Resources/Art/Cast/${c[0]}_neutral_tall.png')`;
+      $("whoname").textContent = c[1]; $("whojob").textContent = c[2]; $("whoway").textContent = c[3]; $("whohome").textContent = c[4];
+      [...strip.children].forEach((d, k) => d.classList.toggle("seen", k <= i)); }
+    $("pop").textContent = Math.round(20412 * ease((t - 44.6) / 9.6)).toLocaleString();
+    $("answer").style.display = t > 64 ? "flex" : "none";
+    if (fixed == null) requestAnimationFrame(frame);
+  }
+  if (fixed != null) addEventListener("load", () => { document.getAnimations().forEach(a => { a.pause(); a.currentTime = fixed * 1000; }); frame(); });
+  frame();
+  const marks = [3,7.5,14,20,28,31,37,42,47,52,57,66];
+  $("nav").innerHTML = `<a href="?">재생</a>` + marks.map(m => `<a href="?t=${m}">${m}s</a>`).join("");
+</script>
+</body>
+</html>

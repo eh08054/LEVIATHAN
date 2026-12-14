@@ -103,11 +103,11 @@ namespace Sector.Ops
 
         public static readonly Dictionary<Group, string[]> Triggers = new Dictionary<Group, string[]>
         {
-            [Group.Workers] = new[] { "배달 노동자 한 명이 야간 배달 중 넘어져 다쳤다", "물류 창고 교대 시간이 예고 없이 바뀌었다" },
-            [Group.Merchants] = new[] { "골목 식당 한 곳이 단속에 걸려 영업 정지를 받았다", "상가 거리 임대료 인상 공지가 붙었다" },
-            [Group.Youth] = new[] { "청년 지원 신청이 또 '추천 대상 아님'으로 반려됐다", "광장 저녁 공연이 갑자기 취소됐다" },
-            [Group.Elderly] = new[] { "경로당 단말기가 바뀌어 아무도 쓰는 법을 모른다", "단지 앞 횡단보도 신호가 짧아졌다" },
-            [Group.Parents] = new[] { "학교 앞 공사로 등굣길이 막혔다", "학원 수업 일정이 일괄 조정됐다" },
+            [Group.Workers] = new[] { "물류 센터 작업자 한 명이 야간 분류 작업 중에 넘어져 다쳤다", "물류 센터의 교대 시간이 예고 없이 바뀌었다" },
+            [Group.Merchants] = new[] { "상가 식당 한 곳이 단속에 걸려 영업 정지를 받았다", "상가 사용료를 올린다는 공지가 붙었다" },
+            [Group.Youth] = new[] { "청년 지원 신청이 또 '추천 대상 아님'으로 반려되었다", "광장의 저녁 공연이 갑자기 취소되었다" },
+            [Group.Elderly] = new[] { "경로당 단말기가 바뀌었는데, 쓰는 법을 아는 사람이 없다", "단지 앞 횡단보도의 신호가 짧아졌다" },
+            [Group.Parents] = new[] { "학교 앞 공사로 등굣길이 막혔다", "방과 후 돌봄 시간이 모든 학교에서 한꺼번에 줄었다" },
         };
 
         static AnomalyResponse R(ResponseTag tag, string label, string result, float energy, float tension, float group, float info,

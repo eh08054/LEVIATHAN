@@ -34,7 +34,8 @@
 .mh-round:hover { scale: 1.08 1.08; border-color: rgb(120, 220, 255); }
 .mh-round:active { scale: 0.94 0.94; }
 .mh-round--on { background-color: rgb(47, 134, 255); border-color: rgb(156, 199, 255); color: rgb(255, 255, 255); }
-.mh-broadcast { margin-top: 14px; font-size: 18px; color: rgb(159, 238, 255); letter-spacing: 1px; }
+.mh-broadcast { margin-top: 14px; max-width: 760px; font-size: 18px; color: rgb(159, 238, 255); letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-center; opacity: 1; transition-property: opacity; transition-duration: 0.35s; }
+.mh-broadcast--out { opacity: 0; }
 
 /* ---------- crisis forecast ---------- */
 .mh-crisis { position: absolute; left: 50%; top: 170px; translate: -50% 0; flex-direction: row; align-items: center; padding: 10px 26px 10px 10px; border-radius: 40px; border-width: 1px; border-color: rgb(242, 160, 61); background-color: rgba(110, 55, 12, 0.82); transition-property: scale; transition-duration: 0.2s; }
@@ -74,7 +75,7 @@
 .mh-card:hover { scale: 1.02 1.02; }
 .mh-card-pic { width: 70px; height: 70px; flex-shrink: 0; border-radius: 35px; border-width: 2px; border-color: rgb(53, 201, 232); background-color: rgb(15, 42, 68); align-items: center; justify-content: center; -unity-background-scale-mode: scale-and-crop; overflow: hidden; }
 .mh-card-text { margin-left: 14px; flex-shrink: 1; }
-.mh-card-title { font-size: 20px; -unity-font-style: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-card-title { font-size: 20px; -unity-font-style: bold; white-space: normal; }
 .mh-card-sub { font-size: 17px; color: rgb(169, 198, 228); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mh-card--bad { border-color: rgba(238, 90, 90, 0.7); }
 .mh-card--bad .mh-card-pic { border-color: rgb(238, 90, 90); background-color: rgb(58, 18, 24); }

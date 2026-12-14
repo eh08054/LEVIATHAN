@@ -70,7 +70,7 @@ namespace Sector.Ops
             E("compliance", EndingFamily.Order, "순응",
                 "사람들은 통치를 믿지 않았지만 따랐다. 저항은 없었고, 광장은 조용했다."),
             E("stable", EndingFamily.Order, "안정",
-                "다섯 조항을 고루 지킨 도시. 크게 흔들린 해도, 크게 앞선 해도 없었다."),
+                "다섯 지표가 고르게 기준치 이상을 유지한 도시. 크게 흔들린 해도, 크게 앞선 해도 없었다."),
             E("endured", EndingFamily.Order, "버틴 도시",
                 "어느 쪽으로도 기울지 않았다. 사건과 위기를 하나씩 넘기며 5년을 버텼다."),
 

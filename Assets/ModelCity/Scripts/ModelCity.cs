@@ -66,6 +66,10 @@ namespace Sector.ModelCity
             return null;
         }
         public void FlyTo(string k, float d = 300) { var c = centres[k]; goal = new Vector3(c.x, c.z, d); }
+        // The title screen and the intro (OpsIntro.cs) drive the camera: locked ignores the player's input, spin turns
+        // the city slowly (radians per second), Dive starts far out and eases slowly back home.
+        [System.NonSerialized] public bool locked; [System.NonSerialized] public float spin;
+        public void Dive(float from = DMax) { dist = from; tilt = 0; GoHome(); }
         public void GoHome() { goal = new Vector3(cw * S / 2, ch * S * 0.42f, Home); tiltGoal = 0; }
         public Rect PlanRect => new Rect(0, 0, cw * S, ch * S);
         public Vector2 Target => target;
@@ -785,6 +789,14 @@ namespace Sector.ModelCity
         }
         void UpdateCamera()
         {
+            if (locked)
+            {
+                hovered = null;
+                yaw += spin * Time.deltaTime;
+                if (goal is Vector3 g0) { float k = 1 - Mathf.Pow(0.4f, Time.deltaTime); target = Vector2.Lerp(target, new Vector2(g0.x, g0.y), k); dist = Mathf.Lerp(dist, g0.z, k); }
+                Place();
+                return;
+            }
             var m = Mouse.current; if (m == null) return;
             var mp = m.position.ReadValue();
             bool overUi = hud != null && hud.Over(mp);
@@ -826,7 +838,8 @@ namespace Sector.ModelCity
             if (goal is Vector3 gl)
             {
                 target = Vector2.Lerp(target, new Vector2(gl.x, gl.y), 0.08f); dist = Mathf.Lerp(dist, gl.z, 0.08f);
-                if (Mathf.Abs(dist - gl.z) < 0.1f) goal = null;
+                // done only when both have arrived: a flight at the same height would otherwise stop after one frame
+                if (Mathf.Abs(dist - gl.z) < 0.1f && (target - new Vector2(gl.x, gl.y)).sqrMagnitude < 0.25f) goal = null;
             }
             target.x = Mathf.Clamp(target.x, -30, cw * S + 30); target.y = Mathf.Clamp(target.y, -30, ch * S + 30);
             Place();

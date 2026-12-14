@@ -1,0 +1,180 @@
+/* The title screen and the opening (Intro.uxml, OpsIntro.cs). Sizes follow the 1920 x 1080 reference.
+   Motion is USS transitions: code adds --on classes when the clock passes a cue. */
+
+.ci { position: absolute; left: 0; top: 0; right: 0; bottom: 0; color: rgb(234, 243, 255);
+      -unity-font-definition: url("/Assets/Fonts/Pretendard/Pretendard-Regular SDF.asset");
+      /* the standard generator honours SectorTextSettings' modern Hangul rule (wrap at spaces, not between
+         syllables); the advanced one, Unity 6's default, breaks Korean words in the middle */
+      -unity-text-generator: standard; }
+.ci .num { -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.ci-dim { color: rgb(159, 180, 204); }
+.ci-gold { color: rgb(255, 184, 77); }
+.ci-green { color: rgb(61, 220, 151); }
+
+/* ------------------------------------------------------------------ title */
+.ci-title { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(2, 6, 14, 0.25); opacity: 1; transition-property: opacity; transition-duration: 0.6s; }
+.ci-title--off { opacity: 0; display: none; }
+.ci-shade-left { position: absolute; left: 0; top: 0; bottom: 0; width: 1300px; background-image: url("/Assets/Resources/UiKit/shade_left.png"); -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: rgba(2, 6, 14, 1); }
+.ci-shade-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background-image: url("/Assets/Resources/UiKit/shade_bottom.png"); -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: rgba(2, 6, 14, 1); }
+.ci-logo { position: absolute; left: 120px; top: 180px; }
+.ci-logo-orb { width: 86px; height: 86px; margin-bottom: 18px; background-image: url("/Assets/Resources/UiKit2/orb.png"); -unity-background-scale-mode: scale-to-fit; }
+.ci-logo-name { font-size: 124px; letter-spacing: 22px; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); text-shadow: 0 0 10px rgba(53, 201, 232, 0.3); }
+.ci-menu { position: absolute; left: 120px; top: 540px; width: 460px; }
+.ci-menu-item { flex-direction: row; justify-content: space-between; align-items: center; margin: 0; padding: 14px 20px; border-width: 0; border-left-width: 3px; border-color: rgba(0, 0, 0, 0); border-radius: 0; background-color: rgba(0, 0, 0, 0); transition-property: padding-left, background-color, border-color; transition-duration: 0.15s; }
+.ci-menu-item:hover { padding-left: 32px; border-left-color: rgb(255, 184, 77); background-color: rgba(255, 184, 77, 0.14); }
+.ci-menu-label { font-size: 30px; -unity-font-style: bold; color: rgb(234, 243, 255); -unity-text-align: middle-left; }
+.ci-menu-item:hover .ci-menu-label { color: rgb(255, 184, 77); }
+.ci-menu-note { font-size: 16px; color: rgb(94, 115, 144); -unity-text-align: middle-right; }
+.ci-menu-sep { height: 1px; margin: 10px 0; background-color: rgba(140, 190, 240, 0.18); }
+.ci-confirm { display: none; padding: 14px 20px; margin: 4px 0; border-left-width: 3px; border-color: rgb(255, 90, 90); background-color: rgba(60, 12, 16, 0.8); }
+.ci-confirm--on { display: flex; }
+.ci-confirm-text { font-size: 17px; color: rgb(234, 243, 255); white-space: normal; margin-bottom: 12px; }
+.ci-confirm-row { flex-direction: row; justify-content: flex-end; }
+.ci-title-foot { position: absolute; left: 120px; right: 60px; bottom: 44px; flex-direction: row; justify-content: space-between; }
+.ci-foot-text { font-size: 15px; color: rgb(94, 115, 144); letter-spacing: 1px; }
+
+.ci-btn { margin: 0 0 0 12px; padding: 12px 28px; border-width: 0; border-radius: 4px; background-color: rgb(255, 184, 77); color: rgb(42, 22, 0); font-size: 20px; -unity-font-style: bold; transition-property: scale; transition-duration: 0.12s; }
+.ci-btn:hover { scale: 1.04 1.04; background-color: rgb(255, 207, 130); }
+.ci-btn--ghost { background-color: rgba(6, 16, 30, 0.9); color: rgb(234, 243, 255); border-width: 1px; border-color: rgba(53, 201, 232, 0.5); -unity-font-style: normal; }
+.ci-btn--ghost:hover { background-color: rgba(20, 50, 80, 0.95); }
+
+/* ------------------------------------------------------------------ opening */
+.ci-intro { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: none; }
+.ci-intro--on { display: flex; }
+.ci-dark { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(2, 6, 13); transition-property: opacity; transition-duration: 1.2s; }
+.ci-dark--clear { opacity: 0; }
+.ci-dark--dim { opacity: 0.72; }
+
+.ci-scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; transition-property: opacity; transition-duration: 0.5s; }
+.ci-scene--on { opacity: 1; }
+.ci-cue { opacity: 0; transition-property: opacity, scale, translate; transition-duration: 0.45s; transition-timing-function: ease-out-back; }
+.ci-cue--on { opacity: 1; }
+.ci-pop { scale: 0.85 0.85; }
+.ci-pop.ci-cue--on { scale: 1 1; }
+
+/* the lens */
+.ci-lens { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ci-corner { position: absolute; width: 60px; height: 60px; border-color: rgba(53, 201, 232, 0.5); }
+.ci-c1 { left: 40px; top: 40px; border-left-width: 2px; border-top-width: 2px; }
+.ci-c2 { right: 40px; top: 40px; border-right-width: 2px; border-top-width: 2px; }
+.ci-c3 { left: 40px; bottom: 40px; border-left-width: 2px; border-bottom-width: 2px; }
+.ci-c4 { right: 40px; bottom: 40px; border-right-width: 2px; border-bottom-width: 2px; }
+.ci-tag { position: absolute; left: 110px; top: 50px; flex-direction: row; }
+.ci-tag-name { font-size: 18px; color: rgb(53, 201, 232); letter-spacing: 3px; margin-right: 8px; }
+.ci-tag-mode { font-size: 16px; color: rgb(234, 243, 255); -unity-text-align: middle-left; }
+.ci-clock { position: absolute; right: 110px; top: 50px; font-size: 19px; color: rgb(53, 201, 232); letter-spacing: 2px; }
+.ci-skip { position: absolute; right: 100px; bottom: 50px; flex-direction: row; align-items: center; margin: 0; padding: 6px 10px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.ci-skip-text { font-size: 16px; color: rgb(159, 180, 204); margin-right: 8px; }
+.ci-skip:hover .ci-skip-text { color: rgb(234, 243, 255); }
+.ci-key { font-size: 13px; color: rgb(159, 180, 204); border-width: 1px; border-color: rgb(94, 115, 144); border-radius: 3px; padding: 0 6px; }
+
+/* subtitles */
+.ci-sub { position: absolute; left: 260px; right: 260px; bottom: 110px; align-items: center; padding: 12px 30px; }
+.ci-sub-who { font-size: 15px; color: rgb(53, 201, 232); letter-spacing: 3px; margin-bottom: 8px; -unity-font-style: bold; }
+.ci-sub-line { font-size: 31px; white-space: normal; -unity-text-align: upper-center; text-shadow: 0 2px 8px rgb(0, 0, 0); }
+.ci-sub--band { background-color: rgba(2, 6, 13, 0.62); border-radius: 6px; }
+.ci-answer { position: absolute; left: 0; right: 0; bottom: 36px; flex-direction: row; justify-content: center; display: none; }
+.ci-answer--on { display: flex; }
+
+/* 1. boot */
+.ci-boot { position: absolute; left: 160px; top: 170px; }
+.ci-boot-line { font-size: 23px; color: rgb(53, 201, 232); margin-bottom: 10px; transition-duration: 0.05s; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-SemiBold SDF.asset"); }
+.ci-boot-bar { width: 560px; height: 6px; margin: 6px 0 18px 0; background-color: rgba(53, 201, 232, 0.15); }
+.ci-boot-fill { height: 6px; width: 0; background-color: rgb(53, 201, 232); }
+
+/* 2. the eye */
+.ci-eye { position: absolute; left: 960px; top: 500px; width: 0; height: 0; }
+.ci-ring { position: absolute; border-width: 2px; border-color: rgb(53, 201, 232); scale: 0.1 0.1; transition-duration: 1.4s; transition-timing-function: ease-out-cubic; }
+.ci-ring.ci-cue--on { scale: 1 1; }
+.ci-ring--0 { left: -150px; top: -150px; width: 300px; height: 300px; border-radius: 150px; }
+.ci-ring--1 { left: -260px; top: -260px; width: 520px; height: 520px; border-radius: 260px; border-color: rgba(53, 201, 232, 0.55); }
+.ci-ring--2 { left: -410px; top: -410px; width: 820px; height: 820px; border-radius: 410px; border-color: rgba(53, 201, 232, 0.28); }
+.ci-eye-orb { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; background-image: url("/Assets/Resources/UiKit2/orb.png"); -unity-background-scale-mode: scale-to-fit; scale: 0.4 0.4; transition-duration: 0.8s; }
+.ci-eye-orb.ci-cue--on { scale: 1 1; }
+.ci-eye-name { position: absolute; left: -500px; width: 1000px; top: 190px; font-size: 64px; letter-spacing: 26px; -unity-text-align: upper-center; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); text-shadow: 0 0 8px rgba(53, 201, 232, 0.35); translate: 0 20px; }
+.ci-eye-name.ci-cue--on { translate: 0 0; }
+.ci-flash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(191, 243, 255); opacity: 0; }
+
+/* 3. the archive */
+.ci-frame { position: absolute; border-width: 1px; border-color: rgba(53, 201, 232, 0.35); background-color: rgba(6, 16, 30, 0.75); }
+.ci-frame-head { font-size: 14px; letter-spacing: 2px; color: rgb(53, 201, 232); padding: 9px 14px; border-bottom-width: 1px; border-color: rgba(53, 201, 232, 0.2); }
+.ci-map { left: 110px; top: 110px; width: 1180px; height: 640px; }
+.ci-map-canvas { flex-grow: 1; }
+.ci-year { position: absolute; right: 110px; top: 72px; align-items: flex-end; }
+.ci-year-big { font-size: 200px; letter-spacing: 6px; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-SemiBold SDF.asset"); }
+.ci-year-cap { font-size: 19px; letter-spacing: 3px; color: rgb(53, 201, 232); }
+.ci-feed { position: absolute; right: 110px; top: 380px; width: 500px; }
+.ci-card { flex-direction: row; align-items: center; margin-bottom: 10px; padding: 10px 14px; border-left-width: 3px; border-color: rgb(255, 90, 90); background-color: rgba(40, 10, 14, 0.8); }
+.ci-card-date { font-size: 17px; color: rgb(255, 90, 90); margin-right: 12px; letter-spacing: 1px; }
+.ci-card-text { font-size: 19px; white-space: normal; flex-shrink: 1; }
+.ci-card--ok { border-color: rgb(53, 201, 232); background-color: rgba(6, 30, 40, 0.8); }
+.ci-card--ok .ci-card-date { color: rgb(53, 201, 232); }
+
+/* 4. the vote */
+.ci-vote { left: 410px; top: 150px; width: 1100px; padding-bottom: 120px; }
+.ci-vote-q { font-size: 36px; -unity-font-style: bold; padding: 24px 34px 6px 34px; }
+.ci-vote-qs { font-size: 17px; color: rgb(159, 180, 204); padding: 0 34px 18px 34px; }
+.ci-tally-row { flex-direction: row; align-items: center; margin: 10px 34px; }
+.ci-tally-name { width: 70px; font-size: 22px; }
+.ci-track { flex-grow: 1; height: 22px; background-color: rgba(255, 255, 255, 0.06); }
+.ci-fill { height: 22px; width: 0; }
+.ci-fill--yes { background-color: rgb(53, 201, 232); }
+.ci-fill--no { background-color: rgb(255, 90, 90); }
+.ci-fill--abs { background-color: rgb(94, 115, 144); }
+.ci-tally-n { width: 90px; font-size: 34px; -unity-text-align: middle-right; }
+.ci-stamp { position: absolute; right: 60px; bottom: 22px; font-size: 56px; -unity-font-style: bold; color: rgb(255, 184, 77); border-width: 5px; border-color: rgb(255, 184, 77); padding: 4px 26px; rotate: -8deg; scale: 3 3; transition-duration: 0.3s; transition-timing-function: ease-in-cubic; }
+.ci-stamp.ci-cue--on { scale: 1 1; }
+
+/* 3b. the recovery record */
+.ci-rec { left: 410px; top: 150px; width: 1100px; padding-bottom: 20px; }
+.ci-rec-row { flex-direction: row; align-items: center; margin: 14px 34px; }
+.ci-rec-name { width: 470px; font-size: 21px; white-space: normal; padding-right: 16px; }
+.ci-rec-n { width: 150px; font-size: 30px; -unity-text-align: middle-right; }
+
+/* 4b. Hobbes */
+.ci-hob { position: absolute; left: 0; right: 0; top: 190px; align-items: center; }
+.ci-hob-src { font-size: 18px; letter-spacing: 2px; color: rgb(53, 201, 232); margin-bottom: 30px; }
+.ci-hob-quote { width: 1280px; font-size: 38px; white-space: normal; -unity-text-align: upper-center; text-shadow: 0 2px 8px rgb(0, 0, 0); }
+.ci-hob-en { width: 1100px; margin-top: 28px; font-size: 18px; white-space: normal; -unity-text-align: upper-center; -unity-font-style: italic; color: rgb(159, 180, 204); }
+
+/* 5. the city */
+.ci-sweep { position: absolute; left: 0; right: 0; height: 180px; top: -200px; background-image: url("/Assets/Resources/UiKit/scan_band.png"); -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: rgba(53, 201, 232, 0.6); }
+.ci-locks { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.ci-lock { position: absolute; width: 130px; height: 84px; margin-left: -65px; margin-top: -42px; border-width: 2px; border-color: rgb(53, 201, 232); opacity: 0; scale: 1.4 1.4; transition-property: opacity, scale; transition-duration: 0.35s; }
+.ci-lock--on { opacity: 1; scale: 1 1; }
+.ci-lock-lab { position: absolute; left: -2px; top: -34px; flex-direction: row; padding: 3px 10px; background-color: rgba(6, 16, 30, 0.92); border-width: 1px; border-color: rgba(53, 201, 232, 0.5); }
+.ci-lock-name { font-size: 15px; white-space: nowrap; }
+.ci-lock-val { font-size: 16px; color: rgb(255, 184, 77); margin-left: 8px; }
+.ci-built { position: absolute; right: 110px; top: 120px; align-items: flex-end; }
+.ci-built-big { font-size: 120px; color: rgb(255, 184, 77); text-shadow: 0 0 20px rgba(255, 184, 77, 0.4); }
+.ci-built-cap { font-size: 18px; letter-spacing: 3px; color: rgb(159, 180, 204); }
+
+/* 6. the residents */
+.ci-who { position: absolute; left: 260px; top: 120px; width: 420px; height: 620px; overflow: hidden; border-width: 1px; border-color: rgba(53, 201, 232, 0.3); }
+.ci-who-pic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: cover; background-position-y: top; }
+.ci-who-box { position: absolute; left: 22%; top: 9%; width: 56%; height: 34%; border-width: 2px; border-color: rgb(53, 201, 232); }
+.ci-who-tag { position: absolute; left: -2px; bottom: -26px; font-size: 15px; background-color: rgb(53, 201, 232); color: rgb(2, 16, 24); padding: 1px 8px; }
+.ci-id { position: absolute; left: 720px; top: 180px; width: 560px; padding: 22px 30px 26px 30px; border-left-width: 4px; border-color: rgb(53, 201, 232); background-color: rgba(6, 16, 30, 0.88); }
+.ci-id-k { font-size: 13px; letter-spacing: 2px; color: rgb(159, 180, 204); margin-top: 14px; }
+.ci-id-v { font-size: 26px; -unity-font-style: bold; }
+.ci-id-v--big { font-size: 44px; }
+.ci-pop-count { position: absolute; right: 110px; top: 120px; align-items: flex-end; }
+.ci-pop-big { font-size: 110px; }
+.ci-strip { position: absolute; left: 260px; bottom: 256px; flex-direction: row; }
+.ci-strip-face { width: 64px; height: 64px; margin-right: 8px; border-width: 1px; border-color: rgba(53, 201, 232, 0.4); -unity-background-scale-mode: scale-and-crop; opacity: 0.15; transition-property: opacity; transition-duration: 0.3s; }
+.ci-strip-face--seen { opacity: 1; }
+
+/* 7. the call */
+.ci-ringing { position: absolute; left: 0; right: 0; top: 330px; align-items: center; transition-property: opacity; transition-duration: 0.3s; }
+.ci-ringing--off { opacity: 0; }
+.ci-ring-dot { width: 120px; height: 120px; border-radius: 60px; border-width: 3px; border-color: rgb(255, 184, 77); margin-bottom: 24px; }
+.ci-ringing-title { font-size: 30px; -unity-font-style: bold; }
+.ci-ringing-sub { font-size: 18px; color: rgb(159, 180, 204); margin-top: 6px; }
+.ci-feedwin { position: absolute; left: 580px; top: 100px; width: 760px; height: 470px; overflow: hidden; border-width: 1px; border-color: rgba(53, 201, 232, 0.45); }
+.ci-call-pic { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-size: cover; background-position-y: top; }
+.ci-live { position: absolute; left: 16px; top: 12px; font-size: 15px; letter-spacing: 2px; color: rgb(255, 90, 90); }
+.ci-call-name { position: absolute; left: 0; right: 0; bottom: 0; flex-direction: row; align-items: flex-end; padding: 14px 18px; background-color: rgba(2, 8, 16, 0.75); }
+.ci-call-who { font-size: 22px; -unity-font-style: bold; margin-right: 10px; }
+.ci-call-role { font-size: 15px; color: rgb(159, 180, 204); }
+.ci-attach { position: absolute; left: 0; right: 0; top: 592px; flex-direction: row; justify-content: center; }
+.ci-att { margin: 0 6px; padding: 10px 16px; font-size: 16px; border-width: 1px; border-color: rgba(255, 184, 77, 0.5); background-color: rgba(40, 28, 6, 0.8); color: rgb(255, 207, 130); }

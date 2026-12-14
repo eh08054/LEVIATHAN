@@ -90,6 +90,10 @@ namespace Sector.UI
             overviewPage.style.display = overview ? DisplayStyle.Flex : DisplayStyle.None;
             pageView.style.display = overview ? DisplayStyle.None : DisplayStyle.Flex;
             dim.style.display = overview ? DisplayStyle.None : DisplayStyle.Flex;
+            // the facility page keeps the city visible: the chosen district is flown to and lit (OpsFacility3.cs)
+            dim.EnableInClassList("dim--light", page == Page.Facility);
+            if (page == Page.Facility && session.ZoneOpen(buildZone))
+                CenterOn(buildZone);
             foreach (var pair in menuButtons)
                 pair.Value.EnableInClassList("side-item--on", pair.Key == page);
             if (page != Page.Watch)
@@ -552,8 +556,8 @@ namespace Sector.UI
                 if (def.IsDoctrine)
                     Text(node, Research.LeanName(def.Lean), "tree-lean tree-lean--" + def.Lean.ToString().ToLowerInvariant()).pickingMode = PickingMode.Ignore;
                 Text(node, def.Name, "tree-node-name").pickingMode = PickingMode.Ignore;
-                Text(node, $"'{def.Concept}'", "tree-node-concept").pickingMode = PickingMode.Ignore;
-                string state = done ? "습득" : running ? $"{session.ResearchProgress * 100f:0}%" : forsaken ? "닫힘" : available ? "연구 가능" : "잠김";
+                Text(node, def.Concept, "tree-node-concept").pickingMode = PickingMode.Ignore;
+                string state = done ? "완료" : running ? $"{session.ResearchProgress * 100f:0}%" : forsaken ? "닫힘" : available ? "연구 가능" : "잠김";
                 Text(node, state, "tree-node-state").pickingMode = PickingMode.Ignore;
                 tree.Add(node);
             }
@@ -613,7 +617,7 @@ namespace Sector.UI
             Art(side, BranchArt(def.Branch), "side-art");
             Text(side, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? $" · 교리({Research.LeanName(def.Lean)})" : ""), "detail-kicker");
             Text(side, def.Name, "detail-title");
-            Text(side, $"장악하는 개념  '{def.Concept}'", "detail-concept");
+            Text(side, $"이임: {def.Concept}", "detail-concept");
             Text(side, def.Description, "detail-text");
             var table = Add(side, "effect-table");
             void Row(string name, string value, string tone = null)
@@ -648,7 +652,7 @@ namespace Sector.UI
             }
             var unlocks = Research.Unlocks(def.Id).Select(p => p.Name).ToList();
             if (unlocks.Count > 0)
-                Row("해금", "유도 정책 " + string.Join(", ", unlocks));
+                Row("선택할 수 있게 되는 정책", string.Join(", ", unlocks));
             if (def.UpkeepCut > 0f)
                 Row("효과", $"정책 유지비 -{def.UpkeepCut * 100f:0}%");
             if (def.PowerBoost > 0f)
@@ -660,7 +664,7 @@ namespace Sector.UI
 
             var foot = Add(side, "panel-foot");
             if (session.HasResearch(def.Id))
-                Text(foot, $"습득 완료 · AI가 '{def.Concept}'을(를) 다룬다", "ops-done");
+                Text(foot, $"완료 · 이임: {def.Concept}", "ops-done");
             else if (session.CurrentResearch == def.Id)
             {
                 var bar = Add(side, "bar bar--thick");
@@ -673,7 +677,7 @@ namespace Sector.UI
                 {
                     session.StartResearch(def.Id);
                     sfx.Play(Cue.Assign);
-                    Banner(BannerKind.Core, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, $"장악할 개념 '{def.Concept}'", 2.6f);
+                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, "이임: " + def.Concept, 2.6f);
                     Refresh();
                     RenderPage();
                 }, "kbtn");
@@ -861,7 +865,7 @@ namespace Sector.UI
                     RenderPage();
                 };
                 feed.Add(twin);
-                Text(feed, "점 하나가 주민 수백 명이다. 긴장이 쌓인 지구는 주황·빨강으로 빛나고, 모임이 생기면 점이 한곳으로 모인다. 고리는 이상 징후. 지구를 누르면 그 자리의 카메라로 들어간다.", "ops-note");
+                Text(feed, "점 하나는 주민 약 120명을 나타낸다. 긴장 수치가 높은 지구는 주황색이나 빨간색으로 빛나고, 모임이 생기면 점들이 한곳으로 모인다. 둥근 고리는 이상 징후가 나타난 자리다. 지구를 누르면 그 지구의 카메라 화면으로 들어간다.", "ops-note");
                 RenderWatchSide(body);
                 return;
             }
@@ -1132,17 +1136,11 @@ namespace Sector.UI
         void RenderLog(VisualElement body)
         {
             body.AddToClassList("pg-row");
-            int tab = SubNav(body, Page.Log, (IconKind.Log, "운영 기록"), (IconKind.Target, "목표"),
-                (IconKind.Info, $"기밀 문서 {session.Documents.Count}"));
+            int tab = SubNav(body, Page.Log, (IconKind.Log, "운영 기록"), (IconKind.Target, "목표"));
             var main = Add(body, "pg-main");
             if (tab == 1)
             {
                 RenderGoalLog(main);
-                return;
-            }
-            if (tab == 2)
-            {
-                RenderDocuments(main);
                 return;
             }
             var scroll = Scroll(main, "page-scroll glass");

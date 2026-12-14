@@ -34,7 +34,10 @@ namespace Sector.Ops
                 Line("policy", $"{pair.Key},{pair.Value.Intensity},{pair.Value.StartedDay},{pair.Value.ChangedWeek}");
             Line("done", string.Join(",", Done));
             Line("research", CurrentResearch == null ? "" : $"{CurrentResearch},{F(ResearchLeft)}");
-            Line("built", string.Join(",", Built.Select((id, i) => id + "@" + (i < BuiltZone.Count ? BuiltZone[i] : 0).ToString(Inv))));
+            Line("boost", SaveBoost());
+            Line("blueprints", string.Join(",", BlueprintOffer));
+            Line("built", string.Join(",", Built.Select((id, i) => id + "@" + (i < BuiltZone.Count ? BuiltZone[i] : 0).ToString(Inv)
+                                                                    + (i < BuiltModule.Count && BuiltModule[i].Length > 0 ? "#" + BuiltModule[i] : ""))));
             Line("sites", Sites.ToString(Inv));
             Line("pending", PendingEvent ?? "");
             Line("seen", string.Join(",", Seen));
@@ -167,11 +170,16 @@ namespace Sector.Ops
                     s.CurrentResearch = r[0];
                     s.ResearchLeft = P(r[1]);
                 }
+                s.LoadBoost(Get("boost"));
+                s.BlueprintOffer.AddRange(List(Get("blueprints")));
                 foreach (var entry in List(Get("built")))
                 {
-                    int at = entry.IndexOf('@');
-                    s.Built.Add(at < 0 ? entry : entry.Substring(0, at));
-                    s.BuiltZone.Add(at < 0 ? 0 : Math.Min(Society.Zones.Count - 1, int.Parse(entry.Substring(at + 1), Inv)));
+                    int hash = entry.IndexOf('#');
+                    var e = hash < 0 ? entry : entry.Substring(0, hash);
+                    int at = e.IndexOf('@');
+                    s.Built.Add(at < 0 ? e : e.Substring(0, at));
+                    s.BuiltZone.Add(at < 0 ? 0 : Math.Min(Society.Zones.Count - 1, int.Parse(e.Substring(at + 1), Inv)));
+                    s.BuiltModule.Add(hash < 0 ? "" : entry.Substring(hash + 1));
                 }
                 s.PendingEvent = Get("pending").Length > 0 ? Get("pending") : null;
                 foreach (var id in List(Get("seen")))

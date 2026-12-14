@@ -152,7 +152,7 @@ namespace Sector.Ops
                     Finish(kept >= 4 ? "spread" : "quiet", kept >= 4 ? Hearing.Expand : Hearing.Extend, statement);
                 else
                 {
-                    Write("고른 자료가 들통났다.");
+                    Write("리바이어던이 심사에 유리한 자료만 골라서 냈다는 사실이 드러났다.");
                     Finish("halted", Hearing.Revoke, statement);
                 }
                 return true;

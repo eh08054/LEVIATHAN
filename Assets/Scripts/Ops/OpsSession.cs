@@ -137,7 +137,7 @@ namespace Sector.Ops
             Energy = OpsTuning.StartEnergy;
             History.Add(Indices.Copy());
             BeginMonth();
-            Write("섹터 알파 운영 개시. 첫 입주가 시작되었다.");
+            Write("리바이어던이 섹터 알파의 운영을 시작했다. 첫 주민들이 입주하기 시작했다.");
             StartCharter();
             OfferDirectives();
         }
@@ -292,7 +292,7 @@ namespace Sector.Ops
             // 폭동: half of the districts out of control at once (GDD 결말, 붕괴·파괴).
             if (Outcome == Outcome.None && Enumerable.Range(0, Zones).Count(ZoneLost) >= OpsTuning.RiotZones)
             {
-                Write("통제할 수 없는 구역이 도시의 절반을 넘었다.");
+                Write("통제 불능인 지구가 도시 전체 지구의 절반을 넘었다.");
                 Finish("riot", Hearing.None);
             }
         }
@@ -317,11 +317,11 @@ namespace Sector.Ops
                 Gauge = Gauge, Needed = NextThreshold,
             };
 
-            report.Judgment = $"권한 {Stage}단계 · 지금 지키는 조항 {ClausesKeptNow}개";
+            report.Judgment = $"권한 {Stage}단계 · 지금 기준치 이상인 지표 {ClausesKeptNow}개";
             CharterMonthly(report, Date.AddDays(-1));
             CheckCollapseMonthly();
             if (report.Year != null)
-                report.Judgment = $"{report.Year.Year}년 판정: {report.Year.KeptCount}개 조항 충족 · {CharterInfo.Outcome(report.Year.KeptCount)}";
+                report.Judgment = $"{report.Year.Year}년 판정: 기준치 이상인 지표 {report.Year.KeptCount}개 · {CharterInfo.Outcome(report.Year.KeptCount)}";
             report.RiseStreak = RiseStreak;
             report.FallStreak = FallStreak;
             report.Gauge = Gauge;
@@ -370,7 +370,7 @@ namespace Sector.Ops
             }
             Write(text);
             if (Stage >= OpsTuning.MaxStage)
-                Write("권한 최고 단계. 남은 것은 시범 운영 마지막 해의 심사다.");
+                Write("권한이 최고 단계에 올랐다. 이제 남은 일은 시험 운영 마지막 해에 열리는 권한 갱신 심사다.");
             return text;
         }
 
@@ -540,7 +540,8 @@ namespace Sector.Ops
         }
 
         public float ResearchSpeed =>
-            (1f + Active.Sum(p => Policies.Get(p.Key).ResearchSpeed * p.Value.Intensity)) * (Perks.Contains("fastresearch") ? 1.2f : 1f);
+            (1f + Active.Sum(p => Policies.Get(p.Key).ResearchSpeed * p.Value.Intensity) + Built.Sum(id => Facilities.Get(id).ResearchSpeed))
+            * (Perks.Contains("fastresearch") ? 1.2f : 1f);
 
         // ---------------------------------------------------------------- research
 
@@ -584,6 +585,7 @@ namespace Sector.Ops
             CurrentResearch = id;
             ResearchLeft = def.Weeks * 7f;
             Write($"연구 시작: {Research.BranchName(def.Branch)} · {def.Name}");
+            CheckBoost();
             return true;
         }
 
@@ -594,6 +596,7 @@ namespace Sector.Ops
         {
             if (CurrentResearch == null)
                 return;
+            CheckBoost();
             ResearchLeft -= ResearchSpeed;
             if (ResearchLeft > 0f)
                 return;
@@ -602,13 +605,18 @@ namespace Sector.Ops
             CurrentResearch = null;
             ResearchLeft = 0f;
             var unlocks = Research.Unlocks(def.Id).Select(p => p.Name).ToList();
-            Write($"연구 완료: {def.Name}" + (unlocks.Count > 0 ? $" — 유도 정책 해금: {string.Join(", ", unlocks)}" : $" — 개념 '{def.Concept}' 습득"));
+            Write($"연구 완료: {def.Name}" + (unlocks.Count > 0 ? $" — 새로 선택할 수 있는 정책: {string.Join(", ", unlocks)}" : $" — 이임: {def.Concept}"));
         }
 
         // ---------------------------------------------------------------- facilities
 
         // Zone of each built facility (same order as Built).
         public readonly List<int> BuiltZone = new List<int>();
+        // Module fitted to each built facility (same order as Built; "" for none, FacilityModules).
+        public readonly List<string> BuiltModule = new List<string>();
+
+        public FacilityModule ModuleOf(int builtIndex) =>
+            builtIndex < BuiltModule.Count ? FacilityModules.Get(Built[builtIndex], BuiltModule[builtIndex]) : null;
 
         public int ZoneSlots => OpsTuning.FacilitySlotsPerZone + Sites;
         public int FacilitySlots => ZoneSlots * Zones;
@@ -640,7 +648,7 @@ namespace Sector.Ops
             if (zone < 0)
                 zone = BestZone(id);
             if (def.Perk != null && !Perks.Contains(def.Perk))
-                reason = "목표 보상으로 해금";
+                reason = "세계연합의 지시를 달성하고 이 시설의 설계도를 골라야 지을 수 있다";
             else if (zone >= 0 && !ZoneOpen(zone))
                 reason = "아직 열리지 않은 지구 (유전 상담 연구 필요)";
             else if (zone < 0 || UsedSlots(zone) >= ZoneSlots)
@@ -650,21 +658,23 @@ namespace Sector.Ops
             return reason == null;
         }
 
-        public bool Build(string id, int zone = -1)
+        public bool Build(string id, int zone = -1, string module = null)
         {
             if (zone < 0)
                 zone = BestZone(id);
             if (!CanBuild(id, zone, out _))
                 return false;
+            var fit = PickModule(id, zone, module);
             Energy -= Facilities.Get(id).Cost;
             Built.Add(id);
             BuiltZone.Add(zone);
-            Write($"시설 건설: {Facilities.Get(id).Name} ({Society.Zones[zone].Name}" + (Suits(id, zone) ? ", 어울리는 구역 +50%)" : ")"));
+            BuiltModule.Add(fit?.Id ?? "");
+            Write($"시설 건설: {Facilities.Get(id).Name}" + (fit != null ? $" · {fit.Name}" : "") + $" ({Society.Zones[zone].Name}" + (Suits(id, zone) ? ", 어울리는 지구라 효과 1.5배)" : ")"));
             return true;
         }
 
         // For forecasts: a facility standing in `zone` (or the best one) regardless of cost and sites.
-        public void ForceBuild(string id, int zone = -1)
+        public void ForceBuild(string id, int zone = -1, string module = null)
         {
             if (zone < 0)
                 zone = BestZone(id);
@@ -672,6 +682,14 @@ namespace Sector.Ops
                 return;
             Built.Add(id);
             BuiltZone.Add(zone);
+            BuiltModule.Add(PickModule(id, zone, module)?.Id ?? "");
+        }
+
+        // The named module if it fits the district, else the first that does (null when the facility has none there).
+        public static FacilityModule PickModule(string id, int zone, string module)
+        {
+            var fits = FacilityModules.For(id, zone).ToList();
+            return fits.FirstOrDefault(m => m.Id == module) ?? fits.FirstOrDefault();
         }
 
         public bool Demolish(int index)
@@ -682,6 +700,8 @@ namespace Sector.Ops
             Built.RemoveAt(index);
             if (index < BuiltZone.Count)
                 BuiltZone.RemoveAt(index);
+            if (index < BuiltModule.Count)
+                BuiltModule.RemoveAt(index);
             return true;
         }
 

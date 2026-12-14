@@ -9,7 +9,7 @@ namespace Sector.UI
     // sweep across the top bar each week. Everything here is decoration and never blocks the pointer.
     public partial class OpsScreen
     {
-        public enum BannerKind { Info, City, Core, Good, Bad }
+        public enum BannerKind { Info, City, Leviathan, Good, Bad }
 
         VisualElement fxLayer, bannerStack, topBar;
 
@@ -112,10 +112,15 @@ namespace Sector.UI
             }
             if (line.StartsWith("정책 시행: "))
                 Banner(BannerKind.Info, "정책 시행", After("정책 시행: "), null, 2.6f);
+            else if (line.StartsWith("연구 앞당김: "))
+            {
+                int dash = line.IndexOf(" — ", StringComparison.Ordinal);
+                Banner(BannerKind.Leviathan, "연구 앞당김", After("연구 앞당김: "), dash >= 0 ? line.Substring(dash + 3) : null, 3f);
+            }
             else if (line.StartsWith("연구 완료: "))
             {
                 int dash = line.IndexOf(" — ", StringComparison.Ordinal);
-                Banner(BannerKind.Core, "연구 완료 · 개념 습득", After("연구 완료: "), dash >= 0 ? line.Substring(dash + 3) : null);
+                Banner(BannerKind.Leviathan, "연구 완료", After("연구 완료: "), dash >= 0 ? line.Substring(dash + 3) : null);
                 sfx?.Play(Cue.Reveal);
             }
             else if (line.Contains("년 판정: "))

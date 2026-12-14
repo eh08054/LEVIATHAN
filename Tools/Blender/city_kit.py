@@ -1003,8 +1003,10 @@ def export(root, name):
     root.location = loc
 
 
-def render(cam_loc=(95, -150, 95), look=(-2, -12, 6), lens=40, name="preview", size=(1920, 1080)):
+def render(cam_loc=(95, -150, 95), look=(-2, -12, 6), lens=40, name="preview", size=(1920, 1080), cut=False):
+    """cut: transparent background and no ground (for UI cut-outs)."""
     scene = bpy.context.scene
+    scene.render.film_transparent = cut
     for engine in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
         try:
             scene.render.engine = engine
@@ -1027,9 +1029,10 @@ def render(cam_loc=(95, -150, 95), look=(-2, -12, 6), lens=40, name="preview", s
     bg = world.node_tree.nodes["Background"]
     bg.inputs["Color"].default_value = (0.05, 0.07, 0.14, 1)
     bg.inputs["Strength"].default_value = 0.6
-    ground = Part("ground")
-    ground.box(-120, -120, 120, 120, -0.1, 0, "dark", "dark")
-    ground.build(bevel=False)
+    if not cut:
+        ground = Part("ground")
+        ground.box(-120, -120, 120, 120, -0.1, 0, "dark", "dark")
+        ground.build(bevel=False)
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     sun.data.energy = 3.0
     sun.data.color = (1.0, 0.9, 0.82)
@@ -1080,7 +1083,9 @@ def main():
         cx, cy = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2
         h = max(hi[2] * 1.05, 1.5 * max(hi[0] - lo[0], hi[1] - lo[1]))
         look = hi[2] * 0.5
-        render((cx + h * 0.5, cy - h * 0.85, look + h * 0.37), (cx, cy, look), 30, "solo_" + n, (1200, 1600))
+        cut = "--cut" in argv
+        render((cx + h * 0.5, cy - h * 0.85, look + h * 0.37), (cx, cy, look), 30,
+               "solo_" + n + ("_cut" if cut else ""), (600, 800) if cut else (1200, 1600), cut)
     if "--close" in argv:
         render((24, -26, 22), (12, 0, 15), 50, "preview_close")
 

@@ -761,9 +761,8 @@ namespace Sector.Ops.Tests
         public void TheYearStartsWithCityDirectivesOnly()
         {
             var s = New();
-            Assert.IsNull(s.Audit, "the yearly audit is the charter judgment");
+            Assert.AreEqual(0, s.Goals.Count, "the yearly judgment is the charter, not an audit goal");
             Assert.NotNull(s.DirectiveOffer);
-            Assert.IsTrue(s.DirectiveOffer.All(id => Goals.Get(id).Source == GoalSource.City), "no AI above Leviathan");
             Assert.IsTrue(s.ChooseDirective(1));
             Assert.IsNull(s.DirectiveOffer);
             Assert.NotNull(s.Directive);
@@ -774,15 +773,14 @@ namespace Sector.Ops.Tests
         public void ReachGoalPaysAtOnceAndHoldGoalAtTheDeadline()
         {
             var s = New();
-            s.DirectiveOffer = new System.Collections.Generic.List<string> { "k_align", "c_quiet" };
+            s.DirectiveOffer = new System.Collections.Generic.List<string> { "c_order", "c_quiet" };
             s.ChooseDirective(0);
-            s.Indices[Index.Cohesion] += 10f;
+            s.Indices[Index.Stability] += 12f;
             float energy = s.Energy;
             Run(s, 7);
             Assert.IsNull(s.Directive, "reach goal finished on the weekly check");
             Assert.IsTrue(s.GoalResults.Last().Success);
-            Assert.AreEqual(1, s.CoreDone);
-            Assert.AreEqual(1, s.Documents.Count, "core rewards hand over a classified file");
+            Assert.AreEqual(1, s.CityDone);
             Assert.Greater(s.Energy, energy - 5f);
 
             var t = New();
@@ -797,12 +795,32 @@ namespace Sector.Ops.Tests
         }
 
         [Test]
+        public void BroadcastFollowsPoliciesAndPutsCrisesFirst()
+        {
+            var s = New();
+            Assert.Contains(Broadcasts.Default, Broadcasts.Everyday(s));
+            s.ForceActive("hours", true);
+            Assert.Contains(Broadcasts.ForPolicy["hours"], Broadcasts.Everyday(s));
+            foreach (var p in Policies.All.Where(p => p.Kind == PolicyKind.Guide))
+                StringAssert.DoesNotContain(p.Name, Broadcasts.ForPolicy[p.Id], "guide policies never name themselves");
+            Assert.IsTrue(Policies.All.All(p => Broadcasts.ForPolicy.ContainsKey(p.Id)), "every policy has a line");
+            Assert.IsTrue(Crises.All.All(c => Broadcasts.ForCrisis.ContainsKey(c.Id)), "every crisis has a warning");
+
+            var crisis = Crises.All[0];
+            s.CrisisBeatsSeen.Add(crisis.Id + ":0");
+            while (s.CrisisDay(crisis) - s.Day > Broadcasts.CrisisLead)
+                s.Day++;
+            Assert.AreEqual(crisis, s.NextCrisis);
+            Assert.Contains(Broadcasts.ForCrisis[crisis.Id], Broadcasts.Urgent(s));
+            Assert.IsTrue(Broadcasts.Urgent(s).Contains(Broadcasts.Pick(s)), "urgent news goes out before the everyday lines");
+        }
+
+        [Test]
         public void GoalsAndPerksSurviveSaving()
         {
             var s = New();
             s.ChooseDirective(0);
             s.Perks.Add("kiosk");
-            s.Documents.Add("doc01");
             s.EventCounts[1] = 3;
             Run(s, 40);
             var t = OpsSession.Load(s.Save());
@@ -810,7 +828,7 @@ namespace Sector.Ops.Tests
             Assert.AreEqual(s.Goals.Count, t.Goals.Count);
             Assert.IsTrue(t.CanBuild("kiosk", out _) || t.Energy < Facilities.Get("kiosk").Cost);
             Assert.IsFalse(New().CanBuild("kiosk", out var reason));
-            Assert.AreEqual("목표 보상으로 해금", reason);
+            Assert.AreEqual("세계연합의 지시를 달성하고 이 시설의 설계도를 골라야 지을 수 있다", reason);
         }
 
         [Test]
@@ -903,6 +921,86 @@ namespace Sector.Ops.Tests
             Assert.AreEqual(s.Credit, loaded.Credit, 0.01f);
             Assert.AreEqual(s.PlanOf(3).Items.Count, loaded.PlanOf(3).Items.Count);
             Assert.AreEqual("shop", loaded.PlanOf(3).At(16, 8).Id);
+        }
+        [Test]
+        public void EveryResearchHasABoostAndItCutsTheWorkOnce()
+        {
+            foreach (var def in Research.All)
+            {
+                var b = ResearchBoosts.For(def.Id);
+                Assert.IsNotNull(b, def.Id);
+                Assert.IsFalse(string.IsNullOrEmpty(b.Text), def.Id);
+                Assert.Greater(b.Need, 0f, def.Id);
+            }
+            CollectionAssert.AreEquivalent(Research.All.Select(r => r.Id), ResearchBoosts.Ids);
+
+            // tech1's boost: one analysis. Met before starting, the work starts 30% shorter.
+            var s = New();
+            s.Info = 999f; s.Energy = 999f;
+            Assert.IsTrue(s.Analyze(AnalysisKind.Discontent));
+            Assert.AreEqual(1, s.Analyses);
+            Assert.IsTrue(s.StartResearch("tech1"));
+            Assert.AreEqual(s.ResearchWork("tech1") * (1f - OpsTuning.ResearchBoost), s.ResearchLeft, 0.01f);
+            Assert.IsTrue(s.Boosted.Contains("tech1"));
+
+            // saved and loaded with the counters
+            var t = OpsSession.Load(s.Save());
+            Assert.AreEqual(1, t.Analyses);
+            Assert.IsTrue(t.Boosted.Contains("tech1"));
+            Assert.AreEqual(s.Save(), t.Save());
+        }
+        [Test]
+        public void ModulesFitTheirDistrictAndPushTheirGroup()
+        {
+            foreach (var m in FacilityModules.All)
+            {
+                Assert.IsNotNull(Facilities.Get(m.Facility), m.Id);
+                Assert.Greater(m.Zones.Length, 0, m.Id);
+            }
+            var s = New();
+            s.Energy = 999f;
+            // a park in the housing district gets a housing module, saved with it
+            Assert.IsTrue(s.Build("park", 3, "rest"));
+            Assert.AreEqual("rest", s.BuiltModule[0]);
+            float elderly = s.GroupPush(Group.Elderly), parents = s.GroupPush(Group.Parents);
+            Assert.Greater(elderly, parents);
+            // a module that doesn't fit the district falls back to one that does
+            Assert.IsTrue(s.Build("park", 5, "playground"));
+            Assert.AreEqual("buffer", s.BuiltModule[1]);
+            var t = OpsSession.Load(s.Save());
+            CollectionAssert.AreEqual(s.BuiltModule, t.BuiltModule);
+            Assert.IsTrue(s.Demolish(0));
+            Assert.AreEqual(s.Built.Count, s.BuiltModule.Count);
+        }
+
+        [Test]
+        public void BlueprintOfferUnlocksTheChosenFacility()
+        {
+            var s = New();
+            Assert.IsTrue(s.OfferBlueprints());
+            Assert.AreEqual(OpsSession.BlueprintChoices, s.BlueprintOffer.Count);
+            Assert.IsFalse(s.OfferBlueprints());   // one offer at a time
+            var pick = s.BlueprintOffer[1];
+            var t = OpsSession.Load(s.Save());
+            CollectionAssert.AreEqual(s.BlueprintOffer, t.BlueprintOffer);
+            Assert.IsFalse(s.CanBuild(pick, out _));
+            Assert.IsTrue(s.ChooseBlueprint(pick));
+            Assert.AreEqual(0, s.BlueprintOffer.Count);
+            s.Energy = 999f;
+            Assert.IsTrue(s.CanBuild(pick, out var reason), reason);
+        }
+
+        [Test]
+        public void AWallHalvesTheTensionSpreadingOut()
+        {
+            var s = New();
+            int from = 5, to = Tension.Neighbors[5].First(n => n != 5);
+            s.ZoneTension[from] = 95f;
+            float before = s.TensionCauses(to).Where(c => c.name.Contains("번짐")).Sum(c => c.value);
+            s.ForceBuild("soundwall", from);
+            float after = s.TensionCauses(to).Where(c => c.name.Contains("번짐")).Sum(c => c.value);
+            Assert.Greater(before, 0f);
+            Assert.AreEqual(before * 0.5f, after, 0.01f);
         }
     }
 }

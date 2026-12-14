@@ -13,7 +13,7 @@ namespace Sector.Ops
         static readonly DateTime LastLotDate = new DateTime(2075, 5, 1);
         static readonly DateTime SupplyCut = new DateTime(2073, 5, 15), SupplyBack = new DateTime(2073, 9, 15);
 
-        bool ConstructionStopped => Date >= SupplyCut && Date < SupplyBack && !Flags.Contains("factory");
+        public bool ConstructionStopped => Date >= SupplyCut && Date < SupplyBack && !Flags.Contains("factory");
 
         void GrowthWeekly()
         {

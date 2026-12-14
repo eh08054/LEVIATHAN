@@ -43,9 +43,9 @@ namespace Sector.UI
             switch (currentPage)
             {
                 case Page.Policy: Policy2(body, tools); break;
-                case Page.Research: Research2(body, tools); break;
+                case Page.Research: Research3(body, tools); break;
                 case Page.Citizens: Citizens2(body, tools); break;
-                case Page.Facility: Facility2(body, tools); break;
+                case Page.Facility: Facility3(body, tools); break;
                 case Page.Report: Report2(body, tools); break;
                 case Page.Log: Log2(body, tools); break;
                 case Page.Watch: Watch2(body, tools); break;
@@ -280,122 +280,11 @@ namespace Sector.UI
                 if (Math.Abs(d) >= 0.5f) dl.style.color = d > 0 ? Good : Bad;
             }
             var box = Add(side, "pg2-gaugebox");
-            Text(box, "올해 기준을 지키는 조항", "pg2-gaugebox-label");
+            Text(box, "올해 기준치 이상인 지표", "pg2-gaugebox-label");
             Text(box, $"{keptBefore}개 → {keptAfter}개", "pg2-gaugebox-value num");
         }
 
         // ------------------------------------------------------------------ research
-
-        void Research2(VisualElement body, VisualElement tools)
-        {
-            Pill(tools, IconKind.Data, $"정보 {session.Info:0}");
-            if (!subPage.ContainsKey(Page.Research) && session.CurrentResearch != null)
-                subPage[Page.Research] = Array.IndexOf(Research.AllBranches, Research.Get(session.CurrentResearch).Branch);
-            int tab = subPage.TryGetValue(Page.Research, out var t) ? t : 0;
-            var branch = Research.AllBranches[Mathf.Clamp(tab, 0, Research.AllBranches.Length - 1)];
-
-            var rail = Glass2(body, "pg2-rail");
-            for (int i = 0; i < Research.AllBranches.Length; i++)
-            {
-                int at = i; var b = Research.AllBranches[i];
-                var btn = new Button(() => { subPage[Page.Research] = at; selectedResearch = null; sfx.Play(Cue.Click); RenderPage(); });
-                btn.AddToClassList("pg2-branch");
-                btn.EnableInClassList("pg2-branch--on", b == branch);
-                var orb = Art(btn, BranchArt(b), "pg2-branch-orb"); orb.pickingMode = PickingMode.Ignore;
-                Text(btn, $"{Research.BranchName(b)}", "pg2-branch-name").pickingMode = PickingMode.Ignore;
-                Text(btn, $"{Research.In(b).Count(r => session.HasResearch(r.Id))}/{Research.In(b).Count()}", "pg2-branch-count num").pickingMode = PickingMode.Ignore;
-                rail.Add(btn);
-            }
-
-            var nodes = Research.In(branch).ToList();
-            if (Research.Get(selectedResearch)?.Branch != branch)
-                selectedResearch = (nodes.FirstOrDefault(r => session.CurrentResearch == r.Id) ?? nodes.FirstOrDefault(r => session.CanResearch(r.Id, out _))
-                                    ?? nodes.LastOrDefault(r => session.HasResearch(r.Id)) ?? nodes[0]).Id;
-
-            var tree = Glass2(body, "pg2-tree");
-            var lines = new VisualElement { pickingMode = PickingMode.Ignore };
-            lines.AddToClassList("pg2-tree-lines");
-            lines.generateVisualContent += ctx => DrawTree2(ctx, lines.contentRect, nodes);
-            tree.Add(lines);
-            foreach (var def in nodes)
-            {
-                var d = def; var spot = NodeSpot2(def);
-                var node = new Button(() => { selectedResearch = d.Id; sfx.Play(Cue.Select); RenderPage(); });
-                node.AddToClassList("pg2-node");
-                node.style.left = Length.Percent(spot.x); node.style.top = Length.Percent(spot.y);
-                bool done = session.HasResearch(def.Id), running = session.CurrentResearch == def.Id, forsaken = session.IsForsaken(def);
-                bool open = !done && !running && session.CanResearch(def.Id, out _);
-                node.EnableInClassList("pg2-node--done", done);
-                node.EnableInClassList("pg2-node--now", running);
-                node.EnableInClassList("pg2-node--open", open);
-                node.EnableInClassList("pg2-node--lock", !done && !running && !open);
-                node.EnableInClassList("pg2-node--forsaken", forsaken);
-                node.EnableInClassList("pg2-node--sel", def.Id == selectedResearch);
-                var circle = Add(node, "pg2-node-c"); circle.pickingMode = PickingMode.Ignore;
-                if (running)
-                {
-                    var ring = new HudRing(5f) { style = { position = Position.Absolute, left = -6, top = -6, right = -6, bottom = -6 } };
-                    ring.Set(session.ResearchProgress, new Color32(242, 193, 78, 255)); circle.Add(ring);
-                }
-                circle.Add(new LineIcon(BranchIcons[branch]) { pickingMode = PickingMode.Ignore, style = { width = 30, height = 30 } });
-                Text(node, def.Name, "pg2-node-name").pickingMode = PickingMode.Ignore;
-                if (def.IsDoctrine) Text(node, Research.LeanName(def.Lean), "pg2-node-lean").pickingMode = PickingMode.Ignore;
-                tree.Add(node);
-            }
-
-            ResearchSide(Glass2(body, "pg2-side"), Research.Get(selectedResearch));
-        }
-
-        static Vector2 NodeSpot2(ResearchDef def) => new Vector2(12f + (def.Tier - 1) * 19f, 50f + def.Lane * 28f);
-
-        void DrawTree2(MeshGenerationContext ctx, Rect rect, List<ResearchDef> nodes)
-        {
-            var p = ctx.painter2D;
-            Vector2 At(Vector2 pc) => new Vector2(rect.width * pc.x / 100f, rect.height * pc.y / 100f);
-            foreach (var def in nodes)
-                foreach (var a in def.After)
-                {
-                    var from = At(NodeSpot2(Research.Get(a))) + new Vector2(42, 0); var to = At(NodeSpot2(def)) - new Vector2(42, 0);
-                    bool lit = session.HasResearch(a) && (session.HasResearch(def.Id) || session.CurrentResearch == def.Id);
-                    p.strokeColor = lit ? new Color32(53, 201, 232, 255) : new Color(0.55f, 0.7f, 0.86f, 0.3f);
-                    p.lineWidth = lit ? 3f : 2f;
-                    float mid = (from.x + to.x) / 2;
-                    p.BeginPath(); p.MoveTo(from); p.BezierCurveTo(new Vector2(mid, from.y), new Vector2(mid, to.y), to); p.Stroke();
-                }
-        }
-
-        void ResearchSide(VisualElement side, ResearchDef def)
-        {
-            bool done = session.HasResearch(def.Id), running = session.CurrentResearch == def.Id;
-            string kicker = done ? "습득함" : running ? $"연구 중 · {session.ResearchProgress * 100f:0}%" : $"{def.Tier}단계" + (def.IsDoctrine ? $" · 교리 ({Research.LeanName(def.Lean)})" : "");
-            Text(side, kicker, "pg2-h4");
-            Text(side, def.Name, "pg2-side-title");
-            Text(side, def.Description, "pg2-quote");
-            Text(side, "맡게 되는 일", "pg2-h4");
-            Text(side, def.Concept, "pg2-side-big");
-            var opens = Add(side, "pg2-effects");
-            foreach (var p in Research.Unlocks(def.Id))
-                Pill(opens, IconKind.Policy, "정책 · " + p.Name);
-            if (!session.Done.Contains(def.Id))
-                CharterPills(opens, CharterFx("r:" + def.Id, s => s.Done.Add(def.Id)));
-            if (def.IsDoctrine)
-                Text(side, $"'{Research.Get(def.Excludes).Name}'과 둘 중 하나만 고를 수 있다.", "pg2-note pg2-note--warn");
-            var foot = Add(side, "pg2-side-foot");
-            if (done) Text(foot, "이제 AI가 맡는다", "pg2-note");
-            else if (running) Text(foot, $"완료 예정 {session.Date.AddDays(Mathf.CeilToInt(session.ResearchLeft / Math.Max(0.01f, session.ResearchSpeed))):M월 d일}", "pg2-note");
-            else if (session.CanResearch(def.Id, out var reason))
-            {
-                var row = Add(foot, "pg2-effects");
-                Pill(row, IconKind.Data, $"{def.Info:0}"); Pill(row, IconKind.Bolt, $"{def.Energy:0}"); Pill(row, null, $"{def.Weeks}주");
-                Go(foot, def.IsDoctrine ? "이 교리를 택한다" : "연구 시작", () =>
-                {
-                    session.StartResearch(def.Id); sfx.Play(Cue.Assign);
-                    Banner(BannerKind.Core, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, def.Concept, 2.6f);
-                    Refresh(); RenderPage();
-                }).AddToClassList("pg2-go--wide");
-            }
-            else Text(foot, reason, "pg2-reason");
-        }
 
         // ------------------------------------------------------------------ citizens
 
@@ -503,7 +392,7 @@ namespace Sector.UI
             if (!watchCamera)
             {
                 simHome.Add(sim); sim.SetTracking(false); watchAlert = null;
-                Text(bar, "도시 전체 · 지구를 누르면 그 자리의 카메라로", "pg2-cam");
+                Text(bar, "도시 전체 · 지구를 누르면 그 지구의 카메라 화면으로 들어간다", "pg2-cam");
                 var twin = new TwinView(ZoneMap.GridShapes, session.TensionStage,
                     z => session.Anomalies.Count(a => a.Zone == z), session.ZoneOpen,
                     z => Mathf.Clamp(Mathf.RoundToInt(session.ZonePop[z] / 120f), 4, 40),
@@ -740,7 +629,7 @@ namespace Sector.UI
             if (r.Year != null)
             {
                 var judged = Glass2(body, "pg2-rbox");
-                Text(judged, $"{r.Year.Year}년 헌장 판정 · {r.Year.KeptCount}개 조항 충족", "pg2-h4");
+                Text(judged, $"{r.Year.Year}년 헌장 판정 · 기준치 이상인 지표 {r.Year.KeptCount}개", "pg2-h4");
                 Text(judged, "결과: " + CharterInfo.Outcome(r.Year.KeptCount), "pg2-note");
                 foreach (var clause in CharterInfo.All)
                 {
@@ -772,7 +661,7 @@ namespace Sector.UI
         {
             int tab = subPage.TryGetValue(Page.Log, out var t) ? t : 0;
             var seg = Add(tools, "pg2-seg");
-            string[] names = { "운영", "목표", $"기밀 문서 {session.Documents.Count}" };
+            string[] names = { "운영", "목표" };
             for (int i = 0; i < names.Length; i++)
             {
                 int at = i;
@@ -782,7 +671,7 @@ namespace Sector.UI
             {
                 body.AddToClassList("pg2-legacy");
                 var main = Add(body, "pg-main");
-                if (tab == 1) RenderGoalLog(main); else RenderDocuments(main);
+                RenderGoalLog(main);
                 return;
             }
             var list = Scroll(Glass2(body, "pg2-timeline"), "pg2-side-scroll").contentContainer;
