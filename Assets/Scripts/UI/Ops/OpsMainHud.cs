@@ -76,6 +76,7 @@ namespace Sector.UI
             mhDate = mainHud.Q<Label>("date");
             mhBroadcast = mainHud.Q<Label>("broadcast");
             broadcastLine = null;
+            todoKey = feedKey = null;   // a reload in play mode rebuilds '지금 할 일' and the feed empty: their next refresh must fill them
             mhStage = mainHud.Q<Label>("stage");
             mhCells = mainHud.Q("stage-cells");
             mhStageRing = new HudRing(7f) { style = { flexGrow = 1 } };

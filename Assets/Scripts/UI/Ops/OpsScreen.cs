@@ -51,7 +51,6 @@ namespace Sector.UI
             modelMode = false;   // the new UI starts on the painting; SetModelMode(true) must switch it again
             viewTabs.Clear();
             vignetteEl = null;
-
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
             if (styleSheet != null)

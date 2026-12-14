@@ -15,16 +15,29 @@ namespace Sector.UI
         [NonSerialized] int shownAct;
 
         // Called from Update when nothing else waits: the act card first, then the directive offer.
+        // A new game opens on the city with no modal: the opening already set the scene of 2071, so the first act
+        // has no card, and the first month's directive is a step of '지금 할 일' (FirstSteps) the player opens.
         void ShowGoalScreens()
         {
             if (overlayOpen || session.PendingEvent != null || session.PendingScene != null || session.Report != null || session.IsOver)
                 return;
+            if (shownAct < session.Year && session.Year == 1)
+                shownAct = 1;
             if (shownAct < session.Year)
                 ShowAct();
-            else if (session.DirectiveOffer != null)
+            else if (session.DirectiveOffer != null && !FirstDirectiveWaits)
                 ShowDirectives();
             else if (session.BlueprintOffer.Count > 0)
                 ShowBlueprints();
+        }
+
+        // the first offer waits for the player in the first month (with the main HUD's '지금 할 일')
+        bool FirstDirectiveWaits => mainHud != null && session.Day < 31;
+
+        void OpenDirectives()
+        {
+            if (!overlayOpen && session.DirectiveOffer != null)
+                ShowDirectives();
         }
 
         static string SourceClass(GoalSource source) => "src--city";

@@ -9,7 +9,7 @@ namespace Sector.UI
 {
     // '지금 할 일' (2026-11-30): the main HUD v2's answer to "what do I do now?". A panel on the right (MainHud.uxml
     // 'todo', styles .mh-todo in MainHud.uss) shows one next step large, with what to press, and the command
-    // (or ▶) it needs pulses. The first month walks the first steps (policy, research, time, an event, the
+    // (or ▶) it needs pulses. The first month walks the first steps (the directive, policy, research, time, an event, the
     // settlement); after that it lists what waits (report, empty policy slots, idle research, anomalies, a
     // district gathering) and the goals in play (this act's audit, this quarter's directive). Read from the session only.
     public partial class OpsScreen
@@ -32,6 +32,8 @@ namespace Sector.UI
             bool window = session.PolicyWindowOpen;
             return new List<Todo>
             {
+                new Todo { Title = "세계연합의 지시를 고른다", Done = session.DirectiveOffer == null, Go = OpenDirectives,
+                    Hint = "세계연합이 이번 분기에 내린 지시 세 가지 가운데 하나를 고른다. 지시를 달성하면 지시마다 정해진 보상과 함께 새 시설의 설계도를 고를 기회를 얻고, 달성하지 못하면 세계연합이 행정력을 깎는다. 지시를 받지 않아도 된다." },
                 new Todo { Title = "첫 정책을 시행한다", Cmd = Page.Policy, Done = session.Active.Count > 0, Blocked = !window,
                     Hint = window ? "화면 아래의 '정책'을 누르고 분야를 고른 다음, 통제 정책이나 유도 정책 카드에서 '시행'을 누른다. 정책은 월간 결산 직후, 시간을 다시 흐르게 하기 전까지만 켜고 끌 수 있다."
                                   : "정책은 월간 결산 직후, 시간을 다시 흐르게 하기 전까지만 켜고 끌 수 있다. 다음 달 1일에 결산이 끝나면 다시 바꿀 수 있다." },
@@ -124,7 +126,7 @@ namespace Sector.UI
                 Text(top, step.Title, "mh-todo-next-title");
                 Text(next, step.Hint, "mh-todo-hint");
                 if (step.Cmd != null || step.Go != null || step.Time)
-                    Text(next, step.Cmd != null ? $"눌러서 '{PageLabel(step.Cmd.Value)}' 화면 열기 ›" : step.Time ? "눌러서 시간을 흐르게 하기 ›" : "눌러서 이 지구 보기 ›", "mh-todo-go");
+                    Text(next, step.Cmd != null ? $"눌러서 '{PageLabel(step.Cmd.Value)}' 화면 열기 ›" : step.Time ? "눌러서 시간을 흐르게 하기 ›" : step.Go == OpenDirectives ? "눌러서 지시 보기 ›" : "눌러서 이 지구 보기 ›", "mh-todo-go");
             }
 
             // the rest: done steps ticked, a blocked one says why
