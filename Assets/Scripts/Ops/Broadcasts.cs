@@ -28,7 +28,7 @@ namespace Sector.Ops
             ["curriculum"] = "모든 학교는 도시 공통 교육 과정에 따라 수업합니다.",
             ["press"] = "도시의 공식 소식은 리바이어던의 공지로만 전해 드립니다.",
             ["hours"] = "밤 10시가 되면 가게와 시설이 문을 닫습니다.",
-            ["redevelop"] = "재개발로 지정된 블록의 주민께서는 이주 안내문을 확인해 주세요.",
+            ["redevelop"] = "재배치하는 블록의 주민께서는 이주 안내문을 확인해 주세요.",
             ["assign_research"] = "연구소의 이번 분기 연구 과제를 리바이어던이 정했습니다.",
             // guide: a helpful word that does not say what it is for
             ["risk"] = "오늘 밤 귀갓길에는 조명을 밝힌 큰길을 이용해 주세요.",

@@ -33,7 +33,7 @@ namespace Sector.Ops
 
             M("counsel", "career", "진로 상담실", Group.Youth, "청년의 일자리와 진로 고민을 듣는다.", 4, 7, 0, 2),
             M("counsel", "labor", "노동 고충 창구", Group.Workers, "작업장의 위험과 임금 문제를 접수한다.", 5, 6, 9),
-            M("counsel", "shop", "상인 상담실", Group.Merchants, "임대료와 영업 시간 문제를 듣는다.", 1),
+            M("counsel", "shop", "상인 상담실", Group.Merchants, "상가 사용료와 영업 시간 문제를 듣는다.", 1),
             M("counsel", "family", "육아 상담실", Group.Parents, "아이 돌봄과 학교 문제를 상담한다.", 3, 4),
             M("counsel", "friend", "노인 말벗 방", Group.Elderly, "혼자 사는 노인이 찾아와 이야기를 나눈다.", 3, 8),
 

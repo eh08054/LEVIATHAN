@@ -101,7 +101,7 @@ namespace Sector.Ops
             new PolicyDef
             {
                 Id = "curriculum", Field = Field.Education, Kind = PolicyKind.Control, Name = "의무 교육",
-                Description = "도시 공통 교육 과정을 정해서 모든 학교와 학원에 적용한다.",
+                Description = "도시 공통 교육 과정을 정해서 모든 학교와 직업 훈련원에 적용한다.",
                 Weekly = new Delta(stability: 0.2f, cohesion: 0.6f, felt: -0.4f, real: -0.3f), Upkeep = 3f,
             },
             new PolicyDef
@@ -119,8 +119,8 @@ namespace Sector.Ops
             },
             new PolicyDef
             {
-                Id = "redevelop", Field = Field.Construction, Kind = PolicyKind.Control, Name = "재개발 지정",
-                Description = "낡은 블록을 지정해서 철거하고 새로 짓는다. 새 집은 더 좋아지지만, 그곳에 살던 주민 일부는 떠나야 한다.",
+                Id = "redevelop", Field = Field.Construction, Kind = PolicyKind.Control, Name = "블록 재배치",
+                Description = "도시 계획에 맞지 않는 블록을 지정해서 비우고 다시 짓는다. 도시의 배치는 나아지지만, 그곳에 살던 주민과 가게는 다른 블록으로 옮겨야 한다.",
                 Weekly = new Delta(happiness: 0.2f, stability: -0.2f, cohesion: 0.6f, felt: -0.4f, real: -0.2f), Upkeep = 4f,
             },
             new PolicyDef
@@ -177,7 +177,7 @@ namespace Sector.Ops
             new PolicyDef
             {
                 Id = "siting", Field = Field.Construction, Kind = PolicyKind.Guide, Name = "입지 유도",
-                Description = "교통 연결과 임대료 혜택을 이용해서, 리바이어던이 원하는 곳에 사람과 가게가 모이게 한다.",
+                Description = "교통 연결과 상가 사용료 감면을 이용해서, 리바이어던이 원하는 곳에 사람과 가게가 모이게 한다.",
                 Weekly = new Delta(happiness: 0.3f, cohesion: 0.5f, real: -0.4f), Upkeep = 1f, Requires = "tech2",
             },
             new PolicyDef
