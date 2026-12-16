@@ -30,6 +30,30 @@
 .ci-confirm--on { display: flex; }
 .ci-confirm-text { font-size: 17px; color: rgb(234, 243, 255); white-space: normal; margin-bottom: 12px; }
 .ci-confirm-row { flex-direction: row; justify-content: flex-end; }
+/* save slots and the guidance choice: a panel beside the menu */
+.ci-panel { display: none; position: absolute; right: 110px; top: 200px; width: 800px; padding: 28px 32px; border-left-width: 3px; border-color: rgb(53, 201, 232); background-color: rgba(4, 12, 24, 0.92); }
+.ci-panel--on { display: flex; }
+.ci-panel-title { font-size: 30px; -unity-font-style: bold; color: rgb(234, 243, 255); margin-bottom: 6px; }
+.ci-panel-note { font-size: 16px; color: rgb(140, 160, 190); white-space: normal; margin-bottom: 18px; }
+.ci-panel-foot { flex-direction: row; justify-content: flex-end; margin-top: 18px; }
+.ci-slots { }
+.ci-slot { flex-direction: row; align-items: center; min-height: 72px; margin: 0 0 8px 0; padding: 10px 16px; border-width: 1px; border-left-width: 3px; border-radius: 0; border-color: rgba(140, 190, 240, 0.18); background-color: rgba(10, 24, 44, 0.7); transition-property: background-color, border-color; transition-duration: 0.15s; }
+.ci-slot:hover { border-color: rgb(255, 184, 77); background-color: rgba(255, 184, 77, 0.12); }
+.ci-slot--empty { opacity: 0.75; }
+.ci-slot--off { opacity: 0.4; }
+.ci-slot--off:hover { border-color: rgba(140, 190, 240, 0.18); background-color: rgba(10, 24, 44, 0.7); }
+.ci-slot-num { width: 72px; font-size: 22px; -unity-font-style: bold; color: rgb(53, 201, 232); -unity-text-align: middle-left; }
+.ci-slot-body { flex-grow: 1; flex-shrink: 1; }
+.ci-slot-main { font-size: 20px; -unity-font-style: bold; color: rgb(234, 243, 255); -unity-text-align: middle-left; }
+.ci-slot-sub { font-size: 15px; color: rgb(140, 160, 190); -unity-text-align: middle-left; margin-top: 2px; }
+.ci-slot-del { flex-shrink: 0; margin: 0 0 0 12px; padding: 8px 16px; border-width: 1px; border-radius: 4px; border-color: rgba(255, 90, 90, 0.5); background-color: rgba(60, 12, 16, 0.6); color: rgb(255, 170, 170); font-size: 15px; }
+.ci-slot-del:hover { background-color: rgba(110, 20, 28, 0.9); }
+.ci-choice { margin: 0 0 12px 0; padding: 18px 22px; border-width: 1px; border-left-width: 3px; border-radius: 0; border-color: rgba(140, 190, 240, 0.18); background-color: rgba(10, 24, 44, 0.7); align-items: stretch; transition-property: background-color, border-color; transition-duration: 0.15s; }
+.ci-choice:hover { border-color: rgb(255, 184, 77); background-color: rgba(255, 184, 77, 0.12); }
+.ci-choice-title { font-size: 24px; -unity-font-style: bold; color: rgb(234, 243, 255); -unity-text-align: middle-left; margin-bottom: 6px; }
+.ci-choice:hover .ci-choice-title { color: rgb(255, 184, 77); }
+.ci-choice-desc { font-size: 16px; color: rgb(170, 190, 215); white-space: normal; -unity-text-align: upper-left; }
+
 .ci-title-foot { position: absolute; left: 120px; right: 60px; bottom: 44px; flex-direction: row; justify-content: space-between; }
 .ci-foot-text { font-size: 15px; color: rgb(94, 115, 144); letter-spacing: 1px; }
 

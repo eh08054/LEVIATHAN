@@ -173,7 +173,7 @@ namespace Sector.UI
 
             // the system menu (help, save, reset) folds behind one button
             sysMenu = mainHud.Q("system-menu");
-            foreach (var (label, act) in new (string, Action)[] { ("도움말", () => { if (!overlayOpen && !session.IsOver) ShowIntro(); }), ("도입 다시 보기", () => { if (!overlayOpen && cine != null) PlayIntro(true); }), ("저장", ManualSave), ("초기화", ConfirmReset) })
+            foreach (var (label, act) in new (string, Action)[] { ("도움말", () => { if (!overlayOpen && !session.IsOver) ShowIntro(); }), ("도입 다시 보기", () => { if (!overlayOpen && cine != null) PlayIntro(true); }), ("저장", ManualSave), ("시작 화면으로", () => { if (cine != null) BackToTitle(); }), ("초기화", ConfirmReset) })
             {
                 var b = new Button(() => { sysMenu.RemoveFromClassList("mh-sysmenu--open"); act(); }) { text = label };
                 sysMenu.Add(b);

@@ -1006,6 +1006,19 @@ namespace Sector.Ops.Tests
         // Event answers are shown as charter indicators (EventCharterRange): the copies replay the same city, so no change
         // reads as no change, and a push to a hidden value shows up in the indicator that reads it.
         [Test]
+        public void GuidanceChoiceIsSaved()
+        {
+            var s = New();
+            Assert.IsTrue(s.Guided, "a new game is guided unless the player turns it off");
+            Assert.IsTrue(OpsSession.Load(s.Save()).Guided);
+            s.Guided = false;
+            Assert.IsFalse(OpsSession.Load(s.Save()).Guided);
+            // a save from before the choice existed loads as guided
+            var old = string.Join("\n", s.Save().Split('\n').Where(l => !l.StartsWith("guided=")));
+            Assert.IsTrue(OpsSession.Load(old).Guided);
+        }
+
+        [Test]
         public void EveryEventOptionIsBestUnderSomeCriterion()
         {
             // judged early and late in the game: the best answer depends on the city's state

@@ -12,6 +12,9 @@ namespace Sector.Ops
         const int SaveVersion = 1;
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        // false when the player started this game without the guidance (no opening, briefing, tour or first-month steps)
+        public bool Guided = true;
+
         static string F(float v) => v.ToString("R", Inv);
 
         static float P(string s) => float.Parse(s, Inv);
@@ -53,6 +56,7 @@ namespace Sector.Ops
             Line("monthevents", string.Join(",", monthEventIds));
             Line("monthchains", string.Join("	", monthChains));
             Line("flags", string.Join(",", Flags.OrderBy(f => f)));
+            Line("guided", Guided ? "1" : "0");
             Line("groups", string.Join(",", GroupSat.Select(F)));
             Line("zonepop", string.Join(",", ZonePop.Select(F)));
             Line("monthgroups", string.Join(",", monthGroups.Select(F)) + ";" + F(monthPopulation));
@@ -203,6 +207,7 @@ namespace Sector.Ops
                 s.monthChains.AddRange(Get("monthchains").Split('	').Where(c => c.Length > 0));
                 foreach (var f in List(Get("flags")))
                     s.Flags.Add(f);
+                s.Guided = Get("guided") != "0";
                 var groups = Floats(Get("groups"));
                 if (groups.Length == s.GroupSat.Length)
                     groups.CopyTo(s.GroupSat, 0);

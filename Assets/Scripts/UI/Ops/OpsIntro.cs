@@ -152,24 +152,7 @@ namespace Sector.UI
             cineMap.generateVisualContent += DrawArchiveMap;
             SetPicture(cine.Q("call-pic"), "Cast/c07_neutral_tall");
 
-            cine.Q<Button>("continue").clicked += () => { sfx.Play(Cue.Assign); EndCinema(); Toast("저장된 운영 기록을 불러왔습니다."); };
-            cine.Q<Button>("new").clicked += () =>
-            {
-                sfx.Play(Cue.Click);
-                if (OpsSaveStore.Load() != null)
-                    cine.Q("confirm").AddToClassList("ci-confirm--on");
-                else
-                    PlayIntro(false);
-            };
-            cine.Q<Button>("confirm-no").clicked += () => { sfx.Play(Cue.Click); cine.Q("confirm").RemoveFromClassList("ci-confirm--on"); };
-            cine.Q<Button>("confirm-yes").clicked += () =>
-            {
-                sfx.Play(Cue.Click);
-                OpsSaveStore.Delete();
-                shownAct = 0;
-                Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed));
-                PlayIntro(false);
-            };
+            WireTitleSlots();   // continue, new game, load, the slot list and the guidance choice (OpsTitleSlots.cs)
             cine.Q<Button>("quit").clicked += () =>
             {
 #if UNITY_EDITOR
@@ -209,7 +192,7 @@ namespace Sector.UI
 
         // ------------------------------------------------------------------ title
 
-        void ShowTitle(bool canContinue)
+        void ShowTitle()
         {
             cinema = Cinema.Title;
             paused = true;
@@ -217,14 +200,8 @@ namespace Sector.UI
             cine.BringToFront();
             cineTitle.RemoveFromClassList("ci-title--off");
             cineIntro.RemoveFromClassList("ci-intro--on");
-            cine.Q("confirm").RemoveFromClassList("ci-confirm--on");
-            var cont = cine.Q<Button>("continue");
-            cont.style.display = canContinue ? DisplayStyle.Flex : DisplayStyle.None;
-            if (canContinue)
-            {
-                var d = session.Date;
-                cine.Q<Label>("continue-note").text = session.IsOver ? "운영이 끝난 기록" : $"{d.Year}년 {d.Month}월 · 권한 {session.Stage}단계";
-            }
+            CloseTitlePanels();
+            UpdateContinue();
             SetCinemaWorld(true);
             if (modelCity != null)
             {

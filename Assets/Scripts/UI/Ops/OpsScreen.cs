@@ -64,7 +64,7 @@ namespace Sector.UI
                 cinema = cine != null ? wasCinema : Cinema.None;
                 Begin(session);
                 if (cinema == Cinema.Title)
-                    ShowTitle(OpsSaveStore.Load() != null);
+                    ShowTitle();
                 else if (cinema == Cinema.Intro)
                 {
                     PlayIntro(wasReplay);
@@ -76,7 +76,9 @@ namespace Sector.UI
             }
 
             // the game opens on the title screen (OpsIntro.cs); a new game plays the opening from there
-            var saved = OpsSaveStore.Load();
+            int latest = OpsSaveStore.Latest();
+            var saved = latest != 0 ? OpsSaveStore.Load(latest) : null;
+            OpsSaveStore.Current = saved != null ? latest : Math.Max(1, OpsSaveStore.FirstEmpty());
             if (cine != null)
                 cinema = Cinema.Title;
             if (saved != null)
@@ -87,7 +89,7 @@ namespace Sector.UI
             else
                 Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed));
             if (cine != null)
-                ShowTitle(saved != null);
+                ShowTitle();
             else if (saved == null)
                 ShowIntro();
         }
@@ -471,7 +473,7 @@ namespace Sector.UI
 
         void ManualSave()
         {
-            Toast(OpsSaveStore.Save(session) ? "저장했습니다." : "저장하지 못했습니다.");
+            Toast(OpsSaveStore.Save(session) ? $"칸 {OpsSaveStore.Current}에 저장했습니다." : "저장하지 못했습니다.");
             sfx.Play(Cue.Click);
         }
 
@@ -480,7 +482,7 @@ namespace Sector.UI
             bool wasPaused = paused;
             paused = true;
             var body = OpenOverlay("초기화", "ops-modal--narrow", onClose: () => paused = wasPaused);
-            Text(body, "지금까지의 운영을 지우고 2071년 1월 1일부터 새로 시작합니다. 되돌릴 수 없습니다.", "ops-para");
+            Text(body, $"칸 {OpsSaveStore.Current}에 저장된 지금의 운영을 지우고, 같은 칸에서 2071년 1월 1일부터 새로 시작합니다. 되돌릴 수 없습니다.", "ops-para");
             var row = Add(body, "ops-row");
             MakeButton(row, "취소", () =>
             {
@@ -492,10 +494,13 @@ namespace Sector.UI
 
         void Reset()
         {
-            OpsSaveStore.Delete();
             CloseOverlay();
             shownAct = 0;
-            Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed));
+            bool guided = session.Guided;
+            Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed) { Guided = guided });
+            OpsSaveStore.Save(session);
+            if (!guided)
+                return;
             if (cine != null)
                 PlayIntro(false);
             else

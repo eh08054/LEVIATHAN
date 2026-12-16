@@ -53,6 +53,10 @@ namespace Sector.UI
         List<Todo> Waiting()
         {
             var list = new List<Todo>();
+            // without the guidance the first month's directive still waits here rather than as a modal (FirstDirectiveWaits)
+            if (session.DirectiveOffer != null && FirstDirectiveWaits)
+                list.Add(new Todo { Title = "세계연합의 지시를 고른다", Go = OpenDirectives,
+                    Hint = "세계연합이 이번 분기에 내린 지시 세 가지 가운데 하나를 고른다. 지시를 받지 않아도 된다." });
             if (session.Report != null)
                 list.Add(new Todo { Title = "월간 결산 보고서가 나왔다", Cmd = Page.Report, Hint = "보고서를 읽고 '다음 달로'를 누르면 시간이 다시 흐른다." });
             int free = session.Slots - session.Active.Count;
@@ -97,7 +101,7 @@ namespace Sector.UI
                 return;
             var first = FirstSteps();
             int done = first.Count(s => s.Done);
-            bool learning = done < first.Count && session.Day < 62 && !session.IsOver;
+            bool learning = session.Guided && done < first.Count && session.Day < 62 && !session.IsOver;
             var items = learning ? first : Waiting();
             todoNext = items.FirstOrDefault(s => !s.Done && !s.Blocked);
             var goals = new[] { session.Directive }.Where(g => g?.Def != null).ToList();

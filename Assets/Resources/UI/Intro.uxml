@@ -21,17 +21,45 @@
                 <ui:Button name="new" class="ci-menu-item">
                     <ui:Label text="새 운영 시작" class="ci-menu-label" />
                 </ui:Button>
-                <ui:VisualElement name="confirm" class="ci-confirm">
-                    <ui:Label text="저장된 운영을 지우고 2071년 1월 1일부터 새로 시작합니다. 되돌릴 수 없습니다." class="ci-confirm-text" />
-                    <ui:VisualElement class="ci-confirm-row">
-                        <ui:Button name="confirm-no" text="취소" class="ci-btn ci-btn--ghost" />
-                        <ui:Button name="confirm-yes" text="지우고 새로 시작" class="ci-btn" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
+                <ui:Button name="load" class="ci-menu-item">
+                    <ui:Label text="불러오기" class="ci-menu-label" />
+                </ui:Button>
                 <ui:VisualElement class="ci-menu-sep" />
                 <ui:Button name="quit" class="ci-menu-item">
                     <ui:Label text="끝내기" class="ci-menu-label" />
                 </ui:Button>
+            </ui:VisualElement>
+            <!-- the save slots (OpsTitleSlots.cs fills the list): pick a slot for a new game, or load and delete -->
+            <ui:VisualElement name="slots" class="ci-panel">
+                <ui:Label name="slots-title" text="" class="ci-panel-title" />
+                <ui:Label name="slots-note" text="" class="ci-panel-note" />
+                <ui:VisualElement name="slots-list" class="ci-slots" />
+                <ui:VisualElement name="confirm" class="ci-confirm">
+                    <ui:Label name="confirm-text" text="" class="ci-confirm-text" />
+                    <ui:VisualElement class="ci-confirm-row">
+                        <ui:Button name="confirm-no" text="취소" class="ci-btn ci-btn--ghost" />
+                        <ui:Button name="confirm-yes" text="" class="ci-btn" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="ci-panel-foot">
+                    <ui:Button name="slots-back" text="돌아가기" class="ci-btn ci-btn--ghost" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <!-- a new game: with the guidance (opening, briefing, tour, first-month steps) or without -->
+            <ui:VisualElement name="guide-pick" class="ci-panel">
+                <ui:Label text="안내를 받으며 시작할까요?" class="ci-panel-title" />
+                <ui:Label name="guide-slot" text="" class="ci-panel-note" />
+                <ui:Button name="guided" class="ci-choice">
+                    <ui:Label text="안내와 함께 시작" class="ci-choice-title" />
+                    <ui:Label text="도입 영상(약 3분)과 운영 계약서 브리핑을 본 다음 화면 안내를 받습니다. 첫 달에는 '지금 할 일'이 해야 할 일을 한 단계씩 알려 줍니다. 처음 운영한다면 이쪽을 권합니다." class="ci-choice-desc" />
+                </ui:Button>
+                <ui:Button name="unguided" class="ci-choice">
+                    <ui:Label text="안내 없이 시작" class="ci-choice-title" />
+                    <ui:Label text="도입 영상과 브리핑을 건너뛰고 2071년 1월 1일의 도시에서 바로 시작합니다. 도입 영상과 도움말은 게임 안의 메뉴에서 언제든 다시 볼 수 있습니다." class="ci-choice-desc" />
+                </ui:Button>
+                <ui:VisualElement class="ci-panel-foot">
+                    <ui:Button name="guide-back" text="돌아가기" class="ci-btn ci-btn--ghost" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="ci-title-foot" picking-mode="Ignore">
                 <ui:Label text="SECTOR α · WORLD UNION PILOT" class="ci-foot-text" />

@@ -1,21 +1,58 @@
+using System;
 using System.IO;
+using System.Linq;
 using Sector.Ops;
 using UnityEngine;
 
 namespace Sector.UI
 {
-    // One save slot for the operations game, under persistentDataPath.
+    // Save slots for the operations game, under persistentDataPath (sector_ops_save_<slot>.txt, slots 1..SlotCount).
+    // A game lives in one slot (Current): the monthly settlement, the menu's 저장, going back to the title and quitting
+    // all write there. The old single save (sector_ops_save.txt) moves into slot 1 the first time the slots are read.
     public static class OpsSaveStore
     {
-        public static string FilePath => Path.Combine(Application.persistentDataPath, "sector_ops_save.txt");
+        public const int SlotCount = 5;
 
-        public static bool Exists => File.Exists(FilePath);
+        // the slot the running game saves into
+        public static int Current = 1;
 
-        public static OpsSession Load()
+        static string Dir => Application.persistentDataPath;
+
+        public static string PathOf(int slot) => Path.Combine(Dir, $"sector_ops_save_{slot}.txt");
+
+        static void Migrate()
         {
             try
             {
-                return Exists ? OpsSession.Load(File.ReadAllText(FilePath)) : null;
+                var legacy = Path.Combine(Dir, "sector_ops_save.txt");
+                if (File.Exists(legacy) && !File.Exists(PathOf(1)))
+                    File.Move(legacy, PathOf(1));
+            }
+            catch (IOException exception)
+            {
+                Debug.LogWarning($"Old save could not be moved: {exception.Message}");
+            }
+        }
+
+        public static bool Exists(int slot)
+        {
+            Migrate();
+            return File.Exists(PathOf(slot));
+        }
+
+        public static DateTime? SavedAt(int slot) => Exists(slot) ? File.GetLastWriteTime(PathOf(slot)) : (DateTime?)null;
+
+        // the slot saved most recently, 0 when there is none
+        public static int Latest() =>
+            Enumerable.Range(1, SlotCount).Where(Exists).OrderByDescending(s => SavedAt(s)).FirstOrDefault();
+
+        public static int FirstEmpty() => Enumerable.Range(1, SlotCount).FirstOrDefault(s => !Exists(s));
+
+        public static OpsSession Load(int slot)
+        {
+            try
+            {
+                return Exists(slot) ? OpsSession.Load(File.ReadAllText(PathOf(slot))) : null;
             }
             catch (IOException exception)
             {
@@ -24,11 +61,13 @@ namespace Sector.UI
             }
         }
 
-        public static bool Save(OpsSession session)
+        public static bool Save(OpsSession session) => Save(Current, session);
+
+        public static bool Save(int slot, OpsSession session)
         {
             try
             {
-                File.WriteAllText(FilePath, session.Save());
+                File.WriteAllText(PathOf(slot), session.Save());
                 return true;
             }
             catch (IOException exception)
@@ -38,12 +77,12 @@ namespace Sector.UI
             }
         }
 
-        public static void Delete()
+        public static void Delete(int slot)
         {
             try
             {
-                if (Exists)
-                    File.Delete(FilePath);
+                if (Exists(slot))
+                    File.Delete(PathOf(slot));
             }
             catch (IOException exception)
             {
