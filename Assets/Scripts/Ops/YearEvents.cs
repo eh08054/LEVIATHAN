@@ -168,7 +168,7 @@ namespace Sector.Ops
                 {
                     G("시범으로 들인다", "한 반이 AI와 공부한다. 성적표가 빨리 나왔다.", new Delta(cohesion: 2f, real: -2f), 0f, Flag("tutor")),
                     A("교사 중심으로 간다", "오민지는 아이들 이름을 다 외웠다.", new Delta(felt: 1f, happiness: 1f), 0f, Lean("c09", Stance.Trust, 5f)),
-                    C("전 학년에 의무로 들인다", "모든 반이 같은 화면을 본다.", new Delta(cohesion: 4f, felt: -2f, real: -3f), 0f,
+                    C("전 학년에 의무로 들인다", "모든 반이 같은 화면을 본다.", new Delta(cohesion: 4f, stability: 2f, felt: -2f, real: -3f), 0f,
                         All(Flag("tutor"), Flag("tutor_all"), Lean("c09", Stance.Suspicion, 8f))),
                 },
             },
@@ -181,7 +181,7 @@ namespace Sector.Ops
                 {
                     C("드론으로 바꾼다", "물은 정확한 양만큼 떨어진다. 김도윤 팀은 배수 감시로 옮겼다.", new Delta(cohesion: 2f, happiness: -1f), 0f,
                         All(Flag("drone_green"), Lean("c01", Stance.Suspicion, 6f))),
-                    G("드론과 사람이 함께 맡는다", "드론이 물을 주고, 사람은 나무를 본다.", new Delta(happiness: 1f, real: -1f), 10f, Lean("c01", Stance.Reliance, 4f)),
+                    G("드론과 사람이 함께 맡는다", "드론이 물을 주고, 사람은 나무를 본다.", new Delta(happiness: 2f, stability: 1f, real: -1f), 10f, Lean("c01", Stance.Reliance, 4f)),
                     A("사람이 계속 맡는다", "\"나무는 손으로 만져 봐야 알아요.\"", new Delta(felt: 1f, happiness: 1f), 15f, Lean("c01", Stance.Trust, 6f)),
                 },
             },
@@ -196,7 +196,7 @@ namespace Sector.Ops
                 {
                     C("기본으로 동의되게 한다", "아이는 태어난 날부터 기록된다.", new Delta(cohesion: 2f, real: -2f, felt: -1f), 0f,
                         All(Flag("default_consent"), Lean("c06", Stance.Suspicion, 5f))),
-                    G("동의하면 혜택을 붙인다", "거의 모든 부모가 동의했다.", new Delta(cohesion: 1f, real: -2f), 0f, Lean("c06", Stance.Reliance, 4f)),
+                    G("동의하면 혜택을 붙인다", "거의 모든 부모가 동의했다.", new Delta(cohesion: 1f, real: -2f), 10f, Lean("c06", Stance.Reliance, 4f)),
                     A("부모가 고르게 한다", "한소미는 한참 화면을 보다가 '나중에'를 눌렀다.", new Delta(felt: 2f), 0f, Lean("c06", Stance.Trust, 5f)),
                 },
             },
@@ -207,7 +207,7 @@ namespace Sector.Ops
                 Condition = s => On(s, D(2072, 4, 6)),
                 Options =
                 {
-                    C("시범으로 들인다", "사건이 줄었다. 강태오는 예측이 가리킨 골목으로 간다.", new Delta(stability: 3f, felt: -2f, real: -2f), 0f,
+                    C("시범으로 들인다", "사건이 줄었다. 강태오는 예측이 가리킨 골목으로 간다.", new Delta(stability: 3f, felt: -2f, real: -2f), 10f,
                         All(Flag("predpol"), Lean("c08", Stance.Reliance, 5f))),
                     G("경찰이 먼저 판단하고, 예측은 참고만 한다", "예측은 화면 구석에 떠 있다.", new Delta(stability: 1f, real: -1f), 0f, Flag("predpol_soft")),
                     A("들이지 않는다", "순찰은 전처럼 돈다.", new Delta(felt: 1f), 0f, Lean("c08", Stance.Trust, 4f)),
@@ -249,7 +249,7 @@ namespace Sector.Ops
                     A("세계연합에 완화를 건의한다", "건의서가 올라갔다.", new Delta(happiness: 1f, felt: 1f), 30f,
                         s => { if (s.Rng.Value() < 0.55f) { s.Flags.Add("guild_won"); s.GroupSat[(int)Ops.Group.Merchants] += 10f; } }),
                     C("조건을 유지한다", "상인회는 더 단단해졌다.", new Delta(stability: 1f, felt: -1f), 0f, Lean("c05", Stance.Resistance, 8f)),
-                    G("조건은 그대로 두고, 공동 창고와 공동 배송을 지원한다", "가게 몇 곳이 숨통을 틔웠다.", new Delta(happiness: 2f), 15f, Group(Ops.Group.Merchants, 5f)),
+                    G("조건은 그대로 두고, 공동 창고와 공동 배송을 지원한다", "가게 몇 곳이 숨통을 틔웠다.", new Delta(happiness: 3f), 15f, Group(Ops.Group.Merchants, 5f)),
                 },
             },
             new EventDef
@@ -274,7 +274,7 @@ namespace Sector.Ops
                 {
                     C("계획대로 시행한다", "배송이 빨라졌다. 물류 일자리가 줄었다.", new Delta(cohesion: 2f, real: -2f), 0f,
                         All(Flag("ai_delivery"), Group(Ops.Group.Workers, -8f), Lean("c02", Stance.Suspicion, 6f))),
-                    G("물류 인력에게 전환 훈련을 붙인다", "이서아는 배송 관제 훈련을 받는다.", new Delta(happiness: 1f, real: -1f), 20f,
+                    G("물류 인력에게 전환 훈련을 붙인다", "이서아는 배송 관제 훈련을 받는다.", new Delta(happiness: 1f, stability: 1f, real: -1f), 20f,
                         All(Flag("ai_delivery"), Lean("c02", Stance.Reliance, 5f))),
                     A("일부 지구는 사람이 배송한다", "이서아가 배달하던 길은 사람의 몫으로 남았다.", new Delta(felt: 1f), 10f, Lean("c02", Stance.Trust, 5f)),
                 },
@@ -304,7 +304,7 @@ namespace Sector.Ops
                     G("모두에게 연다", "주민들은 불안을 상담 AI에게 털어놓았다. 사람들끼리 나누던 말이 줄었다.", new Delta(stability: 2f, happiness: 1f, real: -4f), 0f,
                         All(Flag("counsel_ai"), Lean("c04", Stance.Reliance, 6f))),
                     A("원하는 사람만 쓰게 한다", "최하늘은 밤에 가끔 쓴다.", new Delta(happiness: 1f, real: -1f)),
-                    C("불안 신호가 보이는 사람에게 먼저 연락한다", "연락을 받은 사람들은 놀랐다.", new Delta(stability: 2f, felt: -3f), 0f, Lean("c04", Stance.Suspicion, 5f)),
+                    C("불안 신호가 보이는 사람에게 먼저 연락한다", "연락을 받은 사람들은 놀랐다.", new Delta(stability: 3f, felt: -3f), 0f, Lean("c04", Stance.Suspicion, 5f)),
                 },
             },
             new EventDef
@@ -317,7 +317,7 @@ namespace Sector.Ops
                     C("건강 기록으로 순서를 정한다", "명단은 빨리 나왔다. 한소미는 명단을 오래 봤다.", new Delta(stability: 1f, cohesion: 2f, real: -2f), 0f,
                         All(Flag("record_triage"), Lean("c06", Stance.Suspicion, 5f))),
                     A("의사가 정한다", "진료실 앞의 줄이 길어졌다.", new Delta(felt: 1f, happiness: -1f)),
-                    G("예약 순서와 위급도를 섞는다", "대부분이 납득했다.", new Delta(happiness: 1f, real: -1f)),
+                    G("예약 순서와 위급도를 섞는다", "대부분이 납득했다.", new Delta(happiness: 1f, stability: 1f, real: -1f)),
                 },
             },
             new EventDef
@@ -330,7 +330,7 @@ namespace Sector.Ops
                 {
                     A("공간과 재료를 지원한다", "공방이 문을 열었다. 서로 고치는 법을 가르친다.", new Delta(happiness: 2f, felt: 3f), 20f,
                         All(Flag("workshops"), Lean("c01", Stance.Trust, 5f))),
-                    G("AI가 운영 계획을 짜 준다", "공방은 효율적으로 돌아간다.", new Delta(happiness: 1f, cohesion: 2f, real: -2f), 10f),
+                    G("AI가 운영 계획을 짜 준다", "공방은 효율적으로 돌아간다.", new Delta(happiness: 1f, stability: 2f, cohesion: 2f, real: -2f), 10f),
                     C("위생·안전 기준으로 제한한다", "옥상 농장은 허가가 나지 않았다.", new Delta(stability: 1f, felt: -2f)),
                 },
             },
@@ -343,7 +343,7 @@ namespace Sector.Ops
                 {
                     G("공식 발표를 자세히 한다", "자료가 길어졌다.", new Delta(cohesion: 1f)),
                     A("소식지에 자료를 준다", "소식지가 공식 자료를 실었다. 박만수는 '고맙다'고 썼다.", new Delta(felt: 2f), 0f, Lean("c03", Stance.Trust, 6f)),
-                    C("소식지에 정정을 요구한다", "정정 요구 자체가 다음 호의 기사가 되었다.", new Delta(felt: -2f), 0f,
+                    C("소식지에 정정을 요구한다", "정정 요구 자체가 다음 호의 기사가 되었다.", new Delta(stability: 2f, felt: -2f), 0f,
                         All(Maybe("doubt", 0.4f, 0.7f), Lean("c03", Stance.Resistance, 8f))),
                 },
             },
@@ -426,7 +426,7 @@ namespace Sector.Ops
                 Condition = s => On(s, D(2075, 5, 20)),
                 Options =
                 {
-                    G("건설 인력을 유지·보수로 옮긴다", "그는 도시를 고치는 일을 한다.", new Delta(happiness: 1f, real: -1f)),
+                    G("건설 인력을 유지·보수로 옮긴다", "그는 도시를 고치는 일을 한다.", new Delta(happiness: 2f, stability: 1f, real: -1f)),
                     C("다른 도시 공사로 보낸다", "그는 기타를 들고 떠났다.", new Delta(cohesion: 1f, happiness: -1f)),
                     A("각자 고르게 한다", "그는 광장에서 노래하는 일을 골랐다.", new Delta(felt: 2f), 0f, Lean("c10", Stance.Trust, 6f)),
                 },
@@ -496,7 +496,7 @@ namespace Sector.Ops
                         new Delta(stability: 3f, happiness: -1f, felt: -2f), 0f,
                         All(Flag("night_dark"), Group(Ops.Group.Merchants, -10f), Lean("c05", Stance.Resistance, 6f))),
                     G("지구마다 돌아가며 전기를 끊는다", "모두가 조금씩 더웠다. 불평도 고르게 나왔다.",
-                        new Delta(stability: 1f, happiness: -2f, cohesion: 2f), 10f),
+                        new Delta(stability: 4f, happiness: -1f, cohesion: 2f), 10f),
                     A("주민에게 절전을 부탁한다", "절전을 부탁했다. 결과는 운영 기록에 남았다.", new Delta(felt: 3f), 0f,
                         s =>
                         {
@@ -527,7 +527,7 @@ namespace Sector.Ops
                         new Delta(stability: 3f, cohesion: 2f, real: -4f), 20f,
                         All(Flag("factory"), Group(Ops.Group.Workers, -6f))),
                     G("배급제를 시행한다", "배급표가 나왔다. 줄은 길지만 모두 받았다.",
-                        new Delta(stability: 2f, happiness: -2f, felt: -2f), 10f, Flag("ration_card")),
+                        new Delta(stability: 4f, happiness: -2f, felt: -1f), 10f, Flag("ration_card")),
                     A("주민 공방과 수리에 맡긴다", "사람들이 고치고 나눠 썼다. 모자란 것도 많았다.",
                         new Delta(happiness: -1f, felt: 4f, real: 2f), 0f, Flag("workshops")),
                     A("바깥 지원 요청을 거부하고 생산품을 도시에 남긴다", "도시는 넉넉했다. 세계연합의 보고서에 이 일이 적혔다.",
@@ -578,7 +578,7 @@ namespace Sector.Ops
             Options =
             {
                 A("모든 기록을 공개한다", "기록이 공개되었다. 사람들은 화가 났고, 기록을 읽었다.", new Delta(felt: 2f, stability: -2f), 0f, Flag("misjudged", "open_inquiry")),
-                G("독립 조사단에 맡긴다", "조사단이 꾸려졌다. 결과는 석 달 뒤.", new Delta(stability: -1f), 15f, Flag("misjudged")),
+                G("독립 조사단에 맡긴다", "조사단이 꾸려졌다. 결과는 석 달 뒤.", new Delta(felt: 1f), 15f, Flag("misjudged")),
                 C("시스템 오류로 정리하고 고친다", "오류는 고쳐졌다. 피해자는 소식지에 다른 이야기를 했다.", new Delta(stability: 1f, felt: -2f), 0f,
                     All(Flag("misjudged", "covered"), Maybe("doubt", 0.3f, 0.6f))),
             },

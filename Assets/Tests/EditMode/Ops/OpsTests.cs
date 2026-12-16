@@ -1006,6 +1006,32 @@ namespace Sector.Ops.Tests
         // Event answers are shown as charter indicators (EventCharterRange): the copies replay the same city, so no change
         // reads as no change, and a push to a hidden value shows up in the indicator that reads it.
         [Test]
+        public void EveryEventOptionIsBestUnderSomeCriterion()
+        {
+            // judged early and late in the game: the best answer depends on the city's state
+            var bad = new System.Collections.Generic.List<string>();
+            foreach (int days in new[] { 45, 200, 400, 700 })
+            {
+            var s = New();
+            Run(s, days);
+            var baseline = s.CharterAhead(new Delta(), OpsTuning.ImpactWeeks);
+            foreach (var def in OpsEvents.All.Where(e => e.Options.Count > 1))
+            {
+                var ranges = def.Options.Select(o => s.EventCharterRange(o, baseline)).ToList();
+                var best = s.OptimalFor(def, ranges);
+                for (int i = 0; i < best.Length; i++)
+                    if (best[i].Count == 0)
+                        bad.Add($"day {days} {def.Id}[{i}]\n" + string.Join("\n", def.Options.Select((o, j) =>
+                            $"   {j} {o.Tag} E{o.Energy:0} fx({o.Effect.Describe()}) mid=" +
+                            string.Join(",", Enumerable.Range(0, CharterInfo.Count + 1).Select(c => ((ranges[j].low[c] + ranges[j].high[c]) / 2).ToString("0.00"))) +
+                            " w=" + Enumerable.Range(0, CharterInfo.Count).Sum(c => ranges[j].high[c] - ranges[j].low[c]).ToString("0.00") +
+                            " [" + string.Join("/", best[j]) + "]")));
+            }
+            }
+            Assert.IsEmpty(bad, string.Join("\n", bad));
+        }
+
+        [Test]
         public void AnswerEffectsReadAsCharterIndicators()
         {
             var s = New();

@@ -68,7 +68,7 @@ namespace Sector.Ops
             new CrisisDef
             {
                 Id = "assembly", Title = "주민 총회", Date = new DateTime(2074, 9, 12), Zone = 0,
-                Prepare = "주민 신뢰, 구역 긴장 낮추기",
+                Prepare = "주민 신뢰, 지구의 긴장 수치 낮추기",
                 Readiness = s => Clamp(s.CharterValue(Charter.Trust) / 100f * 0.6f + (1f - s.ZoneTension.Average() / 100f) * 0.4f),
                 Beats = Beats(
                     (40, "뉴스", "주민 모임, 9월 중순 광장 총회 예고. 안건은 '도시 운영에 주민 위원회를 둘 것인가'."),

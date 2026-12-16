@@ -193,7 +193,7 @@ namespace Sector.Ops
                 Condition = s => s.WeeksActive("hours") >= 6,
                 Options =
                 {
-                    Control("규제를 유지하고 상인들을 돌려보낸다", "가게 세 곳이 문을 닫았다. 남은 가게들은 밤 10시에 불을 끈다.", new Delta(happiness: -3f, stability: 4f, felt: -5f)),
+                    Control("규제를 유지하고 상인들을 돌려보낸다", "가게 세 곳이 문을 닫았다. 남은 가게들은 밤 10시에 불을 끈다.", new Delta(happiness: -2f, stability: 6f, felt: -5f)),
                     Guide("새 역 앞 상가에 입주하는 가게에 혜택을 준다", "정우진의 식당이 새 역 앞으로 옮겼고, 손님이 두 배로 늘었다. 정우진은 운이 좋았다고 말한다.", new Delta(stability: 3f, cohesion: 2f, real: -3f), "tech2"),
                     Accept("규제를 한 단계 완화한다", "가게들이 밤 11시까지 문을 열 수 있게 되었다.", new Delta(happiness: 3f, stability: 2f, cohesion: -3f),
                         apply: s => s.SetIntensity("hours", s.IntensityOf("hours") - 1, force: true)),
@@ -219,7 +219,7 @@ namespace Sector.Ops
                 Options =
                 {
                     Control("수업 시간에는 추천 학습 경로를 따르게 한다", "오민지는 태블릿 충전을 맡게 되었다.", new Delta(cohesion: 2f, felt: -3f)),
-                    Guide("교사 화면에 '추천 질문'을 띄운다", "오민지의 질문이 다시 좋아졌다. 그 질문은 모두 화면에 뜬 추천 질문이었다.", new Delta(happiness: 1f, cohesion: 1f, real: -2f), "edu2"),
+                    Guide("교사 화면에 '추천 질문'을 띄운다", "오민지의 질문이 다시 좋아졌다. 그 질문은 모두 화면에 뜬 추천 질문이었다.", new Delta(happiness: 2f, stability: 1f, cohesion: 1f, real: -2f), "edu2"),
                     Accept("하루 한 시간은 교사가 수업하게 한다", "그 한 시간에 아이들이 가장 많이 웃는다.", new Delta(happiness: 2f, cohesion: -2f)),
                 },
             },
@@ -255,7 +255,7 @@ namespace Sector.Ops
                 Options =
                 {
                     Control("연구소가 정한 분야로 배치한다", "최하늘은 정해진 과제를 받았다. 그래도 꿈꾸던 분야의 과제다.", new Delta(cohesion: 2f, felt: -2f)),
-                    Guide("합격 통보와 함께 '당신에게 꼭 맞는 길'이라는 문구를 보낸다", "최하늘은 처음으로 스스로 길을 찾은 것 같다며 울었다.", new Delta(happiness: 2f, cohesion: 1f, real: -2f), "edu3"),
+                    Guide("합격 통보와 함께 '당신에게 꼭 맞는 길'이라는 문구를 보낸다", "최하늘은 처음으로 스스로 길을 찾은 것 같다며 울었다.", new Delta(happiness: 3f, stability: 1f, cohesion: 1f, real: -2f), "edu3"),
                     Accept("다른 길도 알아보라고 권한다", "최하늘은 하루 동안 고민했고, 그래도 연구소에 갔다.", new Delta(happiness: 1f, felt: 2f)),
                 },
             },
