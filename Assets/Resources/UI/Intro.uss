@@ -66,7 +66,7 @@
 .ci-skip { position: absolute; right: 100px; bottom: 50px; flex-direction: row; align-items: center; margin: 0; padding: 6px 10px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .ci-skip-text { font-size: 16px; color: rgb(159, 180, 204); margin-right: 8px; }
 .ci-skip:hover .ci-skip-text { color: rgb(234, 243, 255); }
-.ci-key { font-size: 13px; color: rgb(159, 180, 204); border-width: 1px; border-color: rgb(94, 115, 144); border-radius: 3px; padding: 0 6px; }
+.ci-key { font-size: 14px; color: rgb(159, 180, 204); border-width: 1px; border-color: rgb(94, 115, 144); border-radius: 3px; padding: 0 6px; }
 
 /* subtitles */
 .ci-sub { position: absolute; left: 260px; right: 260px; bottom: 110px; align-items: center; padding: 12px 30px; }
@@ -155,7 +155,7 @@
 .ci-who-box { position: absolute; left: 22%; top: 9%; width: 56%; height: 34%; border-width: 2px; border-color: rgb(53, 201, 232); }
 .ci-who-tag { position: absolute; left: -2px; bottom: -26px; font-size: 15px; background-color: rgb(53, 201, 232); color: rgb(2, 16, 24); padding: 1px 8px; }
 .ci-id { position: absolute; left: 720px; top: 180px; width: 560px; padding: 22px 30px 26px 30px; border-left-width: 4px; border-color: rgb(53, 201, 232); background-color: rgba(6, 16, 30, 0.88); }
-.ci-id-k { font-size: 13px; letter-spacing: 2px; color: rgb(159, 180, 204); margin-top: 14px; }
+.ci-id-k { font-size: 14px; letter-spacing: 2px; color: rgb(159, 180, 204); margin-top: 14px; }
 .ci-id-v { font-size: 26px; -unity-font-style: bold; }
 .ci-id-v--big { font-size: 44px; }
 .ci-pop-count { position: absolute; right: 110px; top: 120px; align-items: flex-end; }

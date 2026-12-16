@@ -64,6 +64,8 @@ namespace Sector.ModelCity
             ("전력 부하", new Color32(242, 160, 61, 255), h => 40 + 45 * Mathf.Exp(-(h - 14.5f) * (h - 14.5f) / 8) + 15 * Mathf.Exp(-(h - 20) * (h - 20) / 3)),
         };
         static readonly Color Cyan = new Color32(53, 201, 232, 255);
+        // a district tag's size (.tag in ModelHud.uss): name and population at 14 px, the tension bar under them
+        const float TagW = 120, TagH = 46;
 
         // ------------------------------------------------------------------ building
         static VisualElement Bracket(string name)
@@ -283,8 +285,8 @@ namespace Sector.ModelCity
                 bool behind = city.Cam.WorldToViewportPoint(c).z < 0;
                 if (a <= 0.01f || behind || tp.x < -100 || tp.x > W + 100) { tag.style.display = DisplayStyle.None; continue; }
                 var st = D(k); bool hot = st.tension >= 60; var col = hot ? ModelCity.TensionColor(st.tension) : Cyan;
-                var r = new Rect(tp.x - 48, tp.y - 36, 96, 36);
-                for (int n = 0; n < 6; n++) { int hit = placed.FindIndex(q => q.Overlaps(new Rect(r.x - 4, r.y - 2, r.width + 8, r.height + 4))); if (hit < 0) break; r.y = placed[hit].y - 40; }
+                var r = new Rect(tp.x - TagW / 2, tp.y - TagH, TagW, TagH);
+                for (int n = 0; n < 6; n++) { int hit = placed.FindIndex(q => q.Overlaps(new Rect(r.x - 4, r.y - 2, r.width + 8, r.height + 4))); if (hit < 0) break; r.y = placed[hit].y - TagH - 4; }
                 placed.Add(r);
                 tag.style.display = DisplayStyle.Flex; tag.style.left = r.x; tag.style.top = r.y; tag.style.opacity = a;
                 tag.style.borderLeftColor = col;
@@ -293,7 +295,7 @@ namespace Sector.ModelCity
                 nt.text = noteText ?? ""; nt.style.display = string.IsNullOrEmpty(noteText) ? DisplayStyle.None : DisplayStyle.Flex;
                 tag.EnableInClassList("tag--alarm", !string.IsNullOrEmpty(noteText));
                 fill.style.width = 32 * st.tension / 100f; fill.style.backgroundColor = ModelCity.TensionColor(st.tension);
-                leaders.Add((bp, new Vector2(tp.x, r.y + 36), new Color(col.r, col.g, col.b, 0.75f * a)));
+                leaders.Add((bp, new Vector2(tp.x, r.y + TagH), new Color(col.r, col.g, col.b, 0.75f * a)));
             }
             tagLayer.MarkDirtyRepaint();
             ((VisualElement)mini.userData).MarkDirtyRepaint();

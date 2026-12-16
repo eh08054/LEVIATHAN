@@ -87,6 +87,9 @@ namespace Sector.UI
             currentPage = page;
             CloseDistrict();
             bool overview = page == Page.Overview;
+            // the district card belongs to the city view; left open it would float over the page
+            if (!overview && zoneCard != null)
+                CloseZoneCard();
             overviewPage.style.display = overview ? DisplayStyle.Flex : DisplayStyle.None;
             pageView.style.display = overview ? DisplayStyle.None : DisplayStyle.Flex;
             dim.style.display = overview ? DisplayStyle.None : DisplayStyle.Flex;

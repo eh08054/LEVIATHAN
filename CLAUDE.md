@@ -86,9 +86,10 @@ Requirements:
   - The UI is built with UI Toolkit. `SectorUI` in `SampleScene` holds a `UIDocument` (`Assets/UI/SectorPanelSettings.asset`) and `OpsScreen`, which builds every view in C#.
   - `PixelArt.Load(path)` loads and caches `Resources/Art/<path>` (null if missing). `Assets/Editor/PixelArtImporter.cs` imports `Resources/Art/` (point filtering for small pixel art, smooth for anything wider than 160 px) and big paintings outside it.
   - `Sfx` synthesizes its clips at startup. Swap in real audio there.
-  - Captures and `ScreenCapture` need the Unity window in front: an unfocused editor stops advancing frames in play mode (`Time.frameCount` stays put). Ask the user to bring Unity forward.
+  - Captures and `ScreenCapture` need the Unity window in front: an unfocused editor stops advancing frames in play mode (`Time.frameCount` stays put). Setting `Application.runInBackground = true` through `exec.sh` in play mode keeps frames going (it resets when play stops); otherwise ask the user to bring Unity forward.
   - Labels inside a `Button` inherit its centered text; give them `-unity-text-align: middle-left` when they should line up on the left (menu items, tabs, option labels).
   - Mark UI state fields on MonoBehaviours `[NonSerialized]` (or check `string.IsNullOrEmpty`): a script reload in play mode serializes private fields and turns null strings into "".
+  - Font sizes (2026-12-16, docs/UI_GUIDELINES.md '정보량과 크기'): nothing under 14 px (the pixel-scene `.sim-tag` is the one exception), body text 16 px. Rows, buttons and chips that hold text use `min-height`, not `height`, so larger text doesn't clip or cross the row's line.
   - The UI font has no `✕`, `✔` or emoji. Use characters it has (`×`, `▶`, `●`) or plain text.
 - **Korean text:**
   - The default UI Toolkit font has no Hangul. `Ops.uss` uses `Assets/Fonts/Pretendard/Pretendard-Regular SDF.asset` (OFL, dynamic atlas; SemiBold and Bold assets are linked as weights 600/700).

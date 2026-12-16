@@ -605,6 +605,7 @@ namespace Sector.UI
             }
             var why = Glass2(rows, "pg2-rbox");
             Text(why, "이번 달", "pg2-h4");
+            why = ScrollList(why);
             foreach (var line in Causes(r)) TimelineItem(why, null, line, null, "");
             foreach (var id in Enumerable.Reverse(r.EventIds).Take(3))
             {
@@ -643,6 +644,15 @@ namespace Sector.UI
                     if (a < need) st.style.color = Bad;
                 }
             }
+        }
+
+        // a list that scrolls inside its box when it has more rows than the box can hold, instead of squeezing them
+        VisualElement ScrollList(VisualElement box)
+        {
+            var list = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            list.AddToClassList("pg2-rlist");
+            box.Add(list);
+            return list.contentContainer;
         }
 
         void TimelineItem(VisualElement parent, string date, string title, string sub, string tone)
