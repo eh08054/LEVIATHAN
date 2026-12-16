@@ -104,7 +104,7 @@ namespace Sector.Ops.Settle
             }
             OpenLots();
             Read();
-            Say("2071년 1월 1일. 섹터 알파에는 주민 2,400명이 산다. 8주 뒤 첫 이주민 1,200명이 도착한다.");
+            Say("2071년 1월 1일. 섹터 알파에는 주민 2,400명이 삽니다. 8주 뒤 첫 이주민 1,200명이 도착합니다.");
         }
 
         static double Frac(double v) => v - Math.Floor(v);
@@ -156,12 +156,12 @@ namespace Sector.Ops.Settle
         {
             why = null;
             var def = lot == null ? null : SettleContent.Def(lot.Kind);
-            if (Over) why = "운영이 끝났다.";
-            else if (PendingEvent != null) why = "먼저 사건에 답해야 한다.";
-            else if (def == null) why = "이 시험판에서는 지을 수 없는 지구다.";
-            else if (lot.State != LotState.Open) why = lot.State == LotState.Closed ? "아직 계획에 없는 부지다." : "이미 쓰고 있는 부지다.";
-            else if (m == Mode.Auto && !def.CanAuto) why = "AI가 운영할 수 없는 건물이다.";
-            else if (Materials < CostOf(lot.Kind, m)) why = $"자재가 {CostOf(lot.Kind, m) - (int)Materials} 모자란다.";
+            if (Over) why = "운영이 끝났습니다.";
+            else if (PendingEvent != null) why = "먼저 사건에 답해야 합니다.";
+            else if (def == null) why = "이 시험판에서는 지을 수 없는 지구입니다.";
+            else if (lot.State != LotState.Open) why = lot.State == LotState.Closed ? "아직 계획에 없는 부지입니다." : "이미 쓰고 있는 부지입니다.";
+            else if (m == Mode.Auto && !def.CanAuto) why = "AI가 운영할 수 없는 건물입니다.";
+            else if (Materials < CostOf(lot.Kind, m)) why = $"자재가 {CostOf(lot.Kind, m) - (int)Materials} 모자랍니다.";
             return why == null;
         }
 
@@ -186,9 +186,9 @@ namespace Sector.Ops.Settle
         {
             why = null;
             var def = lot == null ? null : SettleContent.Def(lot.Kind);
-            if (Over || PendingEvent != null) why = "지금은 바꿀 수 없다.";
-            else if (def == null || !def.CanAuto || lot.State != LotState.Built) why = "바꿀 수 있는 시설이 아니다.";
-            else if (Materials < ConvertCost(lot)) why = $"자재가 {ConvertCost(lot) - (int)Materials} 모자란다.";
+            if (Over || PendingEvent != null) why = "지금은 바꿀 수 없습니다.";
+            else if (def == null || !def.CanAuto || lot.State != LotState.Built) why = "바꿀 수 있는 시설이 아닙니다.";
+            else if (Materials < ConvertCost(lot)) why = $"자재가 {ConvertCost(lot) - (int)Materials} 모자랍니다.";
             return why == null;
         }
         public bool Convert(SettleLot lot)
@@ -205,10 +205,10 @@ namespace Sector.Ops.Settle
         public bool CanEnact(RuleDef r, out string why)
         {
             why = null;
-            if (Rules.Contains(r.Id)) why = "이미 시행 중이다.";
-            else if (r.Excludes != null && Rules.Contains(r.Excludes)) why = $"'{SettleContent.Rule(r.Excludes).Name}'과 함께 시행할 수 없다.";
-            else if (!RuleReady) why = $"다음 원칙은 {RuleReadyWeek - Week}주 뒤에 정할 수 있다.";
-            else if (PendingEvent != null) why = "먼저 사건에 답해야 한다.";
+            if (Rules.Contains(r.Id)) why = "이미 시행 중입니다.";
+            else if (r.Excludes != null && Rules.Contains(r.Excludes)) why = $"'{SettleContent.Rule(r.Excludes).Name}'과 함께 시행할 수 없습니다.";
+            else if (!RuleReady) why = $"다음 원칙은 {RuleReadyWeek - Week}주 뒤에 정할 수 있습니다.";
+            else if (PendingEvent != null) why = "먼저 사건에 답해야 합니다.";
             return why == null;
         }
 
@@ -220,7 +220,7 @@ namespace Sector.Ops.Settle
             SatisfactionShift += r.Satisfaction;
             PurposeShift += r.Purpose;
             RuleReadyWeek = Week + SettleContent.RuleCooldown;
-            Say($"운영 원칙 '{r.Name}'을 시행한다.");
+            Say($"운영 원칙 '{r.Name}'을 시행합니다.");
             Read();
             return true;
         }
@@ -251,9 +251,9 @@ namespace Sector.Ops.Settle
                 Text = $"{w.Who} {w.People:N0}명이 도착했습니다. 그중 {short_:N0}명이 들어갈 집이 없습니다. 오늘 밤 이 사람들이 어디서 잘지 정해야 합니다.",
                 Choices = new[]
                 {
-                    new ChoiceDef { Text = "기존 주민의 집에 나눠 산다", Effect = "6주 동안 집 문제를 덮지만 만족 -8", Apply = s => { s.AddTempHomes(short_, 6); s.AddTemp(-8, 0, 6); } },
-                    new ChoiceDef { Text = "AI 센터 광장에 임시 막사를 세운다", Effect = $"자재 -30, 6주 동안 만족 -4", Allowed = s => s.Materials >= 30, Apply = s => { s.Materials -= 30; s.AddTempHomes(short_, 6); s.AddTemp(-4, 0, 6); } },
-                    new ChoiceDef { Text = "집이 없는 사람은 4주 뒤에 들어오게 한다", Effect = "바깥 수용소에서 기다린다. 만족 -2(가족이 갈라진다)", Apply = s => { s.Population -= short_; s.Workers -= (int)(short_ * s.WorkShare); s.Delay(short_, 4); s.AddTemp(-2, 0, 6); } },
+                    new ChoiceDef { Text = "기존 주민의 집에 나눠 삽니다", Effect = "6주 동안 집 문제를 덮지만 만족 -8", Apply = s => { s.AddTempHomes(short_, 6); s.AddTemp(-8, 0, 6); } },
+                    new ChoiceDef { Text = "AI 센터 광장에 임시 막사를 세웁니다", Effect = $"자재 -30, 6주 동안 만족 -4", Allowed = s => s.Materials >= 30, Apply = s => { s.Materials -= 30; s.AddTempHomes(short_, 6); s.AddTemp(-4, 0, 6); } },
+                    new ChoiceDef { Text = "집이 없는 사람은 4주 뒤에 들어오게 합니다", Effect = "바깥 수용소에서 기다립니다. 만족 -2(가족이 갈라집니다)", Apply = s => { s.Population -= short_; s.Workers -= (int)(short_ * s.WorkShare); s.Delay(short_, 4); s.AddTemp(-2, 0, 6); } },
                 },
             };
         }
@@ -373,13 +373,13 @@ namespace Sector.Ops.Settle
             // arrivals: a wave this week, and people who waited outside
             int back = delayed.Where(d => d.week <= Week).Sum(d => d.people);
             delayed.RemoveAll(d => d.week <= Week);
-            if (back > 0) { Population += back; Workers += (int)(back * WorkShare); Say($"바깥에서 기다리던 {back:N0}명이 들어왔다."); }
+            if (back > 0) { Population += back; Workers += (int)(back * WorkShare); Say($"바깥에서 기다리던 {back:N0}명이 들어왔습니다."); }
             var wave = SettleContent.Waves.FirstOrDefault(w => w.Week == Week);
             if (wave != null)
             {
                 Population += wave.People;
                 Workers += (int)(wave.People * WorkShare);
-                Say($"{wave.Who} {wave.People:N0}명이 도착했다.");
+                Say($"{wave.Who} {wave.People:N0}명이 도착했습니다.");
                 Arrived?.Invoke(wave);
             }
             n = Read();
@@ -417,18 +417,18 @@ namespace Sector.Ops.Settle
             if (!reachedEnd)
             {
                 Passed = false;
-                EndTitle = "세계연합이 운영을 회수했다";
-                EndText = $"주민 만족이 {SettleContent.FailWeeks}주 넘게 {SettleContent.FailSatisfaction}을 밑돌았다. 세계연합은 섹터 알파의 운영을 사람 위원회에 돌려주었다.";
+                EndTitle = "세계연합이 운영을 회수했습니다";
+                EndText = $"주민 만족이 {SettleContent.FailWeeks}주 넘게 {SettleContent.FailSatisfaction}을 밑돌았습니다. 세계연합은 섹터 알파의 운영을 사람 위원회에 돌려주었습니다.";
             }
             else
             {
                 Passed = n.Homeless == 0 && Satisfaction >= SettleContent.PassSatisfaction;
-                EndTitle = Passed ? "섹터 알파는 2072년에도 LEVIATHAN이 운영한다" : "세계연합은 다음 해를 망설인다";
-                string life = Passed ? "모든 주민이 집에 산다." : n.Homeless > 0 ? $"{n.Homeless:N0}명이 아직 집이 없다." : $"주민 만족이 {Satisfaction:0}에 머문다.";
-                string mood = Purpose >= 60 ? "저녁 광장에는 사람이 많다. 사람들은 내일 할 일을 이야기한다."
-                    : Purpose >= 40 ? "광장은 반쯤 찬다. 일이 있는 사람과 없는 사람의 저녁이 다르다."
-                    : "광장은 조용하다. 사람들은 편하게 살지만, 내일 무엇을 할지 묻지 않는다.";
-                EndText = $"주민 {Population:N0}명. {life} 시설 {n.FacilityCount}곳 중 {automated}곳을 AI가 운영한다. 일 없는 주민은 {n.Idle:N0}명이다. {mood}";
+                EndTitle = Passed ? "섹터 알파는 2072년에도 LEVIATHAN이 운영합니다" : "세계연합은 다음 해를 망설입니다";
+                string life = Passed ? "모든 주민이 집에 삽니다." : n.Homeless > 0 ? $"{n.Homeless:N0}명이 아직 집이 없습니다." : $"주민 만족이 {Satisfaction:0}에 머뭅니다.";
+                string mood = Purpose >= 60 ? "저녁 광장에는 사람이 많습니다. 사람들은 내일 할 일을 이야기합니다."
+                    : Purpose >= 40 ? "광장은 반쯤 찹니다. 일이 있는 사람과 없는 사람의 저녁이 다릅니다."
+                    : "광장은 조용합니다. 사람들은 편하게 살지만, 내일 무엇을 할지 묻지 않습니다.";
+                EndText = $"주민 {Population:N0}명. {life} 시설 {n.FacilityCount}곳 중 {automated}곳을 AI가 운영합니다. 일 없는 주민은 {n.Idle:N0}명입니다. {mood}";
             }
             Say(EndTitle + ".");
         }

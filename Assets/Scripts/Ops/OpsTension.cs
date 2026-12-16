@@ -156,9 +156,9 @@ namespace Sector.Ops
             string who = Residents.Get(subject)?.Name ?? $"{Society.Get(group).Name} 주민 한 명";
             switch (kind)
             {
-                case AnomalyKind.Grumble: return $"{who}이(가) 혼자 중얼거리며 같은 자리를 오래 서성인다.";
-                case AnomalyKind.Whisper: return $"{who}와(과) 이웃들이 골목에서 낮은 목소리로 이야기한다. 화면을 의식한다.";
-                default: return $"{Society.Get(group).Name} 여럿이 저녁마다 같은 장소에 모인다. 인원이 늘고 있다.";
+                case AnomalyKind.Grumble: return $"{who}이(가) 혼자 중얼거리며 같은 자리를 오래 서성입니다.";
+                case AnomalyKind.Whisper: return $"{who}와(과) 이웃들이 골목에서 낮은 목소리로 이야기합니다. 화면을 의식합니다.";
+                default: return $"{Society.Get(group).Name} 여럿이 저녁마다 같은 장소에 모입니다. 인원이 늘고 있습니다.";
             }
         }
 
@@ -195,7 +195,7 @@ namespace Sector.Ops
         {
             reason = null;
             if (!Anomalies.Contains(anomaly))
-                reason = "이미 지나갔다";
+                reason = "이미 지나갔습니다";
             else if (Energy < response.Energy)
                 reason = $"행정력 부족 ({response.Energy:0} 필요)";
             return reason == null;

@@ -32,20 +32,20 @@ namespace Sector.UI
             bool window = session.PolicyWindowOpen;
             return new List<Todo>
             {
-                new Todo { Title = "세계연합의 지시를 고른다", Done = session.DirectiveOffer == null, Go = OpenDirectives,
-                    Hint = "세계연합이 이번 분기에 내린 지시 세 가지 가운데 하나를 고른다. 지시를 달성하면 지시마다 정해진 보상과 함께 새 시설의 설계도를 고를 기회를 얻고, 달성하지 못하면 세계연합이 행정력을 깎는다. 지시를 받지 않아도 된다." },
-                new Todo { Title = "첫 정책을 시행한다", Cmd = Page.Policy, Done = session.Active.Count > 0, Blocked = !window,
-                    Hint = window ? "화면 아래의 '정책'을 누르고 분야를 고른 다음, 통제 정책이나 유도 정책 카드에서 '시행'을 누른다. 정책은 월간 결산 직후, 시간을 다시 흐르게 하기 전까지만 켜고 끌 수 있다."
-                                  : "정책은 월간 결산 직후, 시간을 다시 흐르게 하기 전까지만 켜고 끌 수 있다. 다음 달 1일에 결산이 끝나면 다시 바꿀 수 있다." },
-                new Todo { Title = "연구 과제를 시작한다", Cmd = Page.Research, Done = session.CurrentResearch != null || session.Done.Count > 0,
-                    Hint = "화면 아래의 '연구'를 누르고 과제를 고른 다음 '연구 시작'을 누른다. 연구를 시작할 때 정보와 행정력이 든다. 연구가 끝나면 리바이어던이 맡는 업무가 늘어나고, 일부 연구는 새 정책을 선택할 수 있게 해 준다." },
-                new Todo { Title = "▶를 눌러 시간을 흐르게 한다", Time = true, Done = session.Day > 0,
-                    Hint = "화면 위쪽의 ▶를 누른다. 게임 속 하루는 실제 시간으로 8초이고, 2×나 4×를 누르면 시간이 두 배나 네 배로 빠르게 흐른다. 사건이 일어나면 시간이 저절로 멈춘다." },
-                new Todo { Title = "주민 사건에 대응한다", Time = paused, Done = session.Seen.Count > 0,
-                    Hint = "시간이 흐르면 곧 주민 사건이 일어난다. 사건 창이 뜨면 대응 방법 하나를 고른다. 대응마다 지표가 바뀔 범위가 표시되고, [통제] 대응은 그 범위가 좁으며 [유도]와 [수용] 대응은 범위가 넓다." },
-                new Todo { Title = "첫 월간 결산을 확인한다", Time = paused && session.Report == null, Done = session.Day >= 31,
+                new Todo { Title = "세계연합의 지시를 고릅니다", Done = session.DirectiveOffer == null, Go = OpenDirectives,
+                    Hint = "세계연합이 이번 분기에 내린 지시 세 가지 가운데 하나를 고릅니다. 지시를 달성하면 지시마다 정해진 보상과 함께 새 시설의 설계도를 고를 기회를 얻고, 달성하지 못하면 세계연합이 행정력을 깎습니다. 지시를 받지 않아도 됩니다." },
+                new Todo { Title = "첫 정책을 시행합니다", Cmd = Page.Policy, Done = session.Active.Count > 0, Blocked = !window,
+                    Hint = window ? "화면 아래의 '정책'을 누르고 분야를 고른 다음, 통제 정책이나 유도 정책 카드에서 '시행'을 누릅니다. 정책은 월간 결산 직후, 시간을 다시 흐르게 하기 전까지만 켜고 끌 수 있습니다."
+                                  : "정책은 월간 결산 직후, 시간을 다시 흐르게 하기 전까지만 켜고 끌 수 있습니다. 다음 달 1일에 결산이 끝나면 다시 바꿀 수 있습니다." },
+                new Todo { Title = "연구 과제를 시작합니다", Cmd = Page.Research, Done = session.CurrentResearch != null || session.Done.Count > 0,
+                    Hint = "화면 아래의 '연구'를 누르고 과제를 고른 다음 '연구 시작'을 누릅니다. 연구를 시작할 때 정보와 행정력이 듭니다. 연구가 끝나면 리바이어던이 맡는 업무가 늘어나고, 일부 연구는 새 정책을 선택할 수 있게 해 줍니다." },
+                new Todo { Title = "▶를 눌러 시간을 흐르게 합니다", Time = true, Done = session.Day > 0,
+                    Hint = "화면 위쪽의 ▶를 누릅니다. 게임 속 하루는 실제 시간으로 8초이고, 2×나 4×를 누르면 시간이 두 배나 네 배로 빠르게 흐릅니다. 사건이 일어나면 시간이 저절로 멈춥니다." },
+                new Todo { Title = "주민 사건에 대응합니다", Time = paused, Done = session.Seen.Count > 0,
+                    Hint = "시간이 흐르면 곧 주민 사건이 일어납니다. 사건 창이 뜨면 대응 방법 하나를 고릅니다. 대응마다 지표가 바뀔 범위가 표시되고, [통제] 대응은 그 범위가 좁으며 [유도]와 [수용] 대응은 범위가 넓습니다." },
+                new Todo { Title = "첫 월간 결산을 확인합니다", Time = paused && session.Report == null, Done = session.Day >= 31,
                     Cmd = session.Report != null ? Page.Report : (Page?)null,
-                    Hint = "다음 달 1일에 월간 결산 보고서가 나온다. 보고서에서 헌장 지표 다섯 개가 얼마나, 왜 바뀌었는지와 각 지표가 올해 기준을 넘고 있는지 확인한다." },
+                    Hint = "다음 달 1일에 월간 결산 보고서가 나옵니다. 보고서에서 헌장 지표 다섯 개가 얼마나, 왜 바뀌었는지와 각 지표가 올해 기준을 넘고 있는지 확인합니다." },
             };
         }
 
@@ -55,25 +55,25 @@ namespace Sector.UI
             var list = new List<Todo>();
             // without the guidance the first month's directive still waits here rather than as a modal (FirstDirectiveWaits)
             if (session.DirectiveOffer != null && FirstDirectiveWaits)
-                list.Add(new Todo { Title = "세계연합의 지시를 고른다", Go = OpenDirectives,
-                    Hint = "세계연합이 이번 분기에 내린 지시 세 가지 가운데 하나를 고른다. 지시를 받지 않아도 된다." });
+                list.Add(new Todo { Title = "세계연합의 지시를 고릅니다", Go = OpenDirectives,
+                    Hint = "세계연합이 이번 분기에 내린 지시 세 가지 가운데 하나를 고릅니다. 지시를 받지 않아도 됩니다." });
             if (session.Report != null)
-                list.Add(new Todo { Title = "월간 결산 보고서가 나왔다", Cmd = Page.Report, Hint = "보고서를 읽고 '다음 달로'를 누르면 시간이 다시 흐른다." });
+                list.Add(new Todo { Title = "월간 결산 보고서가 나왔습니다", Cmd = Page.Report, Hint = "보고서를 읽고 '다음 달로'를 누르면 시간이 다시 흐릅니다." });
             int free = session.Slots - session.Active.Count;
             if (session.PolicyWindowOpen && free > 0)
-                list.Add(new Todo { Title = $"정책 슬롯 {free}개가 비어 있다", Cmd = Page.Policy,
-                    Hint = "지금은 월간 결산 직후라 정책을 켜고 끌 수 있다. 시간이 다시 흐르면 다음 결산까지 정책을 바꿀 수 없다." });
+                list.Add(new Todo { Title = $"정책 슬롯 {free}개가 비어 있습니다", Cmd = Page.Policy,
+                    Hint = "지금은 월간 결산 직후라 정책을 켜고 끌 수 있습니다. 시간이 다시 흐르면 다음 결산까지 정책을 바꿀 수 없습니다." });
             if (session.CurrentResearch == null && Research.All.Any(r => session.CanResearch(r.Id, out _)))
-                list.Add(new Todo { Title = "진행 중인 연구가 없다", Cmd = Page.Research, Hint = $"지금 쓸 수 있는 정보: {session.Info:0}. 다음 연구 과제를 고른다." });
+                list.Add(new Todo { Title = "진행 중인 연구가 없습니다", Cmd = Page.Research, Hint = $"지금 쓸 수 있는 정보: {session.Info:0}. 다음 연구 과제를 고릅니다." });
             if (session.Anomalies.Count > 0)
                 list.Add(new Todo { Title = $"대응하지 않은 이상 징후 {session.Anomalies.Count}건", Cmd = Page.Watch,
-                    Hint = "'관찰' 화면에서 이상 징후에 대응하면 그 지구의 긴장 수치가 내려가고 정보를 얻는다." });
+                    Hint = "'관찰' 화면에서 이상 징후에 대응하면 그 지구의 긴장 수치가 내려가고 정보를 얻습니다." });
             // 번지는 불: a district out of control can't be answered, but its neighbours can be cooled
             foreach (var z in Enumerable.Range(0, Society.Zones.Count).Where(session.ZoneLost))
             {
                 int lost = z;
                 list.Add(new Todo { Title = $"{Society.Zones[lost].Name} 통제 불능 (남은 기간 {(session.LostDaysLeft(lost) + 6) / 7}주)",
-                    Hint = "통제 불능인 지구에는 아무 조치도 할 수 없고, 이 지구는 매주 이웃 지구의 긴장 수치를 올린다. 이웃 지구의 긴장 수치를 낮춰서 통제 불능이 번지지 않게 한다.",
+                    Hint = "통제 불능인 지구에는 아무 조치도 할 수 없고, 이 지구는 매주 이웃 지구의 긴장 수치를 올립니다. 이웃 지구의 긴장 수치를 낮춰서 통제 불능이 번지지 않게 합니다.",
                     Go = () => { GoTo(Page.Overview); CenterOn(lost); } });
             }
             var hot = Enumerable.Range(0, Society.Zones.Count).Where(z => session.ZoneOpen(z) && !session.ZoneLost(z)).OrderByDescending(z => session.ZoneTension[z]).FirstOrDefault();
@@ -81,11 +81,11 @@ namespace Sector.UI
             {
                 int zone = hot;
                 list.Add(new Todo { Title = $"{Society.Zones[zone].Name}: {Tension.StageNames[session.TensionStage(zone)]}",
-                    Hint = $"긴장 수치: {session.ZoneTension[zone]:0}. 눌러서 이 지구의 긴장 수치를 올리는 원인을 확인하고, 원인이 된 집단의 불만을 낮추거나 원인이 된 정책을 바꾼다.",
+                    Hint = $"긴장 수치: {session.ZoneTension[zone]:0}. 눌러서 이 지구의 긴장 수치를 올리는 원인을 확인하고, 원인이 된 집단의 불만을 낮추거나 원인이 된 정책을 바꿉니다.",
                     Go = () => { GoTo(Page.Overview); CenterOn(zone); OpenZoneCard(zone); } });
             }
             if (list.Count == 0 && paused && !session.IsOver)
-                list.Add(new Todo { Title = "시간을 흐르게 한다", Time = true, Hint = "지금 처리할 일이 없다. ▶를 눌러 시간을 흐르게 하고 다음 소식을 기다린다." });
+                list.Add(new Todo { Title = "시간을 흐르게 합니다", Time = true, Hint = "지금 처리할 일이 없습니다. ▶를 눌러 시간을 흐르게 하고 다음 소식을 기다립니다." });
             return list;
         }
 

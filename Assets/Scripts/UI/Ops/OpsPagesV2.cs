@@ -17,7 +17,7 @@ namespace Sector.UI
         static readonly (Page page, string title, string sub)[] PageTitles =
         {
             (Page.Policy, "정책", "무엇을 바꿀까"),
-            (Page.Research, "연구", "사람의 일을 하나씩 맡는다"),
+            (Page.Research, "연구", "사람의 일을 하나씩 맡습니다"),
             (Page.Citizens, "시민", "지켜보는 열 사람"),
             (Page.Watch, "관찰", "지금 이 도시에서"),
             (Page.Facility, "시설", "도시에 무엇을 더할까"),
@@ -119,7 +119,7 @@ namespace Sector.UI
                 FxPill(parent, IconKind.Eye, "자율성(실질)", auto, IsGood(Index.AutonomyReal, auto) ? Good : Caution);
             }
             if (!any)
-                Pill(parent, null, $"{FxWeeks}주 안에는 지표 변화가 거의 없다");
+                Pill(parent, null, $"{FxWeeks}주 안에는 지표 변화가 거의 없습니다");
         }
 
         void FxPill(VisualElement parent, IconKind icon, string name, float v, Color color)
@@ -353,8 +353,8 @@ namespace Sector.UI
                 }
                 Text(content, "요즘", "pg2-h4");
                 string Names(IEnumerable<string> ids) => string.Join(", ", ids.Select(Policies.Get).Where(p => p != null).Select(p => p.Name + (session.IsActive(p.Id) ? " ●" : "")));
-                if (def.Likes.Length > 0) Text(content, "좋아한다 · " + Names(def.Likes), "pg2-line");
-                if (def.Dislikes.Length > 0) Text(content, "싫어한다 · " + Names(def.Dislikes), "pg2-line");
+                if (def.Likes.Length > 0) Text(content, "반기는 정책 · " + Names(def.Likes), "pg2-line");
+                if (def.Dislikes.Length > 0) Text(content, "싫어하는 정책 · " + Names(def.Dislikes), "pg2-line");
                 Text(content, def.Bio, "pg2-line pg2-line--dim");
             }
             var foot = Add(side, "pg2-side-foot pg2-btnrow");
@@ -392,7 +392,7 @@ namespace Sector.UI
             if (!watchCamera)
             {
                 simHome.Add(sim); sim.SetTracking(false); watchAlert = null;
-                Text(bar, "도시 전체 · 지구를 누르면 그 지구의 카메라 화면으로 들어간다", "pg2-cam");
+                Text(bar, "도시 전체 · 지구를 누르면 그 지구의 카메라 화면으로 들어갑니다", "pg2-cam");
                 var twin = new TwinView(ZoneMap.GridShapes, session.TensionStage,
                     z => session.Anomalies.Count(a => a.Zone == z), session.ZoneOpen,
                     z => Mathf.Clamp(Mathf.RoundToInt(session.ZonePop[z] / 120f), 4, 40),
@@ -429,7 +429,7 @@ namespace Sector.UI
             Text(side, $"이상 징후 · {session.Anomalies.Count}", "pg2-h4");
             var list = Scroll(side, "pg2-side-scroll").contentContainer;
             if (session.Anomalies.Count == 0)
-                Text(list, "지금은 카메라에 잡힌 이상 행동이 없다.", "pg2-line pg2-line--dim");
+                Text(list, "지금은 카메라에 잡힌 이상 행동이 없습니다.", "pg2-line pg2-line--dim");
             foreach (var a in session.Anomalies.OrderByDescending(a => a.Kind).ThenBy(a => a.Expire).Take(8))
             {
                 var anomaly = a;
@@ -528,7 +528,7 @@ namespace Sector.UI
         void Report2(VisualElement body, VisualElement tools)
         {
             var r = session.Report ?? session.LastReport ?? lastReport;
-            if (r == null) { Text(body, "아직 결산이 없다. 매달 1일에 지난달의 결산이 나온다.", "pg2-empty"); return; }
+            if (r == null) { Text(body, "아직 결산이 없습니다. 매달 1일에 지난달의 결산이 나옵니다.", "pg2-empty"); return; }
             bool pending = session.Report != null;
             var seg = Add(tools, "pg2-seg");
             string[] names = { "요약", "시민", "정책", "사건" };
@@ -589,7 +589,7 @@ namespace Sector.UI
                 if (a < need) kept.style.color = Bad;
             }
             if (r.Survey)
-                Text(ich, "분기 설문: 주민 신뢰가 이번 결산에서 새로 정해졌다.", "pg2-note");
+                Text(ich, "분기 설문: 주민 신뢰가 이번 결산에서 새로 정해졌습니다.", "pg2-note");
             var rows = Add(mid, "pg2-rrow");
             var groups = Glass2(rows, "pg2-rbox");
             Text(groups, "집단", "pg2-h4");

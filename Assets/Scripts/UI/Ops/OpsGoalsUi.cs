@@ -102,9 +102,9 @@ namespace Sector.UI
             RefreshTime();
             var body = OpenOverlay($"{Quarter(session.Date)} · 지시 선택", "ops-modal--wide directive-modal", closable: false);
             var intro = Add(body, "directive-intro");
-            Text(intro, "이번 분기에 받을 세계연합의 지시를 하나 고른다. 지시를 달성하면 보상을 받고, 달성하지 못하면 세계연합이 행정력을 깎는다. " +
-                        "지시를 받지 않아도 된다.", "ops-para ops-para--dim");
-            MakeButton(intro, "이번 분기는 받지 않는다", () =>
+            Text(intro, "이번 분기에 받을 세계연합의 지시를 하나 고릅니다. 지시를 달성하면 보상을 받고, 달성하지 못하면 세계연합이 행정력을 깎습니다. " +
+                        "지시를 받지 않아도 됩니다.", "ops-para ops-para--dim");
+            MakeButton(intro, "이번 분기는 받지 않습니다", () =>
             {
                 session.ChooseDirective(-1);
                 CloseOverlay();
@@ -131,7 +131,7 @@ namespace Sector.UI
                 Reward(card, "보상", def.RewardText, "tone-good");
                 Reward(card, "실패 시", def.PenaltyText, "tone--bad");
                 Add(card, "spacer");
-                MakeButton(card, "이 지시를 받는다", () =>
+                MakeButton(card, "이 지시를 받습니다", () =>
                 {
                     session.ChooseDirective(at);
                     sfx?.Play(Cue.Assign);
@@ -165,7 +165,7 @@ namespace Sector.UI
             if (session.Directive != null)
                 Item(session.Directive, Goals.SourceName(session.Directive.Def.Source));
             else if (session.DirectiveOffer == null && !session.IsOver)
-                Text(parent, "이번 분기에 받은 지시가 없다. 다음 분기가 시작되면 새 지시를 고를 수 있다.", "ops-note");
+                Text(parent, "이번 분기에 받은 지시가 없습니다. 다음 분기가 시작되면 새 지시를 고를 수 있습니다.", "ops-note");
             RenderCrisisTracker(parent);
         }
 
@@ -183,8 +183,8 @@ namespace Sector.UI
             Text(card, $"“{def.Text}”", "goal-quote");
             GoalBar(card, goal);
             Text(card, def.Check == GoalCheck.Hold
-                ? "기한이 되는 날에 조건을 만족하고 있어야 달성된다."
-                : "조건은 매주 확인하며, 조건을 만족하면 그 주에 바로 달성된다.", "goal-rule");
+                ? "기한이 되는 날에 조건을 만족하고 있어야 달성됩니다."
+                : "조건은 매주 확인하며, 조건을 만족하면 그 주에 바로 달성됩니다.", "goal-rule");
             Reward(card, "보상", def.RewardText, "tone-good");
             Reward(card, "실패 시", def.PenaltyText, "tone--bad");
             Text(card, $"받은 날 {OpsSession.Start.AddDays(goal.StartDay):yyyy.MM.dd} · {DueText(goal)}", "goal-due");
@@ -231,13 +231,13 @@ namespace Sector.UI
             Text(list, "진행 중인 목표", "section-title");
             var current = session.Goals.ToList();
             if (current.Count == 0)
-                Text(list, "진행 중인 목표가 없다.", "ops-note");
+                Text(list, "진행 중인 목표가 없습니다.", "ops-note");
             foreach (var goal in current)
                 GoalCard(list, goal);
 
             Text(list, $"지난 목표 · {session.CityDone}건 달성", "section-title");
             if (session.GoalResults.Count == 0)
-                Text(list, "아직 끝난 목표가 없다.", "ops-note");
+                Text(list, "아직 끝난 목표가 없습니다.", "ops-note");
             foreach (var result in Enumerable.Reverse(session.GoalResults))
             {
                 var def = result.Def;

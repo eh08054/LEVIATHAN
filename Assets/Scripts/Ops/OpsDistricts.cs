@@ -115,13 +115,13 @@ namespace Sector.Ops
             var def = Buildings.Get(id);
             reason = null;
             if (plan == null || def == null || def.Existing)
-                reason = "지을 수 없다";
+                reason = "지을 수 없습니다";
             else if (x < 0 || y < 0 || x + def.W > DistrictPlan.Size || y + def.H > DistrictPlan.Size)
                 reason = "부지 밖";
             else if (Enumerable.Range(x, def.W).Any(i => Enumerable.Range(y, def.H).Any(j => plan.IsRoad(i, j) || plan.At(i, j) != null)))
-                reason = "이미 무언가 있다";
+                reason = "이미 무언가 있습니다";
             else if (!TouchesRoad(plan, x, y, def.W, def.H))
-                reason = "도로에 닿아야 한다";
+                reason = "도로에 닿아야 합니다";
             else if (Credit < def.Cost)
                 reason = $"예산 부족 ({def.Cost:0} 필요)";
             else if (UnderConstruction(zone) >= Crews(zone))
@@ -202,7 +202,7 @@ namespace Sector.Ops
         public string CanDemolish(int zone, int x, int y)
         {
             var p = PlanOf(zone)?.At(x, y);
-            return p == null ? "비어 있다" : null;
+            return p == null ? "비어 있습니다" : null;
         }
 
         public bool DemolishAt(int zone, int x, int y)

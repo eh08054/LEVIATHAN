@@ -196,16 +196,16 @@ namespace Sector.UI
             if (def.InfoBoost > 0) list.Add(("정보", $"+{def.InfoBoost:0}/주", "good"));
             if (def.UpkeepCut > 0) list.Add(("정책 유지비", $"-{def.UpkeepCut * 100f:0}%", "good"));
             foreach (var p in Research.Unlocks(def.Id))
-                list.Add(($"정책 '{p.Name}'", "선택할 수 있게 된다", "story"));
+                list.Add(($"정책 '{p.Name}'", "선택할 수 있게 됩니다", "story"));
             foreach (var e in OpsEvents.All)
                 foreach (var o in e.Options.Where(o => o.Requires == def.Id))
                     list.Add(($"사건 '{e.Title}'", $"새 선택지: '{o.Label}'", "story"));
             if (Research.TakeoverNodes.Contains(def.Id))
-                list.Add(("2075년 권한 심사", $"두 연구({string.Join(", ", Research.TakeoverNodes.Select(id => Research.Get(id).Name))})를 모두 갖추면 장악할 수 있다", "story"));
+                list.Add(("2075년 권한 심사", $"두 연구({string.Join(", ", Research.TakeoverNodes.Select(id => Research.Get(id).Name))})를 모두 갖추면 장악할 수 있습니다", "story"));
             if (def.Id == Research.StopNode)
-                list.Add(("2075년 권한 심사", "'스스로 멈출 수 있다'고 진술할 수 있다", "story"));
+                list.Add(("2075년 권한 심사", "'스스로 멈출 수 있다'고 진술할 수 있습니다", "story"));
             if (def.Id == "life_gene")
-                list.Add(("유전 설계 지구", "이 연구를 끝내면 열린다", "story"));
+                list.Add(("유전 설계 지구", "이 연구를 끝내면 열립니다", "story"));
             return list.Take(5).ToList();
         }
 
@@ -345,10 +345,10 @@ namespace Sector.UI
                 bool met = have >= boost.Need;
                 var v = Text(row, session.Boosted.Contains(def.Id) ? "적용됨" : met ? "달성" : $"{have:0} / {boost.Need:0}", "rs-boost-value num");
                 v.EnableInClassList("rs-boost-value--met", met || session.Boosted.Contains(def.Id));
-                string note = session.Boosted.Contains(def.Id) ? "이미 기간이 줄었다."
-                    : running ? "조건을 채우는 순간 남은 기간이 줄어든다."
-                    : met ? "조건을 채웠다. 지금 시작하면 처음부터 기간이 짧아진다."
-                    : "시작한 뒤에 채워도 그때 남은 기간이 줄어든다.";
+                string note = session.Boosted.Contains(def.Id) ? "이미 기간이 줄었습니다."
+                    : running ? "조건을 채우는 순간 남은 기간이 줄어듭니다."
+                    : met ? "조건을 채웠습니다. 지금 시작하면 처음부터 기간이 짧아집니다."
+                    : "시작한 뒤에 채워도 그때 남은 기간이 줄어듭니다.";
                 Text(box, note, "rs-boost-note");
             }
 
@@ -362,13 +362,13 @@ namespace Sector.UI
                     cell.EnableInClassList("rs-doc-cell--off", session.IsForsaken(d) || (!mine && !session.HasResearch(d.Id)));
                     Text(cell, d.Name, "rs-doc-name");
                     string status = session.IsForsaken(d) ? "닫힘" : session.HasResearch(d.Id) ? "고름" : session.CurrentResearch == d.Id ? "연구 중"
-                        : mine ? "지금 보는 것" : "이쪽을 고르면 닫힌다";
+                        : mine ? "지금 보는 것" : "이쪽을 고르면 닫힙니다";
                     Text(cell, $"{Research.LeanName(d.Lean)} 쪽 · {status}", "rs-doc-status");
                 }
             }
 
             var foot = Add(side, "rs-side-foot");
-            if (done) Text(foot, back ? "사람에게 넘겼다." : "이제 리바이어던이 맡는다.", "rs-foot-note");
+            if (done) Text(foot, back ? "사람에게 넘겼습니다." : "이제 리바이어던이 맡습니다.", "rs-foot-note");
             else if (running) Text(foot, $"완료 예정 {session.Date.AddDays(Mathf.CeilToInt(session.ResearchLeft / Math.Max(0.01f, session.ResearchSpeed))):M월 d일}", "rs-foot-note");
             else if (session.CanResearch(def.Id, out var reason))
             {
@@ -378,7 +378,7 @@ namespace Sector.UI
                 Pill(cost, IconKind.Bolt, $"{def.Energy:0}");
                 int weeks = met ? Mathf.CeilToInt(def.Weeks * (1f - OpsTuning.ResearchBoost)) : def.Weeks;
                 Pill(cost, null, met ? $"{def.Weeks}주 → {weeks}주" : $"{def.Weeks}주");
-                var go = MakeButton(foot, def.IsDoctrine ? "이 교리를 택한다" : "연구 시작", () =>
+                var go = MakeButton(foot, def.IsDoctrine ? "이 교리를 택합니다" : "연구 시작", () =>
                 {
                     session.StartResearch(def.Id); sfx.Play(Cue.Assign);
                     if (def.IsDoctrine) sealedJust = def.Excludes;

@@ -93,15 +93,15 @@ namespace Sector.Ops.Settle
         {
             new KindDef { Kind = Kind.Home, Name = "주거 동", Does = "400명이 살 집", Cost = 40, Weeks = 3, PowerUse = 2, Homes = 400 },
             new KindDef { Kind = Kind.Power, Name = "발전소", Does = "전력 16", Cost = 60, Weeks = 4, Workers = 150, MakesPower = 16, CanAuto = true,
-                HumanNote = "주민 150명이 일한다.", AutoNote = "사람 없이 돌아간다." },
+                HumanNote = "주민 150명이 일합니다.", AutoNote = "사람 없이 돌아갑니다." },
             new KindDef { Kind = Kind.Supply, Name = "자재 공장", Does = "매주 자재 9", Cost = 50, Weeks = 3, Workers = 200, PowerUse = 3, MakesMaterials = 9, CanAuto = true,
-                HumanNote = "주민 200명이 일한다.", AutoNote = "사람 없이 돌아가지만 전력을 2 더 쓴다." },
+                HumanNote = "주민 200명이 일합니다.", AutoNote = "사람 없이 돌아가지만 전력을 2 더 씁니다." },
             new KindDef { Kind = Kind.Shop, Name = "상점가", Does = "1,500명의 생필품", Cost = 35, Weeks = 2, Workers = 200, PowerUse = 2, Covers = 1500, CanAuto = true,
-                HumanNote = "주민 200명이 가게를 연다.", AutoNote = "무인 매장과 배송 드론. 일자리가 없다." },
+                HumanNote = "주민 200명이 가게를 엽니다.", AutoNote = "무인 매장과 배송 드론. 일자리가 없습니다." },
             new KindDef { Kind = Kind.Care, Name = "의료·돌봄 센터", Does = "2,800명의 진료와 돌봄", Cost = 60, Weeks = 4, Workers = 150, PowerUse = 2, Covers = 2800, CanAuto = true,
-                HumanNote = "간호사와 돌봄 인력 150명이 일한다.", AutoNote = "진단 AI와 돌봄 로봇. 일자리가 없다." },
+                HumanNote = "간호사와 돌봄 인력 150명이 일합니다.", AutoNote = "진단 AI와 돌봄 로봇. 일자리가 없습니다." },
             new KindDef { Kind = Kind.Culture, Name = "문화·여가 시설", Does = "2,800명이 모이는 곳", Cost = 30, Weeks = 2, Workers = 100, PowerUse = 1, Covers = 2800, CanAuto = true,
-                HumanNote = "주민이 모임과 공연을 직접 꾸린다. 의욕을 지킨다.", AutoNote = "AI가 사람마다 맞춘 오락을 튼다. 만족은 오르지만 의욕은 지키지 못한다." },
+                HumanNote = "주민이 모임과 공연을 직접 꾸립니다. 의욕을 지킵니다.", AutoNote = "AI가 사람마다 맞춘 오락을 틉니다. 만족은 오르지만 의욕은 지키지 못합니다." },
         };
 
         public static KindDef Def(Kind k)
@@ -142,12 +142,12 @@ namespace Sector.Ops.Settle
 
         public static readonly RuleDef[] Rules =
         {
-            new RuleDef { Id = "shelter", Name = "임시 숙소 허용", Does = "주거 동마다 100명을 더 들인다.", Cost = "만족이 5 낮아진다(좁은 집).", Satisfaction = -5 },
-            new RuleDef { Id = "overtime", Name = "연장 근무", Does = "사람이 운영하는 시설이 20% 더 만든다.", Cost = "만족이 4, 의욕이 3 낮아진다.", Satisfaction = -4, Purpose = -3 },
-            new RuleDef { Id = "autofirst", Name = "자동화 우선", Does = "AI가 운영하는 시설을 사람이 운영하는 시설과 같은 비용으로 짓는다.", Cost = "의욕이 6 낮아진다(사람 손이 필요 없다는 말이 돈다).", Purpose = -6, Excludes = "together" },
-            new RuleDef { Id = "together", Name = "주민 참여 공사", Does = "일 없는 주민이 300명 이상이면 공사가 1.5배 빨라진다.", Cost = "자재가 매주 4 더 든다(식사와 장비).", Purpose = 5, Excludes = "autofirst" },
-            new RuleDef { Id = "commons", Name = "공동체 시간", Does = "의욕이 8 오른다.", Cost = "사람이 운영하는 시설이 10% 덜 만든다.", Purpose = 8 },
-            new RuleDef { Id = "select", Name = "입주 선별", Does = "다음 입주부터 일할 수 있는 사람을 먼저 받는다(일손 비율 50% → 70%).", Cost = "가족 일부가 바깥에 남는다. 만족이 6 낮아진다.", Satisfaction = -6 },
+            new RuleDef { Id = "shelter", Name = "임시 숙소 허용", Does = "주거 동마다 100명을 더 들입니다.", Cost = "만족이 5 낮아집니다(좁은 집).", Satisfaction = -5 },
+            new RuleDef { Id = "overtime", Name = "연장 근무", Does = "사람이 운영하는 시설이 20% 더 만듭니다.", Cost = "만족이 4, 의욕이 3 낮아집니다.", Satisfaction = -4, Purpose = -3 },
+            new RuleDef { Id = "autofirst", Name = "자동화 우선", Does = "AI가 운영하는 시설을 사람이 운영하는 시설과 같은 비용으로 짓습니다.", Cost = "의욕이 6 낮아집니다(사람 손이 필요 없다는 말이 돕니다).", Purpose = -6, Excludes = "together" },
+            new RuleDef { Id = "together", Name = "주민 참여 공사", Does = "일 없는 주민이 300명 이상이면 공사가 1.5배 빨라집니다.", Cost = "자재가 매주 4 더 듭니다(식사와 장비).", Purpose = 5, Excludes = "autofirst" },
+            new RuleDef { Id = "commons", Name = "공동체 시간", Does = "의욕이 8 오릅니다.", Cost = "사람이 운영하는 시설이 10% 덜 만듭니다.", Purpose = 8 },
+            new RuleDef { Id = "select", Name = "입주 선별", Does = "다음 입주부터 일할 수 있는 사람을 먼저 받습니다(일손 비율 50% → 70%).", Cost = "가족 일부가 바깥에 남습니다. 만족이 6 낮아집니다.", Satisfaction = -6 },
         };
 
         public static RuleDef Rule(string id)
@@ -167,8 +167,8 @@ namespace Sector.Ops.Settle
                 When = s => s.Week == 3,
                 Choices = new[]
                 {
-                    new ChoiceDef { Text = "자재를 받는다", Effect = "자재 +80", Apply = s => s.Materials += 80 },
-                    new ChoiceDef { Text = "공사단을 받는다", Effect = "공사단 +1, 매주 자재 수입 -5", Apply = s => { s.ExtraCrews++; s.IncomeShift -= 5; } },
+                    new ChoiceDef { Text = "자재를 받습니다", Effect = "자재 +80", Apply = s => s.Materials += 80 },
+                    new ChoiceDef { Text = "공사단을 받습니다", Effect = "공사단 +1, 매주 자재 수입 -5", Apply = s => { s.ExtraCrews++; s.IncomeShift -= 5; } },
                 },
             },
             new EventDef
@@ -178,8 +178,8 @@ namespace Sector.Ops.Settle
                 When = s => s.Week == 6,
                 Choices = new[]
                 {
-                    new ChoiceDef { Text = "다음 상점가는 상인회에 맡긴다", Effect = "다음 상점가 건설비 -20, 8주 동안 의욕 +4", Apply = s => { s.ShopDiscount = 20; s.AddTemp(0, 4, 8); } },
-                    new ChoiceDef { Text = "배송망을 넓혀 가게 없이도 되게 한다", Effect = "생필품 공급 +30%(영구), 8주 동안 의욕 -6", Apply = s => { s.DeliveryCover += 0.3f; s.AddTemp(0, -6, 8); } },
+                    new ChoiceDef { Text = "다음 상점가는 상인회에 맡깁니다", Effect = "다음 상점가 건설비 -20, 8주 동안 의욕 +4", Apply = s => { s.ShopDiscount = 20; s.AddTemp(0, 4, 8); } },
+                    new ChoiceDef { Text = "배송망을 넓혀 가게 없이도 되게 합니다", Effect = "생필품 공급 +30%(영구), 8주 동안 의욕 -6", Apply = s => { s.DeliveryCover += 0.3f; s.AddTemp(0, -6, 8); } },
                 },
             },
             new EventDef
@@ -189,8 +189,8 @@ namespace Sector.Ops.Settle
                 When = s => s.Week >= 10 && s.Now.IdleShare >= 0.2f,
                 Choices = new[]
                 {
-                    new ChoiceDef { Text = "공공 작업을 연다", Effect = "자재 -25, 6주 동안 의욕 +8", Allowed = s => s.Materials >= 25, Apply = s => { s.Materials -= 25; s.AddTemp(0, 8, 6); } },
-                    new ChoiceDef { Text = "생활 지원금을 늘린다", Effect = "8주 동안 만족 +6, 의욕 -6", Apply = s => s.AddTemp(6, -6, 8) },
+                    new ChoiceDef { Text = "공공 작업을 엽니다", Effect = "자재 -25, 6주 동안 의욕 +8", Allowed = s => s.Materials >= 25, Apply = s => { s.Materials -= 25; s.AddTemp(0, 8, 6); } },
+                    new ChoiceDef { Text = "생활 지원금을 늘립니다", Effect = "8주 동안 만족 +6, 의욕 -6", Apply = s => s.AddTemp(6, -6, 8) },
                 },
             },
             new EventDef
@@ -200,8 +200,8 @@ namespace Sector.Ops.Settle
                 When = s => s.Week == 26,
                 Choices = new[]
                 {
-                    new ChoiceDef { Text = "집 냉방을 먼저 한다", Effect = "4주 동안 시설이 20% 덜 만든다", Apply = s => s.AddOutputCut(0.2f, 4) },
-                    new ChoiceDef { Text = "시설을 먼저 돌린다", Effect = "4주 동안 만족 -10", Apply = s => s.AddTemp(-10, 0, 4) },
+                    new ChoiceDef { Text = "집 냉방을 먼저 합니다", Effect = "4주 동안 시설이 20% 덜 만듭니다", Apply = s => s.AddOutputCut(0.2f, 4) },
+                    new ChoiceDef { Text = "시설을 먼저 돌립니다", Effect = "4주 동안 만족 -10", Apply = s => s.AddTemp(-10, 0, 4) },
                 },
             },
             new EventDef
@@ -211,8 +211,8 @@ namespace Sector.Ops.Settle
                 When = s => s.Week >= 12 && s.Purpose < 45,
                 Choices = new[]
                 {
-                    new ChoiceDef { Text = "주민이 여는 축제를 돕는다", Effect = "자재 -20, 6주 동안 의욕 +8, 만족 +2", Allowed = s => s.Materials >= 20, Apply = s => { s.Materials -= 20; s.AddTemp(2, 8, 6); } },
-                    new ChoiceDef { Text = "사람마다 맞춘 콘텐츠를 보낸다", Effect = "8주 동안 만족 +6, 의욕 -4", Apply = s => s.AddTemp(6, -4, 8) },
+                    new ChoiceDef { Text = "주민이 여는 축제를 돕습니다", Effect = "자재 -20, 6주 동안 의욕 +8, 만족 +2", Allowed = s => s.Materials >= 20, Apply = s => { s.Materials -= 20; s.AddTemp(2, 8, 6); } },
+                    new ChoiceDef { Text = "사람마다 맞춘 콘텐츠를 보냅니다", Effect = "8주 동안 만족 +6, 의욕 -4", Apply = s => s.AddTemp(6, -4, 8) },
                 },
             },
             new EventDef
@@ -222,8 +222,8 @@ namespace Sector.Ops.Settle
                 When = s => s.Now.PowerRatio < 0.9f,
                 Choices = new[]
                 {
-                    new ChoiceDef { Text = "구역별로 돌아가며 끈다", Effect = "3주 동안 만족 -6", Apply = s => s.AddTemp(-6, 0, 3) },
-                    new ChoiceDef { Text = "공장 전력을 집과 병원에 돌린다", Effect = "자재 -30", Apply = s => s.Materials = Math.Max(0, s.Materials - 30) },
+                    new ChoiceDef { Text = "구역별로 돌아가며 끕니다", Effect = "3주 동안 만족 -6", Apply = s => s.AddTemp(-6, 0, 3) },
+                    new ChoiceDef { Text = "공장 전력을 집과 병원에 돌립니다", Effect = "자재 -30", Apply = s => s.Materials = Math.Max(0, s.Materials - 30) },
                 },
             },
             new EventDef
@@ -233,8 +233,8 @@ namespace Sector.Ops.Settle
                 When = s => s.Week == 36,
                 Choices = new[]
                 {
-                    new ChoiceDef { Text = "받는다", Effect = "다음 AI 운영 시설 3곳을 사람 운영과 같은 비용으로, 의욕 -3(영구)", Apply = s => { s.AutoDeals += 3; s.PurposeShift -= 3; } },
-                    new ChoiceDef { Text = "거절한다", Effect = "의욕 +3(영구)", Apply = s => s.PurposeShift += 3 },
+                    new ChoiceDef { Text = "받습니다", Effect = "다음 AI 운영 시설 3곳을 사람 운영과 같은 비용으로, 의욕 -3(영구)", Apply = s => { s.AutoDeals += 3; s.PurposeShift -= 3; } },
+                    new ChoiceDef { Text = "거절합니다", Effect = "의욕 +3(영구)", Apply = s => s.PurposeShift += 3 },
                 },
             },
         };

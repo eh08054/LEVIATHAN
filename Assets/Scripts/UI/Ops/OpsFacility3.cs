@@ -131,7 +131,7 @@ namespace Sector.UI
             Text(head, def.Name, "fa-side-title");
             Text(side, def.Description, "fa-desc");
             if (OpsSession.Suits(def.Id, zone))
-                Text(side, $"{Society.Zones[zone].Name}에 잘 어울린다: 효과가 1.5배가 된다.", "fa-note fa-note--good");
+                Text(side, $"{Society.Zones[zone].Name}에 잘 어울리는 시설입니다. 효과가 1.5배가 됩니다.", "fa-note fa-note--good");
 
             if (fits.Count > 0)
             {
@@ -169,7 +169,7 @@ namespace Sector.UI
                 Face(card, who.Id, "fa-who-face");
                 var txt = Add(card, "fa-who-text");
                 Text(txt, $"{who.Name} · {who.Job}", "fa-who-name");
-                Text(txt, $"이 지구에 산다. 지금 입장: {OpsSession.StanceLabel(session.Dominant(who.Id))}", "fa-who-sub");
+                Text(txt, $"이 지구에 삽니다. 지금 입장: {OpsSession.StanceLabel(session.Dominant(who.Id))}", "fa-who-sub");
             }
 
             var foot = Add(side, "fa-foot");
@@ -191,7 +191,7 @@ namespace Sector.UI
             paused = true;
             RefreshTime();
             var body = OpenOverlay("새 시설 설계도", "ops-modal--wide bp-modal", closable: false);
-            Text(body, "지시를 이룬 보상이다. 설계도 하나를 고르면 그 시설을 이번 판 끝까지 지을 수 있다. 고르지 않은 설계도는 다음 보상 때 다시 나올 수 있다.", "ops-para ops-para--dim");
+            Text(body, "지시를 이룬 보상입니다. 설계도 하나를 고르면 그 시설을 이번 판 끝까지 지을 수 있습니다. 고르지 않은 설계도는 다음 보상 때 다시 나올 수 있습니다.", "ops-para ops-para--dim");
             var row = Add(body, "bp-row");
             foreach (var id in session.BlueprintOffer.ToList())
             {
@@ -209,12 +209,12 @@ namespace Sector.UI
                 if (suits.Count > 0) Text(card, "잘 어울리는 지구: " + string.Join(", ", suits), "bp-where");
                 Text(card, $"건설비: 행정력 {def.Cost:0}" + (def.Upkeep > 0 ? $" · 유지비: 주당 {def.Upkeep:0}" : ""), "bp-where");
                 Add(card, "spacer");
-                MakeButton(card, "이 설계도를 받는다", () =>
+                MakeButton(card, "이 설계도를 받습니다", () =>
                 {
                     session.ChooseBlueprint(id);
                     sfx?.Play(Cue.Assign);
                     CloseOverlay();
-                    Banner(BannerKind.City, "설계도", def.Name, "이제 지을 수 있다", 2.6f);
+                    Banner(BannerKind.City, "설계도", def.Name, "이제 지을 수 있습니다", 2.6f);
                     if (currentPage == Page.Facility) RenderPage();
                 }, "rs-go");
             }

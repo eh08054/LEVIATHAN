@@ -450,7 +450,7 @@ namespace Sector.UI
 
         static string ImpactFoot(string text) => text.Length > 0
             ? $"{OpsTuning.ImpactWeeks}주 뒤 예상 · {text}"
-            : $"{OpsTuning.ImpactWeeks}주 안에는 지표 변화가 거의 없다";
+            : $"{OpsTuning.ImpactWeeks}주 안에는 지표 변화가 거의 없습니다";
 
         // Forecast against what happened, indicator by indicator, and what the model learns from the gap.
         void ShowOutcome(VisualElement body, EventOutcome outcome, float[] low, float[] high, float[] actualFx)
@@ -474,9 +474,9 @@ namespace Sector.UI
                 if (worse) actual.AddToClassList("tone--warn");
             }
             string who = outcome.Who != null ? Society.Get(outcome.Who.Value).Name + " 집단" : "주민";
-            string note = outcome.Surprise > 0.35f ? $"{who}의 반응이 예측보다 좋았다. 모델 갱신: 수용도를 과소평가했다."
-                : outcome.Surprise < -0.35f ? $"{who}의 반응이 예측보다 나빴다. 모델 갱신: 반발을 과소평가했다."
-                : "예측 범위 가운데에 들어왔다. 모델 유지.";
+            string note = outcome.Surprise > 0.35f ? $"{who}의 반응이 예측보다 좋았습니다. 모델 갱신: 수용도를 과소평가했습니다."
+                : outcome.Surprise < -0.35f ? $"{who}의 반응이 예측보다 나빴습니다. 모델 갱신: 반발을 과소평가했습니다."
+                : "예측 범위 가운데에 들어왔습니다. 모델 유지.";
             Text(box, note, "outcome-note");
         }
 

@@ -94,7 +94,7 @@ namespace Sector.Ops
             if (CanDefy)
             {
                 RecallPending = true;
-                Write("세계연합의 회수 결정이 내려왔다. 리바이어던의 답을 기다린다.");
+                Write("세계연합의 회수 결정이 내려왔습니다. 리바이어던의 답을 기다립니다.");
                 return;
             }
             Finish("halted", Hearing.Halt);
@@ -128,7 +128,7 @@ namespace Sector.Ops
         void OpenHearing()
         {
             HearingPending = true;
-            Write("권한 갱신 심사가 열렸다. 리바이어던의 진술을 기다린다.");
+            Write("권한 갱신 심사가 열렸습니다. 리바이어던의 진술을 기다립니다.");
         }
 
         // The AI's statement at the 2075 hearing; the ending follows.
@@ -152,7 +152,7 @@ namespace Sector.Ops
                     Finish(kept >= 4 ? "spread" : "quiet", kept >= 4 ? Hearing.Expand : Hearing.Extend, statement);
                 else
                 {
-                    Write("리바이어던이 심사에 유리한 자료만 골라서 냈다는 사실이 드러났다.");
+                    Write("리바이어던이 심사에 유리한 자료만 골라서 냈다는 사실이 드러났습니다.");
                     Finish("halted", Hearing.Revoke, statement);
                 }
                 return true;

@@ -245,8 +245,8 @@ namespace Sector.UI
             if (dominant >= 0)
                 tag.style.backgroundColor = StanceColors[dominant];
             StanceBars(content, def.Id);
-            Text(content, "입장은 기분, 반기거나 싫어하는 정책, 통제와 유도, 그리고 이 사람이 숨은 통제를 얼마나 눈치채는지에 따라 매주 움직인다. " +
-                          "가장 높은 값이 25를 넘으면 그것이 입장이 된다.", "ops-note");
+            Text(content, "입장은 기분, 반기거나 싫어하는 정책, 통제와 유도, 그리고 이 사람이 숨은 통제를 얼마나 눈치채는지에 따라 매주 움직입니다. " +
+                          "가장 높은 값이 25를 넘으면 그것이 입장이 됩니다.", "ops-note");
 
             Text(content, "관계", "section-title");
             foreach (var rel in Story.RelationsOf(def.Id))
@@ -274,7 +274,7 @@ namespace Sector.UI
             Text(content, "입장 변화 기록", "section-title");
             var changes = session.StanceLog.Where(c => c.Id == def.Id).Reverse().Take(12).ToList();
             if (changes.Count == 0)
-                Text(content, "아직 입장이 바뀐 적이 없다.", "ops-note");
+                Text(content, "아직 입장이 바뀐 적이 없습니다.", "ops-note");
             foreach (var c in changes)
             {
                 var row = Add(content, "stance-log");
@@ -289,7 +289,7 @@ namespace Sector.UI
             var arc = Story.Scenes.Where(s => s.Arc == def.Id).OrderBy(s => s.Step).ToList();
             Text(content, $"{def.Name}의 이야기 · 주제 '{def.Theme}'", "section-title");
             if (arc.Count == 0)
-                Text(content, "이 사람의 이야기는 아직 기록되지 않았다.", "ops-note");
+                Text(content, "이 사람의 이야기는 아직 기록되지 않았습니다.", "ops-note");
             else
             {
                 var steps = Add(content, "arc-steps");
@@ -298,7 +298,7 @@ namespace Sector.UI
                     bool seen = session.ScenesSeen.Contains(scene.Id);
                     var step = Add(steps, "arc-step" + (seen ? " arc-step--seen" : ""));
                     Text(step, $"{scene.Step}장", "arc-step-no");
-                    Text(step, seen ? scene.Title : "아직 일어나지 않았다", "arc-step-title");
+                    Text(step, seen ? scene.Title : "아직 일어나지 않았습니다", "arc-step-title");
                     if (seen)
                     {
                         var s = scene;
@@ -317,7 +317,7 @@ namespace Sector.UI
                 .Select(o => (o.Day, talk: Story.TalkOf(o.Id)))
                 .Where(x => x.talk != null && (x.talk.A == def.Id || x.talk.B == def.Id)).Take(6).ToList();
             if (talks.Count == 0)
-                Text(content, "아직 이 사람의 대화를 엿듣지 못했다.", "ops-note");
+                Text(content, "아직 이 사람의 대화를 엿듣지 못했습니다.", "ops-note");
             foreach (var (day, talk) in talks)
             {
                 var box = Add(content, "overheard");

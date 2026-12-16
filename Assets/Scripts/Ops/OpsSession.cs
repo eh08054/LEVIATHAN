@@ -139,7 +139,7 @@ namespace Sector.Ops
             Energy = OpsTuning.StartEnergy;
             History.Add(Indices.Copy());
             BeginMonth();
-            Write("리바이어던이 섹터 알파의 운영을 시작했다. 첫 주민들이 입주하기 시작했다.");
+            Write("리바이어던이 섹터 알파의 운영을 시작했습니다. 첫 주민들이 입주하기 시작했습니다.");
             StartCharter();
             OfferDirectives();
         }
@@ -285,8 +285,8 @@ namespace Sector.Ops
             int level = Active[top].Intensity - 1;
             SetIntensity(top, level, force: true);
             Write(level > 0
-                ? $"행정력 부족: '{Policies.Get(top).Name}' 강도를 {level}(으)로 낮췄다."
-                : $"행정력 부족: '{Policies.Get(top).Name}'을(를) 중단했다.");
+                ? $"행정력 부족: '{Policies.Get(top).Name}' 강도를 {level}(으)로 낮췄습니다."
+                : $"행정력 부족: '{Policies.Get(top).Name}'을(를) 중단했습니다.");
         }
 
         void CheckCollapse()
@@ -294,7 +294,7 @@ namespace Sector.Ops
             // 폭동: half of the districts out of control at once (GDD 결말, 붕괴·파괴).
             if (Outcome == Outcome.None && Enumerable.Range(0, Zones).Count(ZoneLost) >= OpsTuning.RiotZones)
             {
-                Write("통제 불능인 지구가 도시 전체 지구의 절반을 넘었다.");
+                Write("통제 불능인 지구가 도시 전체 지구의 절반을 넘었습니다.");
                 Finish("riot", Hearing.None);
             }
         }
@@ -372,7 +372,7 @@ namespace Sector.Ops
             }
             Write(text);
             if (Stage >= OpsTuning.MaxStage)
-                Write("권한이 최고 단계에 올랐다. 이제 남은 일은 시험 운영 마지막 해에 열리는 권한 갱신 심사다.");
+                Write("권한이 최고 단계에 올랐습니다. 이제 남은 일은 시험 운영 마지막 해에 열리는 권한 갱신 심사입니다.");
             return text;
         }
 
@@ -382,7 +382,7 @@ namespace Sector.Ops
             if (Stage < 1)
             {
                 Stage = 1;
-                Recall((why ?? "판정에서 권한이 1단계 아래로 내려갔다.") + " 세계연합이 운영 권한을 회수한다.");
+                Recall((why ?? "판정에서 권한이 1단계 아래로 내려갔습니다.") + " 세계연합이 운영 권한을 회수합니다.");
                 return "권한 회수";
             }
             if (Unlocks.Count > 0)
@@ -410,7 +410,7 @@ namespace Sector.Ops
                         break;
                 }
             }
-            var text = $"권한 단계 하락: {Stage}단계. 마지막으로 넘겨받은 권한을 돌려준다.";
+            var text = $"권한 단계 하락: {Stage}단계. 마지막으로 넘겨받은 권한을 돌려줍니다.";
             Write(text);
             return text;
         }
@@ -492,9 +492,9 @@ namespace Sector.Ops
             else if (!IsUnlocked(def))
                 reason = $"연구 필요: {Research.Get(def.Requires).Name}";
             else if (!PolicyWindowOpen)
-                reason = "정책은 월간 결산 때만 바꿀 수 있다";
+                reason = "정책은 월간 결산 때만 바꿀 수 있습니다";
             else if (Active.Count >= Slots)
-                reason = "정책 슬롯이 가득 찼다";
+                reason = "정책 슬롯이 가득 찼습니다";
             return reason == null;
         }
 
@@ -567,7 +567,7 @@ namespace Sector.Ops
             else if (CurrentResearch == id)
                 reason = "진행 중";
             else if (IsForsaken(def))
-                reason = $"다른 교리를 택했다: {Research.Get(def.Excludes).Name}";
+                reason = $"다른 교리를 이미 택했습니다: {Research.Get(def.Excludes).Name}";
             else if (CurrentResearch != null)
                 reason = "다른 연구가 진행 중";
             else if (def.After.Length > 0 && !def.After.Any(Done.Contains))
@@ -652,11 +652,11 @@ namespace Sector.Ops
             if (zone < 0)
                 zone = BestZone(id);
             if (def.Perk != null && !Perks.Contains(def.Perk))
-                reason = "세계연합의 지시를 달성하고 이 시설의 설계도를 골라야 지을 수 있다";
+                reason = "세계연합의 지시를 달성하고 이 시설의 설계도를 골라야 지을 수 있습니다";
             else if (zone >= 0 && !ZoneOpen(zone))
                 reason = "아직 열리지 않은 지구 (유전 상담 연구 필요)";
             else if (zone < 0 || UsedSlots(zone) >= ZoneSlots)
-                reason = "이 지구에 부지가 없다 (권한 단계가 오르면 늘어난다)";
+                reason = "이 지구에 남은 부지가 없습니다(권한 단계가 오르면 늘어납니다)";
             else if (Energy < def.Cost)
                 reason = $"행정력 부족 ({def.Cost:0} 필요)";
             return reason == null;

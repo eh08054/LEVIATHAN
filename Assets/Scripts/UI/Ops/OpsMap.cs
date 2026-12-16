@@ -329,7 +329,7 @@ namespace Sector.UI
                 child.EnableInClassList("map-layer--on", child.userData is MapLayer l && l == mapLayer);
             mapLegend.text = mapLayer == MapLayer.Tension ? "긴장: 파랑 잠잠 · 주황 수군거림 · 빨강 모임 이상"
                 : mapLayer == MapLayer.Satisfaction ? "만족: 빨강 낮음 · 파랑 보통 · 초록 높음"
-                : mapLayer == MapLayer.Population ? "인구: 진할수록 많다"
+                : mapLayer == MapLayer.Population ? "인구: 진할수록 많습니다"
                 : mapLayer == MapLayer.Energy ? "에너지: 시설이 있는 지구와 발전에서 흐르는 선"
                 : "";
             mapLegend.style.display = mapLayer == MapLayer.Map ? DisplayStyle.None : DisplayStyle.Flex;

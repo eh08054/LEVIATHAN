@@ -256,7 +256,7 @@ namespace Sector.UI
         }
 
         void OnSettleFinished(SLot lot) => Flash($"{SContent.Def(lot.Kind).Name} 완공");
-        void OnSettleArrived(Sector.Ops.Settle.WaveDef w) { sfx.Play(Cue.Alert); Flash($"{w.People:N0}명이 도착했다"); }
+        void OnSettleArrived(Sector.Ops.Settle.WaveDef w) { sfx.Play(Cue.Alert); Flash($"{w.People:N0}명이 도착했습니다"); }
 
         void Flash(string text)
         {
@@ -291,7 +291,7 @@ namespace Sector.UI
             Meter("pur", settle.Purpose, n.PurposeTarget, n.PurposeParts, false);
 
             RenderSettleGoal(n);
-            stCrews.text = $"공사단 {n.Crews}팀이 한 번에 한 곳씩 짓는다. 지금 {n.Building}곳 공사 중" + (n.Waiting > 0 ? $", {n.Waiting}곳 대기." : ".");
+            stCrews.text = $"공사단 {n.Crews}팀이 한 번에 한 곳씩 짓습니다. 지금 {n.Building}곳 공사 중" + (n.Waiting > 0 ? $", {n.Waiting}곳 대기." : ".");
             RenderSettleKinds();
             RenderSettleCard();
             RenderSettleLog();
@@ -302,7 +302,7 @@ namespace Sector.UI
             var rules = stRoot.Q<Button>("rules");
             bool ready = settle.RuleReady && settle.Rules.Count < SContent.Rules.Length;
             rules.EnableInClassList("st-btn--rules-ready", ready);
-            stRulesNote.text = settle.Over ? "" : ready ? "지금 정할 수 있다" : settle.Rules.Count >= SContent.Rules.Length ? "모두 시행 중" : $"{settle.RuleReadyWeek - settle.Week}주 뒤";
+            stRulesNote.text = settle.Over ? "" : ready ? "지금 정할 수 있습니다" : settle.Rules.Count >= SContent.Rules.Length ? "모두 시행 중" : $"{settle.RuleReadyWeek - settle.Week}주 뒤";
         }
 
         void Chip(string name, string value, string sub, int level)
@@ -317,14 +317,14 @@ namespace Sector.UI
         {
             stRoot.Q<Label>(id + "-value").text = $"{value:0}";
             float delta = target - value;
-            stRoot.Q<Label>(id + "-trend").text = Math.Abs(delta) < 1 ? "유지" : delta > 0 ? $"▲ {target:0}을 향해 오른다" : $"▼ {target:0}을 향해 내린다";
+            stRoot.Q<Label>(id + "-trend").text = Math.Abs(delta) < 1 ? "유지" : delta > 0 ? $"▲ {target:0}을 향해 오릅니다" : $"▼ {target:0}을 향해 내립니다";
             var fill = stRoot.Q(id + "-fill");
             fill.style.width = Length.Percent(Mathf.Clamp(value, 0, 100));
             fill.EnableInClassList("st-bar-fill--bad", value < 25);
             fill.EnableInClassList("st-bar-fill--warn", value >= 25 && value < 45);
             var worst = parts.Where(p => p.part != "기본").OrderBy(p => p.value).FirstOrDefault();
-            string why = worst.part != null && worst.value < -0.5f ? $"가장 크게 깎는 것: {worst.part} {worst.value:0}" : "깎는 요인이 거의 없다.";
-            if (fail && value < 35) why += $" · {SContent.FailSatisfaction:0} 아래로 {SContent.FailWeeks}주가 이어지면 운영권을 잃는다.";
+            string why = worst.part != null && worst.value < -0.5f ? $"가장 크게 깎는 것: {worst.part} {worst.value:0}" : "깎는 요인이 거의 없습니다.";
+            if (fail && value < 35) why += $" · {SContent.FailSatisfaction:0} 아래로 {SContent.FailWeeks}주가 이어지면 운영권을 잃습니다.";
             stRoot.Q<Label>(id + "-why").text = why;
         }
 
@@ -338,7 +338,7 @@ namespace Sector.UI
                 int left = SContent.Weeks + 1 - settle.Week;
                 stGoalDd.text = $"{Math.Max(0, left)}주";
                 stRoot.Q<Label>("goal-kicker").text = "세계연합의 판정까지";
-                stGoalTitle.text = $"올해의 입주는 끝났다. 12월 말에 세계연합이 판정한다: 모든 주민이 집에 살고, 만족이 {SContent.PassSatisfaction:0} 이상이어야 한다.";
+                stGoalTitle.text = $"올해의 입주는 끝났습니다. 12월 말에 세계연합이 판정합니다. 모든 주민이 집에 살고, 만족이 {SContent.PassSatisfaction:0} 이상이어야 합니다.";
                 stGoal.RemoveFromClassList("st-goal--soon");
             }
             else
@@ -347,7 +347,7 @@ namespace Sector.UI
                 var at = SContent.Start.AddDays((wave.Week - 1) * 7);
                 stGoalDd.text = weeks <= 0 ? "오늘" : $"{weeks}주";
                 stRoot.Q<Label>("goal-kicker").text = $"다음 입주 · {at.Month}월 {at.Day}일";
-                stGoalTitle.text = $"{wave.Who} {wave.People:N0}명이 도착한다";
+                stGoalTitle.text = $"{wave.Who} {wave.People:N0}명이 도착합니다";
                 stGoal.EnableInClassList("st-goal--soon", weeks <= 3);
             }
 
@@ -439,7 +439,7 @@ namespace Sector.UI
             if (def == null)
             {
                 StLabel(stCard, $"{district} 지구", "st-card-title");
-                StLabel(stCard, lot.Kind == SKind.Centre ? "LEVIATHAN의 AI 센터가 있는 곳이다." : "이 시험판에서는 다루지 않는 지구다. 지은 건물은 배경으로만 서 있다.", "st-card-text");
+                StLabel(stCard, lot.Kind == SKind.Centre ? "LEVIATHAN의 AI 센터가 있는 곳입니다." : "이 시험판에서는 다루지 않는 지구입니다. 지은 건물은 배경으로만 서 있습니다.", "st-card-text");
                 return;
             }
             StLabel(stCard, def.Name, "st-card-title");
@@ -448,17 +448,17 @@ namespace Sector.UI
             switch (lot.State)
             {
                 case SState.Closed:
-                    StLabel(stCard, "아직 계획에 없는 땅이다. 같은 지구의 가까운 부지에 건물을 지으면 다음 부지가 열린다.", "st-card-text");
+                    StLabel(stCard, "아직 계획에 없는 땅입니다. 같은 지구의 가까운 부지에 건물을 지으면 다음 부지가 열립니다.", "st-card-text");
                     break;
                 case SState.Open:
-                    StLabel(stCard, $"지으면: {def.Does}." + (def.PowerUse > 0 ? $" 전력 {def.PowerUse}을 쓴다." : "") + $" 공사단 한 팀이 {def.Weeks}주 동안 짓는다.", "st-card-text");
-                    BuildOption(lot, SMode.Human, def.CanAuto ? "사람이 운영한다" : "짓는다", def.CanAuto ? def.HumanNote : null);
-                    if (def.CanAuto) BuildOption(lot, SMode.Auto, "AI가 운영한다", def.AutoNote);
+                    StLabel(stCard, $"지으면: {def.Does}." + (def.PowerUse > 0 ? $" 전력 {def.PowerUse}을 씁니다." : "") + $" 공사단 한 팀이 {def.Weeks}주 동안 짓습니다.", "st-card-text");
+                    BuildOption(lot, SMode.Human, def.CanAuto ? "사람이 운영합니다" : "짓습니다", def.CanAuto ? def.HumanNote : null);
+                    if (def.CanAuto) BuildOption(lot, SMode.Auto, "AI가 운영합니다", def.AutoNote);
                     break;
                 case SState.Building:
                 {
                     StLabel(stCard, (lot.Mode == SMode.Auto ? "AI가 운영할 시설. " : def.CanAuto ? "사람이 운영할 시설. " : "") +
-                        (lot.Started ? $"공사 {lot.Progress:0.#} / {def.Weeks}주." : "모든 공사단이 다른 곳을 짓고 있어서 순서를 기다린다."), "st-card-text");
+                        (lot.Started ? $"공사 {lot.Progress:0.#} / {def.Weeks}주." : "모든 공사단이 다른 곳을 짓고 있어서 순서를 기다립니다."), "st-card-text");
                     var bar = StBox(stCard, "st-progress");
                     var fill = StBox(bar, "st-progress-fill");
                     fill.style.width = Length.Percent(Mathf.Clamp01(lot.Progress / def.Weeks) * 100f);
@@ -467,13 +467,13 @@ namespace Sector.UI
                 case SState.Built:
                 {
                     var n = settle.Now;
-                    string how = !def.CanAuto ? "" : lot.Mode == SMode.Auto ? "AI가 운영한다. 일손이 필요 없다. " : $"주민 {def.Workers}명이 일한다. 지금 일손은 필요한 만큼의 {n.Staffing:P0}이고, 의욕 {settle.Purpose:0}에 따라 생산량이 {n.HumanOutput:P0}이다. ";
+                    string how = !def.CanAuto ? "" : lot.Mode == SMode.Auto ? "AI가 운영합니다. 일손이 필요 없습니다. " : $"주민 {def.Workers}명이 일합니다. 지금 일손은 필요한 만큼의 {n.Staffing:P0}이고, 의욕 {settle.Purpose:0}에 따라 생산량이 {n.HumanOutput:P0}입니다. ";
                     StLabel(stCard, $"{def.Does}. {how}", "st-card-text");
                     if (def.CanAuto)
                     {
                         bool toAuto = lot.Mode == SMode.Human;
-                        string label = toAuto ? "AI 운영으로 바꾼다" : "사람 운영으로 되돌린다";
-                        string note = toAuto ? $"일하던 주민 {def.Workers}명이 일을 잃는다." : $"주민 {def.Workers}명이 다시 일한다. 일손이 모자라면 생산량이 줄어든다.";
+                        string label = toAuto ? "AI 운영으로 바꿉니다" : "사람 운영으로 되돌립니다";
+                        string note = toAuto ? $"일하던 주민 {def.Workers}명이 일을 잃습니다." : $"주민 {def.Workers}명이 다시 일합니다. 일손이 모자라면 생산량이 줄어듭니다.";
                         var cost = settle.ConvertCost(lot);
                         Option(label, cost > 0 ? $"자재 {cost}" : "비용 없음", note, settle.CanConvert(lot, out var why) ? null : why, () =>
                         {
@@ -553,18 +553,18 @@ namespace Sector.UI
             var box = OpenSettleModal();
             int total = SContent.Waves.Sum(w => w.People);
             StLabel(box, "시험판 · 입주 첫해", "st-modal-kicker");
-            StLabel(box, $"올해 세계연합이 {total:N0}명을 보낸다", "st-modal-title");
+            StLabel(box, $"올해 세계연합이 {total:N0}명을 보냅니다", "st-modal-title");
             var row = StBox(box, "st-modal-row");
             var face = StBox(row, "st-modal-face");
             SetPicture(face, "Cast/c07_neutral_tall");
             StLabel(row, $"윤재희 감독관: 섹터 알파에는 지금 {settle.Population:N0}명이 삽니다. 올해 네 번에 걸쳐 {total:N0}명이 더 옵니다. 도착하는 날까지 집과 전력, 일자리, 진료와 생필품을 갖춰 주세요. 12월 말에 모두가 집에 살고 있으면, 세계연합은 내년에도 이 도시를 LEVIATHAN에게 맡깁니다.", "st-modal-text");
             var list = StBox(box, "st-modal-list");
-            StLabel(list, "· 지도의 부지나 왼쪽 목록을 눌러 건물을 짓는다. 주거 동이 아닌 시설은 사람이 운영할지 AI가 운영할지 고른다. AI가 운영하면 일손이 필요 없지만, 그만큼 주민의 일자리가 사라진다.", "st-modal-fact");
-            StLabel(list, $"· 만족: 주민이 집·전력·돌봄·생필품이 갖춰졌다고 느끼는 정도. {SContent.FailSatisfaction:0} 아래로 {SContent.FailWeeks}주가 이어지면 세계연합이 운영권을 회수한다.", "st-modal-fact");
-            StLabel(list, "· 의욕: 주민이 자기 할 일과 역할이 있다고 느끼는 정도. 사람이 운영하는 시설의 생산량이 의욕을 따라 오르내리고, 의욕이 낮으면 진료가 더 필요해진다.", "st-modal-fact");
-            StLabel(list, "· 할 일을 마치면 '다음 주로'(Space)를 누른다. 한 해는 52주다.", "st-modal-fact");
+            StLabel(list, "· 지도의 부지나 왼쪽 목록을 눌러 건물을 짓습니다. 주거 동이 아닌 시설은 사람이 운영할지 AI가 운영할지 고릅니다. AI가 운영하면 일손이 필요 없지만, 그만큼 주민의 일자리가 사라집니다.", "st-modal-fact");
+            StLabel(list, $"· 만족: 주민이 집·전력·돌봄·생필품이 갖춰졌다고 느끼는 정도. {SContent.FailSatisfaction:0} 아래로 {SContent.FailWeeks}주가 이어지면 세계연합이 운영권을 회수합니다.", "st-modal-fact");
+            StLabel(list, "· 의욕: 주민이 자기 할 일과 역할이 있다고 느끼는 정도. 사람이 운영하는 시설의 생산량이 의욕을 따라 오르내리고, 의욕이 낮으면 진료가 더 필요해집니다.", "st-modal-fact");
+            StLabel(list, "· 할 일을 마치면 '다음 주로'(Space)를 누릅니다. 한 해는 52주입니다.", "st-modal-fact");
             var btns = StBox(box, "st-modal-btns");
-            ModalButton(btns, "운영을 시작한다", () => { sfx.Play(Cue.Assign); CloseSettleModal(); }, true);
+            ModalButton(btns, "운영을 시작합니다", () => { sfx.Play(Cue.Assign); CloseSettleModal(); }, true);
         }
 
         void ShowSettleEvent()
@@ -598,7 +598,7 @@ namespace Sector.UI
                 b.SetEnabled(ok);
                 StLabel(b, c.Text, "st-opt-name");
                 StLabel(b, c.Effect, "st-opt-note");
-                if (!ok) StLabel(b, "자재가 모자라서 고를 수 없다.", "st-opt-why");
+                if (!ok) StLabel(b, "자재가 모자라서 고를 수 없습니다.", "st-opt-why");
                 box.Add(b);
             }
         }
@@ -607,8 +607,8 @@ namespace Sector.UI
         {
             var box = OpenSettleModal();
             StLabel(box, "운영 원칙", "st-modal-kicker");
-            StLabel(box, "도시 전체에 걸리는 원칙을 정한다", "st-modal-title");
-            StLabel(box, $"한 번 시행한 원칙은 되돌릴 수 없다. 원칙 하나를 정하면 {SContent.RuleCooldown}주 뒤에 다음 원칙을 정할 수 있다.", "st-modal-fact");
+            StLabel(box, "도시 전체에 걸리는 원칙을 정합니다", "st-modal-title");
+            StLabel(box, $"한 번 시행한 원칙은 되돌릴 수 없습니다. 원칙 하나를 정하면 {SContent.RuleCooldown}주 뒤에 다음 원칙을 정할 수 있습니다.", "st-modal-fact");
             foreach (var r in SContent.Rules)
             {
                 var rule = r;

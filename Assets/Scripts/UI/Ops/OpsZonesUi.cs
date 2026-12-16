@@ -32,8 +32,8 @@ namespace Sector.UI
         {
             sfx?.Play(Cue.Alert, 0.9f);
             Banner(BannerKind.Bad, $"통제 불능 · {Society.Zones[zone].Name}",
-                $"폭동이 번졌다. {Tension.LostDays / 7}주 동안 이 지구는 리바이어던의 운영 밖에 있다.",
-                "그동안 사회 안정과 생활 복지가 매주 떨어지고, 이 지구의 주민이 도시를 떠나며, 불만은 이웃 지구로 더 빨리 번진다.", 6f);
+                $"폭동이 번졌습니다. {Tension.LostDays / 7}주 동안 이 지구는 리바이어던의 운영 밖에 있습니다.",
+                "그동안 사회 안정과 생활 복지가 매주 떨어지고, 이 지구의 주민이 도시를 떠나며, 불만은 이웃 지구로 더 빨리 번집니다.", 6f);
             CenterOn(zone);
         }
 
@@ -46,7 +46,7 @@ namespace Sector.UI
             var def = spark == null ? null : OpsEvents.Get(spark.EventId);
             sfx?.Play(Cue.Alert, 0.6f);
             Banner(BannerKind.Bad, $"계기 발생 · {Society.Zones[anomaly.Zone].Name}", anomaly.Text,
-                $"{Tension.SparkDays}일 뒤 '{def?.Title}' 예상 · 관찰 시스템에서 막을 수 있다");
+                $"{Tension.SparkDays}일 뒤 '{def?.Title}' 예상 · 관찰 시스템에서 막을 수 있습니다");
         }
 
         void RenderAnomalyList(VisualElement parent)
@@ -54,7 +54,7 @@ namespace Sector.UI
             Text(parent, $"이상 징후 {session.Anomalies.Count}건", "section-title");
             if (session.Anomalies.Count == 0)
             {
-                Text(parent, "지금은 카메라에 잡힌 이상 행동이 없다. 긴장 수치가 높은 지구일수록 이상 행동이 자주 나타난다.", "ops-note");
+                Text(parent, "지금은 카메라에 잡힌 이상 행동이 없습니다. 긴장 수치가 높은 지구일수록 이상 행동이 자주 나타납니다.", "ops-note");
                 return;
             }
             foreach (var a in session.Anomalies.OrderByDescending(a => a.Kind).ThenBy(a => a.Expire))
@@ -119,7 +119,7 @@ namespace Sector.UI
             var spark = session.SparkIn(a.Zone);
             if (a.Kind == AnomalyKind.Spark && spark != null)
                 Row("예상", $"{Math.Max(0, spark.DueDay - session.Day)}일 뒤 '{OpsEvents.Get(spark.EventId)?.Title}'", "tone--bad");
-            Text(body, "대응은 선택이다. 그냥 두어도 불이익은 없지만, 긴장은 계속 쌓인다.", "ops-note");
+            Text(body, "대응은 선택입니다. 그냥 두어도 불이익은 없지만, 긴장은 계속 쌓입니다.", "ops-note");
             Text(body, "개인정보 수집 동의: 동의함 (기본값)", "fine-print");
 
             var options = Add(body, "ops-options");
@@ -241,7 +241,7 @@ namespace Sector.UI
             var fill = Add(bar, "mini-fill");
             fill.style.width = Length.Percent(ready * 100f);
             fill.style.backgroundColor = ready >= 0.7f ? Good : ready >= 0.4f ? Caution : Bad;
-            Text(body, $"준비도 {ready * 100f:0}% · 준비가 잘 될수록 위기의 피해가 줄어든다 (완전 대비 시 30%, 무대비 시 130%).", "ops-note");
+            Text(body, $"준비도 {ready * 100f:0}% · 준비가 잘 될수록 위기의 피해가 줄어듭니다(완전 대비 시 30%, 무대비 시 130%).", "ops-note");
         }
 
         // ------------------------------------------------------------------ zone detail (observation · 구역 현황)
@@ -288,7 +288,7 @@ namespace Sector.UI
             Text(tools, $"건설 부지 {session.Built.Count}/{session.FacilitySlots}", "ops-badge");
             Text(tools, $"행정력 {session.Energy:0}", "pill");
             var scroll = Scroll(body, "page-scroll");
-            Text(scroll, "시설은 리바이어던이 행정력을 들여 직접 짓는다. 지구마다 지을 수 있는 부지가 있고, 그 지구에 어울리는 시설은 효과가 50% 크다. 시설을 지으면 그 지구의 긴장 수치도 내려간다.", "ops-note");
+            Text(scroll, "시설은 리바이어던이 행정력을 들여 직접 짓습니다. 지구마다 지을 수 있는 부지가 있고, 그 지구에 어울리는 시설은 효과가 50% 큽니다. 시설을 지으면 그 지구의 긴장 수치도 내려갑니다.", "ops-note");
             var zones = Add(scroll.contentContainer, "build-zones");
             for (int z = 0; z < session.Zones; z++)
             {

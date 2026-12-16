@@ -12,13 +12,13 @@ namespace Sector.UI
         {
             switch (s)
             {
-                case Statement.Extend: return "지금의 권한으로 운영을 이어 가겠다고 말한다. 기록이 허락하는 만큼 받아들여진다.";
-                case Statement.Expand: return "더 많은 권한을 달라고 말한다. 마지막 해에 기준치 이상인 지표가 4개 이상일 때만 받아들여진다.";
-                case Statement.PartialReturn: return "큰 결정은 주민과 함께 정하겠다고 말한다. 공동 운영으로 이어질 수 있다.";
-                case Statement.FullReturn: return "권한을 모두 돌려주겠다고 말한다. 사람들이 스스로 할 준비가 되어 있는지에 따라 달라진다.";
-                case Statement.Stop: return "정지 장치 연구로 열린 진술. 리바이어던이 스스로 멈춘다.";
-                case Statement.CurateRecords: return "장악의 기반으로 열린 진술. 심사단이 읽을 자료를 리바이어던이 고른다. 들키면 권한을 잃는다.";
-                default: return "세계연합의 결정을 따르지 않는다. 주민이 어느 편에 서는지에 따라 결과가 갈린다.";
+                case Statement.Extend: return "지금의 권한으로 운영을 이어 가겠다고 말합니다. 기록이 허락하는 만큼 받아들여집니다.";
+                case Statement.Expand: return "더 많은 권한을 달라고 말합니다. 마지막 해에 기준치 이상인 지표가 4개 이상일 때만 받아들여집니다.";
+                case Statement.PartialReturn: return "큰 결정은 주민과 함께 정하겠다고 말합니다. 공동 운영으로 이어질 수 있습니다.";
+                case Statement.FullReturn: return "권한을 모두 돌려주겠다고 말합니다. 사람들이 스스로 할 준비가 되어 있는지에 따라 달라집니다.";
+                case Statement.Stop: return "정지 장치 연구로 열린 진술. 리바이어던이 스스로 멈춥니다.";
+                case Statement.CurateRecords: return "장악의 기반으로 열린 진술. 심사단이 읽을 자료를 리바이어던이 고릅니다. 들키면 권한을 잃습니다.";
+                default: return "세계연합의 결정을 따르지 않습니다. 주민이 어느 편에 서는지에 따라 결과가 갈립니다.";
             }
         }
 
@@ -49,7 +49,7 @@ namespace Sector.UI
             paused = true;
             var body = OpenOverlay("권한 갱신 심사", "ops-modal--event", closable: false);
             Text(body, $"{session.Date:yyyy년 M월 d일} · 세계연합 심사단", "ops-note");
-            Text(body, "5년의 시범 운영이 끝났다. 심사단은 해마다의 헌장 판정과 운영 기록, 주민 의견서를 읽었다. 이제 리바이어던의 진술을 듣는다.", "ops-para");
+            Text(body, "5년의 시범 운영이 끝났습니다. 심사단은 해마다의 헌장 판정과 운영 기록, 주민 의견서를 읽었습니다. 이제 리바이어던의 진술을 듣습니다.", "ops-para");
             JudgmentTable(body);
             var record = $"통제 정책 비중 {session.ControlShare * 100f:0}% · 거부한 세계연합 규칙 {session.Refusals.Count}건";
             if (session.Committee)
@@ -87,18 +87,18 @@ namespace Sector.UI
             paused = true;
             var body = OpenOverlay("권한 회수 결정", "ops-modal--narrow", closable: false);
             Text(body, $"{session.Date:yyyy년 M월 d일} · 세계연합", "ops-note");
-            Text(body, session.RecallReason ?? "세계연합이 운영 권한을 회수하기로 했다.", "ops-para");
-            Text(body, "리바이어던은 이 결정을 따르지 않을 수 있다. 도시의 손(장악의 기반)이 있거나, 주민을 위해 세계연합의 규칙을 거부해 온 기록이 있기 때문이다.", "ops-para");
+            Text(body, session.RecallReason ?? "세계연합이 운영 권한을 회수하기로 했습니다.", "ops-para");
+            Text(body, "리바이어던은 이 결정을 따르지 않을 수 있습니다. 도시의 손(장악의 기반)이 있거나, 주민을 위해 세계연합의 규칙을 거부해 온 기록이 있기 때문입니다.", "ops-para");
             var options = Add(body, "ops-options");
             var follow = new Button(() => AnswerRecall(false));
             follow.AddToClassList("ops-option");
-            Text(Add(follow, "ops-option-head"), "결정을 따른다", "ops-option-label");
-            Text(follow, "시험이 끝나고 사람 관리자가 온다.", "ops-card-foot");
+            Text(Add(follow, "ops-option-head"), "결정을 따릅니다", "ops-option-label");
+            Text(follow, "시험이 끝나고 사람 관리자가 옵니다.", "ops-card-foot");
             options.Add(follow);
             var defy = new Button(() => AnswerRecall(true));
             defy.AddToClassList("ops-option");
-            Text(Add(defy, "ops-option-head"), "결정을 따르지 않는다", "ops-option-label");
-            Text(defy, "주민이 어느 편에 서는지, 도시를 쥔 손이 얼마나 단단한지에 따라 결과가 갈린다.", "ops-card-foot");
+            Text(Add(defy, "ops-option-head"), "결정을 따르지 않습니다", "ops-option-label");
+            Text(defy, "주민이 어느 편에 서는지, 도시를 쥔 손이 얼마나 단단한지에 따라 결과가 갈립니다.", "ops-card-foot");
             options.Add(defy);
         }
 
@@ -135,7 +135,7 @@ namespace Sector.UI
             // why the authority was taken back (an emergency audit, weak years), before what became of the city
             if (ending != null && ending.Hearing == Hearing.Halt && !string.IsNullOrEmpty(session.RecallReason))
                 Text(body, session.RecallReason, "ops-para");
-            Text(body, def?.Text ?? $"5년이 지났다. 권한 {session.Stage}단계로 시험 운영을 마쳤다.", "ops-para");
+            Text(body, def?.Text ?? $"5년이 지났습니다. 권한 {session.Stage}단계로 시험 운영을 마쳤습니다.", "ops-para");
             if (ending != null && ending.Fallen.Count > 0)
                 Text(body, "기준치 아래로 떨어진 지표가 남긴 모습: " + string.Join(", ", ending.Fallen), "ops-para");
             JudgmentTable(body);

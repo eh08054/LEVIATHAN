@@ -271,7 +271,7 @@ namespace Sector.UI
             var banner = Art(main, FieldArt(selectedField), "banner");
             var bannerText = Add(banner, "banner-text");
             Text(bannerText, Policies.FieldName(selectedField), "banner-title");
-            Text(bannerText, session.OpenFields.Contains(selectedField) ? "위임된 분야" : "아직 위임되지 않은 분야: 위임 단계가 오르면 열린다", "banner-sub");
+            Text(bannerText, session.OpenFields.Contains(selectedField) ? "위임된 분야" : "아직 위임되지 않은 분야: 위임 단계가 오르면 열립니다", "banner-sub");
             // Cards can be long (effects, side effects, groups, links): they scroll inside the page.
             var cardScroll = Scroll(main, "pg-cards-scroll");
             var cards = Add(cardScroll.contentContainer, "pg-cards");
@@ -638,8 +638,8 @@ namespace Sector.UI
             if (def.IsDoctrine)
             {
                 var other = Research.Get(def.Excludes);
-                Row("교리 선택", $"'{other.Name}'과 둘 중 하나만. 고르면 다른 쪽은 영구히 닫힌다.", session.IsForsaken(def) ? "tone--bad" : "tone--warn");
-                Row("성향", def.Lean == Lean.Happiness ? "행복 쪽 · 사람들을 만족시킨다" : "질서 쪽 · 사람들을 맞춰 둔다");
+                Row("교리 선택", $"'{other.Name}'과 둘 중 하나만. 고르면 다른 쪽은 영구히 닫힙니다.", session.IsForsaken(def) ? "tone--bad" : "tone--warn");
+                Row("성향", def.Lean == Lean.Happiness ? "행복 쪽 · 사람들을 만족시킵니다" : "질서 쪽 · 사람들을 맞춰 둡니다");
             }
             Row("연구 비용", $"정보 {def.Info:0} · 행정력 {def.Energy:0}");
             Row("연구 기간", $"{def.Weeks}주 (속도 ×{session.ResearchSpeed:0.##})");
@@ -676,7 +676,7 @@ namespace Sector.UI
                 Text(foot, $"진행 {session.ResearchProgress * 100f:0}% · 예상 완료 {session.Date.AddDays(Mathf.CeilToInt(days)):yyyy.MM.dd}", "ops-note");
             }
             else if (session.CanResearch(def.Id, out var reason))
-                MakeButton(foot, def.IsDoctrine ? "이 교리를 택한다" : "연구 시작", () =>
+                MakeButton(foot, def.IsDoctrine ? "이 교리를 택합니다" : "연구 시작", () =>
                 {
                     session.StartResearch(def.Id);
                     sfx.Play(Cue.Assign);
@@ -810,7 +810,7 @@ namespace Sector.UI
             var related = OpsEvents.All.Where(e => e.Speaker == def.Id && session.Seen.Contains(e.Id)).ToList();
             Text(info, $"관련 사건 ({related.Count})", "section-title");
             if (related.Count == 0)
-                Text(info, "아직 이 사람이 나선 사건이 없다.", "ops-note");
+                Text(info, "아직 이 사람이 나선 사건이 없습니다.", "ops-note");
             foreach (var e in related)
             {
                 var row = Add(info, "related-event");
@@ -868,7 +868,7 @@ namespace Sector.UI
                     RenderPage();
                 };
                 feed.Add(twin);
-                Text(feed, "점 하나는 주민 약 120명을 나타낸다. 긴장 수치가 높은 지구는 주황색이나 빨간색으로 빛나고, 모임이 생기면 점들이 한곳으로 모인다. 둥근 고리는 이상 징후가 나타난 자리다. 지구를 누르면 그 지구의 카메라 화면으로 들어간다.", "ops-note");
+                Text(feed, "점 하나는 주민 약 120명을 나타냅니다. 긴장 수치가 높은 지구는 주황색이나 빨간색으로 빛나고, 모임이 생기면 점들이 한곳으로 모입니다. 둥근 고리는 이상 징후가 나타난 자리입니다. 지구를 누르면 그 지구의 카메라 화면으로 들어갑니다.", "ops-note");
                 RenderWatchSide(body);
                 return;
             }
@@ -884,7 +884,7 @@ namespace Sector.UI
             var host = Add(feed, "watch-sim");
             host.Add(sim);
             sim.SetTracking(true);
-            Text(feed, "이름이 붙은 사람은 고정 관찰 대상이다. 붉은 테두리는 이상 행동. 오른쪽 이상 징후를 누르면 원인을 분석하고 대응할 수 있다.", "ops-note");
+            Text(feed, "이름이 붙은 사람은 고정 관찰 대상입니다. 붉은 테두리는 이상 행동. 오른쪽 이상 징후를 누르면 원인을 분석하고 대응할 수 있습니다.", "ops-note");
             RenderWatchSide(body);
         }
 
@@ -911,8 +911,8 @@ namespace Sector.UI
             }
             Metric(IconKind.Link, Violet, "행동 일치도", session.Indices[Index.Cohesion], "주민의 행동이 리바이어던의 운영 설계와 맞물리는 정도");
             Metric(IconKind.Smile, Gold, "인구 가중 만족도", session.PopulationSatisfaction, "도시 주민 집단의 만족도를 집단의 인구로 가중 평균한 값");
-            Metric(IconKind.Target, Real, "자율성(실질)", session.Indices[Index.AutonomyReal], "주민이 리바이어던의 간섭 없이 내린 선택의 비율. 헌장 지표가 아니라 리바이어던만 보는 값이다.");
-            Metric(IconKind.Eye, Palette.Cyan, "예측 정확도", session.PredictionAccuracy, "리바이어던이 주민의 다음 행동을 맞힐 확률. 행동 일치도가 높고 자율성(실질)이 낮을수록 오른다.");
+            Metric(IconKind.Target, Real, "자율성(실질)", session.Indices[Index.AutonomyReal], "주민이 리바이어던의 간섭 없이 내린 선택의 비율. 헌장 지표가 아니라 리바이어던만 보는 값입니다.");
+            Metric(IconKind.Eye, Palette.Cyan, "예측 정확도", session.PredictionAccuracy, "리바이어던이 주민의 다음 행동을 맞힐 확률. 행동 일치도가 높고 자율성(실질)이 낮을수록 오릅니다.");
             Text(side, "시간별 변화", "section-title");
             var chart = new LineChart();
             chart.AddToClassList("chart--watch");
@@ -967,7 +967,7 @@ namespace Sector.UI
             var r = session.Report ?? session.LastReport ?? lastReport;
             if (r == null)
             {
-                Text(body, "아직 결산이 없다. 매달 1일에 지난달의 결산 보고서가 나온다.", "page-empty");
+                Text(body, "아직 결산이 없습니다. 매달 1일에 지난달의 결산 보고서가 나옵니다.", "page-empty");
                 return;
             }
             bool pending = session.Report != null;
@@ -994,7 +994,7 @@ namespace Sector.UI
                 var all = Card(Add(body, "pg-main"), "report-events", IconKind.Alert, $"사건 기록 ({r.Events}건)");
                 var list = Scroll(all, "report-event-list");
                 if (r.EventIds.Count == 0)
-                    Text(list, "이번 달은 조용했다.", "ops-note");
+                    Text(list, "이번 달은 조용했습니다.", "ops-note");
                 foreach (var id in Enumerable.Reverse(r.EventIds))
                 {
                     var e = OpsEvents.Get(id);
@@ -1061,7 +1061,7 @@ namespace Sector.UI
             var events = Card(body, "report-events", IconKind.Alert, $"주요 사건 ({r.Events}건)");
             var scroll = Scroll(events, "report-event-list");
             if (r.EventIds.Count == 0)
-                Text(scroll, "이번 달은 조용했다.", "ops-note");
+                Text(scroll, "이번 달은 조용했습니다.", "ops-note");
             foreach (var id in Enumerable.Reverse(r.EventIds).Take(6))
             {
                 var e = OpsEvents.Get(id);
@@ -1075,7 +1075,7 @@ namespace Sector.UI
             }
 
             if (pending)
-                Text(summary, "지금은 정책을 시행·중단할 수 있다. 오른쪽 위의 '운영 재개'를 누르면 다음 결산까지 고정된다.", "ops-note");
+                Text(summary, "지금은 정책을 시행·중단할 수 있습니다. 오른쪽 위의 '운영 재개'를 누르면 다음 결산까지 고정됩니다.", "ops-note");
         }
 
         void ResumeFromReport()

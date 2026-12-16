@@ -102,8 +102,8 @@ namespace Sector.UI
                 if (c != null) { sfx.Play(Cue.Select); ShowCrisis(c); }
             });
 
-            mhEnergy = Chip("res-energy", IconKind.Bolt, Caution, "행정력: 정책을 시행하고 연구를 시작하고 시설을 짓는 데 쓴다. 매주 들어오는 행정력에서 정책과 시설의 유지비를 뺀 만큼 쌓인다.");
-            mhInfo = Chip("res-info", IconKind.Data, Palette.Cyan, "정보: 연구를 시작하고 주민 분석을 실행하는 데 쓴다.");
+            mhEnergy = Chip("res-energy", IconKind.Bolt, Caution, "행정력: 정책을 시행하고 연구를 시작하고 시설을 짓는 데 씁니다. 매주 들어오는 행정력에서 정책과 시설의 유지비를 뺀 만큼 쌓입니다.");
+            mhInfo = Chip("res-info", IconKind.Data, Palette.Cyan, "정보: 연구를 시작하고 주민 분석을 실행하는 데 씁니다.");
             mhPop = Chip("res-pop", IconKind.People, new Color(0.75f, 0.88f, 1f), "리바이어던이 관리하는 지구의 인구");
 
             var gauges = mainHud.Q("gauges");
@@ -231,7 +231,7 @@ namespace Sector.UI
             // the authority stage and, one cell per clause, the clauses this year's readings keep right now
             int kept = session.ClausesKeptNow;
             mhStage.text = $"권한 {session.Stage}단계";
-            mhStage.tooltip = "세계연합은 해마다 연말에 헌장의 다섯 지표를 확인한다. 기준치 이상인 지표가 4개 이상이면 권한이 한 단계 오르고, 1개 이하이면 한 단계 내려간다. 기준치 이상인 지표가 2개 이하인 해가 두 번 이어지면 세계연합이 권한을 회수한다.";
+            mhStage.tooltip = "세계연합은 해마다 연말에 헌장의 다섯 지표를 확인합니다. 기준치 이상인 지표가 4개 이상이면 권한이 한 단계 오르고, 1개 이하이면 한 단계 내려갑니다. 기준치 이상인 지표가 2개 이하인 해가 두 번 이어지면 세계연합이 권한을 회수합니다.";
             mhCells.Clear();
             for (int i = 0; i < CharterInfo.Count; i++)
             {
@@ -256,7 +256,7 @@ namespace Sector.UI
                 value.text = $"{v:0}";
                 name.text = $"{CharterInfo.Name(clause)} · 기준치 {need:0}";
                 item.tooltip = $"{CharterInfo.Name(clause)}: 현재 {v:0} · 올해 기준치 {need:0} · {(ok ? "기준치 이상" : "기준치 미만")}"
-                               + (clause == Charter.Trust ? "\n주민 신뢰 값은 분기마다 세계연합이 실시하는 주민 설문으로 정해진다." : "");
+                               + (clause == Charter.Trust ? "\n주민 신뢰 값은 분기마다 세계연합이 실시하는 주민 설문으로 정해집니다." : "");
                 item.EnableInClassList("mh-gauge--warn", close);
                 item.EnableInClassList("mh-gauge--bad", !ok && !close);
             }

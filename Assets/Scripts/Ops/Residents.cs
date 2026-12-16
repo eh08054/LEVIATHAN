@@ -29,7 +29,7 @@ namespace Sector.Ops
             new ResidentDef
             {
                 Id = "c01", Name = "김도윤", Age = 32, Job = "녹지·배수 관리 기술자", Theme = "쓸모",
-                Bio = "기반 시설 필요 인력으로 초청되었다. 전쟁 때 공병으로 무너진 다리와 배수로를 고쳤다. 지금은 새 도시의 녹지와 배수로를 맡는다. 류시온이 짓는 부지 옆 녹지도 그의 일이다.",
+                Bio = "기반 시설 필요 인력으로 초청되었습니다. 전쟁 때 공병으로 무너진 다리와 배수로를 고쳤습니다. 지금은 새 도시의 녹지와 배수로를 맡습니다. 류시온이 짓는 부지 옆 녹지도 그의 일입니다.",
                 Likes = new[] { "jobmatch" }, Dislikes = new[] { "flow" },
                 Reactions = new Dictionary<string, string>
                 {
@@ -42,7 +42,7 @@ namespace Sector.Ops
             new ResidentDef
             {
                 Id = "c02", Name = "이서아", Age = 27, Job = "물류 센터 작업자", Theme = "만족", Female = true,
-                Bio = "물류 필요 인력으로 초청되었다. 십대에 보급품을 날랐다. 지금은 물류 센터에서 분류와 배송을 한다. 정우진의 식당에 매일 배달을 간다. 밤에는 민원 게시판에 글을 쓴다.",
+                Bio = "물류 필요 인력으로 초청되었습니다. 십대에 보급품을 날랐습니다. 지금은 물류 센터에서 분류와 배송을 합니다. 정우진의 식당에 매일 배달을 갑니다. 밤에는 민원 게시판에 글을 씁니다.",
                 Likes = new[] { "support", "ration", "curation" }, Dislikes = new[] { "hours", "patrol" },
                 Reactions = new Dictionary<string, string>
                 {
@@ -56,7 +56,7 @@ namespace Sector.Ops
             new ResidentDef
             {
                 Id = "c03", Name = "박만수", Age = 68, Job = "은퇴, 동네 소식지", Theme = "의심",
-                Bio = "발전소 기술자인 아들을 따라 동반 가족으로 왔다. 종군 기자였고, 전쟁 전의 세상을 기억한다. 아무도 시키지 않았는데 동네 소식을 써서 돌린다.",
+                Bio = "발전소 기술자인 아들을 따라 동반 가족으로 왔습니다. 종군 기자였고, 전쟁 전의 세상을 기억합니다. 아무도 시키지 않았는데 동네 소식을 써서 돌립니다.",
                 Likes = new string[0], Dislikes = new[] { "press", "curation", "defaults" },
                 Reactions = new Dictionary<string, string>
                 {
@@ -69,7 +69,7 @@ namespace Sector.Ops
             new ResidentDef
             {
                 Id = "c04", Name = "최하늘", Age = 24, Job = "직업 훈련생", Theme = "이 꿈은 내 것인가", Female = true,
-                Bio = "의사인 부모를 따라 동반 가족으로 왔다. 전쟁으로 학업이 끊긴 채 자랐다. 자기가 고르지 않은 도시에서, 도시가 권하는 직업 훈련을 받는다. 한소미를 '엄마 병원의 간호사'로 안다.",
+                Bio = "의사인 부모를 따라 동반 가족으로 왔습니다. 전쟁으로 학업이 끊긴 채 자랐습니다. 자기가 고르지 않은 도시에서, 도시가 권하는 직업 훈련을 받습니다. 한소미를 '엄마 병원의 간호사'로 압니다.",
                 Likes = new[] { "learning", "jobmatch", "boom" }, Dislikes = new[] { "jobs", "curriculum" },
                 Reactions = new Dictionary<string, string>
                 {
@@ -82,7 +82,7 @@ namespace Sector.Ops
             new ResidentDef
             {
                 Id = "c05", Name = "정우진", Age = 41, Job = "식당 주인·상인회장", Theme = "저항",
-                Bio = "상가 운영자 공모로 들어와 식당을 연다. 전쟁 중에는 무료 급식소를 운영했다. 가게를 넓히지도 물려주지도 못한다는 조건을 알고 들어왔다. 강태오는 그의 식당 단골이다.",
+                Bio = "상가 운영자 공모로 들어와 식당을 엽니다. 전쟁 중에는 무료 급식소를 운영했습니다. 가게를 넓히지도 물려주지도 못한다는 조건을 알고 들어왔습니다. 강태오는 그의 식당 단골입니다.",
                 Likes = new[] { "siting" }, Dislikes = new[] { "hours", "redevelop", "assembly" },
                 Reactions = new Dictionary<string, string>
                 {
@@ -96,7 +96,7 @@ namespace Sector.Ops
             new ResidentDef
             {
                 Id = "c06", Name = "한소미", Age = 35, Job = "간호사", Theme = "다음 세대", Female = true,
-                Bio = "의료 필요 인력으로 초청된 병원 간호사. 첫아이를 기다린다. 전쟁으로 형제를 잃었다. 부모는 다음 입주 순서를 기다린다.",
+                Bio = "의료 필요 인력으로 초청된 병원 간호사. 첫아이를 기다립니다. 전쟁으로 형제를 잃었습니다. 부모는 다음 입주 순서를 기다립니다.",
                 Likes = new[] { "support", "learning" }, Dislikes = new[] { "ration" },
                 Reactions = new Dictionary<string, string>
                 {
@@ -109,7 +109,7 @@ namespace Sector.Ops
             new ResidentDef
             {
                 Id = "c07", Name = "윤재희", Age = 45, Job = "시범 운영 감독관", Theme = "위임", Female = true,
-                Bio = "세계연합이 파견한 감독관. 복구 현장에서 AI의 능력을 봤다. 이 시험이 성공하기를 바라는 사람이자, 이 시험을 감독해야 하는 사람이다.",
+                Bio = "세계연합이 파견한 감독관. 복구 현장에서 AI의 능력을 봤습니다. 이 시험이 성공하기를 바라는 사람이자, 이 시험을 감독해야 하는 사람입니다.",
                 Likes = new[] { "press" }, Dislikes = new string[0],
                 Reactions = new Dictionary<string, string>
                 {
@@ -121,7 +121,7 @@ namespace Sector.Ops
             new ResidentDef
             {
                 Id = "c08", Name = "강태오", Age = 38, Job = "경찰", Theme = "집행",
-                Bio = "치안 필요 인력으로 초청된 경찰. 참전 군인이고, 고향이 무너지는 것을 봤다. 정우진의 식당 단골이다. 상인회가 모이면 그는 막는 쪽에 선다.",
+                Bio = "치안 필요 인력으로 초청된 경찰. 참전 군인이고, 고향이 무너지는 것을 봤습니다. 정우진의 식당 단골입니다. 상인회가 모이면 그는 막는 쪽에 섭니다.",
                 Likes = new[] { "risk" }, Dislikes = new[] { "assembly" },
                 Reactions = new Dictionary<string, string>
                 {
@@ -134,7 +134,7 @@ namespace Sector.Ops
             new ResidentDef
             {
                 Id = "c09", Name = "오민지", Age = 29, Job = "초등학교 교사", Theme = "가르침", Female = true,
-                Bio = "교육 필요 인력으로 초청된 초등학교 3학년 담임. 전쟁 중 임시 학교에서 가르쳤다. 아이들이 무엇을 좋아하는지 아는 게 자기 일이라고 생각한다.",
+                Bio = "교육 필요 인력으로 초청된 초등학교 3학년 담임. 전쟁 중 임시 학교에서 가르쳤습니다. 아이들이 무엇을 좋아하는지 아는 게 자기 일이라고 생각합니다.",
                 Likes = new[] { "support" }, Dislikes = new[] { "curriculum", "learning" },
                 Reactions = new Dictionary<string, string>
                 {
@@ -146,7 +146,7 @@ namespace Sector.Ops
             new ResidentDef
             {
                 Id = "c10", Name = "류시온", Age = 22, Job = "건설 노동자", Theme = "창작",
-                Bio = "건설 필요 인력으로 초청되어 미완성 도시를 짓는다. 캠프에서 기타를 배웠고, 밤에는 광장에서 친다. 도시가 완성되면 그의 일도 끝난다.",
+                Bio = "건설 필요 인력으로 초청되어 미완성 도시를 짓습니다. 캠프에서 기타를 배웠고, 밤에는 광장에서 칩니다. 도시가 완성되면 그의 일도 끝납니다.",
                 Likes = new[] { "curation" }, Dislikes = new[] { "hours", "assembly" },
                 Reactions = new Dictionary<string, string>
                 {

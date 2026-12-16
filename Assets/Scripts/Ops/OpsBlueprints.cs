@@ -38,7 +38,7 @@ namespace Sector.Ops
             var def = Facilities.Get(id);
             Perks.Add(def.Perk);
             BlueprintOffer.Clear();
-            Write($"설계도 선택: {def.Name} — 이제 이 시설을 지을 수 있다.");
+            Write($"설계도 선택: {def.Name} — 이제 이 시설을 지을 수 있습니다.");
             return true;
         }
 

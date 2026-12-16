@@ -50,7 +50,7 @@ namespace Sector.Ops
                 {
                     LostUntil[z] = 0;
                     ZoneTension[z] = Tension.LostReturn;
-                    Write($"[통제 회복] {Society.Zones[z].Name}: 거리가 다시 조용해졌다. 떠난 사람들은 돌아오지 않았다.");
+                    Write($"[통제 회복] {Society.Zones[z].Name}: 거리가 다시 조용해졌습니다. 떠난 사람들은 돌아오지 않았습니다.");
                 }
                 else if (ZoneTension[z] >= Tension.LostAt && !Quiet)
                     LoseZone(z);
@@ -63,7 +63,7 @@ namespace Sector.Ops
             ZoneTension[z] = 100f;
             Sparks.RemoveAll(s => s.Zone == z);
             Anomalies.RemoveAll(a => a.Zone == z);
-            Write($"[통제 불능] {Society.Zones[z].Name}: 폭동이 일어났다. 앞으로 {Tension.LostDays / 7}주 동안 리바이어던은 이 지구를 운영할 수 없다.");
+            Write($"[통제 불능] {Society.Zones[z].Name}: 폭동이 일어났습니다. 앞으로 {Tension.LostDays / 7}주 동안 리바이어던은 이 지구를 운영할 수 없습니다.");
             ZoneLostEvent?.Invoke(z);
         }
 
@@ -74,7 +74,7 @@ namespace Sector.Ops
             for (int z = 0; z < Zones; z++)
                 if (ZoneOpen(z) && !ZoneLost(z))
                     ZoneTension[z] = Math.Min(100f, ZoneTension[z] + push);
-            Write($"[위기 여파] 모든 지구의 긴장 수치가 {push:0} 올랐다.");
+            Write($"[위기 여파] 모든 지구의 긴장 수치가 {push:0} 올랐습니다.");
         }
 
         void SaveSpread(Action<string, string> line) =>

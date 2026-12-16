@@ -136,7 +136,7 @@
             <ui:VisualElement name="s-vote" class="ci-scene" picking-mode="Ignore">
                 <ui:VisualElement name="vote" class="ci-frame ci-vote">
                     <ui:Label text="세계연합 총회 · 의안 2069-114 · 회원국 표결" class="ci-frame-head" />
-                    <ui:Label text="시험 도시 하나를 건설하고, 그 운영을 AI에게 맡긴다" class="ci-vote-q" />
+                    <ui:Label text="시험 도시 하나를 건설하고, 그 운영을 AI에게 맡깁니다" class="ci-vote-q" />
                     <ui:Label text="운영 기간: 5년 · 평가 방식: 해마다 운영 헌장의 기준표에 따라 평가 · 권한을 부여하고 회수하는 기관: 세계연합" class="ci-vote-qs" />
                     <ui:VisualElement class="ci-tally-row"><ui:Label text="찬성" class="ci-tally-name" /><ui:VisualElement class="ci-track"><ui:VisualElement name="fill-yes" class="ci-fill ci-fill--yes" /></ui:VisualElement><ui:Label name="n-yes" text="0" class="ci-tally-n num" /></ui:VisualElement>
                     <ui:VisualElement class="ci-tally-row"><ui:Label text="반대" class="ci-tally-name" /><ui:VisualElement class="ci-track"><ui:VisualElement name="fill-no" class="ci-fill ci-fill--no" /></ui:VisualElement><ui:Label name="n-no" text="0" class="ci-tally-n num" /></ui:VisualElement>
@@ -215,8 +215,8 @@
                 <ui:Label name="sub-line" text="" class="ci-sub-line" />
             </ui:VisualElement>
             <ui:VisualElement name="answer" class="ci-answer">
-                <ui:Button name="answer-read" text="운영 계약서부터 읽는다" class="ci-btn ci-btn--ghost" />
-                <ui:Button name="answer-go" text="운영을 시작한다" class="ci-btn" />
+                <ui:Button name="answer-read" text="운영 계약서부터 읽습니다" class="ci-btn ci-btn--ghost" />
+                <ui:Button name="answer-go" text="운영을 시작합니다" class="ci-btn" />
             </ui:VisualElement>
             <ui:Button name="skip" class="ci-skip"><ui:Label text="건너뛰기" class="ci-skip-text" /><ui:Label text="ESC" class="ci-key num" /></ui:Button>
         </ui:VisualElement>

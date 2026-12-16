@@ -79,11 +79,11 @@ namespace Sector.Ops
 
         public static readonly string[] ActQuestions =
         {
-            "입주 첫해다. 서로 모르는 주민들이 한 도시에서 살기 시작했고, 도시의 규칙은 아직 자리 잡지 않았다.",
-            "주민들이 리바이어던의 결정을 믿고 따를지가 정해지는 해다.",
-            "세계연합이 보급을 줄이면서, 주민들이 리바이어던이 운영하는 시설과 배분에 기대어 살게 되는 해다.",
-            "주민들이 리바이어던의 운영에 의문을 품기 시작하고, 총회를 열어 도시의 운영 방식을 표결하는 해다.",
-            "시험 운영의 마지막 해다. 연말에 세계연합이 권한 갱신 심사를 열어, 리바이어던에게 이 도시를 계속 맡길지 정한다.",
+            "입주 첫해입니다. 서로 모르는 주민들이 한 도시에서 살기 시작했고, 도시의 규칙은 아직 자리 잡지 않았습니다.",
+            "주민들이 리바이어던의 결정을 믿고 따를지가 정해지는 해입니다.",
+            "세계연합이 보급을 줄이면서, 주민들이 리바이어던이 운영하는 시설과 배분에 기대어 살게 되는 해입니다.",
+            "주민들이 리바이어던의 운영에 의문을 품기 시작하고, 총회를 열어 도시의 운영 방식을 표결하는 해입니다.",
+            "시험 운영의 마지막 해입니다. 연말에 세계연합이 권한 갱신 심사를 열어, 리바이어던에게 이 도시를 계속 맡길지 정합니다.",
         };
 
         static GoalProgress AtLeast(float value, float target, string unit = "") =>
@@ -100,7 +100,7 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_shops", Source = GoalSource.City, Kind = GoalKind.Directive, Title = "상가 민심",
-                Text = "상인회의 항의가 세계연합 감독관실까지 올라왔다. 이번 분기가 끝나기 전에 상인층의 만족도를 55까지 올려라.",
+                Text = "상인회의 항의가 세계연합 감독관실까지 올라왔습니다. 이번 분기가 끝나기 전에 상인층의 만족도를 55까지 올리십시오.",
                 Progress = (s, g) => AtLeast(Sat(s, Group.Merchants), 55f),
                 Offerable = s => Sat(s, Group.Merchants) < 50f,
                 RewardText = "행정력 +35 · 상인층 만족도 +5",
@@ -115,7 +115,7 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_youth", Source = GoalSource.City, Kind = GoalKind.Directive, Title = "청년 일자리",
-                Text = "일자리를 구하지 못한 청년이 늘었다는 보고가 들어왔다. 이번 분기가 끝나기 전에 청년층의 만족도를 55까지 올려라.",
+                Text = "일자리를 구하지 못한 청년이 늘었다는 보고가 들어왔습니다. 이번 분기가 끝나기 전에 청년층의 만족도를 55까지 올리십시오.",
                 Progress = (s, g) => AtLeast(Sat(s, Group.Youth), 55f),
                 Offerable = s => Sat(s, Group.Youth) < 50f,
                 RewardText = "정보 +15",
@@ -126,7 +126,7 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_elderly", Source = GoalSource.City, Kind = GoalKind.Directive, Title = "노인 돌봄",
-                Text = "노인 돌봄에 관한 민원이 쌓였다. 이번 분기가 끝나기 전에 노인층의 만족도를 55까지 올려라.",
+                Text = "노인 돌봄에 관한 민원이 쌓였습니다. 이번 분기가 끝나기 전에 노인층의 만족도를 55까지 올리십시오.",
                 Progress = (s, g) => AtLeast(Sat(s, Group.Elderly), 55f),
                 Offerable = s => Sat(s, Group.Elderly) < 50f,
                 RewardText = "행정력 +25 · 사회 안정 +3",
@@ -141,7 +141,7 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_quiet", Source = GoalSource.City, Kind = GoalKind.Directive, Check = GoalCheck.Hold, Title = "조용한 분기",
-                Text = "다음 분기에 세계연합의 예산 심의가 열린다. 그때까지 시위나 파업 같은 집단 사건이 2건 이상 일어나지 않게 하라.",
+                Text = "다음 분기에 세계연합의 예산 심의가 열립니다. 그때까지 시위나 파업 같은 집단 사건이 2건 이상 일어나지 않게 하십시오.",
                 Progress = (s, g) => AtMost(s.EventCounts[(int)EventKind.Crowd] - g.StartCrowd, 1f, "건"),
                 RewardText = "행정력 +40",
                 Reward = s => s.Energy = Math.Min(s.EnergyCap, s.Energy + 40f),
@@ -151,7 +151,7 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_power", Source = GoalSource.City, Kind = GoalKind.Directive, Title = "운영 효율",
-                Text = "운영에 드는 행정력보다 들어오는 행정력이 더 많아지게 하라. 매주 들어오는 행정력에서 유지비를 뺀 값이 6 이상이어야 한다.",
+                Text = "운영에 드는 행정력보다 들어오는 행정력이 더 많아지게 하십시오. 매주 들어오는 행정력에서 유지비를 뺀 값이 6 이상이어야 합니다.",
                 Progress = (s, g) => AtLeast(s.PowerPerWeek - s.UpkeepPerWeek, 6f, "/주"),
                 Offerable = s => s.PowerPerWeek - s.UpkeepPerWeek < 4f,
                 RewardText = "행정력 +50 · 행정력 상한 +50",
@@ -166,7 +166,7 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_pop", Source = GoalSource.City, Kind = GoalKind.Directive, Check = GoalCheck.Hold, Title = "인구 유지",
-                Text = "도시를 떠나겠다는 신청이 늘었다는 보고가 들어왔다. 이번 분기 말의 인구가 지금보다 줄어서는 안 된다.",
+                Text = "도시를 떠나겠다는 신청이 늘었다는 보고가 들어왔습니다. 이번 분기 말의 인구가 지금보다 줄어서는 안 됩니다.",
                 Progress = (s, g) => AtLeast(s.ManagedPopulation, g.StartPopulation, "명"),
                 RewardText = "주민 만족도 +3 · 정보 +10",
                 Reward = s =>
@@ -180,7 +180,7 @@ namespace Sector.Ops
             new GoalDef
             {
                 Id = "c_order", Source = GoalSource.City, Kind = GoalKind.Directive, Title = "치안 회복",
-                Text = "밤거리가 불안하다는 여론이 있다. 이번 분기가 끝나기 전에 사회 안정을 지금보다 8 올려라.",
+                Text = "밤거리가 불안하다는 여론이 있습니다. 이번 분기가 끝나기 전에 사회 안정을 지금보다 8 올리십시오.",
                 Progress = (s, g) => AtLeast(s.Indices[Index.Stability] - g.Start[Index.Stability], 8f),
                 Offerable = s => s.Indices[Index.Stability] < 85f,
                 RewardText = "행정력 +30",

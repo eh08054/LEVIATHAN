@@ -828,7 +828,7 @@ namespace Sector.Ops.Tests
             Assert.AreEqual(s.Goals.Count, t.Goals.Count);
             Assert.IsTrue(t.CanBuild("kiosk", out _) || t.Energy < Facilities.Get("kiosk").Cost);
             Assert.IsFalse(New().CanBuild("kiosk", out var reason));
-            Assert.AreEqual("세계연합의 지시를 달성하고 이 시설의 설계도를 골라야 지을 수 있다", reason);
+            Assert.AreEqual("세계연합의 지시를 달성하고 이 시설의 설계도를 골라야 지을 수 있습니다", reason);
         }
 
         [Test]
