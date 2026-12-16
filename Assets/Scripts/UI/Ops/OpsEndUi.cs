@@ -139,7 +139,7 @@ namespace Sector.UI
             if (ending != null && ending.Fallen.Count > 0)
                 Text(body, "기준치 아래로 떨어진 지표가 남긴 모습: " + string.Join(", ", ending.Fallen), "ops-para");
             JudgmentTable(body);
-            Text(body, $"자율성(체감) {session.Indices[Index.AutonomyFelt]:0} · 실질 자율성 {session.Autonomy:0} · 통제 정책 비중 {session.ControlShare * 100f:0}%", "ops-badge");
+            Text(body, $"자율성(실질) {session.Autonomy:0} · 통제 정책 비중 {session.ControlShare * 100f:0}%", "ops-badge");
 
             // What became of the ten residents: where each one stood at the end.
             Text(body, "그 뒤의 사람들", "ops-modal-title");

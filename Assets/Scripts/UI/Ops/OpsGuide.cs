@@ -123,9 +123,9 @@ namespace Sector.UI
                 float v = session.CharterValue(c), need = session.ThisYearThreshold(c);
                 Fact(facts, CharterInfo.Name(c), $"현재 {v:0} · 올해 기준치 {need:0}", v >= need ? "tone-good" : "tone--warn");
             }
-            Fact(facts, "자율성(체감) · 자율성(실질)", $"{session.Indices[Index.AutonomyFelt]:0} · {session.Autonomy:0}");
-            Text(body, "자율성은 연말 판정에 들어가는 지표가 아니다. 자율성은 주민이 자기 생활을 스스로 결정하는 정도를 나타내며, 게임의 결말에 영향을 준다. " +
-                       "체감 자율성은 주민이 느끼는 정도이고, 실질 자율성은 실제로 남아 있는 정도다.", "ops-para ops-para--dim");
+            Fact(facts, "자율성(실질)", $"{session.Autonomy:0}");
+            Text(body, "자율성(실질)은 주민이 리바이어던의 간섭 없이 스스로 결정하는 생활이 실제로 얼마나 남아 있는지를 나타낸다. 세계연합의 연말 판정에는 들어가지 않고 리바이어던만 보는 값이며, 게임의 결말에 영향을 준다. " +
+                       "주민이 스스로 결정한다고 느끼는 정도는 따로 주민 신뢰 설문의 '내 생활은 내가 정한다' 항목에 나타난다.", "ops-para ops-para--dim");
         }
 
         void BriefHow(VisualElement body)
@@ -140,7 +140,7 @@ namespace Sector.UI
             }
             Item(IconKind.Policy, "정책", $"정책 분야마다 [통제] 정책과 [유도] 정책이 있으며, 정책 슬롯 수({session.Slots}개)만큼 동시에 시행할 수 있다. " +
                                          "정책을 켜고 끄는 일은 월간 결산 직후에만 할 수 있고, 정책의 강도(1~3)는 일주일에 한 번 바꿀 수 있다. " +
-                                         "통제 정책은 처음부터 시행할 수 있지만, 주민이 통제를 알아채서 체감 자율성이 떨어지고, 시간이 지날수록 효과가 약해진다. " +
+                                         "통제 정책은 처음부터 시행할 수 있지만, 주민이 통제를 알아채서 주민 신뢰가 떨어지고, 시간이 지날수록 효과가 약해진다. " +
                                          "유도 정책은 대부분 연구를 마쳐야 선택할 수 있지만, 주민은 유도를 알아채지 못한다.");
             Item(IconKind.Research, "연구", "정보를 써서 교육, 심리, 기술, 생명 과학 분야를 연구한다. 연구를 마치면 리바이어던이 맡는 업무가 늘어나고, 일부 연구는 새 정책을 선택할 수 있게 해 준다. " +
                                            "연구는 한 번에 하나씩만 진행할 수 있다.");

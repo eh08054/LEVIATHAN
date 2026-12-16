@@ -59,6 +59,8 @@ namespace Sector.Ops
         // administrative power earned above the year's best, and (in January) the year's judgment.
         public float[] CharterBefore = new float[CharterInfo.Count];
         public float[] CharterAfter = new float[CharterInfo.Count];
+        // What each reading was made of at the start and end of the month (CharterInfo.PartNames; not saved, null after a load).
+        public float[][] PartsBefore, PartsAfter;
         public bool Survey;
         public float AdminEarned;
         public YearJudgment Year;
@@ -426,7 +428,8 @@ namespace Sector.Ops
         // and returns the weekly index snapshots. No events fire in the copy.
         public List<Indices> Forecast(Action<OpsSession> change, int weeks) => Forecast(change, weeks, out _);
 
-        // The same, also giving the charter readings at the end of the forecast.
+        // The same, also giving the charter readings at the end of the forecast (the survey is taken there, so trust
+        // shows the change too).
         public List<Indices> Forecast(Action<OpsSession> change, int weeks, out float[] charter)
         {
             charter = (float[])CharterNow.Clone();
@@ -449,6 +452,7 @@ namespace Sector.Ops
                 if (copy.Day % 7 == 0)
                     result.Add(copy.Indices.Copy());
             }
+            copy.ReadCharter(survey: true);
             charter = (float[])copy.CharterNow.Clone();
             return result;
         }

@@ -332,7 +332,7 @@ namespace Sector.UI
             if (Mathf.Abs(pv.Credit) > 0.05f)
                 Row(fx, "예산 수입", Signed(pv.Credit, "0.0") + "/주", Tone(pv.Credit, true));
             if (pv.FeltPerWeek < -0.01f)
-                Row(fx, "자율성 인지", Signed(pv.FeltPerWeek, "0.00") + "/주", "tone--bad");
+                Row(fx, "주민 신뢰", "분기 설문에서 내려감", "tone--bad");
             if (pv.InfoPerWeek > 0.01f)
                 Row(fx, "정보", Signed(pv.InfoPerWeek, "0.0") + "/주", "tone-good");
             if (pv.HomesHelped > 0)

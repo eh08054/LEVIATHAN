@@ -352,8 +352,11 @@ namespace Sector.UI
                 Text(text, $"{speaker.Name} · {speaker.Job}", "ops-note");
             Text(text, def.Text, "ops-para");
             var options = Add(body, "ops-options");
-            // every option is best under some criterion (GDD '선택의 원칙'); its effect is a forecast range
-            var best = session.OptimalFor(def);
+            // every option is best under some criterion (GDD '선택의 원칙'); its effect is a forecast range, shown as the
+            // charter indicators ImpactWeeks ahead (the hidden index values are what the answer moves)
+            eventBaseline = session.CharterAhead(new Delta(), OpsTuning.ImpactWeeks);
+            eventCharter = def.Options.Select(o => session.EventCharterRange(o, eventBaseline)).ToList();
+            var best = session.OptimalFor(def, eventCharter);
             for (int i = 0; i < def.Options.Count; i++)
             {
                 int at = i;
@@ -367,12 +370,12 @@ namespace Sector.UI
                 var chips = Add(button, "ops-best");
                 foreach (var criterion in best[i])
                     Text(chips, criterion + " 최적", "ops-best-chip");
-                var (low, high) = session.EventRange(option);
-                var foot = RangeText(low, high);
+                var (low, high) = eventCharter[i];
+                var foot = ImpactFoot(ImpactRangeText(low, high));
                 if (option.Energy > 0f)
-                    foot += (foot.Length > 0 ? " · " : "") + $"행정력 {option.Energy:0}";
+                    foot += $" · 행정력 {option.Energy:0}";
                 bool can = session.CanChoose(option, out var reason);
-                Text(button, can ? "예측 " + foot : reason, can ? "ops-card-foot" : "ops-reason");
+                Text(button, can ? foot : reason, can ? "ops-card-foot" : "ops-reason");
                 button.SetEnabled(can);
                 options.Add(button);
             }
@@ -381,6 +384,9 @@ namespace Sector.UI
         void Choose(int option)
         {
             var title = OpsEvents.Get(session.PendingEvent)?.Title ?? "";
+            // the city before the answer, to read what the answer actually did as charter indicators
+            var before = OpsSession.Load(session.Save());
+            var range = eventCharter != null && option < eventCharter.Count ? eventCharter[option] : ((float[])null, (float[])null);
             var result = session.Resolve(option);
             if (result == null)
             {
@@ -390,7 +396,9 @@ namespace Sector.UI
             sfx.Play(Cue.Choose);
             var body = OpenOverlay(title, "ops-modal--narrow", closable: false);
             Text(body, result, "ops-para");
-            ShowOutcome(body, session.LastOutcome);
+            var outcome = session.LastOutcome;
+            if (outcome != null && before != null && range.Item1 != null)
+                ShowOutcome(body, outcome, range.Item1, range.Item2, before.CharterImpact(outcome.Actual, OpsTuning.ImpactWeeks, eventBaseline));
             var row = Add(body, "ops-row");
             MakeButton(row, "확인", () =>
             {
@@ -402,40 +410,51 @@ namespace Sector.UI
         }
 
 
-        // "행복 +0.3~+1.0, 안정 +1.2~+1.8": each index the answer moves, as its forecast range
-        static string RangeText(Delta low, Delta high)
+        // The open event's charter forecast: the city played ahead without an answer, and each option's range.
+        [NonSerialized] float[] eventBaseline;
+        [NonSerialized] List<(float[] low, float[] high)> eventCharter;
+
+        // What an answer's forecast lists: the five charter indicators, then real autonomy (the reading only the AI sees).
+        static string ImpactName(int i) => i < CharterInfo.Count ? CharterInfo.Name((Charter)i) : "자율성(실질)";
+        static bool ImpactBetterUp(int i) => i < CharterInfo.Count || HigherIsBetter(Index.AutonomyReal);
+
+        // "사회 안정 +0.4~+0.9, 생활 복지 -0.2~-0.1": each indicator the answer moves, as its forecast range
+        static string ImpactRangeText(float[] low, float[] high)
         {
             var parts = new List<string>();
-            foreach (var index in IndexNames.All)
+            for (int i = 0; i < low.Length; i++)
             {
-                float a = low[index], b = high[index];
-                if (Math.Abs(a) < 0.05f && Math.Abs(b) < 0.05f)
+                if (Math.Abs(low[i]) < 0.05f && Math.Abs(high[i]) < 0.05f)
                     continue;
-                parts.Add($"{IndexNames.Short(index)} {Signed(a)}~{Signed(b)}");
+                parts.Add(high[i] - low[i] < 0.05f ? $"{ImpactName(i)} {Signed(low[i])}" : $"{ImpactName(i)} {Signed(low[i])}~{Signed(high[i])}");
             }
             return string.Join(", ", parts);
         }
 
-        // Forecast against what happened, index by index, and what the model learns from the gap.
-        void ShowOutcome(VisualElement body, EventOutcome outcome)
+        static string ImpactText(float[] d) => ImpactRangeText(d, d);
+
+        static string ImpactFoot(string text) => text.Length > 0
+            ? $"{OpsTuning.ImpactWeeks}주 뒤 예상 · {text}"
+            : $"{OpsTuning.ImpactWeeks}주 안에는 지표 변화가 거의 없다";
+
+        // Forecast against what happened, indicator by indicator, and what the model learns from the gap.
+        void ShowOutcome(VisualElement body, EventOutcome outcome, float[] low, float[] high, float[] actualFx)
         {
-            if (outcome == null)
-                return;
             var box = Add(body, "outcome");
-            Text(box, "예측과 실제", "outcome-title");
-            foreach (var index in IndexNames.All)
+            Text(box, $"예측과 실제 · {OpsTuning.ImpactWeeks}주 뒤 지표", "outcome-title");
+            for (int i = 0; i < low.Length; i++)
             {
-                float a = outcome.Low[index], b = outcome.High[index], v = outcome.Actual[index];
-                if (Math.Abs(a) < 0.05f && Math.Abs(b) < 0.05f)
+                float a = low[i], b = high[i], v = actualFx[i];
+                if (Math.Abs(a) < 0.05f && Math.Abs(b) < 0.05f && Math.Abs(v) < 0.05f)
                     continue;
                 var row = Add(box, "outcome-row");
-                Text(row, IndexNames.Short(index), "outcome-name");
+                Text(row, ImpactName(i), "outcome-name");
                 Text(row, $"예측 {Signed(a)} ~ {Signed(b)}", "outcome-range num");
                 var actual = Text(row, $"실제 {Signed(v)}", "outcome-actual num");
-                // where it landed in the range, coloured by whether that end is the better one for this index
+                // where it landed in the range, coloured by whether that end is the better one for this indicator
                 float t = b - a > 0.001f ? (v - a) / (b - a) : 0.5f;
-                bool better = HigherIsBetter(index) ? t > 0.6f : t < 0.4f;
-                bool worse = HigherIsBetter(index) ? t < 0.4f : t > 0.6f;
+                bool better = ImpactBetterUp(i) ? t > 0.6f : t < 0.4f;
+                bool worse = ImpactBetterUp(i) ? t < 0.4f : t > 0.6f;
                 if (better) actual.AddToClassList("tone-good");
                 if (worse) actual.AddToClassList("tone--warn");
             }

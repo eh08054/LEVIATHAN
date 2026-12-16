@@ -2393,6 +2393,9 @@
     -unity-text-align: middle-center;
 }
 
+.table-cell.delta--up { color: var(--good); }
+.table-cell.delta--down { color: var(--bad); }
+
 .bar-row {
     flex-direction: row;
     align-items: center;

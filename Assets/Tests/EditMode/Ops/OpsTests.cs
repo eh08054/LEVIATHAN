@@ -1002,5 +1002,28 @@ namespace Sector.Ops.Tests
             Assert.Greater(before, 0f);
             Assert.AreEqual(before * 0.5f, after, 0.01f);
         }
-    }
+    
+        // Event answers are shown as charter indicators (EventCharterRange): the copies replay the same city, so no change
+        // reads as no change, and a push to a hidden value shows up in the indicator that reads it.
+        [Test]
+        public void AnswerEffectsReadAsCharterIndicators()
+        {
+            var s = New();
+            Run(s, 45);
+            int weeks = OpsTuning.ImpactWeeks;
+            var baseline = s.CharterAhead(new Delta(), weeks);
+            Assert.That(s.CharterImpact(new Delta(), weeks, baseline).All(v => Math.Abs(v) < 0.001f));
+            Assert.Greater(s.CharterImpact(new Delta(stability: 10f), weeks, baseline)[(int)Charter.Stability], 0.5f);
+            Assert.Greater(s.CharterImpact(new Delta(happiness: 10f), weeks, baseline)[(int)Charter.Welfare], 0.5f);
+            Assert.Greater(s.CharterImpact(new Delta(felt: 10f), weeks, baseline)[(int)Charter.Trust], 0.5f);
+            Assert.Less(s.CharterImpact(new Delta(real: -10f), weeks, baseline)[CharterInfo.Count], -0.5f);
+            // a range is ordered and the criteria still come out for every event
+            foreach (var def in OpsEvents.All.Where(e => e.Options.Count > 1).Take(12))
+            {
+                var ranges = def.Options.Select(o => s.EventCharterRange(o, baseline)).ToList();
+                Assert.That(ranges.All(r => r.low.Zip(r.high, (l, h) => l <= h).All(x => x)));
+                Assert.AreEqual(def.Options.Count, s.OptimalFor(def, ranges).Length);
+            }
+        }
+}
 }

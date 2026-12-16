@@ -13,6 +13,9 @@ namespace Sector.Ops
         public readonly float[][] CharterParts = CharterInfo.PartNames.Select(p => new float[p.Length]).ToArray();
         // The year's best reading of each indicator: administrative power is earned only above it.
         public readonly float[] YearHigh = new float[CharterInfo.Count];
+        // The readings and their parts at the start of this month, for the settlement report's changes.
+        readonly float[] monthCharter = new float[CharterInfo.Count];
+        readonly float[][] monthParts = CharterInfo.PartNames.Select(p => new float[p.Length]).ToArray();
         public readonly List<YearJudgment> Judgments = new List<YearJudgment>();
         // Months in a row with stability under OpsTuning.EmergencyStability, judged years in a row with two clauses or fewer.
         public int LowStabilityMonths, WeakYears;
@@ -35,7 +38,17 @@ namespace Sector.Ops
             ReadCharter(survey: true);
             for (int i = 0; i < CharterInfo.Count; i++)
                 YearHigh[i] = CharterNow[i];
+            MarkMonthCharter();
         }
+
+        void MarkMonthCharter()
+        {
+            CharterNow.CopyTo(monthCharter, 0);
+            for (int i = 0; i < CharterParts.Length; i++)
+                CharterParts[i].CopyTo(monthParts[i], 0);
+        }
+
+        static float[][] CopyParts(float[][] parts) => parts.Select(p => (float[])p.Clone()).ToArray();
 
         static float Clamp(float v) => Math.Max(0f, Math.Min(100f, v));
 
@@ -143,9 +156,12 @@ namespace Sector.Ops
         // and in January the judgment of the year that just ended.
         void CharterMonthly(MonthlyReport report, DateTime ended)
         {
-            report.CharterBefore = (float[])CharterNow.Clone();
+            report.CharterBefore = (float[])monthCharter.Clone();
+            report.PartsBefore = CopyParts(monthParts);
             ReadCharter(survey: ended.Month % 3 == 0);
             report.CharterAfter = (float[])CharterNow.Clone();
+            report.PartsAfter = CopyParts(CharterParts);
+            MarkMonthCharter();
             report.Survey = ended.Month % 3 == 0;
 
             // Administrative power: everything that went past this year's best so far.
@@ -213,6 +229,56 @@ namespace Sector.Ops
             return j;
         }
 
+        // ---------------------------------------------------------------- forecasts in charter terms
+
+        // The five charter readings `weeks` from now, and real autonomy (the reading only the AI sees) as a sixth,
+        // with `change` landing on the hidden index values today (Forecast: a quiet copy, survey at the end).
+        public float[] CharterAhead(Delta change, int weeks) => CharterAhead(s => s.Indices.Apply(change), weeks);
+
+        // The same with any change made on the copy first (null: none).
+        public float[] CharterAhead(Action<OpsSession> change, int weeks)
+        {
+            var snapshots = Forecast(change, weeks, out var charter);
+            var all = new float[CharterInfo.Count + 1];
+            Array.Copy(charter, all, CharterInfo.Count);
+            all[CharterInfo.Count] = snapshots[snapshots.Count - 1][Index.AutonomyReal];
+            return all;
+        }
+
+        // How much each charter indicator (and real autonomy, last) would differ `weeks` from now with `change` than without it.
+        // `baseline` is CharterAhead(no change) for the same weeks, when the caller already has it.
+        public float[] CharterImpact(Delta change, int weeks, float[] baseline = null) =>
+            CharterImpact(s => s.Indices.Apply(change), weeks, baseline);
+
+        public float[] CharterImpact(Action<OpsSession> change, int weeks, float[] baseline = null)
+        {
+            baseline = baseline ?? CharterAhead((Action<OpsSession>)null, weeks);
+            var with = CharterAhead(change, weeks);
+            return with.Select((v, i) => v - baseline[i]).ToArray();
+        }
+
+        // An event answer's forecast range as charter indicators: both ends of its index range, played forward.
+        public (float[] low, float[] high) EventCharterRange(EventOption option, float[] baseline)
+        {
+            var (lo, hi) = EventRange(option);
+            var a = CharterImpact(lo, OpsTuning.ImpactWeeks, baseline);
+            var b = CharterImpact(hi, OpsTuning.ImpactWeeks, baseline);
+            return (a.Zip(b, Math.Min).ToArray(), a.Zip(b, Math.Max).ToArray());
+        }
+
+        // What answering an anomaly would do to the charter indicators: its tension, group and index changes played
+        // ahead (anomalies are not saved, so the copy gets the changes rather than the answer itself).
+        public float[] ResponseImpact(Anomaly anomaly, AnomalyResponse r, float[] baseline = null)
+        {
+            int z = anomaly.Zone, g = (int)anomaly.Group;
+            return CharterImpact(s =>
+            {
+                s.ZoneTension[z] = Math.Max(0f, Math.Min(100f, s.ZoneTension[z] + r.Tension));
+                s.GroupSat[g] = Math.Max(0f, Math.Min(100f, s.GroupSat[g] + r.Group));
+                s.Indices.Apply(r.Effect);
+            }, OpsTuning.ImpactWeeks, baseline);
+        }
+
         // ---------------------------------------------------------------- save
 
         void SaveCharter(Action<string, string> line)
@@ -221,6 +287,7 @@ namespace Sector.Ops
                             + ";" + LowStabilityMonths.ToString(Inv) + "," + WeakYears.ToString(Inv)
                             + ";" + string.Join(",", incidentDays.Select(d => d.ToString(Inv))));
             line("charterparts", string.Join(";", CharterParts.Select(p => string.Join(",", p.Select(F)))));
+            line("monthcharter", string.Join(",", monthCharter.Select(F)) + "|" + string.Join(";", monthParts.Select(p => string.Join(",", p.Select(F)))));
             line("judgments", string.Join(";", Judgments.Select(j =>
                 j.Year.ToString(Inv) + ":" + string.Join(",", j.Values.Select(F)) + ":" + string.Join(",", j.Needed.Select(F)))));
         }
@@ -246,6 +313,22 @@ namespace Sector.Ops
                 var values = Floats(cp[i]);
                 if (values.Length == CharterParts[i].Length)
                     values.CopyTo(CharterParts[i], 0);
+            }
+            // the month's starting readings (saves before 2026-12-16 have none: start from now)
+            MarkMonthCharter();
+            var mc = get("monthcharter").Split('|');
+            if (mc.Length == 2)
+            {
+                var values = Floats(mc[0]);
+                if (values.Length == CharterInfo.Count)
+                    values.CopyTo(monthCharter, 0);
+                var mp = mc[1].Split(';');
+                for (int i = 0; i < Math.Min(mp.Length, monthParts.Length); i++)
+                {
+                    var v = Floats(mp[i]);
+                    if (v.Length == monthParts[i].Length)
+                        v.CopyTo(monthParts[i], 0);
+                }
             }
             Judgments.Clear();
             foreach (var entry in get("judgments").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))

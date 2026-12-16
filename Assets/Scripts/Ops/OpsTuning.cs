@@ -52,6 +52,8 @@ namespace Sector.Ops
 
         // Event answers are this strong relative to the numbers written on them.
         public const float EventScale = 0.5f;
+        // An answer's effect is played this many weeks ahead before it is shown as charter indicators (CharterImpact).
+        public const int ImpactWeeks = 4;
 
         // Event answers land within a range (2026-11-30, GDD '선택의 원칙'): each index of the effect is multiplied by
         // its own roll in [lo, hi]. Control is predictable; guiding and accepting depend on how people take it.

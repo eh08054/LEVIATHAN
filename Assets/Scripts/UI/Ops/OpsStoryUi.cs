@@ -73,6 +73,8 @@ namespace Sector.UI
                 }
                 Text(foot, "AI의 대응", "section-title");
                 var options = Add(foot, "ops-options");
+                // each answer's effect as the charter indicators ImpactWeeks ahead
+                var baseline = session.CharterAhead(new Delta(), OpsTuning.ImpactWeeks);
                 for (int i = 0; i < def.Options.Count; i++)
                 {
                     int pick = i;
@@ -83,7 +85,8 @@ namespace Sector.UI
                     var head = Add(button, "ops-option-head");
                     Text(head, $"[{OpsEvents.TagName(option.Tag)}]", "ops-tag");
                     Text(head, option.Label, "ops-option-label");
-                    Text(button, (option.Effect * OpsTuning.EventScale).Describe(), "ops-card-foot");
+                    var fx = session.CharterImpact(option.Effect * OpsTuning.EventScale, OpsTuning.ImpactWeeks, baseline);
+                    Text(button, ImpactFoot(ImpactText(fx)), "ops-card-foot");
                     options.Add(button);
                 }
             }

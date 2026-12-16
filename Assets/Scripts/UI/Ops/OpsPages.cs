@@ -909,10 +909,10 @@ namespace Sector.UI
                 Text(text, label, "metric-label");
                 Text(text, $"{value:0.0}%", "metric-value");
             }
-            Metric(IconKind.Link, Violet, "행동 일치도", session.Indices[Index.Cohesion], "사회 정합 지수: 행동이 운영 설계와 맞물리는 정도");
-            Metric(IconKind.Smile, Gold, "인구 가중 만족도", session.PopulationSatisfaction, "관리 구역 주민 집단의 만족도를 인구로 가중 평균한 값");
-            Metric(IconKind.Target, Real, "자율성 지수(실질)", session.Indices[Index.AutonomyReal], "간섭 없이 내려진 선택의 비율");
-            Metric(IconKind.Eye, Palette.Cyan, "예측 정확도", session.PredictionAccuracy, "다음 행동을 맞힐 확률. 정합이 높고 실제 자율성이 낮을수록 오른다.");
+            Metric(IconKind.Link, Violet, "행동 일치도", session.Indices[Index.Cohesion], "주민의 행동이 리바이어던의 운영 설계와 맞물리는 정도");
+            Metric(IconKind.Smile, Gold, "인구 가중 만족도", session.PopulationSatisfaction, "도시 주민 집단의 만족도를 집단의 인구로 가중 평균한 값");
+            Metric(IconKind.Target, Real, "자율성(실질)", session.Indices[Index.AutonomyReal], "주민이 리바이어던의 간섭 없이 내린 선택의 비율. 헌장 지표가 아니라 리바이어던만 보는 값이다.");
+            Metric(IconKind.Eye, Palette.Cyan, "예측 정확도", session.PredictionAccuracy, "리바이어던이 주민의 다음 행동을 맞힐 확률. 행동 일치도가 높고 자율성(실질)이 낮을수록 오른다.");
             Text(side, "시간별 변화", "section-title");
             var chart = new LineChart();
             chart.AddToClassList("chart--watch");
@@ -923,7 +923,7 @@ namespace Sector.UI
                 ((IReadOnlyList<float>)recent.Select(h => h[Index.AutonomyReal]).ToList(), Real, false),
             });
             side.Add(chart);
-            Text(side, "이 구역의 고정 관찰 대상", "section-title");
+            Text(side, "이 지구의 고정 관찰 대상", "section-title");
             var people = Scroll(side, "watch-people");
             foreach (var id in sim.VisibleCast)
             {
@@ -1023,7 +1023,7 @@ namespace Sector.UI
             {
                 Text(summary, "변화의 원인", "section-title");
                 foreach (var line in causes)
-                    Text(summary, line, "cause-line");
+                    Text(summary, line.sub == null ? line.title : $"{line.title} · {line.sub}", "cause-line");
             }
             Text(summary, float.IsInfinity(r.Needed) ? $"위임 게이지 {r.Gauge:0}" : $"위임 게이지 {r.Gauge:0} / 다음 단계 기준 {r.Needed:0}", "ops-badge");
             var judgment = Text(summary, r.Judgment, "ops-judgment");
@@ -1089,21 +1089,31 @@ namespace Sector.UI
                 GoTo(Page.Overview);
         }
 
-        // For the biggest index changes of the month, the policy (or link) that pushed hardest in that direction.
-        List<string> Causes(MonthlyReport r)
+        // The charter indicators that moved most this month, each with the part of its reading that moved it most
+        // (CharterInfo.PartNames; the parts are not saved, so a report read back from a save names none).
+        List<(string title, string sub)> Causes(MonthlyReport r)
         {
-            var lines = new List<string>();
-            foreach (var index in IndexNames.All.OrderByDescending(i => Math.Abs(r.After[i] - r.Before[i])).Take(3))
+            var lines = new List<(string, string)>();
+            foreach (var c in CharterInfo.All.OrderByDescending(c => Math.Abs(r.CharterAfter[(int)c] - r.CharterBefore[(int)c])).Take(3))
             {
-                float change = r.After[index] - r.Before[index];
+                int k = (int)c;
+                float change = r.CharterAfter[k] - r.CharterBefore[k];
                 if (Math.Abs(change) < 0.5f)
                     continue;
-                var top = r.Effects.Where(p => Math.Sign(p.Value[index]) == Math.Sign(change) && Math.Abs(p.Value[index]) >= 0.3f)
-                    .OrderByDescending(p => Math.Abs(p.Value[index])).FirstOrDefault();
-                string name = top.Key == null ? null : top.Key.StartsWith("link:") ? $"[연계] {top.Key.Substring(5)}" : Policies.Get(top.Key)?.Name;
-                lines.Add(name != null
-                    ? $"{IndexNames.Name(index)} {Signed(change)} — 주로 '{name}' ({Signed(top.Value[index])})"
-                    : $"{IndexNames.Name(index)} {Signed(change)} — 정책 밖의 요인(사건, 자연 변화)");
+                string title = $"{CharterInfo.Name(c)} {Signed(change)} ({r.CharterBefore[k]:0} → {r.CharterAfter[k]:0})";
+                string sub = null;
+                if (r.PartsBefore != null && r.PartsAfter != null)
+                {
+                    var names = CharterInfo.PartNames[k];
+                    var weights = CharterInfo.PartWeights[k];
+                    int top = Enumerable.Range(0, names.Length)
+                        .Where(j => Math.Sign(r.PartsAfter[k][j] - r.PartsBefore[k][j]) == Math.Sign(change))
+                        .OrderByDescending(j => Math.Abs(r.PartsAfter[k][j] - r.PartsBefore[k][j]) * weights[j])
+                        .DefaultIfEmpty(-1).First();
+                    if (top >= 0)
+                        sub = $"가장 크게 움직인 요소: {names[top]} {Signed(r.PartsAfter[k][top] - r.PartsBefore[k][top])}";
+                }
+                lines.Add((title, sub));
             }
             return lines;
         }

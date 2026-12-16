@@ -100,7 +100,7 @@ namespace Sector.Ops
             new BuildingDef
             {
                 Id = "tower", Name = "감시탑", Cost = 20f, Weeks = 1, Watch = 0.8f, Height = 3f,
-                Desc = "지구 긴장을 매주 낮춘다. 대신 자율성 인지가 조금씩 떨어진다.",
+                Desc = "지구의 긴장 수치를 매주 낮춘다. 대신 감시를 느낀 주민들이 '내 생활은 내가 정한다'고 덜 믿게 되어 주민 신뢰가 조금씩 떨어진다.",
                 Say = "저 탑 생기고 나서 골목이 조용해졌어. 너무 조용해.",
             },
             new BuildingDef

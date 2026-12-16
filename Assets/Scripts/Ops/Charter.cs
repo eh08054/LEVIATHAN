@@ -38,7 +38,7 @@ namespace Sector.Ops
         // What each indicator is made of, in report order (names and weights). Values: OpsSession.CharterParts.
         public static readonly string[][] PartNames =
         {
-            new[] { "구역 긴장", "사건", "치안·의료 여유" },
+            new[] { "지구 긴장", "사건", "치안·의료 여유" },
             new[] { "소득", "서비스 접근", "주거" },
             new[] { "기술 수준", "산업 생산성", "교육 및 연구 역량", "기반 시설 수준" },
             new[] { "'이 통치를 받아들인다'", "'내 생활은 내가 정한다'", "이탈 신청·불복" },

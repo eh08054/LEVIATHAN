@@ -32,8 +32,8 @@ namespace Sector.UI
         {
             sfx?.Play(Cue.Alert, 0.9f);
             Banner(BannerKind.Bad, $"통제 불능 · {Society.Zones[zone].Name}",
-                $"폭동이 번졌다. {Tension.LostDays / 7}주 동안 이 구역은 운영 밖이다.",
-                "매주 사회 안정과 행복이 깎이고 주민이 떠난다. 이웃 구역으로 더 빨리 번진다.", 6f);
+                $"폭동이 번졌다. {Tension.LostDays / 7}주 동안 이 지구는 리바이어던의 운영 밖에 있다.",
+                "그동안 사회 안정과 생활 복지가 매주 떨어지고, 이 지구의 주민이 도시를 떠나며, 불만은 이웃 지구로 더 빨리 번진다.", 6f);
             CenterOn(zone);
         }
 
@@ -114,7 +114,7 @@ namespace Sector.UI
             Row("주된 원인", a.Cause);
             Row("같은 고민", $"약 {a.People}명");
             float trend = session.TensionTrend(a.Zone);
-            Row("구역 긴장", $"{session.ZoneTension[a.Zone]:0} · {Tension.StageNames[session.TensionStage(a.Zone)]} · 주당 {(trend >= 0 ? "+" : "")}{trend:0.#}",
+            Row("지구 긴장", $"{session.ZoneTension[a.Zone]:0} · {Tension.StageNames[session.TensionStage(a.Zone)]} · 주당 {(trend >= 0 ? "+" : "")}{trend:0.#}",
                 session.TensionStage(a.Zone) >= 3 ? "tone--bad" : session.TensionStage(a.Zone) == 2 ? "tone--warn" : null);
             var spark = session.SparkIn(a.Zone);
             if (a.Kind == AnomalyKind.Spark && spark != null)
@@ -124,6 +124,7 @@ namespace Sector.UI
 
             var options = Add(body, "ops-options");
             var responses = Tension.ResponsesFor(a.Kind);
+            float[] anomalyBaseline = null;
             for (int i = 0; i < responses.Count; i++)
             {
                 int pick = i;
@@ -137,15 +138,15 @@ namespace Sector.UI
                 var gains = $"긴장 {r.Tension:0} · 정보 +{r.Info:0}";
                 if (Math.Abs(r.Group) > 0.1f)
                     gains += $" · {Society.Get(a.Group).Name} 만족 {(r.Group > 0 ? "+" : "")}{r.Group:0}";
-                var effect = r.Effect.Describe();
-                if (effect.Length > 0)
-                    gains += " · " + effect;
                 if (r.Defuses)
                     gains += " · 계기 해소";
                 if (r.Energy > 0f)
                     gains += $" · 행정력 {r.Energy:0}";
                 bool can = session.CanRespond(a, r, out var reason);
                 Text(button, can ? gains : reason, can ? "ops-card-foot" : "ops-reason");
+                // what the tension, group and index changes come to as charter indicators
+                if (can)
+                    Text(button, ImpactFoot(ImpactText(session.ResponseImpact(a, r, anomalyBaseline ??= session.CharterAhead(new Delta(), OpsTuning.ImpactWeeks)))), "ops-card-foot");
                 button.SetEnabled(can);
                 options.Add(button);
             }

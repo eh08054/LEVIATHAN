@@ -606,7 +606,7 @@ namespace Sector.UI
             var why = Glass2(rows, "pg2-rbox");
             Text(why, "이번 달", "pg2-h4");
             why = ScrollList(why);
-            foreach (var line in Causes(r)) TimelineItem(why, null, line, null, "");
+            foreach (var line in Causes(r)) TimelineItem(why, null, line.title, line.sub, "");
             foreach (var id in Enumerable.Reverse(r.EventIds).Take(3))
             {
                 var e = OpsEvents.Get(id); if (e != null) TimelineItem(why, null, e.Title, OpsEvents.KindName(e.Kind), "warn");

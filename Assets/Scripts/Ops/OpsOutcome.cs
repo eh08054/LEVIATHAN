@@ -64,17 +64,23 @@ namespace Sector.Ops
         // side keeps autonomy up.
         public static readonly string[] Criteria = { "세계연합 평가", "당장의 안정", "자율성 보존", "확실함", "행정력 절약" };
 
-        public List<string>[] OptimalFor(EventDef def)
+        // `charter`: each option's range as charter indicators (EventCharterRange), when the caller has played them
+        // forward. The World Union's score, the stability and the certainty are then read from the indicators the
+        // player sees; without it, from the hidden index values.
+        public List<string>[] OptimalFor(EventDef def, IList<(float[] low, float[] high)> charter = null)
         {
             var options = def.Options;
             var ranges = options.Select(EventRange).ToList();
             Delta Mid(int i) => (ranges[i].low + ranges[i].high) * 0.5f;
+            float CharterMid(int i, int c) => (charter[i].low[c] + charter[i].high[c]) * 0.5f;
+            bool useCharter = charter != null && charter.Count == options.Count;
             var scores = new Func<int, float>[]
             {
-                i => PublicSum(Mid(i)),
-                i => Mid(i).Stability,
+                i => useCharter ? Enumerable.Range(0, CharterInfo.Count).Sum(c => CharterMid(i, c)) : PublicSum(Mid(i)),
+                i => useCharter ? CharterMid(i, (int)Charter.Stability) : Mid(i).Stability,
                 i => Mid(i).AutonomyFelt + Mid(i).AutonomyReal,
-                i => -IndexNames.All.Sum(x => ranges[i].high[x] - ranges[i].low[x]),
+                i => useCharter ? -Enumerable.Range(0, CharterInfo.Count).Sum(c => charter[i].high[c] - charter[i].low[c])
+                                : -IndexNames.All.Sum(x => ranges[i].high[x] - ranges[i].low[x]),
                 i => -options[i].Energy,
             };
             var result = options.Select(_ => new List<string>()).ToArray();

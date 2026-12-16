@@ -51,13 +51,13 @@ namespace Sector.Ops
             new FacilityDef
             {
                 Id = "counsel", Name = "상담소", Cost = 40f, Upkeep = 2f, Weekly = new Delta(happiness: 0.2f, stability: 0.4f, felt: -0.1f),
-                Description = "주민의 불만을 듣고 기록하는 곳이다. 사회 안정이 오르지만, 불만이 기록된다는 것을 아는 주민들은 체감 자율성이 조금 떨어진다.",
+                Description = "주민의 불만을 듣고 기록하는 곳이다. 사회 안정이 오르지만, 불만이 기록된다는 것을 아는 주민들은 스스로 결정한다고 덜 느끼게 되어 주민 신뢰가 조금 떨어진다.",
             },
             new FacilityDef
             {
                 Id = "learning_center", Name = "학습 센터", Cost = 35f, Upkeep = 1f,
                 Weekly = new Delta(happiness: 0.2f, cohesion: 0.3f, real: -0.1f),
-                Description = "학생들이 방과 후에 공부하는 곳이다. 센터가 학생마다 배울 내용을 정해 주기 때문에 실질 자율성이 조금 떨어진다.",
+                Description = "학생들이 방과 후에 공부하는 곳이다. 센터가 학생마다 배울 내용을 정해 주기 때문에 자율성(실질)이 조금 떨어진다.",
             },
             new FacilityDef
             {
@@ -81,13 +81,13 @@ namespace Sector.Ops
             {
                 Id = "drones", Name = "드론 관제소", Cost = 50f, Upkeep = 3f, Samples = 3, Info = 2f, Perk = "drones",
                 Weekly = new Delta(stability: 0.4f, felt: -0.2f),
-                Description = "드론이 거리를 위에서 내려다본다. 관찰 화면에서 볼 수 있는 주민이 3명, 매주 들어오는 정보가 2 늘어난다. 감시를 느낀 주민들은 체감 자율성이 떨어진다.",
+                Description = "드론이 거리를 위에서 내려다본다. 관찰 화면에서 볼 수 있는 주민이 3명, 매주 들어오는 정보가 2 늘어난다. 감시를 느낀 주민들은 스스로 결정한다고 덜 느끼게 되어 주민 신뢰가 떨어진다.",
             },
             new FacilityDef
             {
                 Id = "adnet", Name = "맞춤 광고망", Cost = 40f, Upkeep = 2f, Perk = "adnet",
                 Weekly = new Delta(happiness: 0.3f, cohesion: 0.2f, real: -0.4f),
-                Description = "주민마다 다른 광고를 보여 준다. 생활 복지가 오르지만, 주민들이 보는 상품의 폭이 좁아져서 실질 자율성이 떨어진다.",
+                Description = "주민마다 다른 광고를 보여 준다. 생활 복지가 오르지만, 주민들이 보는 상품의 폭이 좁아져서 자율성(실질)이 떨어진다.",
             },
             new FacilityDef
             {
@@ -99,7 +99,7 @@ namespace Sector.Ops
             {
                 Id = "colab", Name = "공동 연구동", Cost = 50f, Upkeep = 2f, Perk = "colab", ResearchSpeed = 0.15f,
                 Weekly = new Delta(real: -0.1f),
-                Description = "주민이 참여하는 실험을 여는 연구 시설이다. 연구 속도가 15% 빨라지고, 실험에 참여한 주민들은 실질 자율성이 조금 떨어진다.",
+                Description = "주민이 참여하는 실험을 여는 연구 시설이다. 연구 속도가 15% 빨라지고, 실험에 참여한 주민들은 자율성(실질)이 조금 떨어진다.",
             },
             new FacilityDef
             {

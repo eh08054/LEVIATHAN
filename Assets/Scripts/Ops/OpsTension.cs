@@ -64,8 +64,8 @@ namespace Sector.Ops
             if (real < 40f)
                 causes.Add(("이유 모를 답답함", (40f - real) * 0.03f));
             float stability = Indices[Index.Stability], happiness = Indices[Index.Happiness];
-            causes.Add(($"사회 안정 {stability:0}", Math.Max(-1.2f, -(stability - 50f) * 0.05f)));
-            causes.Add(($"행복 {happiness:0}", Math.Max(-1.2f, -(happiness - 50f) * 0.04f)));
+            causes.Add(("도시 전체의 안정", Math.Max(-1.2f, -(stability - 50f) * 0.05f)));
+            causes.Add(("도시 전체의 생활 만족", Math.Max(-1.2f, -(happiness - 50f) * 0.04f)));
             causes.Add(("시간이 지나며 가라앉음", -1f));
             causes.AddRange(SpreadCauses(zone));
             return causes.Where(c => Math.Abs(c.Item2) >= 0.05f).OrderByDescending(c => c.Item2).ToList();
