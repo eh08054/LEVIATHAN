@@ -63,6 +63,14 @@ namespace Sector.UI
             {
                 cinema = cine != null ? wasCinema : Cinema.None;
                 Begin(session);
+                if (settle != null)
+                {
+                    // the trial was running: put its screen back over the new document
+                    if (mainHud != null) mainHud.style.display = DisplayStyle.None;
+                    BuildSettleUi();
+                    RefreshSettle();
+                    return;
+                }
                 if (cinema == Cinema.Title)
                     ShowTitle();
                 else if (cinema == Cinema.Intro)
@@ -145,6 +153,11 @@ namespace Sector.UI
         {
             if (session == null)
                 return;
+            if (settle != null)
+            {
+                TickSettle();   // the trial (OpsSettle.cs) owns the screen; the game waits behind it
+                return;
+            }
             sim.SetTime(dayClock / DaySeconds);
             TickDistrictKeys();
             TickMainHud();

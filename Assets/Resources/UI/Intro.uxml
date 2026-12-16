@@ -24,6 +24,10 @@
                 <ui:Button name="load" class="ci-menu-item">
                     <ui:Label text="불러오기" class="ci-menu-label" />
                 </ui:Button>
+                <ui:Button name="trial" class="ci-menu-item">
+                    <ui:Label text="시험판: 입주 첫해" class="ci-menu-label" />
+                    <ui:Label text="새 핵심 구조를 시험하는 1년" class="ci-menu-note" />
+                </ui:Button>
                 <ui:VisualElement class="ci-menu-sep" />
                 <ui:Button name="quit" class="ci-menu-item">
                     <ui:Label text="끝내기" class="ci-menu-label" />
