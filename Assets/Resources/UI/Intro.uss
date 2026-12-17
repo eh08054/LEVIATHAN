@@ -205,4 +205,12 @@
 /* the archive's picture for the current line, fading in over the frame (OpsIntro archive-pic) */
 .ci-archive-pic { position: absolute; left: 0; right: 0; top: 40px; bottom: 0; -unity-background-scale-mode: scale-and-crop; opacity: 0; transition-property: opacity; transition-duration: 0.8s; }
 .ci-archive-pic--on { opacity: 1; }
-.ci-card--gone { display: none; }
+/* timeline cards: a fixed date column so every text starts at the same x; a card leaving the top fades out,
+   then folds (TickFeed) */
+.ci-card { overflow: hidden; max-height: 120px;
+    transition-property: opacity, scale, translate, max-height, margin-bottom, padding-top, padding-bottom;
+    transition-duration: 0.45s, 0.45s, 0.45s, 0.35s, 0.35s, 0.35s, 0.35s;
+    transition-delay: 0s, 0s, 0s, 0.45s, 0.45s, 0.45s, 0.45s;
+    transition-timing-function: ease-out-back, ease-out-back, ease-out-back, ease-in-out, ease-in-out, ease-in-out, ease-in-out; }
+.ci-card-date { width: 82px; flex-shrink: 0; margin-right: 12px; }
+.ci-card--gone { opacity: 0; max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }

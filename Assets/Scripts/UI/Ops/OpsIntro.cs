@@ -240,6 +240,7 @@ namespace Sector.UI
             introWho = archiveShown = -1;
             cineFired.Clear();
             cine.Query(className: "ci-card").ForEach(c => c.RemoveFromClassList("ci-card--gone"));
+            feedFoldUntil = 0f;
             cine.style.display = DisplayStyle.Flex;
             cine.BringToFront();
             cineTitle.AddToClassList("ci-title--off");
@@ -334,20 +335,31 @@ namespace Sector.UI
 
         // ------------------------------------------------------------------ per frame
 
-        // The archive's timeline cards stack down the right side while the subtitle grows up from the bottom: on a
-        // short or wide screen (the panel scales by width and height) a long line would run into the last cards.
-        // The oldest shown card folds away, one per frame, until the newest clears the subtitle.
-        void KeepFeedAboveSubtitle()
+        // The archive's timeline on the right keeps at most FeedMax cards: when a new one fades in, the top one fades
+        // out and folds away (USS .ci-card--gone). On a short or wide screen (the panel scales by width and height) a
+        // long subtitle could still reach the newest card; then the top card folds too. One fold at a time, after the
+        // last one has finished.
+        const int FeedMax = 5;
+        [NonSerialized] float feedFoldUntil;
+
+        void TickFeed()
         {
-            if (string.IsNullOrEmpty(cineSubLine.text))
+            if (cineT < feedFoldUntil)
                 return;
             var shown = cine.Q(className: "ci-feed").Children()
                 .Where(c => c.ClassListContains("ci-cue--on") && !c.ClassListContains("ci-card--gone")).ToList();
             if (shown.Count < 2)
                 return;
-            float subTop = cineSubLine.worldBound.yMin - (cineSubWho.resolvedStyle.display == DisplayStyle.Flex ? cineSubWho.worldBound.height : 0f);
-            if (shown[shown.Count - 1].worldBound.yMax > subTop - 24f)
-                shown[0].AddToClassList("ci-card--gone");
+            bool crowded = shown.Count > FeedMax;
+            if (!crowded && !string.IsNullOrEmpty(cineSubLine.text))
+            {
+                float subTop = cineSubLine.worldBound.yMin - (cineSubWho.resolvedStyle.display == DisplayStyle.Flex ? cineSubWho.worldBound.height : 0f);
+                crowded = shown[shown.Count - 1].worldBound.yMax > subTop - 24f;
+            }
+            if (!crowded)
+                return;
+            shown[0].AddToClassList("ci-card--gone");
+            feedFoldUntil = cineT + 0.85f;
         }
 
         static float Clamp01(float v) => Mathf.Clamp01(v);
@@ -415,7 +427,7 @@ namespace Sector.UI
                 cineYearCap.text = cap;
                 cineYear.style.color = yr < 2069 ? new Color(1f, 0.54f, 0.48f) : new Color(0.92f, 0.95f, 1f);
                 cineMap.MarkDirtyRepaint();
-                KeepFeedAboveSubtitle();
+                TickFeed();
                 if (li != archiveShown)
                 {
                     archiveShown = li;
