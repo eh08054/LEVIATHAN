@@ -48,9 +48,11 @@ namespace Sector.UI
             Add(row, "spacer");
             if (page < BriefingPages - 1)
             {
-                MakeButton(row, "건너뛰기", FinishBriefing, "ops-small");
+                MakeButton(row, tutorAhead ? "브리핑 건너뛰기" : "건너뛰기", FinishBriefing, "ops-small");
                 MakeButton(row, "다음", () => ShowBriefing(page + 1), "ops-primary");
             }
+            else if (tutorAhead)
+                MakeButton(row, "튜토리얼 시작", FinishBriefing, "ops-primary");   // the first game's tutorial follows (OpsTutorial.cs)
             else
             {
                 MakeButton(row, "바로 시작", FinishBriefing, "ops-small");
@@ -65,6 +67,11 @@ namespace Sector.UI
         void FinishBriefing()
         {
             CloseOverlay();
+            if (tutorAhead)
+            {
+                StartTutorial();
+                return;
+            }
             GoTo(Page.Overview);
             Toast(mainHud != null ? "화면 오른쪽의 '지금 할 일'을 따라 진행하세요. 금색으로 반짝이는 단추부터 누르면 됩니다." : "운영 가이드를 따라 첫 정책부터 정하세요.");
         }
@@ -313,10 +320,17 @@ namespace Sector.UI
         {
             if (tour == null || tour.style.display == DisplayStyle.None || tourSteps == null)
                 return;
-            var screen = root.contentRect;
+            PlaceSpot(BoxOf(tourSteps[tourAt].Targets()), tourShades, tourFrame, tourCard);
+        }
+
+        // the screen rectangle (root space) around the shown elements, null when none is shown
+        Rect? BoxOf(IEnumerable<VisualElement> targets)
+        {
             Rect? box = null;
-            foreach (var e in tourSteps[tourAt].Targets())
+            foreach (var e in targets)
             {
+                if (e == null)
+                    continue;
                 var b = e.worldBound;
                 if (b.width <= 0f || float.IsNaN(b.width) || e.resolvedStyle.display == DisplayStyle.None)
                     continue;
@@ -324,6 +338,14 @@ namespace Sector.UI
                 box = box == null ? r : Rect.MinMaxRect(Mathf.Min(box.Value.xMin, r.xMin), Mathf.Min(box.Value.yMin, r.yMin),
                     Mathf.Max(box.Value.xMax, r.xMax), Mathf.Max(box.Value.yMax, r.yMax));
             }
+            return box;
+        }
+
+        // Four shades around the box (they also stop clicks outside it), a frame on it and the card beside it.
+        // With no box the shades cover the whole screen.
+        void PlaceSpot(Rect? box, VisualElement[] shades, VisualElement frame, VisualElement card)
+        {
+            var screen = root.contentRect;
             var t = box ?? new Rect(screen.width / 2f, screen.height / 2f, 0f, 0f);
             const float pad = 6f;
             t = Rect.MinMaxRect(Mathf.Max(0f, t.xMin - pad), Mathf.Max(0f, t.yMin - pad),
@@ -336,19 +358,24 @@ namespace Sector.UI
                 e.style.width = Mathf.Max(0f, w);
                 e.style.height = Mathf.Max(0f, h);
             }
-            Set(tourShades[0], 0f, 0f, screen.width, t.yMin);                           // above
-            Set(tourShades[1], 0f, t.yMax, screen.width, screen.height - t.yMax);       // below
-            Set(tourShades[2], 0f, t.yMin, t.xMin, t.height);                           // left
-            Set(tourShades[3], t.xMax, t.yMin, screen.width - t.xMax, t.height);        // right
-            Set(tourFrame, t.x, t.y, t.width, t.height);
-            tourFrame.style.display = box == null ? DisplayStyle.None : DisplayStyle.Flex;
+            Set(shades[0], 0f, 0f, screen.width, t.yMin);                           // above
+            Set(shades[1], 0f, t.yMax, screen.width, screen.height - t.yMax);       // below
+            Set(shades[2], 0f, t.yMin, t.xMin, t.height);                           // left
+            Set(shades[3], t.xMax, t.yMin, screen.width - t.xMax, t.height);        // right
+            Set(frame, t.x, t.y, t.width, t.height);
+            frame.style.display = box == null ? DisplayStyle.None : DisplayStyle.Flex;
 
             // Card: right of the target, else left, else below, else above; kept on screen.
-            float cw = tourCard.layout.width > 0f ? tourCard.layout.width : 380f;
-            float ch = tourCard.layout.height > 0f && !float.IsNaN(tourCard.layout.height) ? tourCard.layout.height : 200f;
+            float cw = card.layout.width > 0f ? card.layout.width : 380f;
+            float ch = card.layout.height > 0f && !float.IsNaN(card.layout.height) ? card.layout.height : 200f;
             const float gap = 16f, margin = 16f;
             float x, y;
-            if (t.xMax + gap + cw <= screen.width - margin)
+            if (box == null)
+            {
+                x = screen.width / 2f - cw / 2f;
+                y = screen.height / 2f - ch / 2f;
+            }
+            else if (t.xMax + gap + cw <= screen.width - margin)
             {
                 x = t.xMax + gap;
                 y = t.yMin;
@@ -368,8 +395,8 @@ namespace Sector.UI
                 x = t.center.x - cw / 2f;
                 y = t.yMin - gap - ch;
             }
-            tourCard.style.left = Mathf.Clamp(x, margin, Mathf.Max(margin, screen.width - margin - cw));
-            tourCard.style.top = Mathf.Clamp(y, margin, Mathf.Max(margin, screen.height - margin - ch));
+            card.style.left = Mathf.Clamp(x, margin, Mathf.Max(margin, screen.width - margin - cw));
+            card.style.top = Mathf.Clamp(y, margin, Mathf.Max(margin, screen.height - margin - ch));
         }
 
         // ------------------------------------------------------------------ 운영 가이드 card

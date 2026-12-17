@@ -36,6 +36,29 @@ namespace Sector.Ops.Tests
             }
         }
 
+        // The first-month tutorial's script (Tutorial.Run, also what skipping the tutorial does) takes every step it means
+        // to, stops at the first report, and leaves a city that keeps its charter through 2071.
+        [Test]
+        public void TutorialScriptPlaysTheFirstMonth()
+        {
+            foreach (ulong seed in new ulong[] { 1, 4, 7, 12, 42 })
+            {
+                var s = new OpsSession(seed);
+                var taken = Tutorial.Run(s);
+                Assert.NotNull(s.Report, "stops at the first report");
+                Assert.AreEqual(Tutorial.Step.Done, Tutorial.Next(s));
+                Assert.IsTrue(s.IsActive(Tutorial.Policy));
+                Assert.Contains(Tutorial.Builds[0], s.Built);
+                Assert.IsTrue(s.CurrentResearch == Tutorial.ResearchId || s.Done.Contains(Tutorial.ResearchId), "research started");
+                Assert.Contains(Tutorial.Step.Research, taken);
+                Assert.IsNull(s.DirectiveOffer, "the directive offer answered");
+                s.CloseReport();
+                Run(s, 364 - s.Day);
+                Assert.IsFalse(s.IsOver);
+                Assert.GreaterOrEqual(s.ClausesKeptNow, 4, $"seed {seed}: the opening keeps the charter");
+            }
+        }
+
         [Test]
         public void StartsUnhappyAndFree()
         {

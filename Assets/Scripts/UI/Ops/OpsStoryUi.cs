@@ -68,7 +68,7 @@ namespace Sector.UI
                     Text(foot, def.Note ?? "", "scene-note");
                     var row = Add(foot, "ops-row");
                     Add(row, "spacer");
-                    MakeButton(row, "기록 종료", () => ChooseScene(-1), "ops-primary");
+                    MakeButton(row, "기록 종료", () => ChooseScene(-1), "ops-primary").name = "tut-scene--1";   // the tutorial points at it
                     return;
                 }
                 Text(foot, "AI의 대응", "section-title");
@@ -79,7 +79,7 @@ namespace Sector.UI
                 {
                     int pick = i;
                     var option = def.Options[i];
-                    var button = new Button(() => ChooseScene(pick));
+                    var button = new Button(() => ChooseScene(pick)) { name = "tut-scene-" + i };
                     button.AddToClassList("ops-option");
                     button.AddToClassList("ops-option--" + option.Tag.ToString().ToLowerInvariant());
                     var head = Add(button, "ops-option-head");
@@ -123,7 +123,7 @@ namespace Sector.UI
             var nextRow = Add(foot, "ops-row");
             Text(nextRow, "대화를 누르면 다음 줄", "ops-note");
             Add(nextRow, "spacer");
-            MakeButton(nextRow, "다음 ▶", Next, "ops-primary");
+            MakeButton(nextRow, "다음 ▶", Next, "ops-primary").name = "tut-next";
             Next();
         }
 
@@ -155,7 +155,7 @@ namespace Sector.UI
                 CloseOverlay();
                 if (session.IsOver)
                     ShowEnd();
-            }, "ops-primary");
+            }, "ops-primary").name = "tut-ok";
             Refresh();
         }
 

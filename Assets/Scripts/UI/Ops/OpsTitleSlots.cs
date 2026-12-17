@@ -201,33 +201,39 @@ namespace Sector.UI
             }
         }
 
-        // after the opening (or without it): briefing, tour and first-month steps, or straight in (OpsSession.Guided)
+        // After the opening (or without it). The first game ever plays its first month as the tutorial (OpsTutorial.cs),
+        // after the briefing. Once a tutorial was finished, a new game may run it again or skip it: skipping plays the
+        // same script at once and opens on the first monthly report.
         void AskGuidance(bool watched)
         {
             paused = true;
-            var body = OpenOverlay("안내를 받으며 시작할까요?", "ops-modal--narrow", closable: false);
+            if (!OpsSaveStore.TutorialDone)
+            {
+                session.Guided = true;
+                OpsSaveStore.Save(session);
+                BeginTutorial(watched);
+                return;
+            }
+            var body = OpenOverlay("첫 달을 어떻게 시작할까요?", "ops-modal--narrow", closable: false);
             Text(body, $"이 운영은 칸 {OpsSaveStore.Current}에 저장됩니다.", "ops-note");
-            void Choice(string title, string desc, bool guided)
+            void Choice(string title, string desc, bool tutorial)
             {
                 var b = MakeButton(body, "", () =>
                 {
                     sfx.Play(Cue.Assign);
-                    session.Guided = guided;
+                    session.Guided = tutorial;
                     OpsSaveStore.Save(session);
                     CloseOverlay();
-                    if (guided)
-                        ShowBriefing(watched ? 1 : 0);
+                    if (tutorial)
+                        BeginTutorial(watched);
                     else
-                    {
-                        GoTo(Page.Overview);
-                        Toast("2071년 1월 1일, 섹터 알파의 운영을 시작합니다.");
-                    }
+                        SkipTutorial();
                 }, "gp-choice");
                 Text(b, title, "gp-choice-title");
                 Text(b, desc, "gp-choice-desc");
             }
-            Choice("안내와 함께 시작", (watched ? "운영 계약서 브리핑을" : "도시의 배경과 운영 계약서 브리핑을") + " 읽은 다음 화면 안내를 받습니다. 첫 달에는 '지금 할 일'이 해야 할 일을 한 단계씩 알려 줍니다. 처음 운영한다면 이쪽을 권합니다.", true);
-            Choice("안내 없이 시작", "브리핑과 화면 안내 없이 바로 운영을 시작합니다. 브리핑과 도움말은 오른쪽 위 메뉴에서 언제든 다시 볼 수 있습니다.", false);
+            Choice("튜토리얼 진행", (watched ? "운영 계약서 브리핑을" : "도시의 배경과 운영 계약서 브리핑을") + " 읽은 다음, 첫 달을 튜토리얼로 운영합니다. 튜토리얼은 정책, 시설, 연구, 사건 대응을 가장 좋은 방법으로 한 단계씩 안내합니다.", true);
+            Choice("튜토리얼 건너뛰기", "튜토리얼과 똑같은 방법으로 첫 달을 운영한 상태에서, 첫 월간 결산 보고서부터 시작합니다. 브리핑과 도움말은 오른쪽 위 메뉴에서 언제든 다시 볼 수 있습니다.", false);
         }
 
         void LoadSlot(int slot)
@@ -246,6 +252,7 @@ namespace Sector.UI
             inGame = true;
             EndCinema();
             Toast($"칸 {slot}의 운영 기록을 불러왔습니다.");
+            ResumeTutorialIfDue();
         }
 
         // the menu's 시작 화면으로: save the game into its slot and show the title
@@ -253,6 +260,7 @@ namespace Sector.UI
         {
             if (cine == null)
                 return;
+            StopTutorial();
             if (overlayOpen)
                 CloseOverlay();
             if (DistrictOpen || currentPage != Page.Overview)

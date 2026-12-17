@@ -162,6 +162,7 @@ namespace Sector.UI
                 bool open = session.OpenFields.Contains(field);
                 var b = new Button(() => { selectedField = f; selectedPolicy = null; sfx.Play(Cue.Click); RenderPage(); });
                 b.AddToClassList("pg2-field");
+                b.name = "tut-field-" + field;   // the tutorial points at it (OpsTutorial.cs)
                 b.EnableInClassList("pg2-field--on", field == selectedField);
                 b.EnableInClassList("pg2-field--locked", !open);
                 b.Add(new LineIcon(FieldIcon(field)) { pickingMode = PickingMode.Ignore, style = { width = 30, height = 30 } });
@@ -251,7 +252,7 @@ namespace Sector.UI
                 cost.Add(new LineIcon(IconKind.Bolt, Caution) { style = { width = 20, height = 20 } });
                 Text(cost, $"{session.PolicyUpkeep(def.Id, 1):0.#} / 주", "pg2-pips-label");
                 if (session.CanEnable(def.Id, out var reason))
-                    Go(foot, "시행", () => { session.Enable(def.Id); sfx.Play(Cue.Assign); Refresh(); RenderPage(); });
+                    Go(foot, "시행", () => { session.Enable(def.Id); sfx.Play(Cue.Assign); Refresh(); RenderPage(); }).name = "tut-enable-" + def.Id;
                 else
                     Text(foot, reason, "pg2-reason");
             }
@@ -439,6 +440,7 @@ namespace Sector.UI
                 var tx = Add(card, "pg2-acard-text");
                 Text(tx, a.Text, "pg2-acard-title");
                 Text(tx, $"{Society.Zones[a.Zone].Name} · {Tension.KindName(a.Kind)} · D-{Math.Max(0, a.Expire - session.Day)}", "pg2-acard-sub");
+                card.name = "tut-anomaly-" + a.Id;   // the tutorial points at it (OpsTutorial.cs)
                 card.RegisterCallback<ClickEvent>(_ => { sfx.Play(Cue.Select); OpenAnomaly(anomaly); });
             }
             Text(side, "사회 동향", "pg2-h4");

@@ -77,6 +77,38 @@ namespace Sector.UI
             }
         }
 
+        // The player's profile, kept apart from the slots: whether the first game's tutorial was finished (OpsTutorial.cs).
+        static string ProfilePath => Path.Combine(Dir, "sector_profile.txt");
+
+        public static bool TutorialDone
+        {
+            get
+            {
+                try
+                {
+                    return File.Exists(ProfilePath) && File.ReadAllText(ProfilePath).Contains("tutorial=done");
+                }
+                catch (IOException)
+                {
+                    return false;
+                }
+            }
+            set
+            {
+                try
+                {
+                    if (value)
+                        File.WriteAllText(ProfilePath, "tutorial=done\n");
+                    else if (File.Exists(ProfilePath))
+                        File.Delete(ProfilePath);
+                }
+                catch (IOException exception)
+                {
+                    Debug.LogWarning($"Profile could not be written: {exception.Message}");
+                }
+            }
+        }
+
         public static void Delete(int slot)
         {
             try

@@ -137,7 +137,7 @@ namespace Sector.UI
                     sfx?.Play(Cue.Assign);
                     CloseOverlay();
                     Banner(BannerKind.City, "지시 수락", def.Title, def.RewardText);
-                }, "ops-primary directive-accept");
+                }, "ops-primary directive-accept").name = "tut-directive-" + def.Id;   // the tutorial points at it
             }
         }
 

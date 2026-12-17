@@ -472,3 +472,14 @@
 .gp-choice:hover { border-color: var(--accent); }
 .gp-choice-title { font-size: 20px; -unity-font-style: bold; color: var(--text-1); -unity-text-align: middle-left; margin: 0; }
 .gp-choice-desc { font-size: 16px; color: var(--text-2); white-space: normal; -unity-text-align: upper-left; margin: 6px 0 0 0; }
+
+/* the first month's tutorial (OpsTutorial.cs): the tour's spotlight, a card with the script's progress */
+.tut-shade { background-color: rgba(2, 5, 10, 0.62); }
+.tut--modal .tut-shade { background-color: rgba(2, 5, 10, 0.38); }   /* the window's text stays readable */
+.tut--wait .tut-shade { background-color: rgba(2, 5, 10, 0.12); }    /* time runs: the city stays in view */
+.tut-frame { border-color: var(--warn); border-width: 3px; }
+.ops--hud2 .tut-card { width: 520px; }
+.tut-kicker { font-size: 15px; color: var(--accent); margin: 0 0 8px 0; -unity-font-style: bold; }
+.tut-checks { flex-direction: row; flex-wrap: wrap; margin-bottom: 10px; }
+.tut-check { font-size: 15px; color: var(--text-3); margin: 0 14px 0 0; }
+.tut-check--done { color: var(--good); }

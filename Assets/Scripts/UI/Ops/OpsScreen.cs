@@ -56,6 +56,7 @@ namespace Sector.UI
             // the new document has no modal or tour: a flag left from the old one would block every window
             overlayOpen = false;
             tour = null;
+            tutLayer = null;   // a running tutorial builds its layer again on the next frame (TickTutorial)
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
             if (styleSheet != null)
@@ -172,6 +173,7 @@ namespace Sector.UI
                 TickCinema();
                 return;
             }
+            TickTutorial();
             if (session.IsOver)
             {
                 if (!endShown && !overlayOpen)
@@ -381,7 +383,7 @@ namespace Sector.UI
             {
                 int at = i;
                 var option = def.Options[i];
-                var button = new Button(() => Choose(at));
+                var button = new Button(() => Choose(at)) { name = "tut-event-" + i };   // the tutorial points at it
                 button.AddToClassList("ops-option");
                 button.AddToClassList("ops-option--" + option.Tag.ToString().ToLowerInvariant());
                 var head = Add(button, "ops-option-head");
@@ -425,7 +427,7 @@ namespace Sector.UI
                 CloseOverlay();
                 if (session.IsOver)
                     ShowEnd();
-            }, "ops-primary");
+            }, "ops-primary").name = "tut-ok";
             Refresh();
         }
 
@@ -512,6 +514,7 @@ namespace Sector.UI
 
         void Reset()
         {
+            StopTutorial();
             CloseOverlay();
             shownAct = 0;
             Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed));

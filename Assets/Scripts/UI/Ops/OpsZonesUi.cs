@@ -66,6 +66,7 @@ namespace Sector.UI
                 Text(head, $"D-{Math.Max(0, a.Expire - session.Day)}", "anomaly-due num");
                 Text(item, a.Text, "anomaly-text");
                 var anomaly = a;
+                item.name = "tut-anomaly-" + a.Id;
                 item.RegisterCallback<ClickEvent>(_ =>
                 {
                     sfx.Play(Cue.Select);
@@ -130,6 +131,7 @@ namespace Sector.UI
                 int pick = i;
                 var r = responses[i];
                 var button = new Button(() => AnswerAnomaly(a, pick, wasPaused));
+                button.name = "tut-respond-" + i;
                 button.AddToClassList("ops-option");
                 button.AddToClassList("ops-option--" + r.Tag.ToString().ToLowerInvariant());
                 var head = Add(button, "ops-option-head");
@@ -172,7 +174,7 @@ namespace Sector.UI
                 paused = wasPaused;
                 RefreshTime();
                 RenderPage();
-            }, "ops-primary");
+            }, "ops-primary").name = "tut-ok";
             Refresh();
         }
 

@@ -91,6 +91,7 @@ namespace Sector.UI
                     buildZone = at; sfx.Play(Cue.Click); CenterOn(at); RenderPage();
                 }, "fa-zone");
                 b.EnableInClassList("fa-zone--on", z == zone);
+                b.name = "tut-zone-" + z;
             }
 
             Add(main, "fa-gap").pickingMode = PickingMode.Ignore;
@@ -104,6 +105,7 @@ namespace Sector.UI
                 var kind = FacilityKinds[FacilityKind(f)];
                 var card = new Button(() => { selectedFacility = fd.Id; selectedModule = null; sfx.Play(Cue.Select); RenderPage(); });
                 card.AddToClassList("fa-card");
+                card.name = "tut-fac-" + f.Id;
                 card.EnableInClassList("fa-card--sel", f.Id == selectedFacility);
                 card.EnableInClassList("fa-card--off", !can);
                 var stripe = Add(card, "fa-card-stripe"); stripe.style.backgroundColor = kind.tint;
@@ -193,7 +195,7 @@ namespace Sector.UI
                     var m = FacilityModules.Get(def.Id, selectedModule);
                     Banner(BannerKind.Info, "시설 건설", def.Name + (m != null ? $" · {m.Name}" : ""), Society.Zones[zone].Name, 2.6f);
                     Refresh(); RenderPage();
-                }, "rs-go fa-go");
+                }, "rs-go fa-go").name = "tut-build";
             else Text(foot, reason, "rs-foot-note rs-foot-note--warn");
         }
 

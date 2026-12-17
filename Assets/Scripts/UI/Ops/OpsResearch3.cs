@@ -45,6 +45,7 @@ namespace Sector.UI
                 int at = i; var b = Research.AllBranches[i];
                 var card = new Button(() => { subPage[Page.Research] = at; selectedResearch = null; sfx.Play(Cue.Click); RenderPage(); });
                 card.AddToClassList("rs-branch");
+                card.name = "tut-branch-" + b;   // the tutorial points at it (OpsTutorial.cs)
                 card.EnableInClassList("rs-branch--on", b == branch);
                 Art(card, BranchArt(b), "rs-branch-art").pickingMode = PickingMode.Ignore;
                 Add(card, "rs-branch-shade").pickingMode = PickingMode.Ignore;
@@ -104,6 +105,7 @@ namespace Sector.UI
                 bool open = !done && !running && !forsaken && session.CanResearch(def.Id, out _);
                 var token = new Button(() => { selectedResearch = d.Id; sfx.Play(Cue.Select); RenderPage(); });
                 token.AddToClassList("rs-tok");
+                token.name = "tut-res-" + def.Id;
                 token.EnableInClassList("rs-tok--sel", def.Id == selectedResearch);
                 token.EnableInClassList("rs-tok--lock", !done && !running && !open);
                 token.style.left = Length.Percent(TierX(def.Tier));
@@ -385,6 +387,7 @@ namespace Sector.UI
                     Banner(BannerKind.Leviathan, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, "이임: " + def.Concept, 2.6f);
                     Refresh(); RenderPage();
                 }, "rs-go");
+                go.name = "tut-research";
             }
             else Text(foot, reason, "rs-foot-note rs-foot-note--warn");
         }
