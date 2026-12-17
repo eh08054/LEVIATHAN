@@ -51,6 +51,9 @@ namespace Sector.UI
             modelMode = false;   // the new UI starts on the painting; SetModelMode(true) must switch it again
             viewTabs.Clear();
             vignetteEl = null;
+            // the new document has no modal or tour: a flag left from the old one would block every window
+            overlayOpen = false;
+            tour = null;
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
             if (styleSheet != null)
