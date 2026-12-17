@@ -16,6 +16,9 @@ namespace Sector.ModelCity
         (float tension, float pop, float lit) District(string k);
         string DateText();
         void OpenCamera(string k);
+        // the district's state word for its tag ("주의", "통제 불능"), coloured by tension; null hides it
+        string Note(string k);
+        bool Lost(string k);
     }
 
     [RequireComponent(typeof(UIDocument))]
@@ -28,6 +31,12 @@ namespace Sector.ModelCity
         public IModelData data;
         // inside the game: the monitor's opening in panel coordinates; the HUD lays itself out inside it
         [System.NonSerialized] public Rect? frame;
+        // the game's main view (2026-11-30): only the district tags stay (the game's HUD has the rest); a click on a
+        // district goes to the game (its district card) instead of this HUD's card
+        [System.NonSerialized] public bool minimal;
+        // hides everything (title screen and intro)
+        [System.NonSerialized] public bool hidden;
+        public System.Action<string> onPick;
         VisualElement idxPanel, dockEl; Label helpEl;
         VisualElement idxBox; Label dateLabel; float refresh;
         public (float tension, float pop, float lit) D(string k) => data != null ? data.District(k) : city.State[k];
@@ -43,7 +52,7 @@ namespace Sector.ModelCity
         static readonly (string name, float v, float d)[] Idx = { ("행복", 62, 1.2f), ("사회 안정", 71, -0.4f), ("사회 정합", 58, 0.8f), ("자율성 (체감)", 66, 0.3f), ("자율성 (실질)", 41, -1.1f) };
         static readonly (string k, Color c, string a, string b)[] Alerts =
         {
-            ("U", new Color32(238, 90, 90, 255), "문화·여가 · 모임", "광장에 사람이 모이고 있다 · 긴장 82"),
+            ("U", new Color32(238, 90, 90, 255), "문화·여가 · 위험", "광장에 사람이 모이고 있습니다 · 긴장 수치 82"),
             ("K", new Color32(242, 160, 61, 255), "치안·보안 · 게이트", "바깥 대기열 1,240명 · 어제보다 +180"),
             ("E", new Color32(242, 160, 61, 255), "에너지·발전 · 예비율 12%", "오후 2시 냉방 수요 최고치 예상"),
             ("H", new Color32(53, 201, 232, 255), "주거 · 주목 시민", "한소미가 3일째 집 밖에 나오지 않았다"),
@@ -55,6 +64,8 @@ namespace Sector.ModelCity
             ("전력 부하", new Color32(242, 160, 61, 255), h => 40 + 45 * Mathf.Exp(-(h - 14.5f) * (h - 14.5f) / 8) + 15 * Mathf.Exp(-(h - 20) * (h - 20) / 3)),
         };
         static readonly Color Cyan = new Color32(53, 201, 232, 255);
+        // a district tag's size (.tag in ModelHud.uss): name and population at 14 px, the tension bar under them
+        const float TagW = 120, TagH = 46;
 
         // ------------------------------------------------------------------ building
         static VisualElement Bracket(string name)
@@ -63,6 +74,10 @@ namespace Sector.ModelCity
             foreach (var c in new[] { "tl", "tr", "bl", "br" }) { var k = new VisualElement { pickingMode = PickingMode.Ignore }; k.AddToClassList("corner"); k.AddToClassList(c); e.Add(k); }
             return e;
         }
+        // The district states 안정 · 양호 · 주의 · 위험 · 심각 (tension < 20, 40, 60, 80, above), one colour each.
+        public static Color StageColor(float tension) =>
+            tension >= 80 ? new Color32(238, 90, 90, 255) : tension >= 60 ? new Color32(245, 150, 70, 255)
+            : tension >= 40 ? new Color32(232, 206, 88, 255) : tension >= 20 ? new Color32(112, 214, 140, 255) : new Color32(53, 201, 232, 255);
         static Label L(string text, params string[] cls) { var l = new Label(text); foreach (var c in cls) l.AddToClassList(c); return l; }
         static VisualElement Tabs(string[] labels, int on, System.Action<int> pick)
         {
@@ -91,14 +106,18 @@ namespace Sector.ModelCity
             foreach (var k in ModelCity.Keys)
             {
                 var t = new VisualElement { pickingMode = PickingMode.Ignore }; t.AddToClassList("tag");
-                t.Add(L(ModelCity.Names[k], "tag-name")); var pop = L("", "tag-pop", "num"); pop.name = "pop"; t.Add(pop);
+                t.Add(L(ModelCity.Names[k], "tag-name"));
+                // second line: population on the left, the district's state word (coloured by stage) on the right
+                var row = new VisualElement(); row.AddToClassList("tag-row"); t.Add(row);
+                var pop = L("", "tag-pop", "num"); pop.name = "pop"; row.Add(pop);
+                var note = L("", "tag-note"); note.name = "note"; note.style.display = DisplayStyle.None; row.Add(note);
                 var bar = new VisualElement(); bar.AddToClassList("tag-bar"); var fill = new VisualElement(); fill.AddToClassList("tag-bar-fill"); bar.Add(fill); t.Add(bar);
                 foreach (var c in t.Children()) c.pickingMode = PickingMode.Ignore;
                 tagLayer.Add(t); tags[k] = (t, fill);
             }
             sky = new VisualElement { pickingMode = PickingMode.Ignore }; sky.style.position = Position.Absolute;
             sky.generateVisualContent += DrawSky; hud.Add(sky);
-            var head1 = L("송출 중인 문구 · 전 구역 412개 화면", "sky-head"); head1.style.top = 2; head1.style.fontSize = 11; head1.style.color = Cyan; sky.Add(head1);
+            var head1 = L("송출 중인 문구 · 모든 지구의 화면 412개", "sky-head"); head1.style.top = 2; head1.style.fontSize = 11; head1.style.color = Cyan; sky.Add(head1);
             var head2 = L("오늘도 힘찬 하루", "sky-head"); head2.style.top = 16; head2.style.fontSize = 24; head2.style.unityFontStyleAndWeight = FontStyle.Bold;
             head2.style.textShadow = new TextShadow { color = new Color(0.2f, 0.8f, 0.9f, 0.8f), blurRadius = 8 }; sky.Add(head2);
             foreach (var p in Pulse) { var a = L(p.n, "sky-label"); var b = L("", "sky-val", "num"); b.style.color = p.c; sky.Add(a); sky.Add(b); skyLabels.Add(a); skyLabels.Add(b); }
@@ -172,8 +191,8 @@ namespace Sector.ModelCity
             var slider = new Slider(0, 24) { value = city != null ? city.hour : 16 }; slider.style.width = 140; slider.RegisterValueChangedCallback(e => city.hour = e.newValue); slider.name = "hour"; g2.Add(slider); dock.Add(g2);
             mini = Bracket("mini"); mini.style.right = 16; mini.style.bottom = 14; mini.style.width = 236; mini.style.height = 162; hud.Add(mini);
             var map = new VisualElement(); map.style.flexGrow = 1; map.style.overflow = Overflow.Hidden; map.generateVisualContent += DrawMini; map.RegisterCallback<ClickEvent>(e => MiniClick(map, e.localPosition)); mini.Add(map); mini.userData = map;
-            var help = helpEl = L("드래그 이동 · 오른쪽 드래그 회전 · Alt+드래그 각도 · 휠 확대 · 구역 클릭 = 카드 · Esc 전체 보기 · T 시간 흐름", "help"); help.pickingMode = PickingMode.Ignore; hud.Add(help);
-            if (embedded) { help.text = "드래그 이동 · 오른쪽 드래그 회전 · Alt+드래그 각도 · 휠 확대 · 구역 클릭 = 카드 · Esc 전체 보기 · 시각은 아래 슬라이더"; help.style.left = 240; }
+            var help = helpEl = L("드래그 이동 · 오른쪽 드래그 회전 · Alt+드래그 각도 · 휠 확대 · 지구 클릭 = 카드 · Esc 전체 보기 · T 시간 흐름", "help"); help.pickingMode = PickingMode.Ignore; hud.Add(help);
+            if (embedded) { help.text = "드래그 이동 · 오른쪽 드래그 회전 · Alt+드래그 각도 · 휠 확대 · 지구 클릭 = 카드 · Esc 전체 보기 · 시각은 아래 슬라이더"; help.style.left = 240; }
             toast = Bracket("toast"); toast.AddToClassList("toast"); toast.style.display = DisplayStyle.None; hud.Add(toast);
         }
 
@@ -187,17 +206,18 @@ namespace Sector.ModelCity
         }
         public void Pick(string k)
         {
+            if (onPick != null) { onPick(k); return; }
             focus = k;
             ShowToast(null);
             if (k == null) { card.style.display = DisplayStyle.None; alerts.style.display = DisplayStyle.Flex; return; }
             var st = D(k);
-            string stage = st.tension >= 80 ? "계기" : st.tension >= 60 ? "모임" : st.tension >= 40 ? "수군거림" : st.tension >= 20 ? "불만" : "잠잠";
+            string stage = st.tension >= 80 ? "심각" : st.tension >= 60 ? "위험" : st.tension >= 40 ? "주의" : st.tension >= 20 ? "양호" : "안정";
             card.Clear();
             foreach (var c in new[] { "tl", "tr", "bl", "br" }) { var e = new VisualElement { pickingMode = PickingMode.Ignore }; e.AddToClassList("corner"); e.AddToClassList(c); card.Add(e); }
             var h = L(ModelCity.Names[k], "h3"); h.style.fontSize = 15; h.style.letterSpacing = 0; card.Add(h);
             void Row(string a, string b, Color? c = null) { var r = new VisualElement(); r.AddToClassList("card-row"); r.Add(L(a)); var v = L(b, "num"); if (c != null) v.style.color = c.Value; r.Add(v); card.Add(r); }
             Row("인구", st.pop.ToString("#,0") + "명"); Row("긴장", $"{st.tension:0} · {stage}", ModelCity.TensionColor(st.tension)); Row("입주·불빛", $"{st.lit * 100:0}%");
-            var b1 = new Button(() => { if (data != null) data.OpenCamera(k); else ShowToast("블록 관찰\n게임에서는 이 구역의 블록 그림(사람이 걷는 관찰 화면)으로 들어갑니다."); }) { text = "카메라 보기 (블록 관찰)" }; b1.AddToClassList("btn"); card.Add(b1);
+            var b1 = new Button(() => { if (data != null) data.OpenCamera(k); else ShowToast("블록 관찰\n게임에서는 이 지구의 블록 그림(사람이 걷는 관찰 화면)으로 들어갑니다."); }) { text = "카메라 보기 (블록 관찰)" }; b1.AddToClassList("btn"); card.Add(b1);
             var b2 = new Button(() => city.FlyTo(k, 70)) { text = "위에서 내려다보기" }; b2.AddToClassList("btn"); b2.AddToClassList("soft"); card.Add(b2);
             card.style.display = DisplayStyle.Flex; alerts.style.display = DisplayStyle.None;
         }
@@ -217,6 +237,8 @@ namespace Sector.ModelCity
         void Update()
         {
             if (city == null || root?.panel == null || city.Cam == null) return;
+            root.style.display = hidden ? DisplayStyle.None : DisplayStyle.Flex;
+            if (hidden) return;
             clock.text = $"{(int)city.hour:00}:{(int)(city.hour % 1 * 60):00}";
             if (data != null && (refresh -= Time.deltaTime) <= 0)
             {
@@ -230,6 +252,13 @@ namespace Sector.ModelCity
             // the sky band sits under the top bar between the side panels
             float W = root.layout.width, H = root.layout.height;
             if (float.IsNaN(W) || W <= 0) return;
+            if (minimal)
+            {
+                foreach (var e in new[] { sky, idxPanel, alerts, card, dockEl, mini, helpEl })
+                    e.style.display = DisplayStyle.None;
+            }
+            else
+            {
             float x0 = embedded ? Mathf.Max(600, W * 0.33f) : Mathf.Max(300, W * 0.24f), x1 = Mathf.Min(W - 330, W * 0.76f);
             float skyTop = embedded ? 90 : 58, skyH = Mathf.Clamp(H * 0.24f, 160, 230);
             if (embedded && frame is Rect f)
@@ -246,9 +275,10 @@ namespace Sector.ModelCity
             sky.style.left = x0 - 120; sky.style.top = skyTop; sky.style.width = x1 - x0 + 200; sky.style.height = skyH;
             sky.MarkDirtyRepaint();
             PlaceSkyLabels();
+            }
 
             // tags: a district's data on a stick, fading as the camera comes close
-            float near = 1 - Mathf.Clamp01((city.Dist - 60) / (240 - 60));
+            float near = 1 - Mathf.Clamp01((city.Dist - 120) / (520 - 120));
             float a = Mathf.Clamp01(1 - near / 0.7f);
             leaders.Clear();
             var placed = new List<Rect>();
@@ -262,14 +292,18 @@ namespace Sector.ModelCity
                 bool behind = city.Cam.WorldToViewportPoint(c).z < 0;
                 if (a <= 0.01f || behind || tp.x < -100 || tp.x > W + 100) { tag.style.display = DisplayStyle.None; continue; }
                 var st = D(k); bool hot = st.tension >= 60; var col = hot ? ModelCity.TensionColor(st.tension) : Cyan;
-                var r = new Rect(tp.x - 48, tp.y - 36, 96, 36);
-                for (int n = 0; n < 6; n++) { int hit = placed.FindIndex(q => q.Overlaps(new Rect(r.x - 4, r.y - 2, r.width + 8, r.height + 4))); if (hit < 0) break; r.y = placed[hit].y - 40; }
+                var r = new Rect(tp.x - TagW / 2, tp.y - TagH, TagW, TagH);
+                for (int n = 0; n < 6; n++) { int hit = placed.FindIndex(q => q.Overlaps(new Rect(r.x - 4, r.y - 2, r.width + 8, r.height + 4))); if (hit < 0) break; r.y = placed[hit].y - TagH - 4; }
                 placed.Add(r);
                 tag.style.display = DisplayStyle.Flex; tag.style.left = r.x; tag.style.top = r.y; tag.style.opacity = a;
                 tag.style.borderLeftColor = col;
                 tag.Q<Label>("pop").text = st.pop <= 0 ? "—" : st.pop >= 10000 ? (st.pop / 10000f).ToString("0.0") + "만" : st.pop.ToString("#,0");
+                var nt = tag.Q<Label>("note"); var noteText = data?.Note(k);
+                nt.text = noteText ?? ""; nt.style.display = string.IsNullOrEmpty(noteText) ? DisplayStyle.None : DisplayStyle.Flex;
+                nt.style.color = StageColor(st.tension);
+                tag.EnableInClassList("tag--alarm", st.tension >= 60);
                 fill.style.width = 32 * st.tension / 100f; fill.style.backgroundColor = ModelCity.TensionColor(st.tension);
-                leaders.Add((bp, new Vector2(tp.x, r.y + 36), new Color(col.r, col.g, col.b, 0.75f * a)));
+                leaders.Add((bp, new Vector2(tp.x, r.y + TagH), new Color(col.r, col.g, col.b, 0.75f * a)));
             }
             tagLayer.MarkDirtyRepaint();
             ((VisualElement)mini.userData).MarkDirtyRepaint();

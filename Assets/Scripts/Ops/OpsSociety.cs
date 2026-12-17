@@ -112,7 +112,12 @@ namespace Sector.Ops
                 if (link.Groups != null)
                     push += link.Groups[g];
             for (int i = 0; i < Built.Count; i++)
+            {
                 push += Facilities.Get(Built[i]).Weekly.Happiness * FacilityBoost(i) * OpsTuning.FacilityGroupShare;
+                var module = ModuleOf(i);
+                if (module != null && module.Group == group)
+                    push += module.Push * FacilityBoost(i);
+            }
             return push;
         }
 
@@ -191,7 +196,8 @@ namespace Sector.Ops
                 return false;
             Info -= AnalysisCost(kind);
             Analyzed[kind] = MonthIndex;
-            Write($"분석 실행: {AnalysisName(kind)} (정보 -{AnalysisCost(kind):0})");
+            Analyses++;
+            Write($"분석 실행: {AnalysisName(kind)} (정보 {AnalysisCost(kind):0} 사용)");
             return true;
         }
 

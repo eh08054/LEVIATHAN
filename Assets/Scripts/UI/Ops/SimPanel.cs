@@ -77,7 +77,7 @@ namespace Sector.UI
         int zones = 1;
         string timeOfDay = "noon";
         float sortTimer;
-        string line = "오늘도 힘찬 하루";
+        string line = Broadcasts.Default;
         float screenBase;   // the screen sits on a building: it is sorted just above that building
 
         public event Action<string> ResidentClicked;
@@ -229,10 +229,10 @@ namespace Sector.UI
             TintOccluders();
         }
 
-        // The AI's line on the block's street screen ("오늘도 힘찬 하루" until something else is said).
+        // The AI's line on the block's street screen (OpsScreen passes Broadcasts.Pick, the HUD's announcement).
         public void SetScreenLine(string text)
         {
-            line = string.IsNullOrEmpty(text) ? "오늘도 힘찬 하루" : text;
+            line = string.IsNullOrEmpty(text) ? Broadcasts.Default : text;
             screenLine.text = line;
         }
 

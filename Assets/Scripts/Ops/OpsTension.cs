@@ -31,16 +31,16 @@ namespace Sector.Ops
             {
                 int g = (int)group;
                 if (GroupSat[g] < 45f && def.Mix[g] > 0.05f)
-                    causes.Add(($"{Society.Get(group).Name} 불만 (만족 {GroupSat[g]:0})", def.Mix[g] * (45f - GroupSat[g]) * 0.25f));
+                    causes.Add(($"{Society.Get(group).Name} 집단의 불만 (만족도 {GroupSat[g]:0})", def.Mix[g] * (45f - GroupSat[g]) * 0.25f));
             }
             foreach (var id in Active.Keys)
             {
                 float r = Society.Groups.Sum(g => def.Mix[(int)g] * GroupReaction(id, g));
                 if (r < -0.05f)
-                    causes.Add(($"{Policies.Get(id).Name} 시행 {Math.Max(1, WeeksActive(id))}주째", -r * 2.2f));
+                    causes.Add(($"'{Policies.Get(id).Name}'에 대한 반발 (시행 {Math.Max(1, WeeksActive(id))}주째)", -r * 2.2f));
             }
             foreach (var r in Residents.Cast.Where(r => Society.HomeOf(r.Id) == zone && Dominant(r.Id) == (int)Stance.Resistance))
-                causes.Add(($"{r.Name}의 저항", 1.2f));
+                causes.Add(($"주민 {r.Name}의 저항", 1.2f));
             for (int i = 0; i < Built.Count; i++)
             {
                 if (i >= BuiltZone.Count || BuiltZone[i] != zone)
@@ -59,14 +59,15 @@ namespace Sector.Ops
             causes.AddRange(DistrictCauses(zone));
             int fresh = Active.Keys.Count(id => WeeksActive(id) < 4);
             if (fresh > 0)
-                causes.Add(($"새 정책 적응 ({fresh}건)", fresh * 0.4f));
+                causes.Add(($"최근 4주 안에 시행한 정책 {fresh}건", fresh * 0.4f));
             float real = Indices[Index.AutonomyReal];
             if (real < 40f)
-                causes.Add(("이유 모를 답답함", (40f - real) * 0.03f));
+                causes.Add(("자율성(실질) 낮음", (40f - real) * 0.03f));
             float stability = Indices[Index.Stability], happiness = Indices[Index.Happiness];
-            causes.Add(($"사회 안정 {stability:0}", Math.Max(-1.2f, -(stability - 50f) * 0.05f)));
-            causes.Add(($"행복 {happiness:0}", Math.Max(-1.2f, -(happiness - 50f) * 0.04f)));
+            causes.Add(("도시 전체의 안정", Math.Max(-1.2f, -(stability - 50f) * 0.05f)));
+            causes.Add(("도시 전체의 생활 만족", Math.Max(-1.2f, -(happiness - 50f) * 0.04f)));
             causes.Add(("시간이 지나며 가라앉음", -1f));
+            causes.AddRange(SpreadCauses(zone));
             return causes.Where(c => Math.Abs(c.Item2) >= 0.05f).OrderByDescending(c => c.Item2).ToList();
         }
 
@@ -76,12 +77,13 @@ namespace Sector.Ops
         {
             for (int z = 0; z < Zones; z++)
             {
-                if (!ZoneOpen(z))
+                if (!ZoneOpen(z) || ZoneLost(z))
                     continue;
                 ZoneTension[z] = Math.Max(0f, Math.Min(100f, ZoneTension[z] + TensionTrend(z)));
                 if (ZoneTension[z] >= Tension.SparkAt && SparkIn(z) == null && !Quiet)
                     MakeSpark(z);
             }
+            SpreadWeekly();
         }
 
         // The group most likely to act in a zone: many of them, and unhappy.
@@ -100,7 +102,7 @@ namespace Sector.Ops
                 Cause = TensionCauses(zone).FirstOrDefault().name ?? "", Leader = leader, Day = Day, DueDay = Day + Tension.SparkDays,
             };
             Sparks.Add(spark);
-            Write($"[계기] {Society.Zones[zone].Name}: {spark.Text}");
+            Write($"[집단 행동 임박] {Society.Zones[zone].Name}: {spark.Text}");
             // The trigger itself shows on camera until it blows up or is defused.
             Spot(new Anomaly
             {
@@ -120,7 +122,7 @@ namespace Sector.Ops
             Anomalies.RemoveAll(a => a.Expire < Day);
             for (int z = 0; z < Zones; z++)
             {
-                if (!ZoneOpen(z))
+                if (!ZoneOpen(z) || ZoneLost(z))
                     continue;
                 int stage = Tension.StageOf(ZoneTension[z]);
                 if (stage == 0 || Anomalies.Count >= Tension.MaxAnomalies || Anomalies.Any(a => a.Zone == z && a.Kind != AnomalyKind.Spark))
@@ -154,9 +156,9 @@ namespace Sector.Ops
             string who = Residents.Get(subject)?.Name ?? $"{Society.Get(group).Name} 주민 한 명";
             switch (kind)
             {
-                case AnomalyKind.Grumble: return $"{who}이(가) 혼자 중얼거리며 같은 자리를 오래 서성인다.";
-                case AnomalyKind.Whisper: return $"{who}와(과) 이웃들이 골목에서 낮은 목소리로 이야기한다. 화면을 의식한다.";
-                default: return $"{Society.Get(group).Name} 여럿이 저녁마다 같은 장소에 모인다. 인원이 늘고 있다.";
+                case AnomalyKind.Grumble: return $"{who}이(가) 혼자 중얼거리며 같은 자리를 오래 서성입니다.";
+                case AnomalyKind.Whisper: return $"{who}와(과) 이웃들이 카메라를 의식하며 골목에서 낮은 목소리로 이야기합니다.";
+                default: return $"{Society.Get(group).Name} 여럿이 저녁마다 같은 장소에 모입니다. 인원이 늘고 있습니다.";
             }
         }
 
@@ -172,8 +174,8 @@ namespace Sector.Ops
             Sparks.Remove(spark);
             Anomalies.RemoveAll(a => a.Kind == AnomalyKind.Spark && a.Zone == spark.Zone);
             PendingZone = spark.Zone;
-            PendingCause = $"원인: {spark.Cause} · 계기: {spark.Text} · {Society.Zones[spark.Zone].Name}"
-                           + (spark.Leader != null ? $" · 주동: {Residents.Get(spark.Leader)?.Name}" : "");
+            PendingCause = $"지구: {Society.Zones[spark.Zone].Name} · 원인: {spark.Cause} · 계기: {spark.Text}"
+                           + (spark.Leader != null ? $" · 주동자: {Residents.Get(spark.Leader)?.Name}" : "");
             Fire(def);
             return true;
         }
@@ -193,9 +195,9 @@ namespace Sector.Ops
         {
             reason = null;
             if (!Anomalies.Contains(anomaly))
-                reason = "이미 지나갔다";
+                reason = "이미 지나갔습니다";
             else if (Energy < response.Energy)
-                reason = $"에너지 부족 ({response.Energy:0} 필요)";
+                reason = $"행정력 부족 ({response.Energy:0} 필요)";
             return reason == null;
         }
 
@@ -212,6 +214,7 @@ namespace Sector.Ops
             if (!CanRespond(anomaly, r, out _))
                 return null;
             Energy -= r.Energy;
+            AnomaliesAnswered++;
             int z = anomaly.Zone;
             ZoneTension[z] = Math.Max(0f, Math.Min(100f, ZoneTension[z] + r.Tension));
             int g = (int)anomaly.Group;
@@ -228,10 +231,12 @@ namespace Sector.Ops
                 {
                     Sparks.Remove(spark);
                     if (spark.Leader != null && r.Tag == ResponseTag.Control)
-                        Shift(spark.Leader, Stance.Resistance, 10f, "계기 진압");
+                        Shift(spark.Leader, Stance.Resistance, 10f, "집단 행동 진압");
                 }
             }
             Anomalies.Remove(anomaly);
+            // Resolving people's troubles earns the city's cooperation (행정력).
+            Energy = Math.Min(EnergyCap, Energy + OpsTuning.AdminPerResolved);
             Write($"관찰 대응 [{OpsEvents.TagName(r.Tag)}] {Society.Zones[z].Name}: {r.Label}");
             return r.Result;
         }
@@ -245,6 +250,8 @@ namespace Sector.Ops
                 $"{s.Zone},{(int)s.Group},{s.EventId},{s.Day},{s.DueDay},{s.Leader ?? ""},{Clean(s.Text)},{Clean(s.Cause)}")));
             line("anomalies", string.Join(";", Anomalies.Select(a =>
                 $"{a.Id},{a.Zone},{(int)a.Kind},{(int)a.Group},{a.Day},{a.Expire},{a.Subject ?? ""},{a.People},{Clean(a.Text)},{Clean(a.Cause)}")));
+            SaveSpread(line);
+            line("anomalyid", nextAnomaly.ToString(Inv));   // the counter, or ids repeat once the old anomalies have expired
             line("eventcause", PendingZone < 0 ? "" : PendingZone.ToString(Inv) + "|" + PendingCause);
         }
 
@@ -276,6 +283,9 @@ namespace Sector.Ops
                 Anomalies.Add(a);
                 nextAnomaly = Math.Max(nextAnomaly, a.Id + 1);
             }
+            LoadSpread(get);
+            if (int.TryParse(get("anomalyid"), System.Globalization.NumberStyles.Integer, Inv, out var next))
+                nextAnomaly = Math.Max(nextAnomaly, next);
             var cause = get("eventcause");
             int bar = cause.IndexOf('|');
             if (bar > 0)

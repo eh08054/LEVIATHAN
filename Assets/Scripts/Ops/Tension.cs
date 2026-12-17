@@ -55,12 +55,26 @@ namespace Sector.Ops
 
     public static class Tension
     {
-        // Stage thresholds: 잠잠 < 20 ≤ 불만 < 40 ≤ 수군거림 < 60 ≤ 모임 < 80 ≤ 계기.
-        public static readonly string[] StageNames = { "잠잠", "불만", "수군거림", "모임", "계기" };
+        // Stage thresholds: 안정 < 20 ≤ 양호 < 40 ≤ 주의 < 60 ≤ 위험 < 80 ≤ 심각 (plain status words, 2026-12-17).
+        public static readonly string[] StageNames = { "안정", "양호", "주의", "위험", "심각" };
         public const float SparkAt = 80f;
         public const int SparkDays = 4;
         public const int AnomalyDays = 4;
         public const int MaxAnomalies = 4;
+
+        // 번지는 불 (2026-11-30): a tense district heats its neighbours, one at 100 goes out of control for a while,
+        // and a forecast crisis arrives as a wave over every district.
+        public const float SpreadFrom = 55f, SpreadRate = 0.06f, LostAt = 100f, LostReturn = 60f, CrisisWave = 16f;
+        public const int LostDays = 28;
+        // Weekly while a district is out of control: the city's indices take this, its people leave.
+        public static readonly Delta LostWeekly = new Delta(happiness: -0.5f, stability: -1.5f);
+        public const float LostLeave = 0.02f;
+        // Neighbouring districts (Society.Zones order), from the model's plan (ModelCity.Base).
+        public static readonly int[][] Neighbors =
+        {
+            new[] { 1, 2, 3, 4, 7, 9 }, new[] { 0, 2, 3, 4, 5, 6, 7, 8, 9 }, new[] { 0, 1, 8 }, new[] { 0, 1, 4, 6, 7, 8, 10 },
+            new[] { 0, 1, 3 }, new[] { 1, 6, 9 }, new[] { 1, 3, 5 }, new[] { 0, 1, 3, 10 }, new[] { 1, 2, 3 }, new[] { 0, 1, 5 }, new[] { 3, 7 },
+        };
 
         public static int StageOf(float tension) => tension < 20f ? 0 : tension < 40f ? 1 : tension < 60f ? 2 : tension < SparkAt ? 3 : 4;
 
@@ -89,11 +103,11 @@ namespace Sector.Ops
 
         public static readonly Dictionary<Group, string[]> Triggers = new Dictionary<Group, string[]>
         {
-            [Group.Workers] = new[] { "배달 노동자 한 명이 야간 배달 중 넘어져 다쳤다", "물류 창고 교대 시간이 예고 없이 바뀌었다" },
-            [Group.Merchants] = new[] { "골목 식당 한 곳이 단속에 걸려 영업 정지를 받았다", "상가 거리 임대료 인상 공지가 붙었다" },
-            [Group.Youth] = new[] { "청년 지원 신청이 또 '추천 대상 아님'으로 반려됐다", "광장 저녁 공연이 갑자기 취소됐다" },
-            [Group.Elderly] = new[] { "경로당 단말기가 바뀌어 아무도 쓰는 법을 모른다", "단지 앞 횡단보도 신호가 짧아졌다" },
-            [Group.Parents] = new[] { "학교 앞 공사로 등굣길이 막혔다", "학원 수업 일정이 일괄 조정됐다" },
+            [Group.Workers] = new[] { "물류 센터 작업자 한 명이 야간 분류 작업 중에 넘어져 다쳤습니다", "물류 센터의 교대 시간이 예고 없이 바뀌었습니다" },
+            [Group.Merchants] = new[] { "상가 식당 한 곳이 단속에 걸려 영업 정지를 받았습니다", "상가 사용료를 올린다는 공지가 붙었습니다" },
+            [Group.Youth] = new[] { "청년 지원 신청이 또 '추천 대상 아님'으로 반려되었습니다", "광장의 저녁 공연이 갑자기 취소되었습니다" },
+            [Group.Elderly] = new[] { "경로당 단말기가 바뀌었는데, 쓰는 법을 아는 사람이 없습니다", "단지 앞 횡단보도의 신호가 짧아졌습니다" },
+            [Group.Parents] = new[] { "학교 앞 공사로 등굣길이 막혔습니다", "방과 후 돌봄 시간이 모든 학교에서 한꺼번에 줄었습니다" },
         };
 
         static AnomalyResponse R(ResponseTag tag, string label, string result, float energy, float tension, float group, float info,
@@ -110,37 +124,37 @@ namespace Sector.Ops
                 case AnomalyKind.Gathering:
                     return new List<AnomalyResponse>
                     {
-                        R(ResponseTag.Guide, "같은 시간 인근에서 무료 행사를 연다", "사람들은 행사 쪽으로 흩어졌다. 모임은 다음 주로 미뤄졌고, 다음 주에는 아무도 기억하지 못했다.",
+                        R(ResponseTag.Guide, "같은 시간 인근에서 무료 행사를 엽니다", "사람들은 행사 쪽으로 흩어졌습니다. 집회는 다음 주로 미뤄졌고, 다음 주에는 아무도 기억하지 못했습니다.",
                             10f, -14f, 0f, 4f, new Delta(real: -0.4f), Stance.Reliance, 5f),
-                        R(ResponseTag.Accept, "모임 대표와 대화 자리를 만든다", "대표는 두 시간 동안 이야기했다. AI는 모든 문장을 기록했고, 요구 하나를 들어주었다.",
+                        R(ResponseTag.Accept, "집회 대표와 대화 자리를 만듭니다", "대표는 두 시간 동안 이야기했습니다. AI는 모든 문장을 기록했고, 요구 하나를 들어주었습니다.",
                             8f, -12f, 4f, 5f, new Delta(felt: 0.3f), Stance.Trust, 8f),
-                        R(ResponseTag.Control, "모임 장소를 '시설 점검'으로 닫는다", "점검 안내문이 붙었다. 사람들은 돌아갔지만, 안내문 사진은 오래 돌았다.",
+                        R(ResponseTag.Control, "집회 장소를 '시설 점검'으로 닫습니다", "점검 안내문이 붙었습니다. 사람들은 돌아갔지만, 안내문 사진은 오래 돌았습니다.",
                             4f, -16f, -2f, 3f, new Delta(felt: -0.6f), Stance.Resistance, 10f),
                     };
                 case AnomalyKind.Spark:
                     return new List<AnomalyResponse>
                     {
-                        R(ResponseTag.Accept, "계기가 된 조치를 바로잡고 사과한다", "공지 한 줄과 작은 보상. 일은 커지지 않았고, 사람들은 AI가 말이 통한다고 했다.",
+                        R(ResponseTag.Accept, "계기가 된 조치를 바로잡고 사과합니다", "공지 한 줄과 작은 보상. 일은 커지지 않았고, 사람들은 AI가 말이 통한다고 했습니다.",
                             12f, -20f, 5f, 4f, new Delta(felt: 0.4f), Stance.Trust, 10f, true),
-                        R(ResponseTag.Guide, "더 큰 화제를 띄워 관심을 돌린다", "그날 저녁 모두가 다른 이야기를 했다. 무엇에 화가 났었는지는 흐려졌다.",
+                        R(ResponseTag.Guide, "더 큰 화제를 띄워 관심을 돌립니다", "그날 저녁 모두가 다른 이야기를 했습니다. 무엇에 화가 났었는지는 흐려졌습니다.",
                             8f, -12f, 0f, 4f, new Delta(real: -0.5f), Stance.Reliance, 6f, true),
-                        R(ResponseTag.Control, "현장을 통제하고 확산을 막는다", "현장은 조용해졌다. 조용해진 이유를 모두가 알았다.",
+                        R(ResponseTag.Control, "현장을 통제하고 확산을 막습니다", "현장은 조용해졌습니다. 조용해진 이유를 모두가 알았습니다.",
                             5f, -15f, -3f, 3f, new Delta(felt: -0.8f), Stance.Resistance, 12f, true),
                     };
                 default:
                     return new List<AnomalyResponse>
                     {
-                        R(ResponseTag.Guide, "맞춤 추천으로 관심을 돌린다", "추천 하나가 마음에 들었다. 불평은 저녁 메뉴 이야기로 바뀌었다.",
+                        R(ResponseTag.Guide, "맞춤 추천으로 관심을 돌립니다", "추천 하나가 마음에 들었습니다. 불평은 저녁 메뉴 이야기로 바뀌었습니다.",
                             3f, -6f, 0f, 3f, new Delta(real: -0.3f), Stance.Reliance, 4f),
-                        R(ResponseTag.Accept, "상담과 지원 정보를 연결한다", "지원 신청 링크가 도착했다. 해결된 건 없지만 들어 준 사람이 있었다.",
+                        R(ResponseTag.Accept, "상담과 지원 정보를 연결합니다", "지원 신청 링크가 도착했습니다. 해결된 건 없지만 들어 준 사람이 있었습니다.",
                             6f, -8f, 2f, 2f, new Delta(felt: 0.2f), Stance.Trust, 5f),
-                        R(ResponseTag.Control, "순찰 경로를 그쪽으로 돌린다", "순찰차가 두 번 지나갔다. 불평은 멈췄다. 적어도 밖에서는.",
+                        R(ResponseTag.Control, "순찰 경로를 그쪽으로 돌립니다", "순찰차가 두 번 지나갔습니다. 불평은 멈췄습니다. 적어도 밖에서는.",
                             2f, -9f, 0f, 2f, new Delta(felt: -0.3f), Stance.Resistance, 6f),
                     };
             }
         }
 
         public static string KindName(AnomalyKind kind) =>
-            kind == AnomalyKind.Grumble ? "불만" : kind == AnomalyKind.Whisper ? "수군거림" : kind == AnomalyKind.Gathering ? "모임 조짐" : "계기";
+            kind == AnomalyKind.Grumble ? "개인 불만" : kind == AnomalyKind.Whisper ? "불만 확산" : kind == AnomalyKind.Gathering ? "집회 조짐" : "집단 행동 임박";
     }
 }

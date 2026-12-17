@@ -45,6 +45,7 @@ namespace Sector.Ops
                     PendingCrisis = c.Id;
                     PendingZone = -1;
                     PendingCause = $"예보된 위기 · 준비도 {ready * 100f:0}% · 도움이 된 것: {c.Prepare}";
+                    CrisisWave(ready);
                     Fire(def);
                     return true;
                 }

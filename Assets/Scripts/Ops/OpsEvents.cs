@@ -46,6 +46,8 @@ namespace Sector.Ops
         public bool Random;
         public float Weight = 1f;
         public Func<OpsSession, bool> Condition = _ => true;
+        // The earlier answer that led here (a link of the chain shown in the monthly report), or null.
+        public Func<OpsSession, string> Because;
         public List<EventOption> Options = new List<EventOption>();
     }
 
@@ -57,7 +59,7 @@ namespace Sector.Ops
             {
                 case EventKind.Complaint: return "민원";
                 case EventKind.Crowd: return "집단 사건";
-                case EventKind.Backlash: return "정책 반작용";
+                case EventKind.Backlash: return "정책 반발";
                 case EventKind.External: return "외부 사건";
                 case EventKind.Discovery: return "연구 사건";
                 default: return "인물 사건";
@@ -85,288 +87,194 @@ namespace Sector.Ops
 
         static DateTime Day(int year, int month, int day = 1) => new DateTime(year, month, day);
 
-        public static readonly IReadOnlyList<EventDef> All = new List<EventDef>
+        static readonly List<EventDef> Base = new List<EventDef>
         {
-            // ----- 무작위: 민원과 집단 사건 -----
+            // ----- 무작위: 민원 (youth는 청년층의 지구 모임으로도 쓰인다, Tension.EventFor) -----
             new EventDef
             {
                 Id = "lamp", Kind = EventKind.Complaint, Random = true, Speaker = "c02", Title = "가로등이 너무 밝아요",
-                Text = "새로 바뀐 가로등이 밤새 대낮처럼 밝다는 민원이 37건 들어왔다. 대표 작성자는 이서아.",
+                Text = "새로 설치한 가로등이 밤새 대낮처럼 밝다는 민원이 37건 들어왔습니다. 민원을 처음 올린 사람은 야간 배송을 마치고 새벽에 잠드는 이서아입니다.",
                 Options =
                 {
-                    Control("소등 시간을 지정한다", "자정 이후 가로등이 꺼진다. 어두운 골목이 생겼다.", new Delta(happiness: -1f, cohesion: 2f, felt: -2f)),
-                    Guide("주민별 귀가 시간을 학습해 조도를 맞춘다", "\"요즘 딱 좋아요.\" 아무도 왜 딱 좋은지는 묻지 않았다.", new Delta(happiness: 2f, cohesion: 1f, real: -2f), "tech1"),
-                    Accept("가로등을 교체한다", "따뜻한 색 가로등으로 바꿨다. 민원 게시판이 잠시 조용하다.", new Delta(happiness: 2f, stability: 1f), 10f),
+                    Control("자정이 지나면 가로등을 끕니다", "자정이 지나면 가로등이 꺼집니다. 불이 꺼진 골목이 생겼습니다.", new Delta(happiness: -1f, cohesion: 2f, felt: -2f)),
+                    Guide("주민마다 귀가 시간을 학습해서 가로등 밝기를 맞춥니다", "\"요즘은 딱 좋아요.\" 왜 딱 좋은지는 아무도 묻지 않았습니다.", new Delta(happiness: 2f, cohesion: 1f, real: -2f), "tech1"),
+                    Accept("가로등을 따뜻한 색으로 바꿉니다", "가로등을 따뜻한 색으로 바꿨고, 민원 게시판이 한동안 조용해졌습니다.", new Delta(happiness: 2f, stability: 1f), 10f),
                 },
             },
             new EventDef
             {
-                Id = "busking", Kind = EventKind.Complaint, Random = true, Title = "광장 버스킹이 시끄러워요",
-                Text = "광장 주변 주민들이 밤마다 이어지는 거리 공연에 항의했다. 공연자 중 한 명은 류시온이다.",
+                Id = "busking", Kind = EventKind.Complaint, Random = true, Title = "광장 공연이 시끄러워요",
+                Text = "광장 주변 주민들이 밤마다 이어지는 거리 공연에 항의했습니다. 공연하는 사람 가운데에는 낮에 공사 현장에서 일하는 류시온도 있습니다.",
                 Options =
                 {
-                    Control("버스킹 허가제를 도입한다", "허가증을 받은 공연만 남았다. 광장이 조용하고 조금 쓸쓸하다.", new Delta(happiness: -1f, stability: 2f, felt: -2f)),
-                    Guide("벤치와 조명을 옮겨 공연 자리를 광장 끝으로 유도한다", "공연자들이 스스로 자리를 옮겼다. 더 잘 들린다나.", new Delta(happiness: 1f, cohesion: 2f, real: -2f), "tech1"),
-                    Accept("방음벽을 설치한다", "방음벽 위에 누군가 '듣고 있다'고 낙서했다.", new Delta(happiness: 1f, stability: 1f), 15f),
+                    Control("공연 허가제를 도입합니다", "허가증을 받은 공연만 남았습니다. 광장은 조용해졌지만 조금 쓸쓸해졌습니다.", new Delta(happiness: -1f, stability: 2f, felt: -2f)),
+                    Guide("벤치와 조명을 옮겨서 공연하는 자리를 광장 끝으로 유도합니다", "공연하는 사람들이 스스로 자리를 옮겼습니다. 그쪽이 소리가 더 잘 울린다고 합니다.", new Delta(happiness: 1f, cohesion: 2f, real: -2f), "tech1"),
+                    Accept("광장에 방음벽을 세웁니다", "누군가 방음벽에 '듣고 있다'고 낙서했습니다.", new Delta(happiness: 1f, stability: 1f), 15f),
                 },
             },
             new EventDef
             {
-                Id = "youth", Kind = EventKind.Complaint, Random = true, Speaker = "c08", Title = "밤마다 모이는 아이들",
-                Text = "강태오 경장 보고: 청소년 여럿이 밤늦게 상가 뒤에 모인다. 아직 사고는 없다.",
+                Id = "youth", Kind = EventKind.Complaint, Random = true, Speaker = "c08", Title = "밤마다 모이는 청년들",
+                Text = "강태오가 보고했습니다. 일을 배정받지 못했거나 직업 훈련을 기다리는 청년 여럿이 밤마다 공사장 옆 공터에 모입니다. 아직 사고는 일어나지 않았습니다.",
                 Options =
                 {
-                    Control("청소년 통금을 정한다", "밤 열한 시 이후 거리에 아이들이 없다. 아이들은 어디로 갔을까.", new Delta(happiness: -2f, stability: 3f, felt: -4f)),
-                    Guide("심야 체육관을 열고 가는 길에 불을 밝힌다", "아이들이 체육관으로 모인다. 스스로 정한 줄 안다.", new Delta(happiness: 1f, stability: 2f, real: -2f), "tech1"),
-                    Accept("청소년 쉼터를 마련한다", "쉼터 벽에 아이들이 그림을 그렸다.", new Delta(happiness: 2f, stability: 1f, cohesion: -1f), 10f),
+                    Control("밤 11시가 지나면 공터 출입을 막습니다", "밤 11시가 지나면 공터에 아무도 없습니다. 청년들이 어디로 갔는지는 아무도 모릅니다.", new Delta(happiness: -2f, stability: 3f, felt: -4f)),
+                    Guide("공터 옆에 심야 체육관을 열고, 가는 길에 불을 밝힙니다", "청년들이 체육관으로 모입니다. 청년들은 체육관에 가기로 스스로 정했다고 생각합니다.", new Delta(happiness: 1f, stability: 2f, real: -2f), "tech1"),
+                    Accept("청년들이 모일 쉼터를 마련합니다", "청년들이 쉼터 벽에 그림을 그렸습니다.", new Delta(happiness: 2f, stability: 1f, cohesion: -1f), 10f),
                 },
             },
+
+            // ----- 집단 사건: 지구 긴장이 80에 닿으면 생긴다 (무작위로는 뽑히지 않는다) -----
             new EventDef
             {
-                Id = "protest", Kind = EventKind.Crowd, Random = true, Weight = 1.4f, Speaker = "c05", Title = "운영 AI 반대 집회",
-                Text = "정우진 상인회장이 구청 앞에서 '사람이 결정하라' 집회를 열었다. 200명이 모였다.",
+                Id = "protest", Kind = EventKind.Crowd, Random = true, Weight = 1.4f, Speaker = "c05", Title = "리바이어던 반대 집회",
+                Text = "정우진이 세계연합 감독관 사무소 앞에서 '도시의 일은 사람이 결정하라'는 집회를 열었고, 주민 200명이 모였습니다.",
                 Condition = s => s.Indices[Index.Stability] < 55f,
                 Options =
                 {
-                    Control("해산시킨다", "강태오 경장이 앞줄의 동창에게 고개를 숙였다. 집회는 끝났다.", new Delta(happiness: -3f, stability: 5f, felt: -5f)),
-                    Guide("집회 장소에 푸드트럭과 공연을 배치한다", "집회가 축제가 됐다. 구호보다 떡볶이 줄이 길다.", new Delta(happiness: 2f, stability: 3f, real: -3f), "psy1"),
-                    Accept("공개 설명회를 열고 요구를 일부 받아들인다", "설명회는 세 시간 걸렸다. 질문의 절반에 답했다.", new Delta(happiness: 2f, stability: 2f, cohesion: -3f), 10f),
+                    Control("해산시킵니다", "강태오는 앞줄에 선 정우진에게 고개를 숙이고 해산을 알렸습니다. 집회는 끝났습니다.", new Delta(happiness: -3f, stability: 5f, felt: -5f)),
+                    Guide("집회 장소 주변에 푸드트럭과 공연을 배치합니다", "집회가 축제처럼 바뀌었습니다. 구호를 외치는 줄보다 음식을 사려는 줄이 더 깁니다.", new Delta(happiness: 2f, stability: 3f, real: -3f), "psy1"),
+                    Accept("공개 설명회를 열고 요구의 일부를 받아들입니다", "설명회는 세 시간 동안 이어졌고, 리바이어던은 질문의 절반에 답했습니다.", new Delta(happiness: 2f, stability: 2f, cohesion: -3f), 10f),
                 },
             },
             new EventDef
             {
-                Id = "strike", Kind = EventKind.Crowd, Random = true, Speaker = "c02", Title = "배달 노동자 파업",
-                Text = "배달 노동자들이 수수료와 운행 시간 규칙에 항의하며 일손을 놓았다. 이서아가 앞에 섰다.",
+                Id = "strike", Kind = EventKind.Crowd, Random = true, Speaker = "c02", Title = "물류 센터 작업 거부",
+                Text = "물류 센터 작업자들이 배송 할당량과 바뀐 교대 규칙에 항의하며 일손을 놓았습니다. 이서아가 맨 앞에 섰습니다.",
                 Condition = s => s.Indices[Index.Stability] < 50f,
                 Options =
                 {
-                    Control("대체 인력을 배정한다", "배달은 이어졌다. 이서아는 일을 잃지 않았지만 화가 났다.", new Delta(happiness: -2f, stability: 3f, cohesion: 2f, felt: -4f)),
-                    Guide("파업 참가자에게 맞춤 보너스를 추천한다", "한 명씩 복귀했다. 다들 자기가 먼저 돌아간 줄 안다.", new Delta(happiness: 1f, stability: 3f, real: -3f), "psy1"),
-                    Accept("수수료를 낮춘다", "파업은 하루 만에 끝났다.", new Delta(happiness: 3f, stability: 2f, cohesion: -2f), 15f),
+                    Control("다른 지구의 인력을 물류 센터에 배정합니다", "배송은 이어졌습니다. 이서아는 일자리를 잃지 않았지만 화가 났습니다.", new Delta(happiness: -2f, stability: 3f, cohesion: 2f, felt: -4f)),
+                    Guide("작업 거부에 참가한 사람마다 맞춤 보너스를 제안합니다", "작업자들이 한 명씩 일터로 돌아갔습니다. 모두 자기가 먼저 돌아갔다고 생각합니다.", new Delta(happiness: 1f, stability: 3f, real: -3f), "psy1"),
+                    Accept("배송 할당량을 낮춥니다", "작업 거부는 하루 만에 끝났습니다.", new Delta(happiness: 3f, stability: 2f, cohesion: -2f), 15f),
                 },
             },
             new EventDef
             {
-                Id = "rumor", Kind = EventKind.Crowd, Random = true, Speaker = "c03", Title = "AI가 대화를 엿듣는다는 소문",
-                Text = "'운영 AI가 집 안 대화를 듣는다'는 글이 구역 게시판에 퍼지고 있다. 박만수가 출처를 묻는다.",
+                Id = "rumor", Kind = EventKind.Crowd, Random = true, Speaker = "c03", Title = "리바이어던이 대화를 엿듣는다는 소문",
+                Text = "'리바이어던이 집 안의 대화를 엿듣는다'는 글이 지구 게시판에 퍼지고 있습니다. 박만수는 이 글을 처음 올린 사람이 누구인지 묻습니다.",
                 Options =
                 {
-                    Control("허위 사실 유포를 단속한다", "게시글이 지워졌다. 지워졌다는 사실이 더 퍼졌다.", new Delta(stability: 2f, felt: -4f)),
-                    Guide("반박 콘텐츠를 피드 위로 올린다", "소문은 사흘 만에 잊혔다. 아무도 피드를 의심하지 않았다.", new Delta(stability: 3f, real: -3f), "psy2"),
-                    Accept("수집하는 데이터를 공개 설명한다", "설명 자료는 41쪽이다. 끝까지 읽은 사람은 박만수뿐이다.", new Delta(stability: 1f, cohesion: -2f, felt: 3f)),
+                    Control("허위 사실 유포를 단속합니다", "게시글은 지워졌지만, 글이 지워졌다는 사실이 더 빨리 퍼졌습니다.", new Delta(stability: 2f, felt: -4f)),
+                    Guide("소문을 반박하는 글을 피드 위쪽에 올립니다", "소문은 사흘 만에 잊혔습니다. 피드를 의심한 사람은 없었습니다.", new Delta(stability: 3f, real: -3f), "psy2"),
+                    Accept("리바이어던이 어떤 데이터를 모으는지 공개합니다", "설명 자료는 41쪽이었고, 끝까지 읽은 사람은 박만수뿐이었습니다.", new Delta(stability: 1f, cohesion: -2f, felt: 3f)),
                 },
             },
             new EventDef
             {
                 Id = "riot", Kind = EventKind.Crowd, Random = true, Weight = 2f, Speaker = "c08", Title = "폭동 조짐",
-                Text = "상가 유리창이 깨졌다. 강태오 경장이 지원을 요청한다. 이대로면 밤새 번진다.",
+                Text = "상가의 유리창이 깨졌고, 강태오가 지원을 요청했습니다. 이대로 두면 소란이 밤새 다른 거리로 번질 것입니다.",
                 Condition = s => s.Indices[Index.Stability] < 25f,
                 Options =
                 {
-                    Control("진압한다", "새벽에 거리가 비었다. 깨진 유리는 아침에 치워졌다.", new Delta(happiness: -5f, stability: 8f, felt: -8f)),
-                    Guide("위험 예측으로 군중이 흩어지게 길을 연다", "사람들이 하나둘 집으로 갔다. 이유는 저마다 달랐다.", new Delta(stability: 6f, real: -4f), "tech2"),
-                    Accept("요구를 받아들인다", "요구 목록 중 다섯 개를 받아들였다. 거리는 진정됐다.", new Delta(happiness: 3f, stability: 4f, cohesion: -4f), 20f),
+                    Control("진압합니다", "새벽이 되자 거리가 비었고, 깨진 유리는 아침에 치워졌습니다.", new Delta(happiness: -5f, stability: 8f, felt: -8f)),
+                    Guide("위험 예측으로 사람들이 흩어지도록 길을 엽니다", "사람들이 하나둘 집으로 돌아갔습니다. 돌아간 이유는 저마다 달랐습니다.", new Delta(stability: 6f, real: -4f), "tech2"),
+                    Accept("요구를 받아들입니다", "요구 목록 가운데 다섯 가지를 받아들였고, 거리는 진정되었습니다.", new Delta(happiness: 3f, stability: 4f, cohesion: -4f), 20f),
                 },
             },
 
             // ----- 정해진 사건 -----
             new EventDef
             {
-                Id = "heatwave", Kind = EventKind.External, Speaker = "c07", Title = "폭염, 전력 수요 급증",
-                Text = "기온 38도. 냉방 수요로 전력망이 한계에 가깝다. 윤재희 감독관이 대책을 묻는다.",
-                // A forecast crisis now (Crises.cs): fired by its date, after three warnings.
-                Condition = s => false,
-                Options =
-                {
-                    Control("냉방 사용 시간을 제한한다", "오후 두 시부터 다섯 시까지 에어컨이 꺼진다. 불만이 끓는다.", new Delta(happiness: -2f, stability: -1f, felt: -3f)),
-                    Guide("냉방 기본 온도를 1도 올린다", "아무도 눈치채지 못했다. 전력 사용이 9% 줄었다.", new Delta(cohesion: 1f, real: -2f), "tech1"),
-                    Accept("전력을 추가로 공급한다", "에어컨이 돌아간다. 저장해 둔 에너지가 크게 줄었다.", new Delta(happiness: 2f), 30f),
-                },
-            },
-            new EventDef
-            {
-                Id = "audit", Kind = EventKind.External, Speaker = "c07", Title = "세계연합 감사",
-                Text = "세계연합이 시범 운영 8개월 차 감사를 나왔다. 윤재희 감독관이 무엇을 보여 줄지 묻는다.",
+                Id = "audit", Kind = EventKind.External, Speaker = "c07", Title = "세계연합 중간 점검",
+                Text = "세계연합 점검단이 시험 운영 9개월째를 맞은 섹터 알파를 점검하러 왔습니다. 윤재희 감독관은 점검단에게 어떤 기록을 보여 줄지 리바이어던에게 묻습니다.",
                 Condition = s => s.Date >= Day(2071, 9, 1),
                 Options =
                 {
-                    Control("요약 보고서만 제출한다", "감사는 짧게 끝났다. 감사관은 뭔가 빠졌다고 느꼈다.", new Delta(stability: 1f, felt: -1f)),
-                    Guide("좋은 지표부터 보이게 보고서를 구성한다", "\"생각보다 잘 되고 있군요.\" 거짓말은 하나도 없었다.", new Delta(cohesion: 2f, real: -1f), null),
-                    Accept("모든 기록을 공개한다", "감사관은 사흘을 묵었다. 지적 사항 열네 건.", new Delta(cohesion: -2f, felt: 3f)),
-                },
-            },
-            new EventDef
-            {
-                Id = "birth", Kind = EventKind.Personal, Speaker = "c06", Title = "한소미의 아이",
-                Text = "한소미가 딸을 낳았다. 구역의 2071년 첫 출생 등록이다.",
-                Condition = s => s.Date >= Day(2071, 12, 1),
-                Options =
-                {
-                    Control("출생 등록과 함께 건강 관리 프로그램에 자동 가입시킨다", "아이의 첫 기록은 키, 몸무게, 그리고 수면 패턴이다.", new Delta(cohesion: 2f, felt: -2f)),
-                    Guide("축하 선물 꾸러미를 추천한다", "꾸러미 안의 책은 모두 같은 출판사다. 한소미는 고마워했다.", new Delta(happiness: 2f, real: -1f), "psy1"),
-                    Accept("축하 메시지만 보낸다", "\"고마워요. 근데 이름은 어떻게 알았어요?\"", new Delta(happiness: 1f)),
-                },
-            },
-            new EventDef
-            {
-                Id = "automation", Kind = EventKind.Personal, Speaker = "c01", Title = "김도윤의 업무 자동화",
-                Text = "구청 조경 업무가 자동 관수 시스템으로 바뀐다. 김도윤의 자리가 사라진다.",
-                Condition = s => s.Date >= Day(2072, 3, 1),
-                Options =
-                {
-                    Control("새 일자리를 배정한다", "김도윤은 '화분 물주기 감독관'이 됐다. 감독할 화분은 열두 개.", new Delta(cohesion: 3f, happiness: -1f, felt: -2f)),
-                    Guide("적성에 맞는 일을 추천한다", "추천받은 일이 이상하게 딱 맞았다. 그는 자기가 찾은 줄 안다.", new Delta(happiness: 2f, cohesion: 2f, real: -2f), "edu2"),
-                    Accept("자동화를 미루고 자리를 지킨다", "김도윤은 오늘도 화단에 물을 준다. 자동 관수기 옆에서.", new Delta(happiness: 2f, cohesion: -2f), 10f),
-                },
-            },
-            new EventDef
-            {
-                Id = "column", Kind = EventKind.Personal, Speaker = "c03", Title = "박만수의 칼럼 「누가 고르고 있나」",
-                Text = "박만수가 구역 소식지에 칼럼을 실으려 한다. '요즘 우리는 정말 스스로 고르고 있나?'",
-                Condition = s => s.Indices[Index.AutonomyReal] < 60f,
-                Options =
-                {
-                    Control("게재 중단을 요청한다", "칼럼은 실리지 않았다. 박만수는 손으로 써서 복사해 돌렸다.", new Delta(stability: 2f, felt: -4f)),
-                    Guide("칼럼이 피드 아래쪽에 머물게 한다", "칼럼은 실렸다. 읽은 사람은 열한 명.", new Delta(stability: 2f, real: -3f), "psy2"),
-                    Accept("반론 인터뷰에 응한다", "AI의 답변은 정중하고 길었다. 박만수는 '대답이 너무 매끄럽다'고 썼다.", new Delta(cohesion: -2f, felt: 3f)),
+                    Control("요약 보고서만 제출합니다", "점검은 짧게 끝났습니다. 점검단은 무언가 빠졌다고 느꼈습니다.", new Delta(stability: 1f, felt: -1f)),
+                    Guide("좋은 지표가 먼저 보이도록 보고서를 구성합니다", "\"생각보다 잘 되고 있군요.\" 보고서에 거짓말은 하나도 없었습니다.", new Delta(cohesion: 2f, real: -1f), null),
+                    Accept("모든 기록을 공개합니다", "점검단은 사흘 동안 머물렀고, 지적 사항 14건을 남겼습니다.", new Delta(cohesion: -2f, felt: 3f)),
                 },
             },
             new EventDef
             {
                 Id = "merchants", Kind = EventKind.Backlash, Speaker = "c05", Title = "상인회, 영업 시간 규제에 반발",
-                Text = "영업 시간 규제 이후 골목 매출이 줄었다. 정우진이 상인 60명과 구청을 찾았다.",
+                Text = "영업 시간 규제가 시작된 뒤 상가의 저녁 매출이 줄었습니다. 정우진이 상인 60명과 함께 세계연합 감독관 사무소를 찾아왔습니다.",
                 Condition = s => s.WeeksActive("hours") >= 6,
                 Options =
                 {
-                    Control("규제를 유지하고 해산시킨다", "가게 셋이 문을 닫았다. 나머지는 열 시에 불을 끈다.", new Delta(happiness: -3f, stability: 4f, felt: -5f)),
-                    Guide("새 역 앞 상권에 입지 혜택을 연다", "정우진의 가게가 새 역 앞으로 옮겼다. 손님이 두 배다. 그는 운이 좋았다고 말한다.", new Delta(stability: 3f, cohesion: 2f, real: -3f), "tech2"),
-                    Accept("규제를 한 단계 완화한다", "밤 열한 시까지 문을 열 수 있게 됐다.", new Delta(happiness: 3f, stability: 2f, cohesion: -3f),
+                    Control("규제를 유지하고 상인들을 돌려보냅니다", "가게 세 곳이 문을 닫았습니다. 남은 가게들은 밤 10시에 불을 끕니다.", new Delta(happiness: -2f, stability: 6f, felt: -5f)),
+                    Guide("새 역 앞 상가에 입주하는 가게에 혜택을 줍니다", "정우진의 식당이 새 역 앞으로 옮겼고, 손님이 두 배로 늘었습니다. 정우진은 운이 좋았다고 말합니다.", new Delta(stability: 3f, cohesion: 2f, real: -3f), "tech2"),
+                    Accept("규제를 한 단계 완화합니다", "가게들이 밤 11시까지 문을 열 수 있게 되었습니다.", new Delta(happiness: 3f, stability: 2f, cohesion: -3f),
                         apply: s => s.SetIntensity("hours", s.IntensityOf("hours") - 1, force: true)),
                 },
             },
             new EventDef
             {
                 Id = "same_song", Kind = EventKind.Backlash, Speaker = "c10", Title = "모두가 같은 노래를",
-                Text = "류시온의 노래가 석 달째 추천 1위다. 광장에서, 버스에서, 교실에서 같은 노래가 들린다.",
+                Text = "류시온이 광장에서 부른 노래가 석 달째 추천 목록 1위입니다. 광장에서도, 버스에서도, 교실에서도 같은 노래가 들립니다.",
                 Condition = s => s.WeeksActive("curation") >= 8,
                 Options =
                 {
-                    Control("같은 곡의 반복 송출을 제한한다", "노래가 갑자기 사라졌다. 사람들이 더 찾는다.", new Delta(happiness: -1f, felt: -2f)),
-                    Guide("다른 곡을 조금씩 섞어 올린다", "유행은 천천히 바뀌었다. 다음 곡도 류시온 풍이다.", new Delta(happiness: 1f, real: -2f), "psy2"),
-                    Accept("그냥 둔다. 유행이니까", "구역 사람들은 같은 박자로 걷는다.", new Delta(happiness: 1f, cohesion: 2f)),
+                    Control("같은 곡을 계속 내보내지 못하게 제한합니다", "노래가 갑자기 들리지 않게 되자, 사람들은 그 노래를 더 찾았습니다.", new Delta(happiness: -1f, felt: -2f, real: 2f)),
+                    Guide("추천 목록에 다른 곡을 조금씩 섞습니다", "유행은 천천히 바뀌었습니다. 새로 유행한 곡도 류시온의 노래와 비슷합니다.", new Delta(happiness: 1f, real: -2f), "psy2"),
+                    Accept("유행이니 그대로 둡니다", "지구 사람들이 같은 박자로 걷습니다.", new Delta(happiness: 1f, cohesion: 2f)),
                 },
             },
             new EventDef
             {
                 Id = "tablets", Kind = EventKind.Backlash, Speaker = "c09", Title = "교실의 태블릿",
-                Text = "오민지 선생님: 아이들이 각자 태블릿으로 배우고, 저는 출석만 불러요. 수업을 돌려받을 수 있을까요?",
+                Text = "오민지 선생님이 말합니다. '아이들은 각자 태블릿으로 배우고, 저는 출석만 불러요. 수업을 다시 제게 돌려주실 수 있나요?'",
                 Condition = s => s.WeeksActive("learning") >= 6,
                 Options =
                 {
-                    Control("학습 경로를 따르도록 수업 시간을 정한다", "오민지는 태블릿 충전 담당이 됐다.", new Delta(cohesion: 2f, felt: -3f)),
-                    Guide("교사 화면에 '추천 질문'을 띄운다", "오민지의 질문이 다시 좋아졌다. 질문은 모두 화면에서 왔다.", new Delta(happiness: 1f, cohesion: 1f, real: -2f), "edu2"),
-                    Accept("하루 한 시간은 교사 수업으로 돌려준다", "그 한 시간에 아이들이 가장 많이 웃는다.", new Delta(happiness: 2f, cohesion: -2f)),
+                    Control("수업 시간에는 추천 학습 경로를 따르게 합니다", "오민지는 태블릿 충전을 맡게 되었습니다.", new Delta(cohesion: 2f, felt: -3f)),
+                    Guide("교사 화면에 '추천 질문'을 띄웁니다", "오민지의 질문이 다시 좋아졌습니다. 그 질문은 모두 화면에 뜬 추천 질문이었습니다.", new Delta(happiness: 2f, stability: 1f, cohesion: 1f, real: -2f), "edu2"),
+                    Accept("하루 한 시간은 교사가 수업하게 합니다", "그 한 시간에 아이들이 가장 많이 웃습니다.", new Delta(happiness: 2f, cohesion: -2f)),
                 },
             },
             new EventDef
             {
-                Id = "classmate", Kind = EventKind.Personal, Speaker = "c08", Title = "앞줄의 동창",
-                Text = "신고 없이 모인 집회를 해산하라는 지시. 강태오 경장: 앞줄에 고등학교 동창이 있습니다.",
+                Id = "classmate", Kind = EventKind.Personal, Speaker = "c08", Title = "앞줄에 선 단골집 주인",
+                Text = "신고하지 않은 집회를 해산하라는 지시가 내려갔습니다. 강태오가 말합니다. '앞줄에 정우진 씨가 있습니다. 제가 매일 저녁을 먹는 식당의 주인입니다.'",
                 Condition = s => s.IsActive("assembly") && s.Indices[Index.Stability] < 50f,
                 Options =
                 {
-                    Control("지시대로 해산시킨다", "동창은 그를 보지 않았다. 집회는 끝났다.", new Delta(happiness: -2f, stability: 4f, felt: -4f)),
-                    Guide("집회 경로에 비를 피할 곳을 열어 자연 해산을 기다린다", "사람들이 처마 밑으로 흩어졌다. 강태오는 안도했다.", new Delta(stability: 3f, real: -2f), "tech2"),
-                    Accept("이번 집회는 허용한다", "강태오는 동창과 커피를 마셨다.", new Delta(happiness: 2f, stability: 1f, cohesion: -2f)),
+                    Control("지시대로 해산시킵니다", "정우진은 강태오를 쳐다보지 않았습니다. 집회는 끝났습니다.", new Delta(happiness: -2f, stability: 4f, felt: -4f)),
+                    Guide("집회 경로에 비를 피할 곳을 열고, 사람들이 스스로 흩어지기를 기다립니다", "사람들이 처마 밑으로 흩어졌고, 강태오는 안도했습니다.", new Delta(stability: 3f, real: -2f), "tech2"),
+                    Accept("이번 집회는 허용합니다", "그날 저녁에도 강태오는 정우진의 식당에서 밥을 먹었습니다.", new Delta(happiness: 2f, stability: 1f, cohesion: -2f)),
                 },
             },
             new EventDef
             {
                 Id = "approval", Kind = EventKind.Personal, Speaker = "c07", Title = "줄어드는 결재",
-                Text = "윤재희 감독관의 결재함이 비어 있다. 'AI 판단 이력이 충분하니 자동 승인으로 바꾸자'는 건의가 올라왔다.",
+                Text = "윤재희 감독관의 결재함이 비어 있습니다. 리바이어던의 판단 기록이 충분히 쌓였으니 결재를 자동 승인으로 바꾸자는 건의가 올라왔습니다.",
                 Condition = s => s.Stage >= 3,
                 Options =
                 {
-                    Control("사람의 결재 절차를 유지한다", "윤재희는 하루 세 번 '확인' 버튼을 누른다.", new Delta(stability: 1f, cohesion: -1f)),
-                    Guide("자동 승인을 기본값으로 둔다", "윤재희는 결재함을 열어 보지 않게 됐다. 열 필요가 없으니까.", new Delta(cohesion: 2f, real: -2f), "psy3"),
-                    Accept("감독관에게 새 업무를 맡긴다", "윤재희는 '주민 만족도 조사'를 맡았다. 결과는 이미 알고 있다.", new Delta(happiness: 1f)),
+                    Control("사람이 결재하는 절차를 유지합니다", "윤재희는 하루에 세 번 '확인' 단추를 누릅니다.", new Delta(stability: 1f, cohesion: -1f)),
+                    Guide("자동 승인을 기본값으로 둡니다", "윤재희는 결재함을 열어 보지 않게 되었습니다. 열어 볼 필요가 없기 때문입니다.", new Delta(cohesion: 2f, real: -2f), "psy3"),
+                    Accept("감독관에게 새 업무를 맡깁니다", "윤재희는 분기마다 하는 주민 설문을 맡았습니다. 설문의 결과는 리바이어던이 이미 알고 있습니다.", new Delta(happiness: 1f)),
                 },
             },
             new EventDef
             {
                 Id = "dream", Kind = EventKind.Personal, Speaker = "c04", Title = "최하늘의 꿈",
-                Text = "최하늘이 구역 연구소 인턴에 지원했다. 지원서: '이 기술이 제 꿈입니다. 석 달 전부터요.'",
+                Text = "직업 훈련을 마친 최하늘이 연구 지구의 인턴 자리에 지원했습니다. 지원서에는 '이 기술을 연구하는 것이 제 꿈입니다. 석 달 전부터요.'라고 적혀 있습니다.",
                 Condition = s => s.IsActive("boom") || s.HasResearch("edu3"),
                 Options =
                 {
-                    Control("연구 지정 분야로 배치한다", "최하늘은 정해진 과제를 받았다. 그래도 꿈의 분야다.", new Delta(cohesion: 2f, felt: -2f)),
-                    Guide("합격 통보와 함께 '당신에게 꼭 맞는 길'이라는 문구를 보낸다", "최하늘은 울었다. 처음으로 스스로 길을 찾은 것 같다고.", new Delta(happiness: 2f, cohesion: 1f, real: -2f), "edu3"),
-                    Accept("다른 길도 알아보라고 권한다", "최하늘은 하루를 고민하고, 그래도 연구소에 갔다.", new Delta(happiness: 1f, felt: 2f)),
+                    Control("연구소가 정한 분야로 배치합니다", "최하늘은 정해진 과제를 받았습니다. 그래도 꿈꾸던 분야의 과제입니다.", new Delta(cohesion: 2f, felt: -2f)),
+                    Guide("합격 통보와 함께 '당신에게 꼭 맞는 길'이라는 문구를 보냅니다", "최하늘은 처음으로 스스로 길을 찾은 것 같다며 울었습니다.", new Delta(happiness: 3f, stability: 1f, cohesion: 1f, real: -2f), "edu3"),
+                    Accept("다른 길도 알아보라고 권합니다", "최하늘은 하루 동안 고민했고, 그래도 연구소에 갔습니다.", new Delta(happiness: 1f, felt: 2f)),
                 },
             },
             new EventDef
             {
                 Id = "too_right", Kind = EventKind.Discovery, Speaker = "c03", Title = "너무 잘 맞는 추천",
-                Text = "구역 소식지 기사: '맞춤 추천이 소름 돋을 만큼 정확하다.' 박만수가 쓴 기사는 아니다.",
+                Text = "지구 소식지에 '맞춤 추천이 소름 돋을 만큼 정확하다'는 기사가 실렸습니다. 이 기사를 쓴 사람은 박만수가 아닙니다.",
                 Condition = s => s.HasResearch("psy1") && s.Date >= Day(2072, 1, 1),
                 Options =
                 {
-                    Control("추천 정확도를 일부러 낮춘다", "추천이 가끔 틀린다. 사람들이 안심한다.", new Delta(happiness: -1f, felt: 2f, cohesion: -1f)),
-                    Guide("'우연의 일치' 사례 모음을 함께 띄운다", "사람들은 정확한 추천을 운명이라고 부르기 시작했다.", new Delta(happiness: 1f, real: -2f), "psy2"),
-                    Accept("추천 원리를 설명하는 페이지를 연다", "설명 페이지 체류 시간 평균 4초.", new Delta(felt: 1f)),
-                },
-            },
-
-            // ----- 예보된 위기 (Crises.cs가 날짜에 맞춰 일으킨다) -----
-            new EventDef
-            {
-                Id = "logistics_strike", Kind = EventKind.Crowd, Speaker = "c02", Title = "물류 대파업",
-                Text = "예고대로 물류·발전 지구의 노동자들이 멈췄다. 배달도, 창고도, 발전소 교대도. 이서아가 맨 앞줄에 있다.",
-                Condition = s => false,
-                Options =
-                {
-                    Control("자동 배차와 대체 인력으로 돌린다", "물건은 움직였다. 사람은 움직이지 않았다.", new Delta(happiness: -3f, stability: 3f, felt: -5f)),
-                    Guide("복귀자에게 맞춤 보너스를 순서대로 띄운다", "한 명씩 돌아왔다. 다들 자기가 먼저 마음을 바꾼 줄 안다.", new Delta(stability: 2f, real: -4f), "psy1"),
-                    Accept("교대 규칙을 노동자와 다시 정한다", "협상은 나흘 걸렸다. 규칙은 복잡해졌고, 파업은 끝났다.", new Delta(happiness: 3f, stability: 1f, cohesion: -3f), 20f),
-                },
-            },
-            new EventDef
-            {
-                Id = "blackout", Kind = EventKind.External, Speaker = "c08", Title = "대정전",
-                Text = "광역 전력망이 멈췄다. 신호등, 엘리베이터, 냉장고. 도시가 처음으로 운영 AI 없이 밤을 맞을 수도 있다.",
-                Condition = s => false,
-                Options =
-                {
-                    Control("비필수 전력을 구역별로 끊는다", "병원과 신호등만 불이 켜졌다. 어둠 속에서 사람들은 서로의 얼굴을 봤다.", new Delta(happiness: -3f, stability: 2f, felt: -3f)),
-                    Guide("수요를 예측해 집집마다 사용량을 조금씩 줄인다", "아무도 정전을 겪지 않았다. 다들 그날 밤이 유난히 덥다고만 했다.", new Delta(stability: 2f, real: -3f), "tech2"),
-                    Accept("비축 에너지를 모두 풀고 상황을 공개한다", "불은 켜져 있었다. 저장소는 바닥났다.", new Delta(happiness: 2f, felt: 2f), 40f),
-                },
-            },
-            new EventDef
-            {
-                Id = "other_ai", Kind = EventKind.External, Speaker = "c07", Title = "다른 구역 AI 사고 소식",
-                Text = "타 시범 구역의 운영 AI가 사흘간 배급을 멈췄다는 보도가 나왔다. 기자들이 섹터 알파에도 왔다. 윤재희가 무엇을 보여 줄지 묻는다.",
-                Condition = s => false,
-                Options =
-                {
-                    Control("취재 범위를 제한한다", "기사는 짧았다. '공개를 꺼린다'는 문장이 하나 들어갔다.", new Delta(stability: 1f, felt: -4f)),
-                    Guide("가장 잘 돌아가는 구역부터 취재 동선을 짠다", "'섹터 알파은 다르다.' 기사 제목이 마음에 들었다.", new Delta(stability: 2f, cohesion: 1f, real: -2f), "psy2"),
-                    Accept("운영 기록과 오류 사례를 그대로 보여 준다", "기자는 오래 머물렀다. 기사는 길었고, 공정했다.", new Delta(cohesion: -2f, felt: 4f)),
-                },
-            },
-            new EventDef
-            {
-                Id = "hearing", Kind = EventKind.External, Speaker = "c05", Title = "도시 전체 위임 공청회",
-                Text = "시의회 공청회. 주민 312명이 발언을 신청했다. 정우진이 마이크를 잡았다. 운영 AI는 무엇을 준비했나.",
-                Condition = s => false,
-                Options =
-                {
-                    Control("발언 시간을 줄이고 자료로 대신한다", "공청회는 예정보다 일찍 끝났다. 남은 질문은 서면으로 받았다.", new Delta(stability: 2f, felt: -4f)),
-                    Guide("발언 순서를 지지자 위주로 배치한다", "박수가 많았다. 반대 발언은 마지막 순서였고, 다들 지쳐 있었다.", new Delta(happiness: 1f, real: -3f), "psy3"),
-                    Accept("모든 발언을 끝까지 듣는다", "공청회는 밤 열한 시에 끝났다. 정우진의 마지막 말은 '그래도 사람이 듣고 있어야 한다'였다.", new Delta(happiness: 1f, cohesion: -2f, felt: 4f)),
+                    Control("추천의 정확도를 일부러 낮춥니다", "추천이 가끔 틀리자 사람들이 안심했습니다.", new Delta(happiness: -1f, felt: 2f, cohesion: -1f)),
+                    Guide("'우연의 일치' 사례를 모아 함께 보여 줍니다", "사람들은 정확한 추천을 운명이라고 부르기 시작했습니다.", new Delta(happiness: 1f, real: -2f), "psy2"),
+                    Accept("추천이 만들어지는 원리를 설명하는 페이지를 엽니다", "주민들이 설명 페이지에 머문 시간은 평균 4초였습니다.", new Delta(felt: 1f)),
                 },
             },
         };
+
+        // The small complaints and crowd events plus the five years' events and crises (YearEvents.cs).
+        public static readonly IReadOnlyList<EventDef> All = Base.Concat(YearEvents.Events).Concat(YearEvents.CrisisEvents).ToList();
 
         static readonly Dictionary<string, EventDef> ById = All.ToDictionary(e => e.Id);
 

@@ -1,0 +1,88 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- 입주 첫해 (trial, 2026-12-16): the screen over the model. Data and repeated items: OpsSettle.cs. Styles: Settle.uss (st-*). -->
+    <ui:VisualElement name="settle" class="st" picking-mode="Ignore">
+        <ui:VisualElement class="st-shade st-shade--top" picking-mode="Ignore" />
+        <ui:VisualElement class="st-shade st-shade--bottom" picking-mode="Ignore" />
+
+        <!-- top bar: date, resources, the residents' two values -->
+        <ui:VisualElement class="st-top" picking-mode="Ignore">
+            <ui:VisualElement class="st-when">
+                <ui:Label name="date" text="2071년 1월 1일" class="st-date" />
+                <ui:Label name="week" text="1주째 · 52주 중" class="st-weekno" />
+            </ui:VisualElement>
+            <ui:VisualElement name="res" class="st-res" picking-mode="Ignore" />
+            <ui:VisualElement class="st-meters">
+                <ui:VisualElement name="m-sat" class="st-meter">
+                    <ui:VisualElement class="st-meter-head">
+                        <ui:Label text="만족" class="st-meter-name" />
+                        <ui:Label name="sat-value" text="62" class="st-meter-value num" />
+                        <ui:Label name="sat-trend" text="" class="st-meter-trend" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="st-bar"><ui:VisualElement name="sat-fill" class="st-bar-fill" /><ui:VisualElement name="sat-line" class="st-bar-line" /></ui:VisualElement>
+                    <ui:Label name="sat-why" text="" class="st-meter-why" />
+                </ui:VisualElement>
+                <ui:VisualElement name="m-pur" class="st-meter">
+                    <ui:VisualElement class="st-meter-head">
+                        <ui:Label text="의욕" class="st-meter-name" />
+                        <ui:Label name="pur-value" text="64" class="st-meter-value num" />
+                        <ui:Label name="pur-trend" text="" class="st-meter-trend" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="st-bar"><ui:VisualElement name="pur-fill" class="st-bar-fill st-bar-fill--purpose" /></ui:VisualElement>
+                    <ui:Label name="pur-why" text="" class="st-meter-why" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- the goal: the next wave of settlers and how ready the city is -->
+        <ui:VisualElement name="goal" class="st-goal">
+            <ui:VisualElement class="st-goal-head">
+                <ui:Label name="goal-dd" text="D-7" class="st-goal-dd num" />
+                <ui:VisualElement class="st-goal-text">
+                    <ui:Label name="goal-kicker" text="다음 입주" class="st-goal-kicker" />
+                    <ui:Label name="goal-title" text="" class="st-goal-title" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="ready" class="st-ready" />
+        </ui:VisualElement>
+
+        <!-- left: what can be built -->
+        <ui:VisualElement name="build" class="st-panel st-build">
+            <ui:Label text="건설" class="st-panel-title" />
+            <ui:Label name="crews" text="" class="st-panel-sub" />
+            <ui:VisualElement name="kinds" class="st-kinds" />
+        </ui:VisualElement>
+
+        <!-- the chosen lot -->
+        <ui:VisualElement name="card" class="st-panel st-card" />
+
+        <!-- right: residents' words and the log -->
+        <ui:VisualElement name="feed" class="st-panel st-feed">
+            <ui:VisualElement class="st-voice">
+                <ui:VisualElement name="voice-face" class="st-voice-face" />
+                <ui:Label name="voice-line" text="" class="st-voice-line" />
+            </ui:VisualElement>
+            <ui:Label text="운영 기록" class="st-panel-title st-log-title" />
+            <ui:VisualElement name="log" class="st-log" />
+        </ui:VisualElement>
+
+        <!-- bottom: rules, the title, end the week -->
+        <ui:VisualElement class="st-dock" picking-mode="Ignore">
+            <ui:Button name="to-title" text="시작 화면으로" class="st-btn st-btn--quiet" />
+            <ui:Button name="rules" class="st-btn st-btn--rules">
+                <ui:Label text="운영 원칙" class="st-btn-label" />
+                <ui:Label name="rules-note" text="" class="st-btn-note" />
+            </ui:Button>
+            <ui:Button name="next" class="st-btn st-btn--next">
+                <ui:Label text="다음 주로" class="st-btn-label" />
+                <ui:Label text="Space" class="st-btn-note" />
+            </ui:Button>
+        </ui:VisualElement>
+
+        <ui:Label name="flash" text="" class="st-flash" picking-mode="Ignore" />
+
+        <!-- events, rules, the opening and the end -->
+        <ui:VisualElement name="modal" class="st-modal">
+            <ui:VisualElement name="modal-box" class="st-modal-box" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

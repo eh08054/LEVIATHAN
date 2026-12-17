@@ -12,6 +12,9 @@ namespace Sector.Ops
         const int SaveVersion = 1;
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        // false when the player started this game without the guidance (no opening, briefing, tour or first-month steps)
+        public bool Guided = true;
+
         static string F(float v) => v.ToString("R", Inv);
 
         static float P(string s) => float.Parse(s, Inv);
@@ -34,7 +37,10 @@ namespace Sector.Ops
                 Line("policy", $"{pair.Key},{pair.Value.Intensity},{pair.Value.StartedDay},{pair.Value.ChangedWeek}");
             Line("done", string.Join(",", Done));
             Line("research", CurrentResearch == null ? "" : $"{CurrentResearch},{F(ResearchLeft)}");
-            Line("built", string.Join(",", Built.Select((id, i) => id + "@" + (i < BuiltZone.Count ? BuiltZone[i] : 0).ToString(Inv))));
+            Line("boost", SaveBoost());
+            Line("blueprints", string.Join(",", BlueprintOffer));
+            Line("built", string.Join(",", Built.Select((id, i) => id + "@" + (i < BuiltZone.Count ? BuiltZone[i] : 0).ToString(Inv)
+                                                                    + (i < BuiltModule.Count && BuiltModule[i].Length > 0 ? "#" + BuiltModule[i] : ""))));
             Line("sites", Sites.ToString(Inv));
             Line("pending", PendingEvent ?? "");
             Line("seen", string.Join(",", Seen));
@@ -48,6 +54,9 @@ namespace Sector.Ops
             foreach (var pair in MoodHistory)
                 Line("mood", pair.Key + ":" + string.Join(",", pair.Value.Select(F)));
             Line("monthevents", string.Join(",", monthEventIds));
+            Line("monthchains", string.Join("	", monthChains));
+            Line("flags", string.Join(",", Flags.OrderBy(f => f)));
+            Line("guided", Guided ? "1" : "0");
             Line("groups", string.Join(",", GroupSat.Select(F)));
             Line("zonepop", string.Join(",", ZonePop.Select(F)));
             Line("monthgroups", string.Join(",", monthGroups.Select(F)) + ";" + F(monthPopulation));
@@ -58,6 +67,9 @@ namespace Sector.Ops
             SaveTension(Line);
             SaveCrisis(Line);
             SaveDistricts(Line);
+            SaveCharter(Line);
+            SaveEnding(Line);
+            SaveGrowth(Line);
             foreach (var entry in Log.Skip(Math.Max(0, Log.Count - 60)))
                 Line("log", entry.Replace("\n", " "));
             if (Report != null)
@@ -73,6 +85,9 @@ namespace Sector.Ops
                     r.Judgment ?? "", r.Unlock ?? "", r.Grade ?? "", string.Join(",", r.EventIds),
                     string.Join(",", r.GroupsBefore.Select(F)), string.Join(",", r.GroupsAfter.Select(F)),
                     F(r.PopulationBefore) + "," + F(r.PopulationAfter), Effects(r.Effects),
+                    string.Join(",", r.CharterBefore.Select(F)), string.Join(",", r.CharterAfter.Select(F)),
+                    (r.Survey ? "1" : "0") + "," + F(r.AdminEarned) + "," + (r.Year?.Year ?? 0).ToString(Inv),
+                    string.Join("	", r.Chains),
                 }));
             }
             return sb.ToString();
@@ -159,11 +174,16 @@ namespace Sector.Ops
                     s.CurrentResearch = r[0];
                     s.ResearchLeft = P(r[1]);
                 }
+                s.LoadBoost(Get("boost"));
+                s.BlueprintOffer.AddRange(List(Get("blueprints")));
                 foreach (var entry in List(Get("built")))
                 {
-                    int at = entry.IndexOf('@');
-                    s.Built.Add(at < 0 ? entry : entry.Substring(0, at));
-                    s.BuiltZone.Add(at < 0 ? 0 : Math.Min(Society.Zones.Count - 1, int.Parse(entry.Substring(at + 1), Inv)));
+                    int hash = entry.IndexOf('#');
+                    var e = hash < 0 ? entry : entry.Substring(0, hash);
+                    int at = e.IndexOf('@');
+                    s.Built.Add(at < 0 ? e : e.Substring(0, at));
+                    s.BuiltZone.Add(at < 0 ? 0 : Math.Min(Society.Zones.Count - 1, int.Parse(e.Substring(at + 1), Inv)));
+                    s.BuiltModule.Add(hash < 0 ? "" : entry.Substring(hash + 1));
                 }
                 s.PendingEvent = Get("pending").Length > 0 ? Get("pending") : null;
                 foreach (var id in List(Get("seen")))
@@ -184,6 +204,10 @@ namespace Sector.Ops
                     s.MoodHistory[line.value.Substring(0, colon)] = List(line.value.Substring(colon + 1)).Select(P).ToList();
                 }
                 s.monthEventIds.AddRange(List(Get("monthevents")));
+                s.monthChains.AddRange(Get("monthchains").Split('	').Where(c => c.Length > 0));
+                foreach (var f in List(Get("flags")))
+                    s.Flags.Add(f);
+                s.Guided = Get("guided") != "0";
                 var groups = Floats(Get("groups"));
                 if (groups.Length == s.GroupSat.Length)
                     groups.CopyTo(s.GroupSat, 0);
@@ -210,6 +234,9 @@ namespace Sector.Ops
                 s.LoadTension(Get);
                 s.LoadCrisis(Get);
                 s.LoadDistricts(Get, lines.Where(l => l.key == "plan").Select(l => l.value));
+                s.LoadCharter(Get);
+                s.LoadEnding(Get);
+                s.LoadGrowth(Get);
                 foreach (var line in lines.Where(l => l.key == "history"))
                     s.History.Add(ParseIndices(line.value));
                 foreach (var line in lines.Where(l => l.key == "log"))
@@ -230,6 +257,18 @@ namespace Sector.Ops
                         GroupsAfter = r.Length > 15 ? Floats(r[15]) : new float[0],
                         Effects = r.Length > 17 ? ParseEffects(r[17]) : new Dictionary<string, Delta>(),
                     };
+                    if (r.Length > 20)
+                    {
+                        s.Report.CharterBefore = Floats(r[18]);
+                        s.Report.CharterAfter = Floats(r[19]);
+                        var extra = r[20].Split(',');
+                        s.Report.Survey = extra[0] == "1";
+                        s.Report.AdminEarned = P(extra[1]);
+                        int judged = int.Parse(extra[2], Inv);
+                        s.Report.Year = s.Judgments.FirstOrDefault(j => j.Year == judged);
+                        if (r.Length > 21)
+                            s.Report.Chains = r[21].Split('	').Where(c => c.Length > 0).ToList();
+                    }
                     if (r.Length > 16)
                     {
                         var pop = Floats(r[16]);

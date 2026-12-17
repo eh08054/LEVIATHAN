@@ -120,7 +120,7 @@ namespace Sector.UI
                 Text(words, $"예산 {b.Cost:0} · {b.Weeks}주 · {b.W}×{b.H}", "district-tool-cost");
                 toolButtons[id] = button;
             }
-            Text(palette, "정리", "section-title");
+            Text(palette, "철거", "section-title");
             var demolish = MakeButton(palette, "", () => PickTool("demolish"), "district-tool");
             Add(demolish, "district-swatch district-swatch--demolish");
             var dwords = Add(demolish, "district-tool-words");
@@ -159,7 +159,7 @@ namespace Sector.UI
             }
             Stat("예산", $"{session.Credit:0}", $"+{session.CreditPerWeek:0.0}/주");
             int busy = session.UnderConstruction(z), crews = session.Crews(z);
-            Stat("공사 인력", $"{Math.Max(0, crews - busy)}/{crews}", busy > 0 ? $"공사 중 {busy}곳" : "팀 대기");
+            Stat("공사 인력", $"{Math.Max(0, crews - busy)}/{crews}", busy > 0 ? $"공사 중 {busy}곳" : "모두 대기 중");
             float cap = session.Capacity(z), pop = session.ZonePop[z];
             Stat("인구", $"{pop:0}", $"수용 {cap:0}", pop > cap * 1.05f ? "tone--bad" : null);
             Stat("만족", $"{session.ZoneSatisfaction(z):0}", $"건물 {session.DistrictComfort(z):+0.0;-0.0;0}");
@@ -207,12 +207,12 @@ namespace Sector.UI
             else if (districtTool == "demolish")
             {
                 Text(districtInfo, "철거", "detail-title");
-                Text(districtInfo, "건물을 누르면 헌다. 집을 헐면 사는 사람이 이주해야 하고, 한동안 긴장이 오른다.", "detail-text");
+                Text(districtInfo, "건물을 누르면 그 건물을 철거합니다. 주택을 철거하면 그곳에 살던 주민이 이주해야 하고, 한동안 이 지구의 긴장 수치가 오릅니다.", "detail-text");
             }
             else
             {
                 Text(districtInfo, "지구 운영", "detail-title");
-                Text(districtInfo, "왼쪽에서 건물을 골라 빈 땅에 놓는다. 공사에는 예산과 공사 인력이 들고, 끝나면 지구가 바뀐다.", "detail-text");
+                Text(districtInfo, "왼쪽에서 건물을 골라 빈 땅에 놓습니다. 공사에는 예산과 공사 인력이 들고, 끝나면 지구가 바뀝니다.", "detail-text");
             }
             Text(districtInfo, "이 지구의 긴장 원인", "section-title");
             foreach (var (name, value) in session.TensionCauses(z).Take(6))
@@ -316,11 +316,11 @@ namespace Sector.UI
             var fx = Add(districtInfo, "plan-block");
             if (spot.x < 0 || spot.y < 0 || spot.x >= DistrictPlan.Size || spot.y >= DistrictPlan.Size)
             {
-                Text(fx, "격자 위에 올리면 그 자리에서의 효과를 미리 계산한다.", "ops-note");
+                Text(fx, "격자 위에 올리면 그 자리에서의 효과를 미리 계산합니다.", "ops-note");
                 return;
             }
             if (!session.CanPlace(z, tool.Id, spot.x, spot.y, out var why))
-                Text(fx, "이 자리에는 지을 수 없다: " + why, "plan-warning");
+                Text(fx, "이 자리에는 지을 수 없습니다: " + why, "plan-warning");
             var pv = session.Preview(z, tool.Id, spot.x, spot.y);
             string Signed(float v, string fmt) => (v > 0 ? "+" : "") + v.ToString(fmt);
             string Tone(float v, bool higherIsBetter) =>
@@ -332,7 +332,7 @@ namespace Sector.UI
             if (Mathf.Abs(pv.Credit) > 0.05f)
                 Row(fx, "예산 수입", Signed(pv.Credit, "0.0") + "/주", Tone(pv.Credit, true));
             if (pv.FeltPerWeek < -0.01f)
-                Row(fx, "자율성 인지", Signed(pv.FeltPerWeek, "0.00") + "/주", "tone--bad");
+                Row(fx, "주민 신뢰", "분기 설문에서 내려감", "tone--bad");
             if (pv.InfoPerWeek > 0.01f)
                 Row(fx, "정보", Signed(pv.InfoPerWeek, "0.0") + "/주", "tone-good");
             if (pv.HomesHelped > 0)

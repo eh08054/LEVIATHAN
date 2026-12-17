@@ -1,0 +1,242 @@
+using System;
+using Sector.Ops;
+using UnityEngine.UIElements;
+
+namespace Sector.UI
+{
+    // The title's save slots and the new-game choice (2026-12-16). 이어서 운영 opens the slot saved most recently;
+    // 새 운영 시작 picks a slot (an occupied one asks first) and then asks whether to play with the guidance (opening,
+    // briefing, tour, first-month steps) or without (OpsSession.Guided); 불러오기 lists the slots to load or delete.
+    // The running game saves into OpsSaveStore.Current: at each settlement, from the menu, when going back to the
+    // title and when the application quits. Panels and rows are styled in Intro.uss (ci-panel, ci-slot, ci-choice).
+    public partial class OpsScreen
+    {
+        enum SlotMode { New, Load }
+
+        [NonSerialized] SlotMode slotMode;
+        [NonSerialized] int guideSlot;
+        [NonSerialized] Action confirmAction;
+        [NonSerialized] bool inGame;   // a game was started or loaded from the title: quitting saves it
+
+        void WireTitleSlots()
+        {
+            cine.Q<Button>("continue").clicked += () =>
+            {
+                int slot = OpsSaveStore.Latest();
+                if (slot != 0) LoadSlot(slot);
+            };
+            cine.Q<Button>("new").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.New); };
+            cine.Q<Button>("load").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.Load); };
+            cine.Q<Button>("trial")?.RegisterCallback<ClickEvent>(_ => StartSettle());   // 입주 첫해 (OpsSettle.cs)
+            cine.Q<Button>("slots-back").clicked += () => { sfx.Play(Cue.Click); CloseTitlePanels(); };
+            cine.Q<Button>("guide-back").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.New); };
+            cine.Q<Button>("confirm-no").clicked += () => { sfx.Play(Cue.Click); HideConfirm(); };
+            cine.Q<Button>("confirm-yes").clicked += () =>
+            {
+                sfx.Play(Cue.Click);
+                var act = confirmAction;
+                HideConfirm();
+                act?.Invoke();
+            };
+            cine.Q<Button>("guided").clicked += () => { sfx.Play(Cue.Assign); StartNewGame(guideSlot, true); };
+            cine.Q<Button>("unguided").clicked += () => { sfx.Play(Cue.Assign); StartNewGame(guideSlot, false); };
+        }
+
+        // "2072년 3월 4일 · 권한 2단계", or the end of the game
+        static string SlotSummary(OpsSession s)
+        {
+            if (s.IsOver) return "운영이 끝난 기록";
+            var d = s.Date;
+            return $"{d.Year}년 {d.Month}월 {d.Day}일 · 권한 {s.Stage}단계";
+        }
+
+        void UpdateContinue()
+        {
+            int latest = OpsSaveStore.Latest();
+            var cont = cine.Q<Button>("continue");
+            var saved = latest != 0 ? OpsSaveStore.Load(latest) : null;
+            cont.style.display = saved != null ? DisplayStyle.Flex : DisplayStyle.None;
+            cine.Q<Button>("load").style.display = latest != 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            if (saved != null)
+                cine.Q<Label>("continue-note").text = $"칸 {latest} · {SlotSummary(saved)}";
+        }
+
+        void CloseTitlePanels()
+        {
+            if (cine == null) return;
+            cine.Q("slots").RemoveFromClassList("ci-panel--on");
+            cine.Q("guide-pick").RemoveFromClassList("ci-panel--on");
+            HideConfirm();
+        }
+
+        void HideConfirm()
+        {
+            confirmAction = null;
+            cine.Q("confirm").RemoveFromClassList("ci-confirm--on");
+        }
+
+        void AskConfirm(string text, string yes, Action act)
+        {
+            confirmAction = act;
+            cine.Q<Label>("confirm-text").text = text;
+            cine.Q<Button>("confirm-yes").text = yes;
+            cine.Q("confirm").AddToClassList("ci-confirm--on");
+        }
+
+        void OpenSlots(SlotMode mode)
+        {
+            slotMode = mode;
+            cine.Q("guide-pick").RemoveFromClassList("ci-panel--on");
+            cine.Q("slots").AddToClassList("ci-panel--on");
+            cine.Q<Label>("slots-title").text = mode == SlotMode.New ? "새 운영을 저장할 칸" : "불러오기";
+            cine.Q<Label>("slots-note").text = mode == SlotMode.New
+                ? "새 운영은 고른 칸에 저장됩니다. 월간 결산 때와 시작 화면으로 돌아갈 때, 게임을 끌 때 자동으로 저장되고, 메뉴의 '저장'을 눌러 언제든 저장할 수 있습니다."
+                : "불러올 운영 기록을 고르세요.";
+            RenderSlots();
+        }
+
+        void RenderSlots()
+        {
+            HideConfirm();
+            var list = cine.Q("slots-list");
+            list.Clear();
+            for (int slot = 1; slot <= OpsSaveStore.SlotCount; slot++)
+            {
+                int n = slot;
+                var saved = OpsSaveStore.Load(n);
+                bool exists = OpsSaveStore.Exists(n);
+                var row = new VisualElement();
+                row.AddToClassList("ci-slot");
+                list.Add(row);
+                var num = new Label($"칸 {n}");
+                num.AddToClassList("ci-slot-num");
+                row.Add(num);
+                var body = new VisualElement();
+                body.AddToClassList("ci-slot-body");
+                row.Add(body);
+                var main = new Label(saved != null ? SlotSummary(saved) : exists ? "읽을 수 없는 기록" : "비어 있음");
+                main.AddToClassList("ci-slot-main");
+                body.Add(main);
+                if (exists)
+                {
+                    var at = OpsSaveStore.SavedAt(n).Value;
+                    var sub = new Label($"저장한 시각: {at:M월 d일 HH:mm}" + (saved != null && !saved.Guided ? " · 안내 없이 시작" : ""));
+                    sub.AddToClassList("ci-slot-sub");
+                    body.Add(sub);
+                }
+                else
+                    row.AddToClassList("ci-slot--empty");
+
+                if (slotMode == SlotMode.New)
+                {
+                    OnSlotClick(row, () =>
+                    {
+                        sfx.Play(Cue.Click);
+                        if (exists)
+                            AskConfirm($"칸 {n}에 저장된 운영을 지우고 이 칸에서 새로 시작합니다. 지운 기록은 되돌릴 수 없습니다.", "지우고 이 칸에서 시작", () => OpenGuidePick(n));
+                        else
+                            OpenGuidePick(n);
+                    });
+                }
+                else
+                {
+                    if (saved == null)
+                        row.AddToClassList("ci-slot--off");
+                    else
+                        OnSlotClick(row, () => LoadSlot(n));
+                    if (exists)
+                    {
+                        var del = new Button { text = "지우기" };
+                        del.AddToClassList("ci-slot-del");
+                        del.clicked += () =>
+                        {
+                            sfx.Play(Cue.Click);
+                            AskConfirm($"칸 {n}의 운영 기록을 지웁니다. 지운 기록은 되돌릴 수 없습니다.", "지우기", () =>
+                            {
+                                OpsSaveStore.Delete(n);
+                                UpdateContinue();
+                                if (OpsSaveStore.Latest() == 0)
+                                    CloseTitlePanels();
+                                else
+                                    RenderSlots();
+                            });
+                        };
+                        row.Add(del);
+                    }
+                }
+            }
+        }
+
+        // a click on a slot row, unless it landed on the row's 지우기 button
+        static void OnSlotClick(VisualElement row, Action act) => row.RegisterCallback<ClickEvent>(e =>
+        {
+            for (var el = e.target as VisualElement; el != null && el != row; el = el.parent)
+                if (el.ClassListContains("ci-slot-del")) return;
+            act();
+        });
+
+        void OpenGuidePick(int slot)
+        {
+            guideSlot = slot;
+            cine.Q("slots").RemoveFromClassList("ci-panel--on");
+            cine.Q("guide-pick").AddToClassList("ci-panel--on");
+            cine.Q<Label>("guide-slot").text = $"이 운영은 칸 {slot}에 저장됩니다.";
+        }
+
+        void StartNewGame(int slot, bool guided)
+        {
+            CloseTitlePanels();
+            OpsSaveStore.Current = slot;
+            shownAct = 0;
+            var next = new OpsSession(seed == 0 ? 0UL : (ulong)seed) { Guided = guided };
+            Begin(next);
+            OpsSaveStore.Save(session);
+            inGame = true;
+            if (guided)
+                PlayIntro(false);
+            else
+            {
+                EndCinema();
+                Toast($"2071년 1월 1일, 섹터 알파의 운영을 시작합니다. 이 운영은 칸 {slot}에 저장됩니다.");
+            }
+        }
+
+        void LoadSlot(int slot)
+        {
+            var saved = OpsSaveStore.Load(slot);
+            if (saved == null)
+            {
+                Toast($"칸 {slot}의 기록을 읽지 못했습니다.");
+                return;
+            }
+            sfx.Play(Cue.Assign);
+            CloseTitlePanels();
+            OpsSaveStore.Current = slot;
+            shownAct = saved.Year;
+            Begin(saved);
+            inGame = true;
+            EndCinema();
+            Toast($"칸 {slot}의 운영 기록을 불러왔습니다.");
+        }
+
+        // the menu's 시작 화면으로: save the game into its slot and show the title
+        void BackToTitle()
+        {
+            if (cine == null)
+                return;
+            if (overlayOpen)
+                CloseOverlay();
+            if (DistrictOpen || currentPage != Page.Overview)
+                GoTo(Page.Overview);
+            OpsSaveStore.Save(session);
+            inGame = false;
+            ShowTitle();
+        }
+
+        void OnApplicationQuit()
+        {
+            if (inGame && session != null)
+                OpsSaveStore.Save(session);
+        }
+    }
+}

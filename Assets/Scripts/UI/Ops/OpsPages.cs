@@ -87,9 +87,16 @@ namespace Sector.UI
             currentPage = page;
             CloseDistrict();
             bool overview = page == Page.Overview;
+            // the district card belongs to the city view; left open it would float over the page
+            if (!overview && zoneCard != null)
+                CloseZoneCard();
             overviewPage.style.display = overview ? DisplayStyle.Flex : DisplayStyle.None;
             pageView.style.display = overview ? DisplayStyle.None : DisplayStyle.Flex;
             dim.style.display = overview ? DisplayStyle.None : DisplayStyle.Flex;
+            // the facility page keeps the city visible: the chosen district is flown to and lit (OpsFacility3.cs)
+            dim.EnableInClassList("dim--light", page == Page.Facility);
+            if (page == Page.Facility && session.ZoneOpen(buildZone))
+                CenterOn(buildZone);
             foreach (var pair in menuButtons)
                 pair.Value.EnableInClassList("side-item--on", pair.Key == page);
             if (page != Page.Watch)
@@ -264,7 +271,7 @@ namespace Sector.UI
             var banner = Art(main, FieldArt(selectedField), "banner");
             var bannerText = Add(banner, "banner-text");
             Text(bannerText, Policies.FieldName(selectedField), "banner-title");
-            Text(bannerText, session.OpenFields.Contains(selectedField) ? "위임된 분야" : "아직 위임되지 않은 분야: 위임 단계가 오르면 열린다", "banner-sub");
+            Text(bannerText, session.OpenFields.Contains(selectedField) ? "위임된 분야" : "아직 리바이어던에게 맡기지 않은 분야입니다. 권한 단계가 오르면 이 분야의 정책을 시행할 수 있습니다.", "banner-sub");
             // Cards can be long (effects, side effects, groups, links): they scroll inside the page.
             var cardScroll = Scroll(main, "pg-cards-scroll");
             var cards = Add(cardScroll.contentContainer, "pg-cards");
@@ -337,11 +344,11 @@ namespace Sector.UI
                 if (tone != null)
                     v.AddToClassList(tone);
             }
-            Info("에너지 유지비", $"{session.PolicyUpkeep(def.Id, level):0.#} / 주");
+            Info("행정력 유지비", $"{session.PolicyUpkeep(def.Id, level):0.#} / 주");
             Info("상태", active ? $"시행 {Math.Max(0, session.WeeksActive(def.Id))}주째 · 강도 {level}" : "미시행");
             var nextMonth = new DateTime(session.Date.Year, session.Date.Month, 1).AddMonths(1);
             Info("시행·중단", session.PolicyWindowOpen ? "지금 가능 (결정 기간)" : $"다음 결산 {nextMonth:yyyy.MM.dd}", session.PolicyWindowOpen ? "tone-good" : null);
-            Info("적용 범위", $"관리 구역 전체 ({session.Zones}구역)");
+            Info("적용 범위", $"관리하는 지구 전체 ({session.Zones}개 지구)");
 
             if (def.Kind == PolicyKind.Control)
             {
@@ -490,7 +497,7 @@ namespace Sector.UI
         {
             if (session.CurrentResearch != null)
                 Text(tools, $"진행 중: {Research.Get(session.CurrentResearch).Name} {session.ResearchProgress * 100f:0}% · 속도 ×{session.ResearchSpeed:0.##}", "ops-badge");
-            Text(tools, $"정보 {session.Info:0} · 에너지 {session.Energy:0}", "pill");
+            Text(tools, $"정보 {session.Info:0} · 행정력 {session.Energy:0}", "pill");
 
             body.AddToClassList("pg-row");
             // Open on the branch being researched the first time.
@@ -516,7 +523,7 @@ namespace Sector.UI
             for (int tier = 1; tier <= Research.Tiers; tier++)
             {
                 bool doctrine = nodes.Any(r => r.Tier == tier && r.IsDoctrine);
-                var head = Text(tree, doctrine ? $"{tier}단계 · 교리 택 1" : $"{tier}단계", "tree-tier" + (doctrine ? " tree-tier--doctrine" : ""));
+                var head = Text(tree, doctrine ? $"{tier}단계 · 교리 (둘 중 하나만 연구)" : $"{tier}단계", "tree-tier" + (doctrine ? " tree-tier--doctrine" : ""));
                 head.style.left = Length.Percent(22f + (tier - 1) * 17f);
                 head.style.top = Length.Percent(7f);
             }
@@ -552,8 +559,8 @@ namespace Sector.UI
                 if (def.IsDoctrine)
                     Text(node, Research.LeanName(def.Lean), "tree-lean tree-lean--" + def.Lean.ToString().ToLowerInvariant()).pickingMode = PickingMode.Ignore;
                 Text(node, def.Name, "tree-node-name").pickingMode = PickingMode.Ignore;
-                Text(node, $"'{def.Concept}'", "tree-node-concept").pickingMode = PickingMode.Ignore;
-                string state = done ? "습득" : running ? $"{session.ResearchProgress * 100f:0}%" : forsaken ? "닫힘" : available ? "연구 가능" : "잠김";
+                Text(node, def.Concept, "tree-node-concept").pickingMode = PickingMode.Ignore;
+                string state = done ? "완료" : running ? $"{session.ResearchProgress * 100f:0}%" : forsaken ? "연구 불가" : available ? "연구 가능" : "선행 연구 필요";
                 Text(node, state, "tree-node-state").pickingMode = PickingMode.Ignore;
                 tree.Add(node);
             }
@@ -613,7 +620,7 @@ namespace Sector.UI
             Art(side, BranchArt(def.Branch), "side-art");
             Text(side, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? $" · 교리({Research.LeanName(def.Lean)})" : ""), "detail-kicker");
             Text(side, def.Name, "detail-title");
-            Text(side, $"장악하는 개념  '{def.Concept}'", "detail-concept");
+            Text(side, $"이임: {def.Concept}", "detail-concept");
             Text(side, def.Description, "detail-text");
             var table = Add(side, "effect-table");
             void Row(string name, string value, string tone = null)
@@ -631,10 +638,10 @@ namespace Sector.UI
             if (def.IsDoctrine)
             {
                 var other = Research.Get(def.Excludes);
-                Row("교리 선택", $"'{other.Name}'과 둘 중 하나만. 고르면 다른 쪽은 영구히 닫힌다.", session.IsForsaken(def) ? "tone--bad" : "tone--warn");
-                Row("성향", def.Lean == Lean.Happiness ? "행복 쪽 · 사람들을 만족시킨다" : "질서 쪽 · 사람들을 맞춰 둔다");
+                Row("교리 선택", $"'{other.Name}'과 둘 중 하나만 연구할 수 있습니다. 이 연구를 시작하면 다른 쪽은 다시 연구할 수 없습니다.", session.IsForsaken(def) ? "tone--bad" : "tone--warn");
+                Row("성향", def.Lean == Lean.Happiness ? "행복 쪽 · 사람들을 만족시킵니다" : "질서 쪽 · 사람들을 맞춰 둡니다");
             }
-            Row("연구 비용", $"정보 {def.Info:0} · 에너지 {def.Energy:0}");
+            Row("연구 비용", $"정보 {def.Info:0} · 행정력 {def.Energy:0}");
             Row("연구 기간", $"{def.Weeks}주 (속도 ×{session.ResearchSpeed:0.##})");
             foreach (var index in IndexNames.All)
             {
@@ -648,7 +655,7 @@ namespace Sector.UI
             }
             var unlocks = Research.Unlocks(def.Id).Select(p => p.Name).ToList();
             if (unlocks.Count > 0)
-                Row("해금", "유도 정책 " + string.Join(", ", unlocks));
+                Row("선택할 수 있게 되는 정책", string.Join(", ", unlocks));
             if (def.UpkeepCut > 0f)
                 Row("효과", $"정책 유지비 -{def.UpkeepCut * 100f:0}%");
             if (def.PowerBoost > 0f)
@@ -660,7 +667,7 @@ namespace Sector.UI
 
             var foot = Add(side, "panel-foot");
             if (session.HasResearch(def.Id))
-                Text(foot, $"습득 완료 · AI가 '{def.Concept}'을(를) 다룬다", "ops-done");
+                Text(foot, $"완료 · 이임: {def.Concept}", "ops-done");
             else if (session.CurrentResearch == def.Id)
             {
                 var bar = Add(side, "bar bar--thick");
@@ -669,11 +676,11 @@ namespace Sector.UI
                 Text(foot, $"진행 {session.ResearchProgress * 100f:0}% · 예상 완료 {session.Date.AddDays(Mathf.CeilToInt(days)):yyyy.MM.dd}", "ops-note");
             }
             else if (session.CanResearch(def.Id, out var reason))
-                MakeButton(foot, def.IsDoctrine ? "이 교리를 택한다" : "연구 시작", () =>
+                MakeButton(foot, def.IsDoctrine ? "이 교리를 택합니다" : "연구 시작", () =>
                 {
                     session.StartResearch(def.Id);
                     sfx.Play(Cue.Assign);
-                    Banner(BannerKind.Core, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, $"장악할 개념 '{def.Concept}'", 2.6f);
+                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, "이임: " + def.Concept, 2.6f);
                     Refresh();
                     RenderPage();
                 }, "kbtn");
@@ -803,7 +810,7 @@ namespace Sector.UI
             var related = OpsEvents.All.Where(e => e.Speaker == def.Id && session.Seen.Contains(e.Id)).ToList();
             Text(info, $"관련 사건 ({related.Count})", "section-title");
             if (related.Count == 0)
-                Text(info, "아직 이 사람이 나선 사건이 없다.", "ops-note");
+                Text(info, "아직 이 사람이 나선 사건이 없습니다.", "ops-note");
             foreach (var e in related)
             {
                 var row = Add(info, "related-event");
@@ -820,7 +827,7 @@ namespace Sector.UI
         {
             body.AddToClassList("pg-row");
             // 감시: cameras, zones, anomalies. 사회 동향: group trends and predictions.
-            int tab = SubNav(body, Page.Watch, (IconKind.Eye, "§감시"), (IconKind.Eye, "실시간 관찰"), (IconKind.Pin, "구역 현황"),
+            int tab = SubNav(body, Page.Watch, (IconKind.Eye, "§감시"), (IconKind.Eye, "실시간 관찰"), (IconKind.Pin, "지구 현황"),
                 (IconKind.Alert, "이상 징후"), (IconKind.People, "§사회 동향"), (IconKind.People, "집단 동향"),
                 (IconKind.Gauge, "예측 분석"));
             if (tab != 0)
@@ -861,7 +868,7 @@ namespace Sector.UI
                     RenderPage();
                 };
                 feed.Add(twin);
-                Text(feed, "점 하나가 주민 수백 명이다. 긴장이 쌓인 지구는 주황·빨강으로 빛나고, 모임이 생기면 점이 한곳으로 모인다. 고리는 이상 징후. 지구를 누르면 그 자리의 카메라로 들어간다.", "ops-note");
+                Text(feed, "점 하나는 주민 약 120명을 나타냅니다. 긴장 수치가 높은 지구는 주황색이나 빨간색으로 빛나고, 집회가 열리면 점들이 한곳으로 모입니다. 둥근 고리는 이상 징후가 나타난 자리입니다. 지구를 누르면 그 지구의 카메라 화면으로 들어갑니다.", "ops-note");
                 RenderWatchSide(body);
                 return;
             }
@@ -877,7 +884,7 @@ namespace Sector.UI
             var host = Add(feed, "watch-sim");
             host.Add(sim);
             sim.SetTracking(true);
-            Text(feed, "이름이 붙은 사람은 고정 관찰 대상이다. 붉은 테두리는 이상 행동. 오른쪽 이상 징후를 누르면 원인을 분석하고 대응할 수 있다.", "ops-note");
+            Text(feed, "이름이 붙은 사람은 고정 관찰 대상입니다. 붉은 테두리가 있는 사람은 이상 행동을 보인 사람입니다. 오른쪽 이상 징후를 누르면 원인을 분석하고 대응할 수 있습니다.", "ops-note");
             RenderWatchSide(body);
         }
 
@@ -902,10 +909,10 @@ namespace Sector.UI
                 Text(text, label, "metric-label");
                 Text(text, $"{value:0.0}%", "metric-value");
             }
-            Metric(IconKind.Link, Violet, "행동 일치도", session.Indices[Index.Cohesion], "사회 정합 지수: 행동이 운영 설계와 맞물리는 정도");
-            Metric(IconKind.Smile, Gold, "인구 가중 만족도", session.PopulationSatisfaction, "관리 구역 주민 집단의 만족도를 인구로 가중 평균한 값");
-            Metric(IconKind.Target, Real, "자율성 지수(실질)", session.Indices[Index.AutonomyReal], "간섭 없이 내려진 선택의 비율");
-            Metric(IconKind.Eye, Palette.Cyan, "예측 정확도", session.PredictionAccuracy, "다음 행동을 맞힐 확률. 정합이 높고 실제 자율성이 낮을수록 오른다.");
+            Metric(IconKind.Link, Violet, "행동 일치도", session.Indices[Index.Cohesion], "주민의 행동이 리바이어던의 운영 설계와 맞물리는 정도");
+            Metric(IconKind.Smile, Gold, "인구 가중 만족도", session.PopulationSatisfaction, "도시 주민 집단의 만족도를 집단의 인구로 가중 평균한 값");
+            Metric(IconKind.Target, Real, "자율성(실질)", session.Indices[Index.AutonomyReal], "주민이 리바이어던의 간섭 없이 내린 선택의 비율. 헌장 지표가 아니라 리바이어던만 보는 값입니다.");
+            Metric(IconKind.Eye, Palette.Cyan, "예측 정확도", session.PredictionAccuracy, "리바이어던이 주민의 다음 행동을 맞힐 확률. 행동 일치도가 높고 자율성(실질)이 낮을수록 오릅니다.");
             Text(side, "시간별 변화", "section-title");
             var chart = new LineChart();
             chart.AddToClassList("chart--watch");
@@ -916,7 +923,7 @@ namespace Sector.UI
                 ((IReadOnlyList<float>)recent.Select(h => h[Index.AutonomyReal]).ToList(), Real, false),
             });
             side.Add(chart);
-            Text(side, "이 구역의 고정 관찰 대상", "section-title");
+            Text(side, "이 지구의 고정 관찰 대상", "section-title");
             var people = Scroll(side, "watch-people");
             foreach (var id in sim.VisibleCast)
             {
@@ -960,7 +967,7 @@ namespace Sector.UI
             var r = session.Report ?? session.LastReport ?? lastReport;
             if (r == null)
             {
-                Text(body, "아직 결산이 없다. 매달 1일에 지난달의 결산 보고서가 나온다.", "page-empty");
+                Text(body, "아직 결산이 없습니다. 매달 1일에 지난달의 결산 보고서가 나옵니다.", "page-empty");
                 return;
             }
             bool pending = session.Report != null;
@@ -987,7 +994,7 @@ namespace Sector.UI
                 var all = Card(Add(body, "pg-main"), "report-events", IconKind.Alert, $"사건 기록 ({r.Events}건)");
                 var list = Scroll(all, "report-event-list");
                 if (r.EventIds.Count == 0)
-                    Text(list, "이번 달은 조용했다.", "ops-note");
+                    Text(list, "이번 달은 조용했습니다.", "ops-note");
                 foreach (var id in Enumerable.Reverse(r.EventIds))
                 {
                     var e = OpsEvents.Get(id);
@@ -1016,7 +1023,7 @@ namespace Sector.UI
             {
                 Text(summary, "변화의 원인", "section-title");
                 foreach (var line in causes)
-                    Text(summary, line, "cause-line");
+                    Text(summary, line.sub == null ? line.title : $"{line.title} · {line.sub}", "cause-line");
             }
             Text(summary, float.IsInfinity(r.Needed) ? $"위임 게이지 {r.Gauge:0}" : $"위임 게이지 {r.Gauge:0} / 다음 단계 기준 {r.Needed:0}", "ops-badge");
             var judgment = Text(summary, r.Judgment, "ops-judgment");
@@ -1035,7 +1042,7 @@ namespace Sector.UI
                 delta.EnableInClassList("report-delta--down", Math.Abs(after - before) >= 0.05f && !IsGood(index, after - before));
             }
             var misc = Add(changes, "report-row");
-            Text(misc, "에너지 · 정보", "report-name");
+            Text(misc, "행정력 · 정보", "report-name");
             Text(misc, $"{Signed(r.EnergyChange)} · {Signed(r.InfoChange)}", "report-value");
 
             // Outlook: the next four weeks played ahead from now, without events.
@@ -1054,7 +1061,7 @@ namespace Sector.UI
             var events = Card(body, "report-events", IconKind.Alert, $"주요 사건 ({r.Events}건)");
             var scroll = Scroll(events, "report-event-list");
             if (r.EventIds.Count == 0)
-                Text(scroll, "이번 달은 조용했다.", "ops-note");
+                Text(scroll, "이번 달은 조용했습니다.", "ops-note");
             foreach (var id in Enumerable.Reverse(r.EventIds).Take(6))
             {
                 var e = OpsEvents.Get(id);
@@ -1068,7 +1075,7 @@ namespace Sector.UI
             }
 
             if (pending)
-                Text(summary, "지금은 정책을 시행·중단할 수 있다. 오른쪽 위의 '운영 재개'를 누르면 다음 결산까지 고정된다.", "ops-note");
+                Text(summary, "지금은 정책을 시행·중단할 수 있습니다. 오른쪽 위의 '운영 재개'를 누르면 다음 결산까지 고정됩니다.", "ops-note");
         }
 
         void ResumeFromReport()
@@ -1082,21 +1089,31 @@ namespace Sector.UI
                 GoTo(Page.Overview);
         }
 
-        // For the biggest index changes of the month, the policy (or link) that pushed hardest in that direction.
-        List<string> Causes(MonthlyReport r)
+        // The charter indicators that moved most this month, each with the part of its reading that moved it most
+        // (CharterInfo.PartNames; the parts are not saved, so a report read back from a save names none).
+        List<(string title, string sub)> Causes(MonthlyReport r)
         {
-            var lines = new List<string>();
-            foreach (var index in IndexNames.All.OrderByDescending(i => Math.Abs(r.After[i] - r.Before[i])).Take(3))
+            var lines = new List<(string, string)>();
+            foreach (var c in CharterInfo.All.OrderByDescending(c => Math.Abs(r.CharterAfter[(int)c] - r.CharterBefore[(int)c])).Take(3))
             {
-                float change = r.After[index] - r.Before[index];
+                int k = (int)c;
+                float change = r.CharterAfter[k] - r.CharterBefore[k];
                 if (Math.Abs(change) < 0.5f)
                     continue;
-                var top = r.Effects.Where(p => Math.Sign(p.Value[index]) == Math.Sign(change) && Math.Abs(p.Value[index]) >= 0.3f)
-                    .OrderByDescending(p => Math.Abs(p.Value[index])).FirstOrDefault();
-                string name = top.Key == null ? null : top.Key.StartsWith("link:") ? $"[연계] {top.Key.Substring(5)}" : Policies.Get(top.Key)?.Name;
-                lines.Add(name != null
-                    ? $"{IndexNames.Name(index)} {Signed(change)} — 주로 '{name}' ({Signed(top.Value[index])})"
-                    : $"{IndexNames.Name(index)} {Signed(change)} — 정책 밖의 요인(사건, 자연 변화)");
+                string title = $"{CharterInfo.Name(c)} {Signed(change)} ({r.CharterBefore[k]:0} → {r.CharterAfter[k]:0})";
+                string sub = null;
+                if (r.PartsBefore != null && r.PartsAfter != null)
+                {
+                    var names = CharterInfo.PartNames[k];
+                    var weights = CharterInfo.PartWeights[k];
+                    int top = Enumerable.Range(0, names.Length)
+                        .Where(j => Math.Sign(r.PartsAfter[k][j] - r.PartsBefore[k][j]) == Math.Sign(change))
+                        .OrderByDescending(j => Math.Abs(r.PartsAfter[k][j] - r.PartsBefore[k][j]) * weights[j])
+                        .DefaultIfEmpty(-1).First();
+                    if (top >= 0)
+                        sub = $"가장 크게 움직인 요소: {names[top]} {Signed(r.PartsAfter[k][top] - r.PartsBefore[k][top])}";
+                }
+                lines.Add((title, sub));
             }
             return lines;
         }
@@ -1132,17 +1149,11 @@ namespace Sector.UI
         void RenderLog(VisualElement body)
         {
             body.AddToClassList("pg-row");
-            int tab = SubNav(body, Page.Log, (IconKind.Log, "운영 기록"), (IconKind.Target, "목표"),
-                (IconKind.Info, $"기밀 문서 {session.Documents.Count}"));
+            int tab = SubNav(body, Page.Log, (IconKind.Log, "운영 기록"), (IconKind.Target, "목표"));
             var main = Add(body, "pg-main");
             if (tab == 1)
             {
                 RenderGoalLog(main);
-                return;
-            }
-            if (tab == 2)
-            {
-                RenderDocuments(main);
                 return;
             }
             var scroll = Scroll(main, "page-scroll glass");

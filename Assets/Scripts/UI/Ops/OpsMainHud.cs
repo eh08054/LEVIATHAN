@@ -16,17 +16,18 @@ namespace Sector.UI
     public partial class OpsScreen
     {
         VisualElement mainHud, feedBox, sysMenu;
-        Label mhDate, mhStage, mhCrisisDd, mhCrisisTitle, mhCrisisSub, mhEnergy, mhInfo, mhPop;
+        Label mhDate, mhBroadcast, mhStage, mhCrisisDd, mhCrisisTitle, mhCrisisSub, mhEnergy, mhInfo, mhPop;
         VisualElement mhCells, mhCrisis;
         HudRing mhStageRing;
         readonly List<(Index index, VisualElement fill, Label value)> mhBars = new List<(Index, VisualElement, Label)>();
         VisualElement mhEnergyBar; Label mhEnergyBarValue;
         Button mhPause;
         readonly Button[] mhSpeeds = new Button[3];
-        readonly List<(Index index, HudRing ring, Label value, VisualElement item)> mhGauges = new List<(Index, HudRing, Label, VisualElement)>();
+        readonly List<(Charter clause, HudRing ring, Label value, Label name, VisualElement item)> mhGauges = new List<(Charter, HudRing, Label, Label, VisualElement)>();
         readonly Dictionary<Page, (Button button, Label badge)> mhCommands = new Dictionary<Page, (Button, Label)>();
         readonly List<Button> mhLayers = new List<Button>(), mhViews = new List<Button>();
-        string feedKey;
+        [NonSerialized] string feedKey;
+        [NonSerialized] string broadcastLine;   // the announcement on screen now (Broadcasts.Pick)   // a script reload rebuilds the UI, so the key must not survive it
 
         static readonly (Page page, IconKind icon, string label)[] Commands =
         {
@@ -39,13 +40,22 @@ namespace Sector.UI
             (Page.Report, IconKind.Star, "보고서"),
             (Page.Log, IconKind.Log, "기록"),
         };
+        // The five charter readings on the dials (GDD '지표 계산과 판정'): each against this year's threshold.
+        static readonly (Charter clause, IconKind icon)[] CharterDials =
+        {
+            (Charter.Stability, IconKind.Shield),
+            (Charter.Welfare, IconKind.Smile),
+            (Charter.Development, IconKind.Facility),
+            (Charter.Trust, IconKind.People),
+            (Charter.Balance, IconKind.Link),
+        };
         static readonly (Index index, IconKind icon, string name)[] GaugeDefs =
         {
             (Index.Happiness, IconKind.Smile, "행복"),
             (Index.Stability, IconKind.Shield, "사회 안정"),
             (Index.Cohesion, IconKind.Link, "사회 정합"),
             (Index.AutonomyFelt, IconKind.Target, "자율성 (체감)"),
-            (Index.AutonomyReal, IconKind.Eye, "자율성 (실제)"),
+            (Index.AutonomyReal, IconKind.Eye, "자율성 (실질)"),
         };
 
         void BuildMainHud()
@@ -64,6 +74,9 @@ namespace Sector.UI
             mainHud.PlaceInFront(pageHost);
 
             mhDate = mainHud.Q<Label>("date");
+            mhBroadcast = mainHud.Q<Label>("broadcast");
+            broadcastLine = null;
+            todoKey = feedKey = null;   // a reload in play mode rebuilds '지금 할 일' and the feed empty: their next refresh must fill them
             mhStage = mainHud.Q<Label>("stage");
             mhCells = mainHud.Q("stage-cells");
             mhStageRing = new HudRing(7f) { style = { flexGrow = 1 } };
@@ -89,12 +102,12 @@ namespace Sector.UI
                 if (c != null) { sfx.Play(Cue.Select); ShowCrisis(c); }
             });
 
-            mhEnergy = Chip("res-energy", IconKind.Bolt, Caution, "에너지: 정책과 시설에 쓴다. 매주 생산에서 유지비를 뺀 만큼 쌓인다.");
-            mhInfo = Chip("res-info", IconKind.Data, Palette.Cyan, "정보: 연구에 쓴다.");
-            mhPop = Chip("res-pop", IconKind.People, new Color(0.75f, 0.88f, 1f), "관리 구역의 인구");
+            mhEnergy = Chip("res-energy", IconKind.Bolt, Caution, "행정력: 정책을 시행하고 연구를 시작하고 시설을 짓는 데 씁니다. 매주 들어오는 행정력에서 정책과 시설의 유지비를 뺀 만큼 쌓입니다.");
+            mhInfo = Chip("res-info", IconKind.Data, Palette.Cyan, "정보: 연구를 시작하고 주민 분석을 실행하는 데 씁니다.");
+            mhPop = Chip("res-pop", IconKind.People, new Color(0.75f, 0.88f, 1f), "리바이어던이 관리하는 지구의 인구");
 
             var gauges = mainHud.Q("gauges");
-            foreach (var (index, icon, name) in GaugeDefs)
+            foreach (var (clause, icon) in CharterDials)
             {
                 var item = new VisualElement(); item.AddToClassList("mh-gauge");
                 var dial = new VisualElement(); dial.AddToClassList("mh-gauge-dial"); item.Add(dial);
@@ -103,14 +116,14 @@ namespace Sector.UI
                 var gi = new LineIcon(icon, Palette.Cyan); gi.AddToClassList("mh-gauge-icon"); inner.Add(gi); ring.userData = gi;
                 var text = new VisualElement(); text.AddToClassList("mh-gauge-text"); item.Add(text);
                 var value = new Label(); value.AddToClassList("mh-gauge-value"); value.AddToClassList("num"); text.Add(value);
-                var label = new Label(name); label.AddToClassList("mh-gauge-name"); text.Add(label);
-                item.tooltip = IndexNames.Name(index);
+                var label = new Label(CharterInfo.Name(clause)); label.AddToClassList("mh-gauge-name"); text.Add(label);
                 item.RegisterCallback<ClickEvent>(_ => GoTo(Page.Report));
                 gauges.Add(item);
-                mhGauges.Add((index, ring, value, item));
+                mhGauges.Add((clause, ring, value, label, item));
             }
 
             feedBox = mainHud.Q("feed");
+            BuildTodo();
 
             // model view: index bars on both sides of the monitor (the A mock-up)
             var left = mainHud.Q("side-left"); var right = mainHud.Q("side-right");
@@ -120,7 +133,7 @@ namespace Sector.UI
                 var (item, fill, value) = Bar(i < 3 ? left : right, name.Replace("자율성 ", "자율 "));
                 mhBars.Add((index, fill, value));
             }
-            (_, mhEnergyBar, mhEnergyBarValue) = Bar(right, "에너지");
+            (_, mhEnergyBar, mhEnergyBarValue) = Bar(right, "행정력");
 
             var mini = mainHud.Q("mini");
             var vista = Resources.Load<Texture2D>("Macro/city_main");
@@ -160,7 +173,7 @@ namespace Sector.UI
 
             // the system menu (help, save, reset) folds behind one button
             sysMenu = mainHud.Q("system-menu");
-            foreach (var (label, act) in new (string, Action)[] { ("도움말", () => { if (!overlayOpen && !session.IsOver) ShowIntro(); }), ("저장", ManualSave), ("초기화", ConfirmReset) })
+            foreach (var (label, act) in new (string, Action)[] { ("도움말", () => { if (!overlayOpen && !session.IsOver) ShowHelp(); }), ("도입 다시 보기", () => { if (!overlayOpen && cine != null) PlayIntro(true); }), ("저장", ManualSave), ("시작 화면으로", () => { if (cine != null) BackToTitle(); }), ("초기화", ConfirmReset) })
             {
                 var b = new Button(() => { sysMenu.RemoveFromClassList("mh-sysmenu--open"); act(); }) { text = label };
                 sysMenu.Add(b);
@@ -168,6 +181,8 @@ namespace Sector.UI
             mainHud.Q<Button>("menu").clicked += () => sysMenu.ToggleInClassList("mh-sysmenu--open");
             RefreshMainHudControls();
             ZeroLabels(mainHud);
+            // the 3D model is the main view (2026-11-30); the painting is no longer offered
+            SetModelMode(true);
         }
 
         (VisualElement item, VisualElement fill, Label value) Bar(VisualElement parent, string name)
@@ -213,13 +228,15 @@ namespace Sector.UI
             if (mainHud == null)
                 return;
             RefreshMainHudControls();
-            mhStage.text = $"위임 {session.Stage}단계";
+            // the authority stage and, one cell per clause, the clauses this year's readings keep right now
+            int kept = session.ClausesKeptNow;
+            mhStage.text = $"권한 {session.Stage}단계";
+            mhStage.tooltip = "세계연합은 해마다 연말에 헌장의 다섯 지표를 확인합니다. 기준치 이상인 지표가 4개 이상이면 권한이 한 단계 오르고, 1개 이하이면 한 단계 내려갑니다. 기준치 이상인 지표가 2개 이하인 해가 두 번 이어지면 세계연합이 권한을 회수합니다.";
             mhCells.Clear();
-            for (int i = 0; i < OpsTuning.StreakMonths; i++)
+            for (int i = 0; i < CharterInfo.Count; i++)
             {
                 var c = new VisualElement(); c.AddToClassList("mh-cell");
-                if (i < session.RiseStreak) c.AddToClassList("mh-cell--on");
-                else if (i == session.RiseStreak && session.Gauge >= session.NextThreshold) c.AddToClassList("mh-cell--part");
+                if (i < kept) c.AddToClassList("mh-cell--on");
                 mhCells.Add(c);
             }
             mhStageRing.Set(Mathf.Clamp01(session.Stage / (float)Math.Max(1, OpsTuning.MaxStage)), Palette.Cyan);
@@ -227,16 +244,21 @@ namespace Sector.UI
             mhEnergy.text = $"{session.Energy:0}";
             mhInfo.text = $"{session.Info:0}";
             mhPop.text = Population(session.ManagedPopulation);
+            RefreshBroadcast();
 
-            foreach (var (index, ring, value, item) in mhGauges)
+            foreach (var (clause, ring, value, name, item) in mhGauges)
             {
-                float v = session.Indices[index];
-                var color = index == Index.AutonomyReal ? (v < 45 ? Caution : Palette.Cyan) : ToneColor(v);
+                float v = session.CharterValue(clause), need = session.ThisYearThreshold(clause);
+                bool ok = v >= need, close = !ok && v >= need - 8f;
+                var color = ok ? Palette.Cyan : close ? Caution : Bad;
                 ring.Set(v / 100f, color);
-                ((LineIcon)ring.userData).Set(GaugeDefs.First(g => g.index == index).icon, color);
+                ((LineIcon)ring.userData).Set(CharterDials.First(g => g.clause == clause).icon, color);
                 value.text = $"{v:0}";
-                item.EnableInClassList("mh-gauge--warn", v < 45 && v >= 30);
-                item.EnableInClassList("mh-gauge--bad", v < 30);
+                name.text = $"{CharterInfo.Name(clause)} · 기준치 {need:0}";
+                item.tooltip = $"{CharterInfo.Name(clause)}: 현재 {v:0} · 올해 기준치 {need:0} · {(ok ? "기준치 이상" : "기준치 미만")}"
+                               + (clause == Charter.Trust ? "\n주민 신뢰 값은 분기마다 세계연합이 실시하는 주민 설문으로 정해집니다." : "");
+                item.EnableInClassList("mh-gauge--warn", close);
+                item.EnableInClassList("mh-gauge--bad", !ok && !close);
             }
 
             foreach (var (index, fill, value) in mhBars)
@@ -251,12 +273,13 @@ namespace Sector.UI
             mhEnergyBarValue.text = $"{session.Energy:0}";
 
             var crisis = session.NextCrisis;
-            mhCrisis.style.display = crisis == null ? DisplayStyle.None : DisplayStyle.Flex;
+            // inline display wins over .mh--page, so the page check is made here too
+            mhCrisis.style.display = crisis == null || currentPage != Page.Overview ? DisplayStyle.None : DisplayStyle.Flex;
             if (crisis != null)
             {
                 mhCrisisDd.text = $"D-{Math.Max(0, session.CrisisDay(crisis) - session.Day)}";
                 mhCrisisTitle.text = crisis.Title;
-                mhCrisisSub.text = $"준비 {crisis.Readiness(session) * 100f:0}% · 눌러서 예보 보기";
+                mhCrisisSub.text = $"준비도 {crisis.Readiness(session) * 100f:0}% · 눌러서 예보 보기";
             }
 
             foreach (var pair in mhCommands)
@@ -268,16 +291,17 @@ namespace Sector.UI
                 pair.Value.badge.style.display = text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             }
             RefreshFeed();
+            RefreshTodo();
         }
 
-        // Up to three cards: the tensest district, the latest log line, a time-limited chance. Rebuilt only on change.
+        // Up to two cards: the tensest district and the latest log line. Rebuilt only on change.
         void RefreshFeed()
         {
             var cards = new List<(IconKind icon, Color color, string title, string sub, bool bad, Action click)>();
             var hot = Enumerable.Range(0, Society.Zones.Count).Where(session.ZoneOpen).OrderByDescending(z => session.ZoneTension[z]).FirstOrDefault();
             int stage = session.TensionStage(hot);
             if (stage >= 2)
-                cards.Add((IconKind.Alert, Bad, $"{Society.Zones[hot].Name} · {Tension.StageNames[stage]}", $"긴장 {session.ZoneTension[hot]:0}" + (session.Anomalies.Any(a => a.Zone == hot) ? $" · 이상 징후 {session.Anomalies.Count(a => a.Zone == hot)}" : ""), stage >= 3,
+                cards.Add((IconKind.Alert, Bad, $"{Society.Zones[hot].Name} · {Tension.StageNames[stage]}", $"긴장 수치 {session.ZoneTension[hot]:0}" + (session.Anomalies.Any(a => a.Zone == hot) ? $" · 이상 징후 {session.Anomalies.Count(a => a.Zone == hot)}건" : ""), stage >= 3,
                     () => { sim.ShowZone(hot); watchCamera = true; subPage[Page.Watch] = 0; GoTo(Page.Watch); }));
             if (session.Log.Count > 0)
             {
@@ -285,8 +309,7 @@ namespace Sector.UI
                 int sp = line.IndexOf(' ');
                 cards.Add((IconKind.Log, Palette.Cyan, sp > 0 ? line.Substring(sp + 1) : line, sp > 0 ? line.Substring(0, sp) : "", false, () => GoTo(Page.Log)));
             }
-            if (session.PolicyWindowOpen)
-                cards.Add((IconKind.Policy, Palette.Cyan, "정책을 바꿀 수 있다", "시간이 흐르기 전까지", false, () => GoTo(Page.Policy)));
+            // (the open policy window is told by '지금 할 일' below, OpsTodo.cs)
 
             string key = string.Join("|", cards.Select(c => c.title + c.sub));
             if (key == feedKey)
@@ -318,6 +341,32 @@ namespace Sector.UI
             float h = Mathf.Clamp01(dayClock / DaySeconds) * 24f;
             var d = session.Date;
             mhDate.text = $"{d.Year}. {d.Month}. {d.Day}   {(int)h:00}:{(int)(h % 1 * 60) / 10 * 10:00}";
+            RefreshBroadcast();
+            TickTodo();
+        }
+
+        // Leviathan's announcement under the clock and on the street screen: it fades out, changes and fades in.
+        void RefreshBroadcast()
+        {
+            if (mhBroadcast == null || session == null)
+                return;
+            var line = Broadcasts.Pick(session);
+            if (line == broadcastLine)
+                return;
+            bool first = broadcastLine == null;
+            broadcastLine = line;
+            sim?.SetScreenLine(line);
+            if (first)
+            {
+                mhBroadcast.text = $"“{line}”";
+                return;
+            }
+            mhBroadcast.AddToClassList("mh-broadcast--out");
+            mhBroadcast.schedule.Execute(() =>
+            {
+                mhBroadcast.text = $"“{broadcastLine}”";
+                mhBroadcast.RemoveFromClassList("mh-broadcast--out");
+            }).StartingIn(350);
         }
     }
 

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>LEVIATHAN · 시작 화면과 도입 이야기 (목업)</title>
+<style>
+  @font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Rajdhani"; src: url("../../../Assets/Fonts/Rajdhani/Rajdhani-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Rajdhani"; src: url("../../../Assets/Fonts/Rajdhani/Rajdhani-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "RajLight"; src: url("../../../Assets/Fonts/Rajdhani/Rajdhani-Light.ttf"); }
+  :root { --bg:#060c18; --cyan:#35C9E8; --gold:#FFB84D; --text:#EAF3FF; --dim:#9FB4CC; --faint:#5E7390; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: var(--bg); color: var(--text); font-family: Pretendard, sans-serif; overflow: hidden; }
+  .screen { position: absolute; inset: 0; display: none; }
+  .screen.on { display: block; }
+  .num { font-family: Rajdhani, Pretendard, sans-serif; }
+
+  /* ------------------------------------------------ title */
+  #title .bg { position: absolute; inset: -4%; background: url("../../../Assets/Resources/Macro/city_main.png") center/cover; filter: saturate(0.8) brightness(0.55); animation: drift 40s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: scale(1.04) translate(-1%, 0); } to { transform: scale(1.1) translate(1.5%, -1%); } }
+  #title .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4,9,20,0.94) 0%, rgba(4,9,20,0.75) 34%, rgba(4,9,20,0.1) 62%, rgba(4,9,20,0.35) 100%), linear-gradient(0deg, rgba(4,9,20,0.9) 0%, transparent 30%); }
+  #title .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(53,201,232,0.035) 0 1px, transparent 1px 4px); pointer-events: none; }
+  .logo { position: absolute; left: 120px; top: 190px; }
+  .logo .orb { width: 86px; height: 86px; background: url("../../../Assets/Resources/UiKit2/orb.png") center/contain no-repeat; margin-bottom: 22px; filter: drop-shadow(0 0 18px rgba(53,201,232,0.6)); }
+  .logo h1 { font-family: Rajdhani; font-weight: 700; font-size: 128px; letter-spacing: 22px; line-height: 0.9; text-shadow: 0 0 30px rgba(53,201,232,0.35); }
+  .logo .sub { margin-top: 18px; font-size: 22px; color: var(--dim); letter-spacing: 2px; }
+  .logo .sub b { color: var(--cyan); font-weight: 600; }
+  .menu { position: absolute; left: 120px; top: 520px; width: 420px; }
+  .menu button { display: flex; align-items: baseline; justify-content: space-between; width: 100%; background: none; border: none; border-left: 3px solid transparent; color: var(--text); font: 600 28px Pretendard; padding: 14px 20px; text-align: left; cursor: pointer; transition: all .15s; }
+  .menu button small { font: 400 16px Pretendard; color: var(--faint); }
+  .menu button:hover, .menu button.hl { border-left-color: var(--gold); background: linear-gradient(90deg, rgba(255,184,77,0.16), transparent); color: var(--gold); padding-left: 30px; }
+  .menu button.hl small { color: var(--dim); }
+  .menu .sep { height: 1px; background: rgba(140,190,240,0.18); margin: 10px 0; }
+  .foot { position: absolute; left: 120px; right: 60px; bottom: 44px; display: flex; justify-content: space-between; font-size: 15px; color: var(--faint); letter-spacing: 1px; }
+  .status { position: absolute; right: 60px; top: 56px; text-align: right; font-size: 15px; color: var(--dim); line-height: 1.8; }
+  .status .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); margin-right: 8px; box-shadow: 0 0 8px var(--cyan); animation: blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  /* ------------------------------------------------ intro slides */
+  .slide { position: absolute; inset: 0; display: none; }
+  .slide.on { display: block; }
+  .art { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .art.ph { background: radial-gradient(ellipse at 60% 40%, #1b2a40 0%, #0a1222 60%, #050a14 100%); }
+  .art.ph::after { content: attr(data-art); position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: 760px; padding: 40px; border: 2px dashed rgba(255,184,77,0.45); color: rgba(255,184,77,0.8); font-size: 20px; line-height: 1.6; text-align: center; white-space: pre-line; }
+  .art.ken { animation: ken 14s ease-out forwards; }
+  @keyframes ken { from { transform: scale(1.12); } to { transform: scale(1); } }
+  .veil { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(4,9,20,0.96) 0%, rgba(4,9,20,0.8) 30%, rgba(4,9,20,0.0) 60%); }
+  .year { position: absolute; left: 120px; top: 90px; font-family: RajLight, Rajdhani; font-size: 150px; letter-spacing: 8px; color: rgba(234,243,255,0.9); line-height: 1; }
+  .year small { display: block; font-family: Pretendard; font-size: 22px; letter-spacing: 3px; color: var(--cyan); margin-top: 6px; }
+  .story { position: absolute; left: 120px; bottom: 120px; width: 1100px; }
+  .story p { font-size: 30px; line-height: 1.65; margin-bottom: 14px; color: var(--text); opacity: 0; animation: up .9s ease forwards; }
+  .story p.note { font-size: 21px; color: var(--dim); }
+  .story p:nth-child(2) { animation-delay: 1.4s; } .story p:nth-child(3) { animation-delay: 2.8s; }
+  @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .bar { position: absolute; left: 120px; right: 120px; bottom: 56px; display: flex; align-items: center; gap: 10px; font-size: 16px; color: var(--faint); }
+  .bar .pips { display: flex; gap: 8px; }
+  .bar .pip { width: 34px; height: 4px; background: rgba(140,190,240,0.2); }
+  .bar .pip.done { background: var(--cyan); }
+  .bar .sp { flex: 1; }
+  .bar kbd { font: 600 14px Rajdhani; border: 1px solid var(--faint); border-radius: 3px; padding: 1px 7px; color: var(--dim); }
+  .skip { position: absolute; right: 120px; top: 60px; font-size: 17px; color: var(--dim); border: 1px solid rgba(140,190,240,0.3); padding: 8px 18px; border-radius: 4px; }
+
+  /* the union slide: a vote board */
+  .vote { position: absolute; right: 160px; top: 150px; width: 560px; padding: 30px; border: 1px solid rgba(140,190,240,0.25); background: rgba(9,18,34,0.85); }
+  .vote h3 { font-size: 16px; letter-spacing: 2px; color: var(--dim); font-weight: 600; margin-bottom: 8px; }
+  .vote .q { font-size: 26px; font-weight: 700; margin-bottom: 22px; }
+  .vote .row { display: flex; justify-content: space-between; font-size: 20px; padding: 8px 0; border-top: 1px solid rgba(140,190,240,0.12); }
+  .vote .row b { font-family: Rajdhani; font-size: 26px; }
+  .vote .yes b { color: var(--cyan); } .vote .no b { color: #FF8A7A; }
+  .vote .stamp { margin-top: 20px; display: inline-block; border: 2px solid var(--gold); color: var(--gold); padding: 6px 16px; font-weight: 700; font-size: 20px; transform: rotate(-4deg); }
+
+  /* the people slide: the cast */
+  .cast { position: absolute; left: 0; right: 0; top: 70px; display: flex; justify-content: center; gap: 12px; }
+  .cast div { width: 150px; height: 400px; background-size: cover; background-position: center top; border-radius: 6px; opacity: 0; animation: up .8s ease forwards; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+  .cast span { position: absolute; }
+
+  /* the charter slide */
+  .charter { position: absolute; right: 140px; top: 130px; width: 600px; padding: 34px 38px; background: #e9e4d8; color: #1d2433; box-shadow: 0 20px 60px rgba(0,0,0,0.6); transform: rotate(1.5deg); }
+  .charter h3 { font-size: 15px; letter-spacing: 2px; color: #5a6478; }
+  .charter h2 { font-size: 30px; margin: 6px 0 18px 0; }
+  .charter li { list-style: none; display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid #c9c2b2; font-size: 20px; }
+  .charter li b { font-family: Rajdhani; font-size: 22px; }
+  .charter .sig { margin-top: 18px; font-size: 15px; color: #5a6478; display: flex; justify-content: space-between; }
+
+  /* boot */
+  #boot { background: #02060d; }
+  .boot { position: absolute; left: 160px; top: 200px; font-family: Rajdhani, Pretendard; font-size: 30px; line-height: 1.9; color: var(--cyan); }
+  .boot div { opacity: 0; animation: type .01s forwards; white-space: pre; }
+  .boot div span { color: var(--text); font-family: Pretendard; font-size: 26px; }
+  .boot div.kv { display: flex; } .boot div.kv em { font-style: normal; width: 220px; flex-shrink: 0; }
+  .boot div:nth-child(1){animation-delay:.3s} .boot div:nth-child(2){animation-delay:1.0s} .boot div:nth-child(3){animation-delay:1.6s}
+  .boot div:nth-child(4){animation-delay:2.2s} .boot div:nth-child(5){animation-delay:2.8s} .boot div:nth-child(6){animation-delay:3.6s}
+  @keyframes type { to { opacity: 1; } }
+  .boot .big { font-size: 64px; font-weight: 700; letter-spacing: 12px; color: var(--text); margin: 18px 0; }
+  .boot .ok { color: #3DDC97; }
+
+  /* first contact: the overseer */
+  #call .art { background-image: url("../../../Assets/Resources/Macro/city_main.png"); filter: brightness(0.5); }
+  .call { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); width: 1300px; display: flex; gap: 0; background: rgba(9,18,34,0.94); border: 1px solid rgba(140,190,240,0.3); border-top: 3px solid var(--cyan); }
+  .call .face { width: 260px; height: 300px; background: url("../../../Assets/Resources/Art/Cast/c07_neutral.png") center top/cover; flex-shrink: 0; }
+  .call .txt { padding: 30px 38px; flex: 1; display: flex; flex-direction: column; }
+  .call .who { font-size: 17px; color: var(--dim); letter-spacing: 1px; } .call .who b { color: var(--text); font-size: 22px; margin-right: 10px; }
+  .call .line { font-size: 26px; line-height: 1.65; margin-top: 12px; flex: 1; }
+  .call .acts { display: flex; gap: 12px; justify-content: flex-end; }
+  .call .acts button { font: 700 20px Pretendard; padding: 12px 26px; border: none; border-radius: 4px; background: var(--gold); color: #2a1600; }
+  .call .acts button.ghost { background: none; color: var(--dim); border: 1px solid rgba(140,190,240,0.35); font-weight: 600; }
+  .rec { position: absolute; left: 120px; top: 70px; font-size: 16px; color: var(--dim); letter-spacing: 2px; }
+  .rec i { display: inline-block; width: 10px; height: 10px; background: #FF5A5A; border-radius: 50%; margin-right: 10px; animation: blink 1.2s infinite; }
+
+  .art.ph[data-art=""]::after { display: none; }
+  .still * { animation: none !important; opacity: 1 !important; }
+  /* mock navigation, not part of the design */
+  .nav { position: fixed; left: 50%; top: 8px; transform: translateX(-50%); display: flex; gap: 4px; z-index: 99; font-size: 12px; }
+  .nav a { color: var(--faint); text-decoration: none; padding: 2px 8px; border: 1px solid #223; }
+</style>
+</head>
+<body>
+<div class="nav" id="nav"></div>
+
+<!-- ================================================================ title -->
+<section class="screen" id="title">
+  <div class="bg"></div><div class="shade"></div><div class="scan"></div>
+  <div class="status"><span class="dot"></span>세계연합 시범 운영 프로그램<br>섹터 알파 · 2071 – 2075</div>
+  <div class="logo">
+    <div class="orb"></div>
+    <h1>LEVIATHAN</h1>
+    <div class="sub">세계연합이 도시 하나를 AI에게 맡긴 5년, <b>당신이 그 AI다</b></div>
+  </div>
+  <div class="menu">
+    <button class="hl">이어서 운영 <small>2072년 3월 · 권한 2단계</small></button>
+    <button>새 운영 시작 <small>도입 이야기부터</small></button>
+    <div class="sep"></div>
+    <button>설정</button>
+    <button>끝내기</button>
+  </div>
+  <div class="foot"><span>SECTOR α · WORLD UNION PILOT</span><span class="num">v0.9 · 2026-12</span></div>
+</section>
+
+<!-- ================================================================ intro -->
+<section class="screen" id="intro">
+  <div class="skip">건너뛰기 <span class="num">ESC</span></div>
+
+  <div class="slide" data-i="0">
+    <div class="art ph ken" data-art="그림 자리: 무역이 끊긴 항구, 멈춘 컨테이너선과 텅 빈 곡물 창고&#10;(유료 생성 필요)"></div><div class="veil"></div>
+    <div class="year num">2059<small>전쟁의 시작</small></div>
+    <div class="story">
+      <p>기후 변화로 식량과 에너지가 모자라자, 나라들은 서로 무역을 끊었다. 그해 전쟁이 시작되었다.</p>
+      <p>여러 나라가 차례로 뛰어들면서, 전쟁은 10년 동안 이어졌다.</p>
+    </div>
+  </div>
+
+  <div class="slide" data-i="1">
+    <div class="art ph ken" data-art="그림 자리: 무너진 도시의 배급소, 줄 선 사람들 위로 배급 드론&#10;(유료 생성 필요)"></div><div class="veil"></div>
+    <div class="year num">2069<small>휴전과 복구</small></div>
+    <div class="story">
+      <p>2069년, 사람들이 휴전을 맺었다.</p>
+      <p>복구에는 AI가 쓰였다. AI는 휴전선을 감시하고, 배급을 나누고, 복구 공사의 순서를 정했다. 사람들이 몇 년씩 다투던 일이 몇 달 만에 끝났다.</p>
+    </div>
+  </div>
+
+  <div class="slide" data-i="2">
+    <div class="art ph" data-art=""></div><div class="veil"></div>
+    <div class="vote">
+      <h3>세계연합 총회 · 2069년 11월</h3>
+      <div class="q">시험 도시 하나의 운영을 AI에게 맡긴다</div>
+      <div class="row yes"><span>찬성</span><b>118</b></div>
+      <div class="row no"><span>반대</span><b>41</b></div>
+      <div class="row"><span>기권</span><b>23</b></div>
+      <div class="stamp">가결</div>
+    </div>
+    <div class="year num">2069<small>세계연합의 결정</small></div>
+    <div class="story">
+      <p>세계연합은 이렇게 판단했다. 지도자가 욕심을 가진 사람인 이상, 다툼은 되풀이된다. 그렇다면 욕심도 감정도 없는 AI에게 도시 하나를 맡겨 시험해 보자.</p>
+      <p class="note">그 AI의 이름은 리바이어던이다. 17세기 철학자 홉스가, 사람들이 서로 싸우지 않도록 권한을 모아 맡긴 통치자를 부른 이름이다.</p>
+    </div>
+  </div>
+
+  <div class="slide" data-i="3">
+    <div class="art ken" style="background-image:url('../../../Assets/Resources/Macro/city_main.png')"></div><div class="veil"></div>
+    <div class="year num">2071<small>섹터 알파</small></div>
+    <div class="story">
+      <p>세계연합은 빈 터에 인공 대지를 깔고, 2년 만에 새 도시를 세웠다. 이름은 섹터 알파다.</p>
+      <p>계획한 건물 가운데 30%만 지어진 상태로, 2071년 1월 첫 주민이 들어온다. 나머지는 사는 동안 지어진다.</p>
+    </div>
+  </div>
+
+  <div class="slide" data-i="4">
+    <div class="art ph" data-art=""></div><div class="veil"></div>
+    <div class="cast" id="cast"></div>
+    <div class="story">
+      <p>주민 약 2만 명은 세계연합이 초청한 사람들이다. 도시를 짓고 돌릴 기술자와 노동자, 의사와 교사, 상인, 그리고 그 가족이다.</p>
+      <p>모두 전쟁을 겪었다. 구조된 것이 아니라 초청되어 왔기 때문에, 마음에 들지 않는 것은 요구하고 거부한다.</p>
+    </div>
+  </div>
+
+  <div class="slide" data-i="5">
+    <div class="art ph" data-art=""></div><div class="veil"></div>
+    <div class="charter">
+      <h3>세계연합 · 위임 계약 부속서 1</h3>
+      <h2>섹터 알파 운영 헌장</h2>
+      <ul>
+        <li>1조 사회 안정 <b>2071년 기준 45</b></li>
+        <li>2조 생활 복지 <b>45</b></li>
+        <li>3조 도시 발전 <b>30</b></li>
+        <li>4조 주민 신뢰 <b>45</b></li>
+        <li>5조 사회 균형 <b>50</b></li>
+      </ul>
+      <div class="sig"><span>위임자: 세계연합</span><span>수임자: LEVIATHAN</span></div>
+    </div>
+    <div class="year num">5년<small>위임 계약</small></div>
+    <div class="story">
+      <p>운영 기간은 5년이다. 세계연합은 해마다 헌장의 다섯 조항으로 도시를 판정한다.</p>
+      <p>기준을 지키면 권한이 늘고, 지키지 못하면 권한을 회수한다. 도시 안의 일은 리바이어던이 정하지만, 권한을 주고 거두는 것은 세계연합이다.</p>
+    </div>
+  </div>
+  <div class="bar"><div class="pips" id="pips"></div><span class="sp"></span>다음 <kbd>클릭</kbd> <kbd>SPACE</kbd></div>
+</section>
+
+<!-- ================================================================ boot -->
+<section class="screen" id="boot">
+  <div class="boot">
+    <div>2071.01.01  00:00:00</div>
+    <div class="big">LEVIATHAN</div>
+    <div class="kv"><em>위임자</em><span>세계연합</span></div>
+    <div class="kv"><em>운영 대상</em><span>섹터 알파 · 10개 지구 · 입주 예정 주민 20,000명</span></div>
+    <div class="kv"><em>지어진 부지</em><span>30%</span></div>
+    <div class="ok">가동 완료 · 첫 업무: <span>입주민에게 집과 일 배정</span></div>
+  </div>
+</section>
+
+<!-- ================================================================ first call -->
+<section class="screen" id="call">
+  <div class="art"></div>
+  <div class="rec"><i></i>감독관실 연결 · 2071.01.01 06:40</div>
+  <div class="call">
+    <div class="face"></div>
+    <div class="txt">
+      <div class="who"><b>윤재희</b>세계연합 파견 감독관</div>
+      <div class="line">리바이어던, 들립니까? 세계연합에서 파견한 감독관 윤재희입니다. 오늘부터 5년 동안 이 도시의 운영을 맡게 됩니다. 입주 계약서와 올해 헌장 기준표를 보냅니다. 첫 주민은 오늘 오전 9시에 들어옵니다.</div>
+      <div class="acts"><button class="ghost">바로 시작</button><button>계약서 확인</button></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const cast = ["c01","c02","c03","c04","c05","c06","c07","c08","c09","c10"];
+  const castEl = document.getElementById("cast");
+  cast.forEach((id, i) => { const d = document.createElement("div"); d.style.backgroundImage = `url('../../../Assets/Resources/Art/Cast/${id}_neutral_tall.png')`; d.style.animationDelay = (i * 0.12) + "s"; castEl.appendChild(d); });
+  const views = ["title","s0","s1","s2","s3","s4","s5","boot","call"];
+  document.getElementById("nav").innerHTML = views.map(v => `<a href="#${v}">${v}</a>`).join("");
+  function show() {
+    const h = (location.hash || "#title").slice(1);
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("on"));
+    if (h[0] === "s") {
+      const i = +h.slice(1);
+      document.getElementById("intro").classList.add("on");
+      document.querySelectorAll(".slide").forEach(s => s.classList.toggle("on", +s.dataset.i === i));
+      document.getElementById("pips").innerHTML = [0,1,2,3,4,5].map(k => `<div class="pip ${k <= i ? "done" : ""}"></div>`).join("");
+    } else document.getElementById(h).classList.add("on");
+  }
+  if (location.search.includes("still")) document.body.classList.add("still");
+  window.addEventListener("hashchange", show); show();
+  document.addEventListener("click", e => { if (e.target.closest(".nav")) return; const i = views.indexOf((location.hash || "#title").slice(1)); location.hash = views[(i + 1) % views.length]; });
+</script>
+</body>
+</html>

@@ -65,10 +65,13 @@ namespace Sector.UI
                 float a = (stage >= 3 ? 0.16f : 0.09f) * (0.6f + 0.4f * Mathf.Sin(t * (stage >= 3 ? 3.2f : 1.8f) + z));
                 p.fillColor = new Color(col.r, col.g, col.b, a);
                 p.BeginPath();
-                var shape = ZoneShapes[z];
-                p.MoveTo(PinAt(shape[0]));
-                for (int i = 1; i < shape.Length; i++) p.LineTo(PinAt(shape[i]));
-                p.ClosePath(); p.Fill();
+                foreach (var shape in ZoneParts(z))
+                {
+                    p.MoveTo(PinAt(shape[0]));
+                    for (int i = 1; i < shape.Length; i++) p.LineTo(PinAt(shape[i]));
+                    p.ClosePath();
+                }
+                p.Fill();
             }
         }
 

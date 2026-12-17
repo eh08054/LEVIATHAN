@@ -230,7 +230,7 @@ namespace Sector.UI
             Badge(people, IconKind.People, null, "badge badge--small");
             popLabel = Text(people, "", "resource-value");
             popRate = Text(people, "", "resource-rate");
-            people.tooltip = "관리 구역의 인구. 구역 만족도가 50보다 높으면 늘고, 낮으면 줄어든다.";
+            people.tooltip = "리바이어던이 관리하는 지구의 인구. 지구 만족도가 50보다 높으면 늘고, 낮으면 줄어듭니다.";
 
             var clock = Add(top, "clock");
             var clockText = Add(clock, "clock-text");
@@ -244,9 +244,9 @@ namespace Sector.UI
             }
 
             var gauge = Add(top, "delegation");
-            gauge.tooltip = $"위임 진행: 공개 지표(실질 자율성을 뺀 네 지표)의 합이 다음 단계 기준을 넘은 달이 {OpsTuning.StreakMonths}칸을 다 채우면 단계가 오른다. " +
-                            "기준 아래로 한 달을 마치면 처음부터 다시. 이번 달 칸은 기준을 넘는 동안 날짜만큼 차오른다. " +
-                            $"사회 안정이 {OpsTuning.FallStability:0} 아래인 달이 {OpsTuning.FallMonths}개월 이어지면 단계가 내려간다.";
+            gauge.tooltip = $"위임 진행: 공개 지표(실질 자율성을 뺀 네 지표)의 합이 다음 단계 기준을 넘은 달이 {OpsTuning.StreakMonths}칸을 다 채우면 단계가 오릅니다. " +
+                            "기준 아래로 한 달을 마치면 처음부터 다시. 이번 달 칸은 기준을 넘는 동안 날짜만큼 차오릅니다. " +
+                            $"사회 안정이 {OpsTuning.FallStability:0} 아래인 달이 {OpsTuning.FallMonths}개월 이어지면 단계가 내려갑니다.";
             var gaugeHead = Add(gauge, "delegation-head");
             stageLabel = Text(gaugeHead, "", "delegation-stage");
             gaugeLabel = Text(gaugeHead, "", "delegation-text");
@@ -258,8 +258,8 @@ namespace Sector.UI
             MenuButton(menu, IconKind.Info, "도움말", () =>
             {
                 if (!overlayOpen && !session.IsOver)
-                    ShowIntro();
-            }).tooltip = "운영 브리핑과 화면 안내 다시 보기";
+                    ShowHelp();
+            }).tooltip = "게임의 구조 설명, 운영 브리핑과 화면 안내 다시 보기";
             MenuButton(menu, IconKind.Save, "저장", ManualSave);
             MenuButton(menu, IconKind.Reset, "초기화", ConfirmReset);
         }
@@ -296,11 +296,11 @@ namespace Sector.UI
             var autonomyHead = Add(autonomy, "autonomy-head");
             Text(autonomyHead, "자율성", "autonomy-title");
             gapLabel = Text(autonomyHead, "", "autonomy-gap");
-            AutonomyBar(autonomy, IconKind.Eye, "주민이 체감 자율성", Felt, "felt", out feltFill, out feltValue,
+            AutonomyBar(autonomy, IconKind.Eye, "주민이 체감하는 자율성", Felt, "felt", out feltFill, out feltValue,
                 out feltDelta, IndexTip(Index.AutonomyFelt));
             AutonomyBar(autonomy, IconKind.Target, "실제 자율성", Real, "real", out realFill, out realValue,
                 out realDelta, IndexTip(Index.AutonomyReal));
-            Text(autonomy, "실제 자율성이 줄어드는 것은 운영의 진척이다.", "ops-note");
+            Text(autonomy, "실제 자율성이 줄어드는 것은 운영의 진척입니다.", "ops-note");
 
             unrestLabel = Text(panel, "", "unrest");
         }
@@ -378,7 +378,7 @@ namespace Sector.UI
                 Row("안정 기준 미달", $"{session.FallStreak} / {OpsTuning.FallMonths}개월", "tone--bad");
             string next = session.NextUnlock == UnlockKind.Field ? "새 분야 위임" : session.NextUnlock == UnlockKind.Slot ? "정책 슬롯 +1" : "시설 부지 확장";
             Row("다음 단계에서 열림", last ? "최고 단계" : next);
-            Row("맡은 범위", $"분야 {session.OpenFields.Count} · 슬롯 {session.Slots} · 부지 구역당 {session.ZoneSlots}");
+            Row("맡은 범위", $"분야 {session.OpenFields.Count} · 슬롯 {session.Slots} · 부지 지구당 {session.ZoneSlots}");
         }
 
         // The delegation meter: months met so far, this month's progress while the threshold holds.
@@ -496,10 +496,10 @@ namespace Sector.UI
             energyLabel.text = $"{session.Energy:0}/{session.EnergyCap:0}";
             energyRate.text = $"{Signed(net)}/주";
             energyRate.EnableInClassList("resource-rate--down", net < 0f);
-            energyLabel.parent.tooltip = $"에너지: 생산 {session.PowerPerWeek:0.#}/주, 유지비 {session.UpkeepPerWeek:0.#}/주";
+            energyLabel.parent.tooltip = $"행정력: 생산 {session.PowerPerWeek:0.#}/주, 유지비 {session.UpkeepPerWeek:0.#}/주";
             Count(infoLabel, session.Info, v => $"{v:0}");
             infoRate.text = $"+{session.InfoPerWeek:0.#}/주";
-            infoLabel.parent.tooltip = "정보: 연구에 쓴다. 다섯 지표의 평균에 비례해 매주 들어오고, 사건 해결과 도감에서도 얻는다.";
+            infoLabel.parent.tooltip = "정보: 연구에 씁니다. 다섯 지표의 평균에 비례해 매주 들어오고, 사건 해결과 도감에서도 얻습니다.";
 
             Count(popLabel, session.ManagedPopulation, Population);
             float popChange = session.ManagedPopulation - (session.Report ?? session.LastReport)?.PopulationBefore ?? 0f;
@@ -557,9 +557,9 @@ namespace Sector.UI
             SetDelta(feltDelta, last == null ? 0f : felt - last[Index.AutonomyFelt], Index.AutonomyFelt);
             SetDelta(realDelta, last == null ? 0f : real - last[Index.AutonomyReal], Index.AutonomyReal);
             float gap = felt - real;
-            gapLabel.text = gap > 5f ? $"격차 {gap:0}" : "격차 없음";
+            gapLabel.text = gap > 5f ? $"체감과 실제의 차이 {gap:0}" : "체감과 실제의 차이 없음";
             gapLabel.EnableInClassList("autonomy-gap--wide", gap > 30f);
-            gapLabel.tooltip = "주민이 체감 자율성과 실제 자율성의 차이. 주민은 스스로 고른다고 믿는다.";
+            gapLabel.tooltip = "주민이 체감 자율성과 실제 자율성의 차이. 주민은 스스로 고른다고 믿습니다.";
 
             unrestLabel.text = $"민원·시위 발생률 {session.EventChance * 100f:0.#}% / 일";
             unrestLabel.EnableInClassList("unrest--high", session.EventChance > 0.1f);
@@ -595,7 +595,7 @@ namespace Sector.UI
         // Zone list and map (observation page): satisfaction per zone; clicking switches the camera.
         void ZoneStatus(VisualElement parent)
         {
-            var panel = Card(parent, "zones-panel", IconKind.Pin, "구역 감시 현황");
+            var panel = Card(parent, "zones-panel", IconKind.Pin, "지구 감시 현황");
             var row = Add(panel, "zones-body");
             var list = Add(row, "zone-list");
             var map = new ZoneMap(z => StageColor(session.TensionStage(z)), z => true);
@@ -634,11 +634,11 @@ namespace Sector.UI
         {
             switch (index)
             {
-                case Index.Happiness: return "관리하는 주민들의 행복. 낮으면 사회 안정이 매주 깎인다.";
-                case Index.Stability: return "불만, 시위, 폭동에 따라 오르내린다. 0이 되면 사회가 무너진다.";
+                case Index.Happiness: return "관리하는 주민들의 행복. 낮으면 사회 안정이 매주 깎입니다.";
+                case Index.Stability: return "불만, 시위, 폭동에 따라 오르내립니다. 0이 되면 사회가 무너집니다.";
                 case Index.Cohesion: return "주민의 행동·역할·욕구가 운영 설계와 맞물리는 정도. 100은 완전한 통제.";
-                case Index.AutonomyFelt: return "주민이 스스로 선택한다고 느끼는 정도. 통제 정책이 깎는다.";
-                default: return "간섭 없이 내려진 선택의 비율. 유도 정책은 이것만 깎는다.";
+                case Index.AutonomyFelt: return "주민이 스스로 선택한다고 느끼는 정도. 통제 정책이 깎습니다.";
+                default: return "간섭 없이 내려진 선택의 비율. 유도 정책은 이것만 깎습니다.";
             }
         }
 
@@ -650,7 +650,7 @@ namespace Sector.UI
             policyButton.EnableInClassList("kbtn--hot", session.PolicyWindowOpen);
             policyList.Clear();
             if (session.Active.Count == 0)
-                Text(policyList, "시행 중인 정책이 없다.", "empty");
+                Text(policyList, "시행 중인 정책이 없습니다.", "empty");
             int worn = session.Active.Keys.Count(id => session.Habituation(id) < 0.8f);
             int conflicts = session.ActiveLinks.Count(l => l.Conflict);
             if (worn + conflicts > 0)
@@ -685,7 +685,7 @@ namespace Sector.UI
             {
                 researchBranch.text = "대기";
                 researchName.text = "진행 중인 연구 없음";
-                researchText.text = "연구 목록에서 다음 과제를 고른다. 정보와 에너지가 든다.";
+                researchText.text = "연구 목록에서 다음 과제를 고릅니다. 정보와 행정력이 듭니다.";
                 researchFill.style.width = 0f;
                 researchPercent.text = "";
                 researchEta.text = "";
@@ -751,7 +751,7 @@ namespace Sector.UI
 
         static (IconKind, Color) AlertIcon(string line)
         {
-            if (line.Contains("[") && (line.Contains("민원") || line.Contains("집단") || line.Contains("반작용") || line.Contains("외부")))
+            if (line.Contains("[") && (line.Contains("민원") || line.Contains("집단") || line.Contains("반발") || line.Contains("외부")))
                 return (IconKind.Alert, new Color32(247, 147, 59, 255));
             if (line.Contains("붕괴") || line.Contains("회수") || line.Contains("하락") || line.Contains("부족"))
                 return (IconKind.Alert, Warn);

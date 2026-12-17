@@ -23,10 +23,27 @@ namespace Sector.Ops
         public const float StartEnergy = 100f;
         public const float StartEnergyCap = 150f;
         public const float BasePower = 8f;
+        // Administrative power (행정력, GDD 2장, 2026-12-09): the cap grows with each delegation stage; it is earned
+        // monthly for every point an indicator goes past its best this year, and for each answered anomaly.
+        public const float CapPerStage = 15f;
+        public const float AdminPerStage = 1f;
+        public const float AdminPerPoint = 1.5f;
+        public const float AdminPerResolved = 3f;
+
+        // Charter readings: facilities counted as fully built infrastructure, and the emergency audit
+        // (stability under EmergencyStability for EmergencyMonths settlements in a row costs a stage).
+        public const float PlannedFacilities = 20f;
+        public const float EmergencyStability = 20f;
+        public const int EmergencyMonths = 2;
+        // Survey acceptance lost per intensity level of seen control; income gap per point of development over 35.
+        public const float TrustPerControl = 4f;
+        public const float GapPerGrowth = 1.2f;
 
         // Info: weekly income at an average index of 100.
         public const float InfoPerWeek = 4f;
         public const float InfoFirstEvent = 6f;
+        // Share of a research's work cut once its boost condition holds (ResearchBoosts).
+        public const float ResearchBoost = 0.3f;
         public const float InfoRepeatEvent = 2f;
         public const float InfoFirstProfile = 4f;
 
@@ -35,6 +52,13 @@ namespace Sector.Ops
 
         // Event answers are this strong relative to the numbers written on them.
         public const float EventScale = 0.5f;
+        // An answer's effect is played this many weeks ahead before it is shown as charter indicators (CharterImpact).
+        public const int ImpactWeeks = 4;
+
+        // Event answers land within a range (2026-11-30, GDD '선택의 원칙'): each index of the effect is multiplied by
+        // its own roll in [lo, hi]. Control is predictable; guiding and accepting depend on how people take it.
+        public static (float lo, float hi) EventSpread(ResponseTag tag) =>
+            tag == ResponseTag.Control ? (0.8f, 1.2f) : tag == ResponseTag.Guide ? (0.4f, 1.5f) : (0.5f, 1.5f);
 
         // Unrest events: daily chance.
         public const float EventBase = 0.03f;
@@ -57,6 +81,15 @@ namespace Sector.Ops
         public const float FallStability = 25f;
         public const int FallMonths = 3;
         public const int MaxStage = 7;
+        // Districts out of control at once that end the run in a riot.
+        public const int RiotZones = 5;
+        // Endings: delegation stage the takeover needs, refusals of the World Union's rules that let the AI defy for
+        // the people, the population share under which the city is empty, welfare under which institutions stop.
+        public const int TakeoverStage = 4;
+        public const int RefusalsToDefy = 2;
+        public const float EmptyShare = 0.5f;
+        public const float StoppedWelfare = 20f;
+        public const int StoppedMonths = 3;
 
         // Seen (control) policies wear off: effect -HabitPerWeek per week active, never below HabitFloor.
         public const float HabitPerWeek = 0.012f;

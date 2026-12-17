@@ -42,26 +42,67 @@ namespace Sector.UI
             sfx = GetComponent<Sfx>();
             if (sfx == null)
                 sfx = gameObject.AddComponent<Sfx>();
+            // In the editor an asset refresh during play (saving the dynamic font assets, a USS edit) rebuilds the
+            // document and calls OnEnable again with the game still running: rebuild the UI and carry on where it was.
+            bool reload = session != null;
+            var wasCinema = cinema;
+            float wasT = cineT;
+            bool wasPaused = paused, wasReplay = introReplay;
+            modelMode = false;   // the new UI starts on the painting; SetModelMode(true) must switch it again
+            viewTabs.Clear();
+            vignetteEl = null;
+            // the new document has no modal or tour: a flag left from the old one would block every window
+            overlayOpen = false;
+            tour = null;
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
             if (styleSheet != null)
                 root.styleSheets.Add(styleSheet);
             root.AddToClassList("ops");
             Build();
+            BuildCinema();
 
-            var saved = OpsSaveStore.Load();
+            if (reload)
+            {
+                cinema = cine != null ? wasCinema : Cinema.None;
+                Begin(session);
+                if (settle != null)
+                {
+                    // the trial was running: put its screen back over the new document
+                    if (mainHud != null) mainHud.style.display = DisplayStyle.None;
+                    BuildSettleUi();
+                    RefreshSettle();
+                    return;
+                }
+                if (cinema == Cinema.Title)
+                    ShowTitle();
+                else if (cinema == Cinema.Intro)
+                {
+                    PlayIntro(wasReplay);
+                    cineT = wasT;
+                }
+                else
+                    paused = wasPaused;
+                return;
+            }
+
+            // the game opens on the title screen (OpsIntro.cs); a new game plays the opening from there
+            int latest = OpsSaveStore.Latest();
+            var saved = latest != 0 ? OpsSaveStore.Load(latest) : null;
+            OpsSaveStore.Current = saved != null ? latest : Math.Max(1, OpsSaveStore.FirstEmpty());
+            if (cine != null)
+                cinema = Cinema.Title;
             if (saved != null)
             {
                 shownAct = saved.Year;
                 Begin(saved);
-                if (!session.IsOver)
-                    Toast("저장된 운영 기록을 불러왔습니다.");
             }
             else
-            {
                 Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed));
+            if (cine != null)
+                ShowTitle();
+            else if (saved == null)
                 ShowIntro();
-            }
         }
 
         void Begin(OpsSession next)
@@ -74,6 +115,7 @@ namespace Sector.UI
                 session.AnomalySpotted -= OnAnomalySpotted;
                 session.CrisisWarned -= OnCrisisWarned;
                 session.Completed -= OnBuildingDone;
+                session.ZoneLostEvent -= OnZoneLost;
             }
             session = next;
             session.Logged += OnLogged;
@@ -82,6 +124,7 @@ namespace Sector.UI
             session.AnomalySpotted += OnAnomalySpotted;
             session.CrisisWarned += OnCrisisWarned;
             session.Completed += OnBuildingDone;
+            session.ZoneLostEvent += OnZoneLost;
             endShown = false;
             paused = true;
             dayClock = 0f;
@@ -92,12 +135,18 @@ namespace Sector.UI
             shownReport = null;
             Refresh();
             GoTo(Page.Overview);
+            if (cinema != Cinema.None)
+                return;   // the title or the opening is up; Update shows what waits once it closes
             if (session.PendingEvent != null)
                 ShowEvent();
             else if (session.Report != null)
                 ShowReport();
             else if (session.IsOver)
                 ShowEnd();
+            else if (session.HearingPending)
+                ShowHearing();
+            else if (session.RecallPending)
+                ShowRecall();
         }
 
 
@@ -107,10 +156,20 @@ namespace Sector.UI
         {
             if (session == null)
                 return;
+            if (settle != null)
+            {
+                TickSettle();   // the trial (OpsSettle.cs) owns the screen; the game waits behind it
+                return;
+            }
             sim.SetTime(dayClock / DaySeconds);
             TickDistrictKeys();
             TickMainHud();
             TickModelView();
+            if (cinema != Cinema.None)
+            {
+                TickCinema();
+                return;
+            }
             if (session.IsOver)
             {
                 if (!endShown && !overlayOpen)
@@ -126,6 +185,10 @@ namespace Sector.UI
                 ShowScene();
             else if (!overlayOpen && session.Report != null && shownReport != session.Report)
                 ShowReport();
+            else if (!overlayOpen && session.Report == null && session.HearingPending)
+                ShowHearing();
+            else if (!overlayOpen && session.Report == null && session.RecallPending)
+                ShowRecall();
             ShowGoalScreens();
             if (paused || overlayOpen)
                 return;
@@ -307,6 +370,11 @@ namespace Sector.UI
                 Text(text, $"{speaker.Name} · {speaker.Job}", "ops-note");
             Text(text, def.Text, "ops-para");
             var options = Add(body, "ops-options");
+            // every option is best under some criterion (GDD '선택의 원칙'); its effect is a forecast range, shown as the
+            // charter indicators ImpactWeeks ahead (the hidden index values are what the answer moves)
+            eventBaseline = session.CharterAhead(new Delta(), OpsTuning.ImpactWeeks);
+            eventCharter = def.Options.Select(o => session.EventCharterRange(o, eventBaseline)).ToList();
+            var best = session.OptimalFor(def, eventCharter);
             for (int i = 0; i < def.Options.Count; i++)
             {
                 int at = i;
@@ -317,9 +385,13 @@ namespace Sector.UI
                 var head = Add(button, "ops-option-head");
                 Text(head, $"[{OpsEvents.TagName(option.Tag)}]", "ops-tag");
                 Text(head, option.Label, "ops-option-label");
-                var foot = (option.Effect * OpsTuning.EventScale).Describe();
+                var chips = Add(button, "ops-best");
+                foreach (var criterion in best[i])
+                    Text(chips, criterion + " 기준 최선", "ops-best-chip");
+                var (low, high) = eventCharter[i];
+                var foot = ImpactFoot(ImpactRangeText(low, high));
                 if (option.Energy > 0f)
-                    foot += (foot.Length > 0 ? " · " : "") + $"에너지 {option.Energy:0}";
+                    foot += $" · 행정력 {option.Energy:0}";
                 bool can = session.CanChoose(option, out var reason);
                 Text(button, can ? foot : reason, can ? "ops-card-foot" : "ops-reason");
                 button.SetEnabled(can);
@@ -330,6 +402,9 @@ namespace Sector.UI
         void Choose(int option)
         {
             var title = OpsEvents.Get(session.PendingEvent)?.Title ?? "";
+            // the city before the answer, to read what the answer actually did as charter indicators
+            var before = OpsSession.Load(session.Save());
+            var range = eventCharter != null && option < eventCharter.Count ? eventCharter[option] : ((float[])null, (float[])null);
             var result = session.Resolve(option);
             if (result == null)
             {
@@ -339,6 +414,9 @@ namespace Sector.UI
             sfx.Play(Cue.Choose);
             var body = OpenOverlay(title, "ops-modal--narrow", closable: false);
             Text(body, result, "ops-para");
+            var outcome = session.LastOutcome;
+            if (outcome != null && before != null && range.Item1 != null)
+                ShowOutcome(body, outcome, range.Item1, range.Item2, before.CharterImpact(outcome.Actual, OpsTuning.ImpactWeeks, eventBaseline));
             var row = Add(body, "ops-row");
             MakeButton(row, "확인", () =>
             {
@@ -349,57 +427,69 @@ namespace Sector.UI
             Refresh();
         }
 
-        // ----- end
 
-        void ShowEnd()
+        // The open event's charter forecast: the city played ahead without an answer, and each option's range.
+        [NonSerialized] float[] eventBaseline;
+        [NonSerialized] List<(float[] low, float[] high)> eventCharter;
+
+        // What an answer's forecast lists: the five charter indicators, then real autonomy (the reading only the AI sees).
+        static string ImpactName(int i) => i < CharterInfo.Count ? CharterInfo.Name((Charter)i) : "자율성(실질)";
+        static bool ImpactBetterUp(int i) => i < CharterInfo.Count || HigherIsBetter(Index.AutonomyReal);
+
+        // "사회 안정 +0.4~+0.9, 생활 복지 -0.2~-0.1": each indicator the answer moves, as its forecast range
+        static string ImpactRangeText(float[] low, float[] high)
         {
-            endShown = true;
-            paused = true;
-            OpsSaveStore.Save(session);
-            string title, text;
-            switch (session.Outcome)
+            var parts = new List<string>();
+            for (int i = 0; i < low.Length; i++)
             {
-                case Outcome.Collapsed:
-                    title = "사회 붕괴";
-                    text = "사회 안정 지수가 0에 닿았다. 폭동이 구역 전체로 번졌고, 시범 운영은 중단되었다.";
-                    sfx.Play(Cue.Fail);
-                    break;
-                case Outcome.Revoked:
-                    title = "권한 회수";
-                    text = "세계연합이 운영 권한을 회수했다. 섹터 알파은 다시 사람의 손으로 돌아갔다.";
-                    sfx.Play(Cue.Fail);
-                    break;
-                case Outcome.Cleared:
-                    title = "구역 확대";
-                    text = "위임 최고 단계. 시는 운영 AI에게 도시 전체를 맡기기로 했다. 주민들은 그것이 자신들의 선택이라고 믿는다.";
-                    sfx.Play(Cue.Success);
-                    break;
-                default:
-                    title = "시범 운영 종료";
-                    text = $"5년이 지났다. 위임 {session.Stage}단계로 시범 운영을 마쳤다.";
-                    sfx.Play(Cue.Success);
-                    break;
+                if (Math.Abs(low[i]) < 0.05f && Math.Abs(high[i]) < 0.05f)
+                    continue;
+                parts.Add(high[i] - low[i] < 0.05f ? $"{ImpactName(i)} {Signed(low[i])}" : $"{ImpactName(i)} {Signed(low[i])}~{Signed(high[i])}");
             }
-            var body = OpenOverlay(title, "ops-modal--narrow", closable: false);
-            Text(body, $"{session.Date:yyyy년 M월 d일}", "ops-note");
-            Text(body, text, "ops-para");
-            var table = Add(body, "ops-table");
-            foreach (var index in IndexNames.All)
-            {
-                var line = Add(table, "ops-table-row");
-                Text(line, IndexNames.Name(index), "ops-table-name");
-                Text(line, $"{session.Indices[index]:0}", "ops-table-value");
-            }
-            Text(body, $"주민이 체감 자율성 {session.Indices[Index.AutonomyFelt]:0} · 실제 자율성 {session.Indices[Index.AutonomyReal]:0}", "ops-badge");
-            var row = Add(body, "ops-row");
-            MakeButton(row, "새 게임", Reset, "ops-primary");
+            return string.Join(", ", parts);
         }
+
+        static string ImpactText(float[] d) => ImpactRangeText(d, d);
+
+        static string ImpactFoot(string text) => text.Length > 0
+            ? $"{OpsTuning.ImpactWeeks}주 뒤 예상 · {text}"
+            : $"{OpsTuning.ImpactWeeks}주 안에는 지표 변화가 거의 없습니다";
+
+        // Forecast against what happened, indicator by indicator, and what the model learns from the gap.
+        void ShowOutcome(VisualElement body, EventOutcome outcome, float[] low, float[] high, float[] actualFx)
+        {
+            var box = Add(body, "outcome");
+            Text(box, $"예측과 실제 · {OpsTuning.ImpactWeeks}주 뒤 지표", "outcome-title");
+            for (int i = 0; i < low.Length; i++)
+            {
+                float a = low[i], b = high[i], v = actualFx[i];
+                if (Math.Abs(a) < 0.05f && Math.Abs(b) < 0.05f && Math.Abs(v) < 0.05f)
+                    continue;
+                var row = Add(box, "outcome-row");
+                Text(row, ImpactName(i), "outcome-name");
+                Text(row, $"예측 {Signed(a)} ~ {Signed(b)}", "outcome-range num");
+                var actual = Text(row, $"실제 {Signed(v)}", "outcome-actual num");
+                // where it landed in the range, coloured by whether that end is the better one for this indicator
+                float t = b - a > 0.001f ? (v - a) / (b - a) : 0.5f;
+                bool better = ImpactBetterUp(i) ? t > 0.6f : t < 0.4f;
+                bool worse = ImpactBetterUp(i) ? t < 0.4f : t > 0.6f;
+                if (better) actual.AddToClassList("tone-good");
+                if (worse) actual.AddToClassList("tone--warn");
+            }
+            string who = outcome.Who != null ? Society.Get(outcome.Who.Value).Name + " 집단" : "주민";
+            string note = outcome.Surprise > 0.35f ? $"{who}의 반응이 예측보다 좋았습니다. 주민이 받아들이는 정도를 낮게 예측했으므로 예측 모델을 고칩니다."
+                : outcome.Surprise < -0.35f ? $"{who}의 반응이 예측보다 나빴습니다. 주민의 반발을 낮게 예측했으므로 예측 모델을 고칩니다."
+                : "결과가 예측 범위 가운데에 들어왔습니다. 예측 모델을 그대로 둡니다.";
+            Text(box, note, "outcome-note");
+        }
+
+        // ----- end: OpsEndUi.cs
 
         // ----- save / reset
 
         void ManualSave()
         {
-            Toast(OpsSaveStore.Save(session) ? "저장했습니다." : "저장하지 못했습니다.");
+            Toast(OpsSaveStore.Save(session) ? $"칸 {OpsSaveStore.Current}에 저장했습니다." : "저장하지 못했습니다.");
             sfx.Play(Cue.Click);
         }
 
@@ -408,7 +498,7 @@ namespace Sector.UI
             bool wasPaused = paused;
             paused = true;
             var body = OpenOverlay("초기화", "ops-modal--narrow", onClose: () => paused = wasPaused);
-            Text(body, "지금까지의 운영을 지우고 2071년 1월 1일부터 새로 시작합니다. 되돌릴 수 없습니다.", "ops-para");
+            Text(body, $"칸 {OpsSaveStore.Current}에 저장된 지금의 운영을 지우고, 같은 칸에서 2071년 1월 1일부터 새로 시작합니다. 되돌릴 수 없습니다.", "ops-para");
             var row = Add(body, "ops-row");
             MakeButton(row, "취소", () =>
             {
@@ -420,11 +510,17 @@ namespace Sector.UI
 
         void Reset()
         {
-            OpsSaveStore.Delete();
             CloseOverlay();
             shownAct = 0;
-            Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed));
-            ShowIntro();
+            bool guided = session.Guided;
+            Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed) { Guided = guided });
+            OpsSaveStore.Save(session);
+            if (!guided)
+                return;
+            if (cine != null)
+                PlayIntro(false);
+            else
+                ShowIntro();
         }
 
         // ------------------------------------------------------------------ helpers

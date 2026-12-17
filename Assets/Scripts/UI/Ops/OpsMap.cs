@@ -17,11 +17,14 @@ namespace Sector.UI
         internal static Vector2[][] ZoneOutlines => ZoneShapes;
 
         // v8 (2026-11-27): the city picture is drawn over the Unity model's home view, so the districts come from the
-        // model: Resources/Map/zones_v8.txt (Tools/Art/city_v8_zones.py) gives each district's outline (the first
-        // polygon of a district is its shape here), pin and the AI centre. Without the file the v7 tracing stays.
+        // model: Resources/Map/zones_v8.txt (Tools/Art/city_v9_zones.py target) gives each district's outline pieces
+        // (the first, largest, is ZoneShapes; all of them are ZoneParts), pin and the AI centre. Without the file the v7 tracing stays.
         static V8Map v8;
-        sealed class V8Map { public Vector2[][] Shapes; public Vector2[] Pins; public Vector2 Center; }
+        sealed class V8Map { public Vector2[][] Shapes; public Vector2[][][] Parts; public Vector2[][][][] Glow; public Vector2[] Pins; public Vector2 Center; }
         static V8Map V8 => v8 ??= LoadV8();
+        // the editor keeps statics between play sessions (domain reload is off), so the map data is read afresh each play
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetMapData() { v8 = null; roads = null; aiRing = null; }
         static bool UsingV8 => V8.Shapes != null;
         static V8Map LoadV8()
         {
@@ -30,28 +33,49 @@ namespace Sector.UI
             if (file == null)
                 return m;
             var shapes = new Vector2[V7Shapes.Length][]; var pins = new Vector2[V7Shapes.Length];
+            var parts = new List<Vector2[]>[V7Shapes.Length];
+            var glow = new List<Vector2[]>[V7Shapes.Length, GlowLevels];
             var inv = System.Globalization.CultureInfo.InvariantCulture;
             foreach (var line in file.text.Split('\n'))
             {
                 var f = line.Trim().Split(' ');
                 if (f.Length < 3 || f[0].StartsWith("#")) continue;
                 if (f[0] == "center") { m.Center = new Vector2(float.Parse(f[1], inv), float.Parse(f[2], inv)); continue; }
-                if (f[0] != "pin" && f[0] != "zone") continue;   // road / ring lines are for OpsCityLife
+                if (f[0] != "pin" && f[0] != "zone" && f[0] != "body") continue;   // road / ring lines are for OpsCityLife
                 int z = int.Parse(f[1]);
                 if (z < 0 || z >= shapes.Length) continue;
                 if (f[0] == "pin") pins[z] = new Vector2(float.Parse(f[2], inv), float.Parse(f[3], inv));
-                else if (f[0] == "zone" && shapes[z] == null)
+                else if (f[0] == "body" && f.Length > 4)
+                {
+                    int k = Mathf.Clamp(int.Parse(f[2]), 0, GlowLevels - 1);
+                    var pts = new Vector2[(f.Length - 3) / 2];
+                    for (int i = 0; i < pts.Length; i++) pts[i] = new Vector2(float.Parse(f[3 + i * 2], inv), float.Parse(f[4 + i * 2], inv));
+                    (glow[z, k] ??= new List<Vector2[]>()).Add(pts);
+                }
+                else if (f[0] == "zone")
                 {
                     var pts = new Vector2[(f.Length - 2) / 2];
                     for (int i = 0; i < pts.Length; i++) pts[i] = new Vector2(float.Parse(f[2 + i * 2], inv), float.Parse(f[3 + i * 2], inv));
-                    shapes[z] = pts;
+                    shapes[z] ??= pts;   // the largest piece comes first
+                    (parts[z] ??= new List<Vector2[]>()).Add(pts);
                 }
             }
             if (shapes.Any(s => s == null)) return m;
-            m.Shapes = shapes; m.Pins = pins;
+            m.Shapes = shapes; m.Pins = pins; m.Parts = parts.Select(l => l.ToArray()).ToArray();
+            m.Glow = Enumerable.Range(0, shapes.Length).Select(z => Enumerable.Range(0, GlowLevels)
+                .Select(k => glow[z, k]?.ToArray() ?? m.Parts[z]).ToArray()).ToArray();
             return m;
         }
         static Vector2[][] ZoneShapes => UsingV8 ? V8.Shapes : V7Shapes;
+        // every piece of a district (some districts are split by an avenue); ZoneShapes keeps only the largest
+        static Vector2[][] ZoneParts(int zone) => UsingV8 ? V8.Parts[zone] : new[] { V7Shapes[zone] };
+        // The space a district's buildings rise into: its ground swept up by its tallest building's height, kept to
+        // where the picture has city (no sky), as six nested levels ('body <z> <level>' lines, 30% to 140% of the
+        // height). Hover and select fill them on top of each other, so the glow fades upward and need not meet the
+        // roofs. Level 2 is the hit shape (ZoneBodies); at rest only the ground outline is drawn.
+        const int GlowLevels = 6;
+        static Vector2[][] ZoneGlow(int zone, int level) => UsingV8 ? V8.Glow[zone][level] : new[] { V7Shapes[zone] };
+        static Vector2[][] ZoneBodies(int zone) => ZoneGlow(zone, 2);
 
         static readonly Vector2[][] V7Shapes =
         {
@@ -93,11 +117,10 @@ namespace Sector.UI
             return inside;
         }
 
-        // The district outlines, pins, layers and hit shapes (ZoneShapes, ZonePins, Resources/Map) were traced on the
-        // city_main_v7 painting. Since 2026-11-27 the painting is the model's look target (Tools/Art/painted/model/
-        // model_target.png) until the new city picture is made, so they are off: no hover, click, pins, washes.
-        // Turn back on once the shapes are recomputed for the new picture (from the 3D model's projection).
-        static readonly bool PaintingDistricts = false;   // 2026-11-27: the picture is the model look target again; its districts are not traced
+        // The district outlines, pins and hit shapes over the city picture. The picture is the model's look target
+        // (Tools/Art/painted/model/model_target.png); its shapes in Resources/Map/zones_v8.txt are carried from the
+        // Unity model's ground by `python Tools/Art/city_v9_zones.py target` (2026-11-29). Set false to hide them all.
+        static readonly bool PaintingDistricts = true;
         // the v7 per-district cut-outs and glows (Resources/Map/layers.txt) fit only the v7 painting
         static bool V7Layers => !UsingV8;
 
@@ -111,8 +134,13 @@ namespace Sector.UI
                 return -1;
             var f = new Vector2((world.x - r.x) / r.width, (world.y - r.y) / r.height);
             for (int z = 0; z < ZoneShapes.Length; z++)
-                if (Inside(ZoneShapes[z], f))
-                    return z;
+                foreach (var body in ZoneBodies(z))
+                    if (Inside(body, f))
+                        return z;
+            for (int z = 0; z < ZoneShapes.Length; z++)
+                foreach (var part in ZoneParts(z))
+                    if (Inside(part, f))
+                        return z;
             foreach (var d in districtLayers)
                 if (d.Hull.Length > 2 && Inside(d.Hull, f))
                     return d.Zone;
@@ -299,9 +327,9 @@ namespace Sector.UI
         {
             foreach (var child in layerBar.Children())
                 child.EnableInClassList("map-layer--on", child.userData is MapLayer l && l == mapLayer);
-            mapLegend.text = mapLayer == MapLayer.Tension ? "긴장: 파랑 잠잠 · 주황 수군거림 · 빨강 모임 이상"
+            mapLegend.text = mapLayer == MapLayer.Tension ? "긴장 수치: 파랑 안정 · 주황 주의 · 빨강 위험 이상"
                 : mapLayer == MapLayer.Satisfaction ? "만족: 빨강 낮음 · 파랑 보통 · 초록 높음"
-                : mapLayer == MapLayer.Population ? "인구: 진할수록 많다"
+                : mapLayer == MapLayer.Population ? "인구: 진할수록 많습니다"
                 : mapLayer == MapLayer.Energy ? "에너지: 시설이 있는 지구와 발전에서 흐르는 선"
                 : "";
             mapLegend.style.display = mapLayer == MapLayer.Map ? DisplayStyle.None : DisplayStyle.Flex;
@@ -338,9 +366,9 @@ namespace Sector.UI
                 int built = session.BuiltZone.Count(z => z == zone);
                 var crisis = session.NextCrisis;
                 int days = crisis == null ? int.MaxValue : session.CrisisDay(crisis) - session.Day;
-                string extra = (seen > 0 ? $"\n이상 징후 {seen}건" + (session.SparkIn(zone) != null ? " · 계기 임박" : "") : "") +
+                string extra = (seen > 0 ? $"\n이상 징후 {seen}건" + (session.SparkIn(zone) != null ? " · 집단 행동 임박" : "") : "") +
                                (crisis != null && crisis.Zone == zone && days <= 21 ? $"\n{crisis.Title} D-{Math.Max(0, days)}" : "");
-                mapTipText.text = $"{Tension.StageNames[stage]} · 긴장 {session.ZoneTension[zone]:0} · 시설 {built}/{session.ZoneSlots}" +
+                mapTipText.text = $"{Tension.StageNames[stage]} · 긴장 수치 {session.ZoneTension[zone]:0} · 시설 {built}/{session.ZoneSlots}" +
                                   extra + "\n눌러서 지구 정보";
             }
             var local = root.WorldToLocal(world);
@@ -391,7 +419,7 @@ namespace Sector.UI
             var stageRow = Add(zoneCard, "zone-detail-head");
             var stage = Text(stageRow, "", "state-tag");
             SetStage(stage, zone);
-            Text(stageRow, $"긴장 {session.ZoneTension[zone]:0}", "zone-detail-value num");
+            Text(stageRow, $"긴장 수치 {session.ZoneTension[zone]:0}", "zone-detail-value num");
             DeltaLabel(stageRow, -session.TensionTrend(zone), "delta", unit: "/주");
             var bar = Add(zoneCard, "mini-bar mini-bar--wide gauge-bar");
             var fill = Add(bar, "mini-fill");
@@ -447,12 +475,12 @@ namespace Sector.UI
             if (ripples.Any(r => r.Zone == zone && r.Color == Bad))
                 return "사건 발생";
             if (session.SparkIn(zone) != null)
-                return "계기";
+                return "집단 행동 임박";
             if (stage >= 2)
                 return Tension.StageNames[stage];
             if (zone == crisisZone)
                 return $"위기 D-{Math.Max(0, crisisDays)}";
-            return $"이상 {seen}";
+            return $"이상 징후 {seen}건";
         }
 
         void BuildEdgePointers()
@@ -638,28 +666,41 @@ namespace Sector.UI
                 return;
             var p = ctx.painter2D;
             p.lineJoin = LineJoin.Round;
-            void Poly(int zone)
+            void Shapes(Vector2[][] shapes)
             {
-                var shape = ZoneShapes[zone];
-                p.MoveTo(PinAt(shape[0]));
-                for (int i = 1; i < shape.Length; i++)
-                    p.LineTo(PinAt(shape[i]));
-                p.ClosePath();
+                foreach (var shape in shapes)
+                {
+                    p.MoveTo(PinAt(shape[0]));
+                    for (int i = 1; i < shape.Length; i++)
+                        p.LineTo(PinAt(shape[i]));
+                    p.ClosePath();
+                }
             }
             void Line(int zone, Color c, float width)
             {
                 p.strokeColor = c;
                 p.lineWidth = width;
                 p.BeginPath();
-                Poly(zone);
+                Shapes(ZoneParts(zone));
                 p.Stroke();
             }
             void Area(int zone, Color c)
             {
                 p.fillColor = c;
                 p.BeginPath();
-                Poly(zone);
+                Shapes(ZoneParts(zone));
                 p.Fill();
+            }
+            // the district and the space its buildings rise into, brightest at the ground and fading upward
+            void Glow(int zone, Color c, float alpha)
+            {
+                for (int k = 0; k < GlowLevels; k++)
+                {
+                    p.fillColor = Alpha(c, alpha);
+                    p.BeginPath();
+                    Shapes(ZoneGlow(zone, k));
+                    p.Fill();
+                }
             }
 
             if (mapLayer == MapLayer.Map && districtLayers.Count > 0)
@@ -679,7 +720,7 @@ namespace Sector.UI
                     p.LineTo(new Vector2(r.xMax + 4000f, r.yMax + 4000f));
                     p.LineTo(new Vector2(r.xMin - 4000f, r.yMax + 4000f));
                     p.ClosePath();
-                    Poly(selectedZone);
+                    Shapes(ZoneGlow(selectedZone, GlowLevels - 1));
                     p.Fill(FillRule.OddEven);
                 }
                 for (int z = 0; z < ZoneShapes.Length; z++)
@@ -688,18 +729,18 @@ namespace Sector.UI
                     bool open = session.ZoneOpen(z);
                     if (z == selectedZone)
                     {
-                        Area(z, Alpha(c, 0.12f));
-                        Line(z, Alpha(c, 0.18f), 14f);
-                        Line(z, Alpha(c, 0.4f), 6f);
+                        Glow(z, c, 0.045f);
+                        Line(z, Alpha(c, 0.18f), 12f);
+                        Line(z, Alpha(c, 0.4f), 5f);
                         Line(z, Alpha(Color.Lerp(c, Color.white, 0.5f), 1f), 2f);
                     }
                     else if (z == hoverZone)
                     {
-                        // Hover: the whole district lights up softly.
-                        Area(z, Alpha(c, 0.2f));
-                        Line(z, Alpha(c, 0.16f), 12f);
-                        Line(z, Alpha(c, 0.35f), 5f);
-                        Line(z, Alpha(Color.Lerp(c, Color.white, 0.4f), 0.95f), 1.8f);
+                        // Hover: the district and its buildings glow, fading upward; the ground edge brightens.
+                        Glow(z, c, 0.05f);
+                        Line(z, Alpha(c, 0.16f), 10f);
+                        Line(z, Alpha(c, 0.35f), 4f);
+                        Line(z, Alpha(Color.Lerp(c, Color.white, 0.4f), 0.95f), 1.6f);
                     }
                     else
                     {

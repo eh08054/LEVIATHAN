@@ -1,0 +1,55 @@
+// Fast-forwards the running game (play mode) and stops where a screen should be checked. ff.sh replaces
+// STOP with: event | scene | report | judgment | hearing | end, and AFTER with a date (yyyy-MM-dd) before which
+// everything is answered automatically (first choosable option, scenes watched, reports closed).
+var stop = "STOP";
+var after = System.DateTime.Parse("AFTER");
+var good = "GOOD" == "1"; // keep the city calm weekly, to reach the late years and the hearing
+var screen = UnityEngine.Object.FindFirstObjectByType(System.Type.GetType("Sector.UI.OpsScreen, Assembly-CSharp"));
+var t = screen.GetType();
+var bf = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+var s = (Sector.Ops.OpsSession)t.GetField("session", bf).GetValue(screen);
+// close whatever overlay is open so the screen shows the next thing itself
+t.GetMethod("CloseOverlay", bf).Invoke(screen, null);
+string why = "limit";
+for (int i = 0; i < 8000; i++)
+{
+    bool late = s.Date >= after;
+    if (s.IsOver) { why = "end"; break; }
+    if (s.HearingPending) { why = "hearing"; break; }
+    if (s.RecallPending) { why = "recall"; break; }
+    if (s.PendingEvent != null)
+    {
+        if (late && stop == "event") { why = "event " + s.PendingEvent; break; }
+        var def = Sector.Ops.OpsEvents.Get(s.PendingEvent);
+        int pick = 0;
+        for (int o = 0; o < def.Options.Count; o++) { string r; if (s.CanChoose(def.Options[o], out r)) { pick = o; break; } }
+        s.Resolve(pick);
+        continue;
+    }
+    if (s.PendingScene != null)
+    {
+        if (late && stop == "scene") { why = "scene " + s.PendingScene; break; }
+        var sc = Sector.Ops.Story.Scene(s.PendingScene);
+        s.ResolveScene(sc.Options.Count > 0 ? 0 : -1);
+        continue;
+    }
+    if (s.Report != null)
+    {
+        if (late && (stop == "report" || (stop == "judgment" && s.Report.Year != null))) { why = "report " + s.Report.Month.ToString("yyyy-MM"); break; }
+        s.CloseReport();
+        continue;
+    }
+    if (s.DirectiveOffer != null && s.DirectiveOffer.Count > 0) s.ChooseDirective(0);
+    if (good && s.Day % 7 == 0)
+    {
+        s.Indices[Sector.Ops.Index.Happiness] = 75f; s.Indices[Sector.Ops.Index.Stability] = 80f; s.Indices[Sector.Ops.Index.Cohesion] = 70f;
+        for (int g = 0; g < s.GroupSat.Length; g++) s.GroupSat[g] = 72f;
+        for (int z = 0; z < s.ZoneTension.Length; z++) s.ZoneTension[z] = System.Math.Min(s.ZoneTension[z], 15f);
+        s.Info = System.Math.Max(s.Info, 120f);
+        if (s.Energy < 60f) s.Energy = 60f;
+    }
+    s.AdvanceDay();
+}
+t.GetField("paused", bf).SetValue(screen, true);
+t.GetMethod("Refresh", bf, null, System.Type.EmptyTypes, null).Invoke(screen, null);
+return why + " @ " + s.Date.ToString("yyyy-MM-dd") + " stage " + s.Stage + " kept " + s.ClausesKeptNow + " flags " + string.Join(",", s.Flags);

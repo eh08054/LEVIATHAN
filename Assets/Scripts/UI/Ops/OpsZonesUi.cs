@@ -27,6 +27,16 @@ namespace Sector.UI
 
         // ------------------------------------------------------------------ anomalies
 
+        // 번지는 불: a district boiled over. The camera turns to it and a banner says what it costs.
+        void OnZoneLost(int zone)
+        {
+            sfx?.Play(Cue.Alert, 0.9f);
+            Banner(BannerKind.Bad, $"통제 불능 · {Society.Zones[zone].Name}",
+                $"이 지구에서 폭동이 일어났습니다. 앞으로 {Tension.LostDays / 7}주 동안 리바이어던은 이 지구를 운영할 수 없습니다.",
+                "그동안 사회 안정과 생활 복지가 매주 낮아지고, 이 지구의 주민이 도시를 떠나며, 이웃 지구의 긴장 수치가 더 빨리 오릅니다.", 6f);
+            CenterOn(zone);
+        }
+
         void OnAnomalySpotted(Anomaly anomaly)
         {
             RefreshMenu();
@@ -35,8 +45,8 @@ namespace Sector.UI
             var spark = session.SparkIn(anomaly.Zone);
             var def = spark == null ? null : OpsEvents.Get(spark.EventId);
             sfx?.Play(Cue.Alert, 0.6f);
-            Banner(BannerKind.Bad, $"계기 발생 · {Society.Zones[anomaly.Zone].Name}", anomaly.Text,
-                $"{Tension.SparkDays}일 뒤 '{def?.Title}' 예상 · 관찰 시스템에서 막을 수 있다");
+            Banner(BannerKind.Bad, $"집단 행동 임박 · {Society.Zones[anomaly.Zone].Name}", anomaly.Text,
+                $"{Tension.SparkDays}일 뒤 '{def?.Title}' 사건이 일어날 것으로 예상합니다. 관찰 시스템에서 대응하면 막을 수 있습니다.");
         }
 
         void RenderAnomalyList(VisualElement parent)
@@ -44,7 +54,7 @@ namespace Sector.UI
             Text(parent, $"이상 징후 {session.Anomalies.Count}건", "section-title");
             if (session.Anomalies.Count == 0)
             {
-                Text(parent, "지금은 카메라에 잡힌 이상 행동이 없다. 긴장이 높은 구역일수록 자주 나타난다.", "ops-note");
+                Text(parent, "지금은 카메라에 잡힌 이상 행동이 없습니다. 긴장 수치가 높은 지구일수록 이상 행동이 자주 나타납니다.", "ops-note");
                 return;
             }
             foreach (var a in session.Anomalies.OrderByDescending(a => a.Kind).ThenBy(a => a.Expire))
@@ -100,20 +110,21 @@ namespace Sector.UI
             Row("집단", $"{Society.Get(a.Group).Name} · 만족 {sat:0}", ToneClass(sat));
             // The AI's guess at what happens next, from the zone's tension (shown, never certain).
             int join = Mathf.Clamp(Mathf.RoundToInt(session.ZoneTension[a.Zone] * 0.6f + (int)a.Kind * 8f), 5, 95);
-            Row("예측", $"모임 참여 확률 {join}%" + (Random.value < 0.12f ? " · 일부 예측 실패 (인식 불가)" : ""));
+            Row("예측", $"집회 참여 확률 {join}%" + (Random.value < 0.12f ? " · 일부 예측 실패 (인식 불가)" : ""));
             Row("주된 원인", a.Cause);
             Row("같은 고민", $"약 {a.People}명");
             float trend = session.TensionTrend(a.Zone);
-            Row("구역 긴장", $"{session.ZoneTension[a.Zone]:0} · {Tension.StageNames[session.TensionStage(a.Zone)]} · 주당 {(trend >= 0 ? "+" : "")}{trend:0.#}",
+            Row("긴장 수치", $"{session.ZoneTension[a.Zone]:0} · {Tension.StageNames[session.TensionStage(a.Zone)]} · 주당 {(trend >= 0 ? "+" : "")}{trend:0.#}",
                 session.TensionStage(a.Zone) >= 3 ? "tone--bad" : session.TensionStage(a.Zone) == 2 ? "tone--warn" : null);
             var spark = session.SparkIn(a.Zone);
             if (a.Kind == AnomalyKind.Spark && spark != null)
                 Row("예상", $"{Math.Max(0, spark.DueDay - session.Day)}일 뒤 '{OpsEvents.Get(spark.EventId)?.Title}'", "tone--bad");
-            Text(body, "대응은 선택이다. 그냥 두어도 불이익은 없지만, 긴장은 계속 쌓인다.", "ops-note");
+            Text(body, "대응하지 않아도 됩니다. 다만 그냥 두면 이 지구의 긴장 수치는 계속 오릅니다.", "ops-note");
             Text(body, "개인정보 수집 동의: 동의함 (기본값)", "fine-print");
 
             var options = Add(body, "ops-options");
             var responses = Tension.ResponsesFor(a.Kind);
+            float[] anomalyBaseline = null;
             for (int i = 0; i < responses.Count; i++)
             {
                 int pick = i;
@@ -124,18 +135,18 @@ namespace Sector.UI
                 var head = Add(button, "ops-option-head");
                 Text(head, $"[{OpsEvents.TagName(r.Tag)}]", "ops-tag");
                 Text(head, r.Label, "ops-option-label");
-                var gains = $"긴장 {r.Tension:0} · 정보 +{r.Info:0}";
+                var gains = $"긴장 수치 {r.Tension:0} · 정보 +{r.Info:0}";
                 if (Math.Abs(r.Group) > 0.1f)
                     gains += $" · {Society.Get(a.Group).Name} 만족 {(r.Group > 0 ? "+" : "")}{r.Group:0}";
-                var effect = r.Effect.Describe();
-                if (effect.Length > 0)
-                    gains += " · " + effect;
                 if (r.Defuses)
-                    gains += " · 계기 해소";
+                    gains += " · 집단 행동을 막음";
                 if (r.Energy > 0f)
-                    gains += $" · 에너지 {r.Energy:0}";
+                    gains += $" · 행정력 {r.Energy:0}";
                 bool can = session.CanRespond(a, r, out var reason);
                 Text(button, can ? gains : reason, can ? "ops-card-foot" : "ops-reason");
+                // what the tension, group and index changes come to as charter indicators
+                if (can)
+                    Text(button, ImpactFoot(ImpactText(session.ResponseImpact(a, r, anomalyBaseline ??= session.CharterAhead(new Delta(), OpsTuning.ImpactWeeks)))), "ops-card-foot");
                 button.SetEnabled(can);
                 options.Add(button);
             }
@@ -152,7 +163,7 @@ namespace Sector.UI
             sfx.Play(Cue.Choose);
             var body = OpenOverlay("관찰 대응", "ops-modal--narrow", closable: false);
             Text(body, result, "ops-para");
-            Text(body, $"{Society.Zones[a.Zone].Name} 긴장 {session.ZoneTension[a.Zone]:0} · {Tension.StageNames[session.TensionStage(a.Zone)]}", "ops-note");
+            Text(body, $"{Society.Zones[a.Zone].Name} 긴장 수치 {session.ZoneTension[a.Zone]:0} · {Tension.StageNames[session.TensionStage(a.Zone)]}", "ops-note");
             var row = Add(body, "ops-row");
             Add(row, "spacer");
             MakeButton(row, "확인", () =>
@@ -170,7 +181,7 @@ namespace Sector.UI
         void OnCrisisWarned(CrisisDef crisis, CrisisBeat beat)
         {
             int days = session.CrisisDay(crisis) - session.Day;
-            Banner(BannerKind.Core, $"예보 · {beat.Channel}", crisis.Title, $"{beat.Text}\nD-{days} · 대비: {crisis.Prepare}", 5f);
+            Banner(BannerKind.Leviathan, $"예보 · {beat.Channel}", crisis.Title, $"{beat.Text}\nD-{days} · 대비: {crisis.Prepare}", 5f);
             sfx?.Play(Cue.Reveal, 0.6f);
         }
 
@@ -230,7 +241,7 @@ namespace Sector.UI
             var fill = Add(bar, "mini-fill");
             fill.style.width = Length.Percent(ready * 100f);
             fill.style.backgroundColor = ready >= 0.7f ? Good : ready >= 0.4f ? Caution : Bad;
-            Text(body, $"준비도 {ready * 100f:0}% · 준비가 잘 될수록 위기의 피해가 줄어든다 (완전 대비 시 30%, 무대비 시 130%).", "ops-note");
+            Text(body, $"준비도 {ready * 100f:0}% · 준비도가 높을수록 위기의 피해가 줄어듭니다. 준비도가 100%이면 피해가 30%로 줄고, 0%이면 130%로 늘어납니다.", "ops-note");
         }
 
         // ------------------------------------------------------------------ zone detail (observation · 구역 현황)
@@ -244,7 +255,7 @@ namespace Sector.UI
             var stage = Text(head, "", "state-tag");
             SetStage(stage, zone);
             float trend = session.TensionTrend(zone);
-            Text(head, $"긴장 {session.ZoneTension[zone]:0}", "zone-detail-value num");
+            Text(head, $"긴장 수치 {session.ZoneTension[zone]:0}", "zone-detail-value num");
             DeltaLabel(head, -trend, "delta", unit: "/주");
             var bar = Add(card, "mini-bar mini-bar--wide gauge-bar");
             var fill = Add(bar, "mini-fill");
@@ -261,7 +272,7 @@ namespace Sector.UI
             Text(card, $"어울리는 시설 (+50%): {string.Join(", ", def.Affinity.Select(id => Facilities.Get(id)?.Name))}", "ops-note");
             var built = Enumerable.Range(0, session.Built.Count).Where(i => session.BuiltZone[i] == zone)
                 .Select(i => Facilities.Get(session.Built[i]).Name).ToList();
-            Text(card, $"이 구역의 시설 {built.Count}/{session.ZoneSlots}: {(built.Count == 0 ? "없음" : string.Join(", ", built))}", "ops-note");
+            Text(card, $"이 지구의 시설 {built.Count}/{session.ZoneSlots}: {(built.Count == 0 ? "없음" : string.Join(", ", built))}", "ops-note");
             var people = Residents.Cast.Where(r => Society.HomeOf(r.Id) == zone).Select(r => r.Name).ToList();
             if (people.Count > 0)
                 Text(card, $"사는 고정 인물: {string.Join(", ", people)}", "ops-note");
@@ -275,9 +286,9 @@ namespace Sector.UI
         void RenderFacility(VisualElement body, VisualElement tools)
         {
             Text(tools, $"건설 부지 {session.Built.Count}/{session.FacilitySlots}", "ops-badge");
-            Text(tools, $"에너지 {session.Energy:0}", "pill");
+            Text(tools, $"행정력 {session.Energy:0}", "pill");
             var scroll = Scroll(body, "page-scroll");
-            Text(scroll, "시설은 운영 AI가 에너지로 직접 짓는다. 구역마다 부지가 있고, 그 구역에 어울리는 시설은 효과가 50% 크다. 시설은 들어선 구역의 긴장도 가라앉힌다.", "ops-note");
+            Text(scroll, "시설은 리바이어던이 행정력을 들여 직접 짓습니다. 지구마다 지을 수 있는 부지가 있고, 그 지구에 어울리는 시설은 효과가 50% 큽니다. 시설을 지으면 그 지구의 긴장 수치도 내려갑니다.", "ops-note");
             var zones = Add(scroll.contentContainer, "build-zones");
             for (int z = 0; z < session.Zones; z++)
             {
@@ -298,7 +309,7 @@ namespace Sector.UI
                 var card = Card(grid, "facility-card", IconKind.Facility, def.Name);
                 bool suits = OpsSession.Suits(def.Id, buildZone);
                 if (suits)
-                    Text(card, "이 구역에 어울림 · 효과 +50%", "facility-suits");
+                    Text(card, "이 지구에 어울리는 시설 · 효과 +50%", "facility-suits");
                 Text(card, def.Description, "detail-text");
                 var table = Add(card, "effect-table");
                 void Row(string name, string value)
@@ -307,14 +318,14 @@ namespace Sector.UI
                     Text(row, name, "effect-name");
                     Text(row, value, "effect-value");
                 }
-                Row("건설 비용", $"에너지 {def.Cost:0}");
+                Row("건설 비용", $"행정력 {def.Cost:0}");
                 if (def.Upkeep > 0f)
                     Row("유지비", $"{def.Upkeep:0} / 주");
                 if (!def.Weekly.IsZero)
                     Row("주간 효과", (def.Weekly * (suits ? 1.5f : 1f)).Describe());
                 var homes = Society.Zones.Where(z => z.Affinity.Contains(def.Id)).Select(z => z.Name).ToList();
                 if (homes.Count > 0)
-                    Row("어울리는 구역", string.Join(", ", homes));
+                    Row("어울리는 지구", string.Join(", ", homes));
                 Row("보유", $"{session.Built.Count(b => b == def.Id)}");
                 var foot = Add(card, "panel-foot");
                 if (session.CanBuild(def.Id, buildZone, out var reason))

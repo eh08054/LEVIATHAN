@@ -193,7 +193,7 @@ namespace Sector.UI
             var heroCard = Add(head, "hero glass");
             Text(heroCard, "관리 인구", "hero-label");
             Text(heroCard, Population(session.ManagedPopulation), "hero-value");
-            Text(heroCard, $"시범 도시 {session.Zones}개 구역 전체", "hero-sub");
+            Text(heroCard, $"시범 도시의 지구 {session.Zones}개 전체", "hero-sub");
             var satCard = Add(head, "hero glass");
             Text(satCard, "인구 가중 만족도", "hero-label");
             Toned(satCard, $"{session.PopulationSatisfaction:0.0}", session.PopulationSatisfaction, "hero-value");
@@ -235,9 +235,9 @@ namespace Sector.UI
         {
             var main = Scroll(body, "pg-main page-scroll").contentContainer;
             ZoneStatus(main);
-            var zones = Card(main, "zone-table", IconKind.Pin, "구역별 상세");
+            var zones = Card(main, "zone-table", IconKind.Pin, "지구별 상세");
             var header = Add(zones, "table-row table-row--head");
-            Text(header, "구역", "table-cell table-cell--name");
+            Text(header, "지구", "table-cell table-cell--name");
             Text(header, "인구", "table-cell table-cell--num");
             Text(header, "만족도", "table-cell table-cell--num");
             Text(header, "긴장", "table-cell table-cell--num");
@@ -298,26 +298,27 @@ namespace Sector.UI
             {
                 float sat = session.GroupSat[(int)group];
                 if (sat < OpsTuning.GroupUnrestPoint)
-                    items.Add((sat < 25f ? 2 : 1, $"{Society.Get(group).Name} 불만 누적 ({sat:0})", "집단 시위와 민원이 늘어난다. 이 집단이 반기는 정책을 고려하라."));
+                    items.Add((sat < 25f ? 2 : 1, $"{Society.Get(group).Name} 불만 누적 ({sat:0})", "집단 시위와 민원이 늘어납니다. 이 집단이 반기는 정책을 시행해 보십시오."));
             }
-            if (session.Indices[Index.Stability] < OpsTuning.FallStability)
-                items.Add((2, $"사회 안정 기준 미달 ({session.FallStreak}/{OpsTuning.FallMonths}개월)", "3개월 이어지면 위임 단계가 내려간다."));
+            if (session.LowStabilityMonths > 0)
+                items.Add((2, $"사회 안정 {OpsTuning.EmergencyStability:0} 미만 ({session.LowStabilityMonths}/{OpsTuning.EmergencyMonths}개월)",
+                    $"{OpsTuning.EmergencyMonths}개월 이어지면 세계연합의 긴급 감사로 권한이 한 단계 내려갑니다."));
             float net = session.PowerPerWeek - session.UpkeepPerWeek;
             if (net < 0f)
-                items.Add((net < -5f ? 2 : 1, $"에너지 적자 ({net:0.#}/주)", "바닥나면 강도가 가장 높은 정책부터 자동으로 내려간다. 발전소를 짓거나 강도를 낮춰라."));
+                items.Add((net < -5f ? 2 : 1, $"행정력 적자 ({net:0.#}/주)", "바닥나면 강도가 가장 높은 정책부터 자동으로 내려갑니다. 발전소를 짓거나 정책의 강도를 낮추십시오."));
             foreach (var id in session.Active.Keys)
             {
                 float h = session.Habituation(id);
                 if (h < 0.8f)
-                    items.Add((1, $"'{Policies.Get(id).Name}' 효과 약화 ({h * 100f:0}%)", "주민들이 통제에 익숙해졌다. 유도 정책으로 바꾸는 것을 고려하라."));
+                    items.Add((1, $"'{Policies.Get(id).Name}' 효과 약화 ({h * 100f:0}%)", "주민들이 통제에 익숙해졌습니다. 유도 정책으로 바꾸는 것을 고려해 보십시오."));
             }
             foreach (var link in session.ActiveLinks.Where(l => l.Conflict))
-                items.Add((1, $"정책 충돌: {link.Name}", $"'{Policies.Get(link.A).Name}'과(와) '{Policies.Get(link.B).Name}'이(가) 서로를 방해한다."));
+                items.Add((1, $"정책 충돌: {link.Name}", $"'{Policies.Get(link.A).Name}'과(와) '{Policies.Get(link.B).Name}'이(가) 서로를 방해합니다."));
             float gap = session.Indices[Index.AutonomyFelt] - session.Indices[Index.AutonomyReal];
             if (session.Indices[Index.AutonomyFelt] < 40f)
-                items.Add((1, "주민이 통제를 체감하고 있다", "자율성(인지)이 낮다. 보이는 통제가 많을수록 반발이 커진다."));
+                items.Add((1, "주민이 통제를 체감하고 있습니다", "주민 신뢰 설문에서 '내 생활은 내가 정한다'에 동의하는 주민이 줄고 있습니다. 눈에 보이는 통제가 많을수록 반발이 커집니다."));
             if (items.Count == 0)
-                items.Add((0, "특이 사항 없음", gap > 30f ? "주민들은 스스로 선택하고 있다고 느낀다." : "구역은 평온하다."));
+                items.Add((0, "특이 사항 없음", gap > 30f ? "주민들은 스스로 선택하고 있다고 느낍니다." : "도시는 평온합니다."));
             foreach (var (level, title, detail) in items.OrderByDescending(i => i.level))
             {
                 var row = Add(card, "warning");
@@ -333,7 +334,7 @@ namespace Sector.UI
         void RenderPrediction(VisualElement body)
         {
             var main = Add(body, "pg-main pg-main--split");
-            AnalysisCard(main, AnalysisKind.Discontent, "집단마다 무엇이 만족을 끌어내리고 올리는지 정책 단위로 분해한다.", card =>
+            AnalysisCard(main, AnalysisKind.Discontent, "집단마다 어떤 정책이 만족도를 올리고 내리는지 정책별로 나누어 보여 줍니다.", card =>
             {
                 foreach (var (group, sat, causes) in session.Discontent())
                 {
@@ -351,7 +352,7 @@ namespace Sector.UI
                     }
                 }
             });
-            AnalysisCard(main, AnalysisKind.Forecast, "앞으로 30일 동안 일어날 가능성이 높은 사건을 계산한다.", card =>
+            AnalysisCard(main, AnalysisKind.Forecast, "앞으로 30일 동안 일어날 가능성이 높은 사건을 계산합니다.", card =>
             {
                 foreach (var (def, chance) in session.ForecastEvents().Take(8))
                 {
@@ -373,7 +374,7 @@ namespace Sector.UI
             Text(card, description, "detail-text");
             if (session.HasAnalysis(kind))
             {
-                Text(card, $"{session.Date:yyyy년 M월} 분석 결과 · 이번 달 동안 갱신된다", "pill pill--on");
+                Text(card, $"{session.Date:yyyy년 M월} 분석 결과 · 이번 달 동안 갱신됩니다", "pill pill--on");
                 var scroll = Scroll(card, "analysis-results");
                 results(scroll.contentContainer);
             }
@@ -420,28 +421,34 @@ namespace Sector.UI
             var card = Card(main, "report-policies", IconKind.Policy, "정책 성과 (이번 달 누적 효과)");
             if (r.Effects.Count == 0)
             {
-                Text(card, "이번 달 시행된 정책이 없다.", "ops-note");
+                Text(card, "이번 달에 시행한 정책이 없습니다.", "ops-note");
                 return;
             }
+            // each policy's push this month on the hidden values, read as what it makes of the indicators now
+            var baseline = session.CharterAhead(new Delta(), 0);
+            var rows = r.Effects.Select(p => (key: p.Key, fx: session.CharterImpact(p.Value, 0, baseline)))
+                .OrderByDescending(p => p.fx.Take(CharterInfo.Count).Sum()).ToList();
             var header = Add(card, "table-row table-row--head");
             Text(header, "정책", "table-cell table-cell--name");
-            foreach (var index in IndexNames.All)
-                Text(header, IndexNames.Short(index), "table-cell table-cell--num");
-            foreach (var pair in r.Effects.OrderByDescending(p => p.Value.Happiness + p.Value.Stability + p.Value.Cohesion))
+            for (int i = 0; i <= CharterInfo.Count; i++)
+                Text(header, ImpactName(i), "table-cell table-cell--num");
+            foreach (var (key, fx) in rows)
             {
-                bool link = pair.Key.StartsWith("link:");
-                var name = link ? "[연계] " + pair.Key.Substring(5) : Policies.Get(pair.Key)?.Name ?? pair.Key;
+                bool link = key.StartsWith("link:");
+                var name = link ? "[연계] " + key.Substring(5) : Policies.Get(key)?.Name ?? key;
                 var line = Add(card, "table-row");
                 Text(line, name, "table-cell table-cell--name");
-                foreach (var index in IndexNames.All)
+                for (int i = 0; i < fx.Length; i++)
                 {
-                    float v = pair.Value[index];
-                    var cell = Text(line, Math.Abs(v) < 0.05f ? "–" : $"{(v > 0 ? "+" : "")}{v:0.#}", "table-cell table-cell--num");
-                    cell.EnableInClassList("delta--up", Math.Abs(v) >= 0.05f && IsGood(index, v));
-                    cell.EnableInClassList("delta--down", Math.Abs(v) >= 0.05f && !IsGood(index, v));
+                    float v = fx[i];
+                    bool shown = Math.Abs(v) >= 0.05f;
+                    var cell = Text(line, shown ? Signed(v) : "–", "table-cell table-cell--num");
+                    bool good = ImpactBetterUp(i) ? v > 0 : v < 0;
+                    cell.EnableInClassList("delta--up", shown && good);
+                    cell.EnableInClassList("delta--down", shown && !good);
                 }
             }
-            Text(card, "초록은 운영에 이로운 변화, 빨강은 해로운 변화다. 실제 자율성 감소는 운영의 진척으로 본다.", "ops-note");
+            Text(card, "정책이 이번 달 동안 도시에 준 변화를 지금의 지표로 환산한 값입니다. 초록은 지표가 오르는 변화, 빨강은 떨어지는 변화입니다. 자율성(실질)은 세계연합의 판정에 들어가지 않고 리바이어던만 보는 값입니다. 이 값이 줄어든다는 것은 주민의 선택을 리바이어던이 더 많이 정하고 있다는 뜻입니다.", "ops-note");
         }
     }
 }

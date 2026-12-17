@@ -1,0 +1,19 @@
+// Clicks the visible UI Toolkit button whose text is LABEL (replaced by click.sh) in any UIDocument.
+var label = "LABEL";
+foreach (var doc in UnityEngine.Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(UnityEngine.FindObjectsSortMode.None))
+{
+    var list = UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.Button>(doc.rootVisualElement, null, (string)null).ToList();
+    foreach (var b in list)
+    {
+        if (b.panel == null || !b.visible || b.worldBound.width <= 0) continue;
+        // the text is either the button's own or one of its labels' (option cards)
+        bool match = b.text == label;
+        if (!match)
+            foreach (var l in UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.Label>(b, null, (string)null).ToList())
+                if (l.text == label) { match = true; break; }
+        if (!match) continue;
+        using (var e = UnityEngine.UIElements.NavigationSubmitEvent.GetPooled()) { e.target = b; b.SendEvent(e); }
+        return "clicked " + label;
+    }
+}
+return "not found: " + label;

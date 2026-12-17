@@ -32,7 +32,7 @@
                 <ui:Button name="speed-2" text="2×" class="mh-round" />
                 <ui:Button name="speed-4" text="4×" class="mh-round" />
             </ui:VisualElement>
-            <ui:Label name="broadcast" text="“오늘도 힘찬 하루”" class="mh-broadcast" />
+            <ui:Label name="broadcast" text="“오늘도 힘찬 하루 보내세요.”" class="mh-broadcast" />
         </ui:VisualElement>
 
         <ui:VisualElement name="crisis" class="mh-crisis">
@@ -52,6 +52,7 @@
 
         <ui:VisualElement name="gauges" class="mh-gauges" />
         <ui:VisualElement name="feed" class="mh-feed" picking-mode="Ignore" />
+        <ui:VisualElement name="todo" class="mh-todo" />
         <ui:VisualElement name="mini" class="mh-mini" />
         <ui:VisualElement name="dock" class="mh-dock" />
 
