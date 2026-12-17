@@ -271,7 +271,7 @@ namespace Sector.UI
             var banner = Art(main, FieldArt(selectedField), "banner");
             var bannerText = Add(banner, "banner-text");
             Text(bannerText, Policies.FieldName(selectedField), "banner-title");
-            Text(bannerText, session.OpenFields.Contains(selectedField) ? "위임된 분야" : "아직 위임되지 않은 분야: 위임 단계가 오르면 열립니다", "banner-sub");
+            Text(bannerText, session.OpenFields.Contains(selectedField) ? "위임된 분야" : "아직 리바이어던에게 맡기지 않은 분야입니다. 권한 단계가 오르면 이 분야의 정책을 시행할 수 있습니다.", "banner-sub");
             // Cards can be long (effects, side effects, groups, links): they scroll inside the page.
             var cardScroll = Scroll(main, "pg-cards-scroll");
             var cards = Add(cardScroll.contentContainer, "pg-cards");
@@ -868,7 +868,7 @@ namespace Sector.UI
                     RenderPage();
                 };
                 feed.Add(twin);
-                Text(feed, "점 하나는 주민 약 120명을 나타냅니다. 긴장 수치가 높은 지구는 주황색이나 빨간색으로 빛나고, 모임이 생기면 점들이 한곳으로 모입니다. 둥근 고리는 이상 징후가 나타난 자리입니다. 지구를 누르면 그 지구의 카메라 화면으로 들어갑니다.", "ops-note");
+                Text(feed, "점 하나는 주민 약 120명을 나타냅니다. 긴장 수치가 높은 지구는 주황색이나 빨간색으로 빛나고, 집회가 열리면 점들이 한곳으로 모입니다. 둥근 고리는 이상 징후가 나타난 자리입니다. 지구를 누르면 그 지구의 카메라 화면으로 들어갑니다.", "ops-note");
                 RenderWatchSide(body);
                 return;
             }
@@ -884,7 +884,7 @@ namespace Sector.UI
             var host = Add(feed, "watch-sim");
             host.Add(sim);
             sim.SetTracking(true);
-            Text(feed, "이름이 붙은 사람은 고정 관찰 대상입니다. 붉은 테두리는 이상 행동. 오른쪽 이상 징후를 누르면 원인을 분석하고 대응할 수 있습니다.", "ops-note");
+            Text(feed, "이름이 붙은 사람은 고정 관찰 대상입니다. 붉은 테두리가 있는 사람은 이상 행동을 보인 사람입니다. 오른쪽 이상 징후를 누르면 원인을 분석하고 대응할 수 있습니다.", "ops-note");
             RenderWatchSide(body);
         }
 

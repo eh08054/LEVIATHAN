@@ -32,7 +32,7 @@ namespace Sector.UI
         {
             Pill(tools, IconKind.Data, $"정보 {session.Info:0}");
             Pill(tools, IconKind.Bolt, $"행정력 {session.Energy:0}");
-            Pill(tools, IconKind.Research, $"리바이어던에게 넘어온 일 {session.Done.Count(id => id != Research.StopNode)}/{Research.All.Count}");
+            Pill(tools, IconKind.Research, $"리바이어던이 넘겨받은 일 {session.Done.Count(id => id != Research.StopNode)}/{Research.All.Count}");
             if (!subPage.ContainsKey(Page.Research) && session.CurrentResearch != null)
                 subPage[Page.Research] = Array.IndexOf(Research.AllBranches, Research.Get(session.CurrentResearch).Branch);
             int tab = subPage.TryGetValue(Page.Research, out var t) ? t : 0;

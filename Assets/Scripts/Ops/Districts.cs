@@ -71,7 +71,7 @@ namespace Sector.Ops
             new BuildingDef
             {
                 Id = "old_homes", Name = "기존 아파트", W = 2, H = 2, Height = 2.4f, Existing = true,
-                Desc = "시범 지구 지정 전부터 있던 아파트 단지. 헐면 주민이 이주해야 합니다.",
+                Desc = "시범 지구로 지정되기 전부터 있던 아파트 단지입니다. 헐면 이곳에 사는 주민이 이주해야 합니다.",
             },
             new BuildingDef
             {
@@ -82,7 +82,7 @@ namespace Sector.Ops
             new BuildingDef
             {
                 Id = "park", Name = "공원", NeedsPower = false, W = 2, H = 2, Cost = 25f, Weeks = 2, Comfort = 3f, Reach = 3, Height = 0.2f,
-                Desc = "2×2 블록 공원. 주변 3칸 안의 집이 만족합니다.",
+                Desc = "2×2 크기의 공원입니다. 주변 3칸 안에 있는 집의 만족도가 오릅니다.",
                 Say = "집 앞에 공원이 생겼네. 저녁에 좀 걸어야겠다.",
             },
             new BuildingDef
@@ -94,7 +94,7 @@ namespace Sector.Ops
             new BuildingDef
             {
                 Id = "substation", Name = "변전소", Cost = 30f, Weeks = 2, PowerReach = 4, Noise = 0.3f, Height = 1.2f,
-                Desc = "4칸 안의 새 건물에 전력을 댑니다. 전력이 없는 새 건물은 절반만 일합니다.",
+                Desc = "주변 4칸 안의 새 건물에 전력을 공급합니다. 전력을 받지 못한 새 건물은 효과가 절반으로 줄어듭니다.",
                 Say = "변전소 웅웅거리는 소리, 너만 들려?",
             },
             new BuildingDef
@@ -106,7 +106,7 @@ namespace Sector.Ops
             new BuildingDef
             {
                 Id = "center", Name = "주민 센터", W = 2, H = 1, Cost = 35f, Weeks = 2, Comfort = 2f, Reach = 3, Info = 1.5f, Height = 1.3f,
-                Desc = "주변 3칸 안의 집이 만족하고, 주민 이야기가 정보로 들어옵니다(매주 +1.5).",
+                Desc = "주변 3칸 안에 있는 집의 만족도가 오르고, 주민들이 상담하며 남긴 이야기가 매주 정보 1.5로 들어옵니다.",
                 Say = "주민 센터에서 상담해 준대. AI가 받는다던데.",
             },
         };

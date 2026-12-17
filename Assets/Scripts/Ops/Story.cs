@@ -91,7 +91,7 @@ namespace Sector.Ops
             new RelationDef { A = "c06", B = "c04", Text = "같은 병원. 하늘은 소미를 '엄마 병원의 간호사'로 압니다." },
             new RelationDef { A = "c03", B = "c07", Text = "소식지를 쓰는 사람과 감독관. 만수는 재희에게 기록을 묻고, 재희는 다 보지 못한다고 답합니다." },
             new RelationDef { A = "c10", B = "c01", Text = "시온이 짓는 부지 옆 녹지를 도윤이 맡습니다." },
-            new RelationDef { A = "c02", B = "c05", Text = "서아는 우진의 식당에 배달을 다닙니다. AI 배송이 늘면 둘 다 무거워집니다." },
+            new RelationDef { A = "c02", B = "c05", Text = "서아는 우진의 식당에 배달을 다닙니다. AI 배송이 늘면 두 사람 모두 일감이 줄어듭니다." },
             new RelationDef { A = "c05", B = "c08", Text = "식당 주인과 단골. 상인회가 모이면 태오는 막는 쪽에 섭니다." },
             new RelationDef { A = "c09", B = "c06", Text = "교사와 간호사. 소미의 아이는 언젠가 민지의 반에 들어갈 것입니다." },
         };

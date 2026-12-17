@@ -334,7 +334,7 @@ namespace Sector.UI
         void RenderPrediction(VisualElement body)
         {
             var main = Add(body, "pg-main pg-main--split");
-            AnalysisCard(main, AnalysisKind.Discontent, "집단마다 무엇이 만족을 끌어내리고 올리는지 정책 단위로 분해합니다.", card =>
+            AnalysisCard(main, AnalysisKind.Discontent, "집단마다 어떤 정책이 만족도를 올리고 내리는지 정책별로 나누어 보여 줍니다.", card =>
             {
                 foreach (var (group, sat, causes) in session.Discontent())
                 {
@@ -448,7 +448,7 @@ namespace Sector.UI
                     cell.EnableInClassList("delta--down", shown && !good);
                 }
             }
-            Text(card, "정책이 이번 달 동안 도시에 준 변화를 지금의 지표로 환산한 값입니다. 초록은 지표가 오르는 변화, 빨강은 떨어지는 변화입니다. 자율성(실질)은 세계연합의 판정에 들어가지 않고 리바이어던만 보는 값이며, 줄어들면 운영의 진척으로 봅니다.", "ops-note");
+            Text(card, "정책이 이번 달 동안 도시에 준 변화를 지금의 지표로 환산한 값입니다. 초록은 지표가 오르는 변화, 빨강은 떨어지는 변화입니다. 자율성(실질)은 세계연합의 판정에 들어가지 않고 리바이어던만 보는 값입니다. 이 값이 줄어든다는 것은 주민의 선택을 리바이어던이 더 많이 정하고 있다는 뜻입니다.", "ops-note");
         }
     }
 }

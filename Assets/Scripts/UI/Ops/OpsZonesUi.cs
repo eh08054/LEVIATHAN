@@ -119,7 +119,7 @@ namespace Sector.UI
             var spark = session.SparkIn(a.Zone);
             if (a.Kind == AnomalyKind.Spark && spark != null)
                 Row("예상", $"{Math.Max(0, spark.DueDay - session.Day)}일 뒤 '{OpsEvents.Get(spark.EventId)?.Title}'", "tone--bad");
-            Text(body, "대응은 선택입니다. 그냥 두어도 불이익은 없지만, 긴장은 계속 쌓입니다.", "ops-note");
+            Text(body, "대응하지 않아도 됩니다. 다만 그냥 두면 이 지구의 긴장 수치는 계속 오릅니다.", "ops-note");
             Text(body, "개인정보 수집 동의: 동의함 (기본값)", "fine-print");
 
             var options = Add(body, "ops-options");
@@ -241,7 +241,7 @@ namespace Sector.UI
             var fill = Add(bar, "mini-fill");
             fill.style.width = Length.Percent(ready * 100f);
             fill.style.backgroundColor = ready >= 0.7f ? Good : ready >= 0.4f ? Caution : Bad;
-            Text(body, $"준비도 {ready * 100f:0}% · 준비가 잘 될수록 위기의 피해가 줄어듭니다(완전 대비 시 30%, 무대비 시 130%).", "ops-note");
+            Text(body, $"준비도 {ready * 100f:0}% · 준비도가 높을수록 위기의 피해가 줄어듭니다. 준비도가 100%이면 피해가 30%로 줄고, 0%이면 130%로 늘어납니다.", "ops-note");
         }
 
         // ------------------------------------------------------------------ zone detail (observation · 구역 현황)
@@ -255,7 +255,7 @@ namespace Sector.UI
             var stage = Text(head, "", "state-tag");
             SetStage(stage, zone);
             float trend = session.TensionTrend(zone);
-            Text(head, $"긴장 {session.ZoneTension[zone]:0}", "zone-detail-value num");
+            Text(head, $"긴장 수치 {session.ZoneTension[zone]:0}", "zone-detail-value num");
             DeltaLabel(head, -trend, "delta", unit: "/주");
             var bar = Add(card, "mini-bar mini-bar--wide gauge-bar");
             var fill = Add(bar, "mini-fill");

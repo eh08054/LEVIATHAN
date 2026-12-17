@@ -31,16 +31,16 @@ namespace Sector.Ops
             {
                 int g = (int)group;
                 if (GroupSat[g] < 45f && def.Mix[g] > 0.05f)
-                    causes.Add(($"{Society.Get(group).Name} 불만 (만족 {GroupSat[g]:0})", def.Mix[g] * (45f - GroupSat[g]) * 0.25f));
+                    causes.Add(($"{Society.Get(group).Name} 집단의 불만 (만족도 {GroupSat[g]:0})", def.Mix[g] * (45f - GroupSat[g]) * 0.25f));
             }
             foreach (var id in Active.Keys)
             {
                 float r = Society.Groups.Sum(g => def.Mix[(int)g] * GroupReaction(id, g));
                 if (r < -0.05f)
-                    causes.Add(($"{Policies.Get(id).Name} 시행 {Math.Max(1, WeeksActive(id))}주째", -r * 2.2f));
+                    causes.Add(($"'{Policies.Get(id).Name}'에 대한 반발 (시행 {Math.Max(1, WeeksActive(id))}주째)", -r * 2.2f));
             }
             foreach (var r in Residents.Cast.Where(r => Society.HomeOf(r.Id) == zone && Dominant(r.Id) == (int)Stance.Resistance))
-                causes.Add(($"{r.Name}의 저항", 1.2f));
+                causes.Add(($"주민 {r.Name}의 저항", 1.2f));
             for (int i = 0; i < Built.Count; i++)
             {
                 if (i >= BuiltZone.Count || BuiltZone[i] != zone)
@@ -59,7 +59,7 @@ namespace Sector.Ops
             causes.AddRange(DistrictCauses(zone));
             int fresh = Active.Keys.Count(id => WeeksActive(id) < 4);
             if (fresh > 0)
-                causes.Add(($"새 정책 적응 ({fresh}건)", fresh * 0.4f));
+                causes.Add(($"최근 4주 안에 시행한 정책 {fresh}건", fresh * 0.4f));
             float real = Indices[Index.AutonomyReal];
             if (real < 40f)
                 causes.Add(("자율성(실질) 낮음", (40f - real) * 0.03f));
@@ -157,7 +157,7 @@ namespace Sector.Ops
             switch (kind)
             {
                 case AnomalyKind.Grumble: return $"{who}이(가) 혼자 중얼거리며 같은 자리를 오래 서성입니다.";
-                case AnomalyKind.Whisper: return $"{who}와(과) 이웃들이 골목에서 낮은 목소리로 이야기합니다. 화면을 의식합니다.";
+                case AnomalyKind.Whisper: return $"{who}와(과) 이웃들이 카메라를 의식하며 골목에서 낮은 목소리로 이야기합니다.";
                 default: return $"{Society.Get(group).Name} 여럿이 저녁마다 같은 장소에 모입니다. 인원이 늘고 있습니다.";
             }
         }

@@ -101,7 +101,7 @@ namespace Sector.Ops
             new PolicyDef
             {
                 Id = "curriculum", Field = Field.Education, Kind = PolicyKind.Control, Name = "의무 교육",
-                Description = "도시 공통 교육 과정을 정해서 모든 학교와 직업 훈련원에 적용합니다.",
+                Description = "리바이어던이 도시 공통 교육 과정을 정하고, 모든 학교와 직업 훈련원이 그 과정에 따라 가르칩니다. 학생들이 배우는 내용은 고르게 되지만, 학교마다 다르게 가르칠 수는 없습니다.",
                 Weekly = new Delta(stability: 0.2f, cohesion: 0.6f, felt: -0.4f, real: -0.3f), Upkeep = 3f,
             },
             new PolicyDef
@@ -146,13 +146,13 @@ namespace Sector.Ops
             new PolicyDef
             {
                 Id = "support", Field = Field.Welfare, Kind = PolicyKind.Guide, Name = "맞춤 지원",
-                Description = "지원이 필요할 것으로 예상되는 주민에게, 그 주민에게 필요할 것으로 예상되는 지원을 먼저 추천합니다.",
+                Description = "리바이어던이 도움이 필요해 보이는 주민을 찾아서, 주민이 신청하기 전에 필요한 지원을 먼저 추천합니다.",
                 Weekly = new Delta(happiness: 0.8f, stability: 0.2f, real: -0.4f), Upkeep = 2f, Requires = "psy1",
             },
             new PolicyDef
             {
                 Id = "jobmatch", Field = Field.Labor, Kind = PolicyKind.Guide, Name = "맞춤 구직",
-                Description = "주민의 적성과 도시에 필요한 일이 맞는 일자리를 알림으로 보냅니다. 알림을 받은 주민들은 대부분 자기에게 꼭 맞는 일을 찾았다고 생각합니다.",
+                Description = "주민의 적성에 맞으면서 도시에도 필요한 일자리를 골라 알림으로 보냅니다. 알림을 받은 주민들은 대부분 자기에게 꼭 맞는 일을 스스로 찾았다고 생각합니다.",
                 Weekly = new Delta(happiness: 0.3f, cohesion: 0.6f, real: -0.4f), Upkeep = 1f, Requires = "edu2",
             },
             new PolicyDef
@@ -171,7 +171,7 @@ namespace Sector.Ops
             new PolicyDef
             {
                 Id = "flow", Field = Field.CityCare, Kind = PolicyKind.Guide, Name = "동선 설계",
-                Description = "조명과 벤치, 횡단보도의 위치를 옮겨서 사람들이 걷는 길을 바꿉니다.",
+                Description = "조명과 벤치, 횡단보도의 위치를 옮겨서 사람들이 걷는 길을 바꿉니다. 주민들은 리바이어던이 정한 길로 걷고 있다는 것을 알아채지 못합니다.",
                 Weekly = new Delta(happiness: 0.2f, cohesion: 0.6f, real: -0.4f), Upkeep = 1f, Requires = "tech1",
             },
             new PolicyDef
@@ -183,7 +183,7 @@ namespace Sector.Ops
             new PolicyDef
             {
                 Id = "boom", Field = Field.Science, Kind = PolicyKind.Guide, Name = "기술 붐",
-                Description = "특정 기술이 멋져 보이도록 홍보합니다. 그 기술 분야로 지원자와 투자가 저절로 몰립니다.",
+                Description = "리바이어던이 고른 기술 분야를 앞으로 유망한 분야로 홍보합니다. 그 분야로 지원자와 투자가 몰리고, 연구가 빨라집니다.",
                 Weekly = new Delta(happiness: 0.1f, real: -0.3f), Upkeep = 1f, Requires = "edu3", ResearchSpeed = 0.2f,
             },
         };

@@ -191,7 +191,7 @@ namespace Sector.UI
             paused = true;
             RefreshTime();
             var body = OpenOverlay("새 시설 설계도", "ops-modal--wide bp-modal", closable: false);
-            Text(body, "지시를 이룬 보상입니다. 설계도 하나를 고르면 그 시설을 이번 판 끝까지 지을 수 있습니다. 고르지 않은 설계도는 다음 보상 때 다시 나올 수 있습니다.", "ops-para ops-para--dim");
+            Text(body, "지시를 이룬 보상입니다. 설계도 하나를 고르면 이번 운영이 끝날 때까지 그 시설을 지을 수 있습니다. 고르지 않은 설계도는 다음 보상 때 다시 나올 수 있습니다.", "ops-para ops-para--dim");
             var row = Add(body, "bp-row");
             foreach (var id in session.BlueprintOffer.ToList())
             {

@@ -245,8 +245,8 @@ namespace Sector.UI
             if (dominant >= 0)
                 tag.style.backgroundColor = StanceColors[dominant];
             StanceBars(content, def.Id);
-            Text(content, "입장은 기분, 반기거나 싫어하는 정책, 통제와 유도, 그리고 이 사람이 숨은 통제를 얼마나 눈치채는지에 따라 매주 움직입니다. " +
-                          "가장 높은 값이 25를 넘으면 그것이 입장이 됩니다.", "ops-note");
+            Text(content, "입장을 나타내는 네 값은 매주 바뀝니다. 이 사람의 기분, 이 사람이 반기거나 싫어하는 정책을 시행하는지, 통제 정책과 유도 정책 가운데 어느 쪽을 더 시행하는지, 그리고 이 사람이 숨은 통제를 얼마나 눈치채는지가 영향을 줍니다. " +
+                          "네 값 가운데 가장 높은 값이 25를 넘으면 그 값이 이 사람의 입장이 됩니다.", "ops-note");
 
             Text(content, "관계", "section-title");
             foreach (var rel in Story.RelationsOf(def.Id))

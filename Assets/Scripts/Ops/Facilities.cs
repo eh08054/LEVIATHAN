@@ -51,7 +51,7 @@ namespace Sector.Ops
             new FacilityDef
             {
                 Id = "counsel", Name = "상담소", Cost = 40f, Upkeep = 2f, Weekly = new Delta(happiness: 0.2f, stability: 0.4f, felt: -0.1f),
-                Description = "주민의 불만을 듣고 기록하는 곳입니다. 사회 안정이 오르지만, 불만이 기록된다는 것을 아는 주민들은 스스로 결정한다고 덜 느끼게 되어 주민 신뢰가 조금 떨어집니다.",
+                Description = "주민의 불만을 듣고 기록하는 곳입니다. 사회 안정이 오릅니다. 하지만 자기 불만이 기록된다는 것을 아는 주민들은 리바이어던을 덜 믿게 되어, 주민 신뢰가 조금 떨어집니다.",
             },
             new FacilityDef
             {
@@ -81,7 +81,7 @@ namespace Sector.Ops
             {
                 Id = "drones", Name = "드론 관제소", Cost = 50f, Upkeep = 3f, Samples = 3, Info = 2f, Perk = "drones",
                 Weekly = new Delta(stability: 0.4f, felt: -0.2f),
-                Description = "드론이 거리를 위에서 내려다봅니다. 관찰 화면에서 볼 수 있는 주민이 3명, 매주 들어오는 정보가 2 늘어납니다. 감시를 느낀 주민들은 스스로 결정한다고 덜 느끼게 되어 주민 신뢰가 떨어집니다.",
+                Description = "드론이 거리를 위에서 내려다봅니다. 관찰 화면에서 볼 수 있는 주민이 3명, 매주 들어오는 정보가 2 늘어납니다. 드론의 감시를 느낀 주민들은 리바이어던을 덜 믿게 되어, 주민 신뢰가 떨어집니다.",
             },
             new FacilityDef
             {
@@ -93,7 +93,7 @@ namespace Sector.Ops
             {
                 Id = "soundwall", Name = "소음 차단벽", Cost = 35f, Upkeep = 1f, Perk = "soundwall", HalvesSpread = true,
                 Weekly = new Delta(stability: 0.2f),
-                Description = "공장과 발전소 둘레에 세우는 벽입니다. 이 지구에서 이웃 지구로 번지는 긴장 수치가 절반으로 줄어듭니다.",
+                Description = "공장과 발전소 둘레에 세우는 벽입니다. 이 지구의 긴장 수치가 이웃 지구로 퍼지는 양이 절반으로 줄어듭니다.",
             },
             new FacilityDef
             {
