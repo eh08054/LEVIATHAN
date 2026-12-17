@@ -123,20 +123,33 @@ namespace Sector.UI
             Facility3Side(Add(body, "fa-side"), def, zone, fits);
         }
 
+        [NonSerialized] string facSideKey;
+        [NonSerialized] float facSideY;
+
         void Facility3Side(VisualElement side, FacilityDef def, int zone, List<FacilityModule> fits)
         {
             var kind = FacilityKinds[FacilityKind(def)];
             var head = Add(side, "fa-side-head"); head.style.borderTopColor = kind.tint;
             Text(head, $"{kind.name} 시설 · 행정력 {def.Cost:0}" + (def.Upkeep > 0 ? $" · 유지비 주당 {def.Upkeep:0}" : ""), "fa-kicker");
             Text(head, def.Name, "fa-side-title");
-            Text(side, def.Description, "fa-desc");
+            // everything between the title and the build button scrolls, so a long module list never squeezes the cards
+            var scroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+            scroll.AddToClassList("fa-side-scroll");
+            side.Add(scroll);
+            var info = scroll.contentContainer;
+            // picking a module re-renders the page: keep the scroll while the same facility and district stay chosen
+            string sideKey = def.Id + "@" + zone;
+            if (sideKey != facSideKey) { facSideKey = sideKey; facSideY = 0f; }
+            scroll.verticalScroller.valueChanged += v => facSideY = v;
+            if (facSideY > 0f) scroll.schedule.Execute(() => scroll.scrollOffset = new Vector2(0f, facSideY));
+            Text(info, def.Description, "fa-desc");
             if (OpsSession.Suits(def.Id, zone))
-                Text(side, $"{Society.Zones[zone].Name}에 잘 어울리는 시설입니다. 효과가 1.5배가 됩니다.", "fa-note fa-note--good");
+                Text(info, $"{Society.Zones[zone].Name}에 잘 어울리는 시설입니다. 효과가 1.5배가 됩니다.", "fa-note fa-note--good");
 
             if (fits.Count > 0)
             {
-                Text(side, "이 지구에서 붙일 수 있는 모듈", "fa-h");
-                var row = Add(side, "fa-mods");
+                Text(info, "이 지구에서 붙일 수 있는 모듈", "fa-h");
+                var row = Add(info, "fa-mods");
                 foreach (var m in fits)
                 {
                     var mm = m;
@@ -152,11 +165,11 @@ namespace Sector.UI
                 }
                 var elsewhere = FacilityModules.Of(def.Id).Where(m => !m.Zones.Contains(zone)).ToList();
                 if (elsewhere.Count > 0)
-                    Text(side, "다른 지구의 모듈: " + string.Join(", ", elsewhere.Select(m => $"{m.Name}({string.Join("·", m.Zones.Take(2).Select(z => Society.Zones[z].Name.Replace(" 지구", "")))})")), "fa-note");
+                    Text(info, "다른 지구의 모듈: " + string.Join(", ", elsewhere.Select(m => $"{m.Name}({string.Join("·", m.Zones.Take(2).Select(z => Society.Zones[z].Name.Replace(" 지구", "")))})")), "fa-note");
             }
 
-            Text(side, $"{FxWeeks}주 뒤 예상", "fa-h");
-            var fx = Add(side, "pg2-effects");
+            Text(info, $"{FxWeeks}주 뒤 예상", "fa-h");
+            var fx = Add(info, "pg2-effects");
             if (def.Power > 0) Pill(fx, IconKind.Bolt, $"행정력 +{def.Power:0}/주");
             if (def.Info > 0) Pill(fx, IconKind.Data, $"정보 +{def.Info:0}/주");
             string module = selectedModule;
@@ -165,7 +178,7 @@ namespace Sector.UI
             var who = Residents.Cast.FirstOrDefault(r => Society.HomeOf(r.Id) == zone);
             if (who != null)
             {
-                var card = Add(side, "fa-who");
+                var card = Add(info, "fa-who");
                 Face(card, who.Id, "fa-who-face");
                 var txt = Add(card, "fa-who-text");
                 Text(txt, $"{who.Name} · {who.Job}", "fa-who-name");

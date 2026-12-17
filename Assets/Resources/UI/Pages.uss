@@ -426,7 +426,10 @@
 .fa-who-text { flex-shrink: 1; }
 .fa-who-name { font-size: 16px; -unity-font-style: bold; color: rgb(234, 243, 255); }
 .fa-who-sub { font-size: 14px; color: rgb(180, 195, 218); white-space: normal; }
-.fa-foot { margin-top: auto; padding-top: 14px; }
+.fa-foot { margin-top: auto; padding-top: 14px; flex-shrink: 0; }
+.fa-side-head { flex-shrink: 0; }
+.fa-side-scroll { flex-grow: 1; flex-shrink: 1; min-height: 0; margin-right: -16px; }
+.fa-side-scroll .unity-scroll-view__content-container { padding-right: 16px; }
 
 /* blueprint offer (ShowBlueprints) */
 .bp-row { flex-direction: row; justify-content: center; margin-top: 12px; }
