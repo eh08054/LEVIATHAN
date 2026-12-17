@@ -29,7 +29,7 @@ namespace Sector.Ops
                 if (t < Tension.SpreadFrom)
                     continue;
                 float heat = (t - Tension.SpreadFrom) * Tension.SpreadRate * (ZoneLost(n) ? 1.5f : 1f) * (WallIn(n) ? 0.5f : 1f);
-                yield return ($"{Society.Zones[n].Name}에서 번짐", heat);
+                yield return ($"이웃한 {Society.Zones[n].Name}에서 긴장 확산", heat);
             }
         }
 

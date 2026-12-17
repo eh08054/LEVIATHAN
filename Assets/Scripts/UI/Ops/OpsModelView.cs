@@ -238,7 +238,7 @@ namespace Sector.UI
                     continue;
                 int anomalies = session.Anomalies.Count(a => a.Zone == z);
                 list.Add((k, ModelCity.ModelCity.TensionColor(session.ZoneTension[z]), $"{Society.Zones[z].Name} · {Tension.StageNames[stage]}",
-                    $"긴장 {session.ZoneTension[z]:0}" + (anomalies > 0 ? $" · 이상 징후 {anomalies}" : "")));
+                    $"긴장 수치 {session.ZoneTension[z]:0}" + (anomalies > 0 ? $" · 이상 징후 {anomalies}" : "")));
             }
             return list;
         }
@@ -260,11 +260,11 @@ namespace Sector.UI
             if (session == null || !ModelZone.TryGetValue(k, out var z) || !session.ZoneOpen(z))
                 return null;
             if (session.ZoneLost(z))
-                return $"통제 불능 · {(session.LostDaysLeft(z) + 6) / 7}주";
+                return $"통제 불능 · {(session.LostDaysLeft(z) + 6) / 7}주 남음";
             var spark = session.SparkIn(z);
             if (spark != null)
-                return $"폭발 D-{Mathf.Max(0, spark.DueDay - session.Day)}";
-            return session.ZoneTension[z] >= Tension.SpreadFrom ? "번지는 중" : null;
+                return $"집단 행동 D-{Mathf.Max(0, spark.DueDay - session.Day)}";
+            return session.ZoneTension[z] >= Tension.SpreadFrom ? "이웃 지구로 긴장 확산" : null;
         }
 
         bool IModelData.Lost(string k) => session != null && ModelZone.TryGetValue(k, out var z) && session.ZoneLost(z);

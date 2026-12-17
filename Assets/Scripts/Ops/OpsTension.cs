@@ -62,7 +62,7 @@ namespace Sector.Ops
                 causes.Add(($"새 정책 적응 ({fresh}건)", fresh * 0.4f));
             float real = Indices[Index.AutonomyReal];
             if (real < 40f)
-                causes.Add(("이유 모를 답답함", (40f - real) * 0.03f));
+                causes.Add(("자율성(실질) 낮음", (40f - real) * 0.03f));
             float stability = Indices[Index.Stability], happiness = Indices[Index.Happiness];
             causes.Add(("도시 전체의 안정", Math.Max(-1.2f, -(stability - 50f) * 0.05f)));
             causes.Add(("도시 전체의 생활 만족", Math.Max(-1.2f, -(happiness - 50f) * 0.04f)));
@@ -102,7 +102,7 @@ namespace Sector.Ops
                 Cause = TensionCauses(zone).FirstOrDefault().name ?? "", Leader = leader, Day = Day, DueDay = Day + Tension.SparkDays,
             };
             Sparks.Add(spark);
-            Write($"[계기] {Society.Zones[zone].Name}: {spark.Text}");
+            Write($"[집단 행동 임박] {Society.Zones[zone].Name}: {spark.Text}");
             // The trigger itself shows on camera until it blows up or is defused.
             Spot(new Anomaly
             {
@@ -174,8 +174,8 @@ namespace Sector.Ops
             Sparks.Remove(spark);
             Anomalies.RemoveAll(a => a.Kind == AnomalyKind.Spark && a.Zone == spark.Zone);
             PendingZone = spark.Zone;
-            PendingCause = $"원인: {spark.Cause} · 계기: {spark.Text} · {Society.Zones[spark.Zone].Name}"
-                           + (spark.Leader != null ? $" · 주동: {Residents.Get(spark.Leader)?.Name}" : "");
+            PendingCause = $"지구: {Society.Zones[spark.Zone].Name} · 원인: {spark.Cause} · 계기: {spark.Text}"
+                           + (spark.Leader != null ? $" · 주동자: {Residents.Get(spark.Leader)?.Name}" : "");
             Fire(def);
             return true;
         }
@@ -231,7 +231,7 @@ namespace Sector.Ops
                 {
                     Sparks.Remove(spark);
                     if (spark.Leader != null && r.Tag == ResponseTag.Control)
-                        Shift(spark.Leader, Stance.Resistance, 10f, "계기 진압");
+                        Shift(spark.Leader, Stance.Resistance, 10f, "집단 행동 진압");
                 }
             }
             Anomalies.Remove(anomaly);

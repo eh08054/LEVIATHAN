@@ -271,8 +271,8 @@ namespace Sector.Ops.Tests
         {
             var s = New();
             s.ZoneTension[1] = 100f;   // 상업 at the top
-            Assert.IsTrue(s.TensionCauses(0).Any(c => c.name.Contains("번짐")), "a neighbour feels the heat");
-            Assert.IsFalse(s.TensionCauses(10).Any(c => c.name.Contains("번짐")), "a district that is not next to it does not");
+            Assert.IsTrue(s.TensionCauses(0).Any(c => c.name.Contains("긴장 확산")), "a neighbour feels the heat");
+            Assert.IsFalse(s.TensionCauses(10).Any(c => c.name.Contains("긴장 확산")), "a district that is not next to it does not");
             s.Enable("patrol");
             Run(s, 7);
             Assert.IsTrue(s.ZoneLost(1));
@@ -996,9 +996,9 @@ namespace Sector.Ops.Tests
             var s = New();
             int from = 5, to = Tension.Neighbors[5].First(n => n != 5);
             s.ZoneTension[from] = 95f;
-            float before = s.TensionCauses(to).Where(c => c.name.Contains("번짐")).Sum(c => c.value);
+            float before = s.TensionCauses(to).Where(c => c.name.Contains("긴장 확산")).Sum(c => c.value);
             s.ForceBuild("soundwall", from);
-            float after = s.TensionCauses(to).Where(c => c.name.Contains("번짐")).Sum(c => c.value);
+            float after = s.TensionCauses(to).Where(c => c.name.Contains("긴장 확산")).Sum(c => c.value);
             Assert.Greater(before, 0f);
             Assert.AreEqual(before * 0.5f, after, 0.01f);
         }

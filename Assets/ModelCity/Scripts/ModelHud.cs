@@ -204,7 +204,7 @@ namespace Sector.ModelCity
             ShowToast(null);
             if (k == null) { card.style.display = DisplayStyle.None; alerts.style.display = DisplayStyle.Flex; return; }
             var st = D(k);
-            string stage = st.tension >= 80 ? "계기" : st.tension >= 60 ? "모임" : st.tension >= 40 ? "수군거림" : st.tension >= 20 ? "불만" : "잠잠";
+            string stage = st.tension >= 80 ? "심각" : st.tension >= 60 ? "위험" : st.tension >= 40 ? "주의" : st.tension >= 20 ? "양호" : "안정";
             card.Clear();
             foreach (var c in new[] { "tl", "tr", "bl", "br" }) { var e = new VisualElement { pickingMode = PickingMode.Ignore }; e.AddToClassList("corner"); e.AddToClassList(c); card.Add(e); }
             var h = L(ModelCity.Names[k], "h3"); h.style.fontSize = 15; h.style.letterSpacing = 0; card.Add(h);

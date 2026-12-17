@@ -55,8 +55,8 @@ namespace Sector.Ops
 
     public static class Tension
     {
-        // Stage thresholds: 잠잠 < 20 ≤ 불만 < 40 ≤ 수군거림 < 60 ≤ 모임 < 80 ≤ 계기.
-        public static readonly string[] StageNames = { "잠잠", "불만", "수군거림", "모임", "계기" };
+        // Stage thresholds: 안정 < 20 ≤ 양호 < 40 ≤ 주의 < 60 ≤ 위험 < 80 ≤ 심각 (plain status words, 2026-12-17).
+        public static readonly string[] StageNames = { "안정", "양호", "주의", "위험", "심각" };
         public const float SparkAt = 80f;
         public const int SparkDays = 4;
         public const int AnomalyDays = 4;
@@ -124,11 +124,11 @@ namespace Sector.Ops
                 case AnomalyKind.Gathering:
                     return new List<AnomalyResponse>
                     {
-                        R(ResponseTag.Guide, "같은 시간 인근에서 무료 행사를 엽니다", "사람들은 행사 쪽으로 흩어졌습니다. 모임은 다음 주로 미뤄졌고, 다음 주에는 아무도 기억하지 못했습니다.",
+                        R(ResponseTag.Guide, "같은 시간 인근에서 무료 행사를 엽니다", "사람들은 행사 쪽으로 흩어졌습니다. 집회는 다음 주로 미뤄졌고, 다음 주에는 아무도 기억하지 못했습니다.",
                             10f, -14f, 0f, 4f, new Delta(real: -0.4f), Stance.Reliance, 5f),
-                        R(ResponseTag.Accept, "모임 대표와 대화 자리를 만듭니다", "대표는 두 시간 동안 이야기했습니다. AI는 모든 문장을 기록했고, 요구 하나를 들어주었습니다.",
+                        R(ResponseTag.Accept, "집회 대표와 대화 자리를 만듭니다", "대표는 두 시간 동안 이야기했습니다. AI는 모든 문장을 기록했고, 요구 하나를 들어주었습니다.",
                             8f, -12f, 4f, 5f, new Delta(felt: 0.3f), Stance.Trust, 8f),
-                        R(ResponseTag.Control, "모임 장소를 '시설 점검'으로 닫습니다", "점검 안내문이 붙었습니다. 사람들은 돌아갔지만, 안내문 사진은 오래 돌았습니다.",
+                        R(ResponseTag.Control, "집회 장소를 '시설 점검'으로 닫습니다", "점검 안내문이 붙었습니다. 사람들은 돌아갔지만, 안내문 사진은 오래 돌았습니다.",
                             4f, -16f, -2f, 3f, new Delta(felt: -0.6f), Stance.Resistance, 10f),
                     };
                 case AnomalyKind.Spark:
@@ -155,6 +155,6 @@ namespace Sector.Ops
         }
 
         public static string KindName(AnomalyKind kind) =>
-            kind == AnomalyKind.Grumble ? "불만" : kind == AnomalyKind.Whisper ? "수군거림" : kind == AnomalyKind.Gathering ? "모임 조짐" : "계기";
+            kind == AnomalyKind.Grumble ? "개인 불만" : kind == AnomalyKind.Whisper ? "불만 확산" : kind == AnomalyKind.Gathering ? "집회 조짐" : "집단 행동 임박";
     }
 }

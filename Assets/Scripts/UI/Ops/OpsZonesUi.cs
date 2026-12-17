@@ -32,8 +32,8 @@ namespace Sector.UI
         {
             sfx?.Play(Cue.Alert, 0.9f);
             Banner(BannerKind.Bad, $"통제 불능 · {Society.Zones[zone].Name}",
-                $"폭동이 번졌습니다. {Tension.LostDays / 7}주 동안 이 지구는 리바이어던의 운영 밖에 있습니다.",
-                "그동안 사회 안정과 생활 복지가 매주 떨어지고, 이 지구의 주민이 도시를 떠나며, 불만은 이웃 지구로 더 빨리 번집니다.", 6f);
+                $"이 지구에서 폭동이 일어났습니다. 앞으로 {Tension.LostDays / 7}주 동안 리바이어던은 이 지구를 운영할 수 없습니다.",
+                "그동안 사회 안정과 생활 복지가 매주 낮아지고, 이 지구의 주민이 도시를 떠나며, 이웃 지구의 긴장 수치가 더 빨리 오릅니다.", 6f);
             CenterOn(zone);
         }
 
@@ -45,8 +45,8 @@ namespace Sector.UI
             var spark = session.SparkIn(anomaly.Zone);
             var def = spark == null ? null : OpsEvents.Get(spark.EventId);
             sfx?.Play(Cue.Alert, 0.6f);
-            Banner(BannerKind.Bad, $"계기 발생 · {Society.Zones[anomaly.Zone].Name}", anomaly.Text,
-                $"{Tension.SparkDays}일 뒤 '{def?.Title}' 예상 · 관찰 시스템에서 막을 수 있습니다");
+            Banner(BannerKind.Bad, $"집단 행동 임박 · {Society.Zones[anomaly.Zone].Name}", anomaly.Text,
+                $"{Tension.SparkDays}일 뒤 '{def?.Title}' 사건이 일어날 것으로 예상합니다. 관찰 시스템에서 대응하면 막을 수 있습니다.");
         }
 
         void RenderAnomalyList(VisualElement parent)
@@ -110,11 +110,11 @@ namespace Sector.UI
             Row("집단", $"{Society.Get(a.Group).Name} · 만족 {sat:0}", ToneClass(sat));
             // The AI's guess at what happens next, from the zone's tension (shown, never certain).
             int join = Mathf.Clamp(Mathf.RoundToInt(session.ZoneTension[a.Zone] * 0.6f + (int)a.Kind * 8f), 5, 95);
-            Row("예측", $"모임 참여 확률 {join}%" + (Random.value < 0.12f ? " · 일부 예측 실패 (인식 불가)" : ""));
+            Row("예측", $"집회 참여 확률 {join}%" + (Random.value < 0.12f ? " · 일부 예측 실패 (인식 불가)" : ""));
             Row("주된 원인", a.Cause);
             Row("같은 고민", $"약 {a.People}명");
             float trend = session.TensionTrend(a.Zone);
-            Row("지구 긴장", $"{session.ZoneTension[a.Zone]:0} · {Tension.StageNames[session.TensionStage(a.Zone)]} · 주당 {(trend >= 0 ? "+" : "")}{trend:0.#}",
+            Row("긴장 수치", $"{session.ZoneTension[a.Zone]:0} · {Tension.StageNames[session.TensionStage(a.Zone)]} · 주당 {(trend >= 0 ? "+" : "")}{trend:0.#}",
                 session.TensionStage(a.Zone) >= 3 ? "tone--bad" : session.TensionStage(a.Zone) == 2 ? "tone--warn" : null);
             var spark = session.SparkIn(a.Zone);
             if (a.Kind == AnomalyKind.Spark && spark != null)
@@ -135,11 +135,11 @@ namespace Sector.UI
                 var head = Add(button, "ops-option-head");
                 Text(head, $"[{OpsEvents.TagName(r.Tag)}]", "ops-tag");
                 Text(head, r.Label, "ops-option-label");
-                var gains = $"긴장 {r.Tension:0} · 정보 +{r.Info:0}";
+                var gains = $"긴장 수치 {r.Tension:0} · 정보 +{r.Info:0}";
                 if (Math.Abs(r.Group) > 0.1f)
                     gains += $" · {Society.Get(a.Group).Name} 만족 {(r.Group > 0 ? "+" : "")}{r.Group:0}";
                 if (r.Defuses)
-                    gains += " · 계기 해소";
+                    gains += " · 집단 행동을 막음";
                 if (r.Energy > 0f)
                     gains += $" · 행정력 {r.Energy:0}";
                 bool can = session.CanRespond(a, r, out var reason);
@@ -163,7 +163,7 @@ namespace Sector.UI
             sfx.Play(Cue.Choose);
             var body = OpenOverlay("관찰 대응", "ops-modal--narrow", closable: false);
             Text(body, result, "ops-para");
-            Text(body, $"{Society.Zones[a.Zone].Name} 긴장 {session.ZoneTension[a.Zone]:0} · {Tension.StageNames[session.TensionStage(a.Zone)]}", "ops-note");
+            Text(body, $"{Society.Zones[a.Zone].Name} 긴장 수치 {session.ZoneTension[a.Zone]:0} · {Tension.StageNames[session.TensionStage(a.Zone)]}", "ops-note");
             var row = Add(body, "ops-row");
             Add(row, "spacer");
             MakeButton(row, "확인", () =>

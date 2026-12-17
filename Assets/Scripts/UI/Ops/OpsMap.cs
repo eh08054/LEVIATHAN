@@ -327,7 +327,7 @@ namespace Sector.UI
         {
             foreach (var child in layerBar.Children())
                 child.EnableInClassList("map-layer--on", child.userData is MapLayer l && l == mapLayer);
-            mapLegend.text = mapLayer == MapLayer.Tension ? "긴장: 파랑 잠잠 · 주황 수군거림 · 빨강 모임 이상"
+            mapLegend.text = mapLayer == MapLayer.Tension ? "긴장 수치: 파랑 안정 · 주황 주의 · 빨강 위험 이상"
                 : mapLayer == MapLayer.Satisfaction ? "만족: 빨강 낮음 · 파랑 보통 · 초록 높음"
                 : mapLayer == MapLayer.Population ? "인구: 진할수록 많습니다"
                 : mapLayer == MapLayer.Energy ? "에너지: 시설이 있는 지구와 발전에서 흐르는 선"
@@ -366,9 +366,9 @@ namespace Sector.UI
                 int built = session.BuiltZone.Count(z => z == zone);
                 var crisis = session.NextCrisis;
                 int days = crisis == null ? int.MaxValue : session.CrisisDay(crisis) - session.Day;
-                string extra = (seen > 0 ? $"\n이상 징후 {seen}건" + (session.SparkIn(zone) != null ? " · 계기 임박" : "") : "") +
+                string extra = (seen > 0 ? $"\n이상 징후 {seen}건" + (session.SparkIn(zone) != null ? " · 집단 행동 임박" : "") : "") +
                                (crisis != null && crisis.Zone == zone && days <= 21 ? $"\n{crisis.Title} D-{Math.Max(0, days)}" : "");
-                mapTipText.text = $"{Tension.StageNames[stage]} · 긴장 {session.ZoneTension[zone]:0} · 시설 {built}/{session.ZoneSlots}" +
+                mapTipText.text = $"{Tension.StageNames[stage]} · 긴장 수치 {session.ZoneTension[zone]:0} · 시설 {built}/{session.ZoneSlots}" +
                                   extra + "\n눌러서 지구 정보";
             }
             var local = root.WorldToLocal(world);
@@ -419,7 +419,7 @@ namespace Sector.UI
             var stageRow = Add(zoneCard, "zone-detail-head");
             var stage = Text(stageRow, "", "state-tag");
             SetStage(stage, zone);
-            Text(stageRow, $"긴장 {session.ZoneTension[zone]:0}", "zone-detail-value num");
+            Text(stageRow, $"긴장 수치 {session.ZoneTension[zone]:0}", "zone-detail-value num");
             DeltaLabel(stageRow, -session.TensionTrend(zone), "delta", unit: "/주");
             var bar = Add(zoneCard, "mini-bar mini-bar--wide gauge-bar");
             var fill = Add(bar, "mini-fill");
@@ -475,7 +475,7 @@ namespace Sector.UI
             if (ripples.Any(r => r.Zone == zone && r.Color == Bad))
                 return "사건 발생";
             if (session.SparkIn(zone) != null)
-                return "계기";
+                return "집단 행동 임박";
             if (stage >= 2)
                 return Tension.StageNames[stage];
             if (zone == crisisZone)

@@ -73,14 +73,14 @@ namespace Sector.UI
             {
                 int lost = z;
                 list.Add(new Todo { Title = $"{Society.Zones[lost].Name} 통제 불능 (남은 기간 {(session.LostDaysLeft(lost) + 6) / 7}주)",
-                    Hint = "통제 불능인 지구에는 아무 조치도 할 수 없고, 이 지구는 매주 이웃 지구의 긴장 수치를 올립니다. 이웃 지구의 긴장 수치를 낮춰서 통제 불능이 번지지 않게 합니다.",
+                    Hint = "통제 불능인 지구에는 아무 조치도 할 수 없고, 이 지구는 매주 이웃 지구의 긴장 수치를 올립니다. 이웃 지구의 긴장 수치를 낮춰서 이웃 지구까지 통제 불능이 되지 않게 합니다.",
                     Go = () => { GoTo(Page.Overview); CenterOn(lost); } });
             }
             var hot = Enumerable.Range(0, Society.Zones.Count).Where(z => session.ZoneOpen(z) && !session.ZoneLost(z)).OrderByDescending(z => session.ZoneTension[z]).FirstOrDefault();
             if (session.TensionStage(hot) >= 3)
             {
                 int zone = hot;
-                list.Add(new Todo { Title = $"{Society.Zones[zone].Name}: {Tension.StageNames[session.TensionStage(zone)]}",
+                list.Add(new Todo { Title = $"{Society.Zones[zone].Name}의 긴장 상태: {Tension.StageNames[session.TensionStage(zone)]}",
                     Hint = $"긴장 수치: {session.ZoneTension[zone]:0}. 눌러서 이 지구의 긴장 수치를 올리는 원인을 확인하고, 원인이 된 집단의 불만을 낮추거나 원인이 된 정책을 바꿉니다.",
                     Go = () => { GoTo(Page.Overview); CenterOn(zone); OpenZoneCard(zone); } });
             }
