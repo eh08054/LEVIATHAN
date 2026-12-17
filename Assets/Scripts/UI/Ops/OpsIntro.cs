@@ -239,6 +239,7 @@ namespace Sector.UI
             introDived = introRang = false;
             introWho = archiveShown = -1;
             cineFired.Clear();
+            cine.Query(className: "ci-card").ForEach(c => c.RemoveFromClassList("ci-card--gone"));
             cine.style.display = DisplayStyle.Flex;
             cine.BringToFront();
             cineTitle.AddToClassList("ci-title--off");
@@ -333,6 +334,22 @@ namespace Sector.UI
 
         // ------------------------------------------------------------------ per frame
 
+        // The archive's timeline cards stack down the right side while the subtitle grows up from the bottom: on a
+        // short or wide screen (the panel scales by width and height) a long line would run into the last cards.
+        // The oldest shown card folds away, one per frame, until the newest clears the subtitle.
+        void KeepFeedAboveSubtitle()
+        {
+            if (string.IsNullOrEmpty(cineSubLine.text))
+                return;
+            var shown = cine.Q(className: "ci-feed").Children()
+                .Where(c => c.ClassListContains("ci-cue--on") && !c.ClassListContains("ci-card--gone")).ToList();
+            if (shown.Count < 2)
+                return;
+            float subTop = cineSubLine.worldBound.yMin - (cineSubWho.resolvedStyle.display == DisplayStyle.Flex ? cineSubWho.worldBound.height : 0f);
+            if (shown[shown.Count - 1].worldBound.yMax > subTop - 24f)
+                shown[0].AddToClassList("ci-card--gone");
+        }
+
         static float Clamp01(float v) => Mathf.Clamp01(v);
         static float EaseOut(float v) => 1f - Mathf.Pow(1f - Mathf.Clamp01(v), 3f);
 
@@ -398,6 +415,7 @@ namespace Sector.UI
                 cineYearCap.text = cap;
                 cineYear.style.color = yr < 2069 ? new Color(1f, 0.54f, 0.48f) : new Color(0.92f, 0.95f, 1f);
                 cineMap.MarkDirtyRepaint();
+                KeepFeedAboveSubtitle();
                 if (li != archiveShown)
                 {
                     archiveShown = li;
