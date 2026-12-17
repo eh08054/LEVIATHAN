@@ -207,20 +207,14 @@ namespace Sector.UI
             else if (districtTool == "demolish")
             {
                 Text(districtInfo, "철거", "detail-title");
-                Text(districtInfo, "건물을 누르면 그 건물을 철거합니다. 주택을 철거하면 그곳에 살던 주민이 이주해야 하고, 한동안 이 지구의 긴장 수치가 오릅니다.", "detail-text");
+                Text(districtInfo, "건물을 누르면 그 건물을 철거합니다. 주택을 철거하면 그곳에 살던 주민이 이주해야 하고, 한동안 이 지구의 긴장도가 오릅니다.", "detail-text");
             }
             else
             {
                 Text(districtInfo, "지구 운영", "detail-title");
                 Text(districtInfo, "왼쪽에서 건물을 골라 빈 땅에 놓습니다. 공사에는 예산과 공사 인력이 들고, 끝나면 지구가 바뀝니다.", "detail-text");
             }
-            Text(districtInfo, "이 지구의 긴장 원인", "section-title");
-            foreach (var (name, value) in session.TensionCauses(z).Take(6))
-            {
-                var row = Add(districtInfo, "cause-row");
-                Text(row, name, "cause-name");
-                Text(row, $"{(value > 0 ? "+" : "")}{value * Society.Zones[z].Spread:0.0}", "cause-value num " + (value > 0 ? "tone--bad" : "tone-good"));
-            }
+            TensionBox(districtInfo, z, 4);
         }
 
         void DistrictClick(Vector2Int tile, Vector2 local)

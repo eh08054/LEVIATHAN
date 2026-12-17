@@ -4493,3 +4493,12 @@
 .outcome-note { margin-top: 6px; font-size: 14px; color: var(--text-2); white-space: normal; }
 .outcome-actual.tone-good { color: var(--good); }
 .outcome-actual.tone--warn { color: var(--warn); }
+
+/* District tension box (TensionBox): rising and easing causes with subtotals, net change, one sentence. */
+.tc-box { margin-top: 4px; padding: 8px 12px; border-width: 1px; border-color: var(--line); border-radius: 8px; background-color: rgba(255, 255, 255, 0.03); flex-shrink: 0; }
+.tc-side { flex-direction: row; align-items: center; min-height: 26px; margin-top: 4px; }
+.tc-side-name { flex-grow: 1; font-size: 14px; -unity-font-style: bold; color: var(--text-2); }
+.tc-side-sum { font-size: 16px; -unity-font-style: bold; }
+.tc-total { flex-direction: row; align-items: center; min-height: 28px; margin-top: 8px; padding-top: 6px; border-top-width: 1px; border-color: var(--line); }
+.tc-total-name { flex-grow: 1; font-size: 16px; -unity-font-style: bold; color: var(--text-1); }
+.tc-note { font-size: 14px; color: var(--text-2); white-space: normal; margin-top: 4px; }

@@ -327,7 +327,7 @@ namespace Sector.UI
         {
             foreach (var child in layerBar.Children())
                 child.EnableInClassList("map-layer--on", child.userData is MapLayer l && l == mapLayer);
-            mapLegend.text = mapLayer == MapLayer.Tension ? "긴장 수치: 파랑 안정 · 주황 주의 · 빨강 위험 이상"
+            mapLegend.text = mapLayer == MapLayer.Tension ? "긴장도: 파랑 안정 · 주황 주의 · 빨강 위험 이상"
                 : mapLayer == MapLayer.Satisfaction ? "만족: 빨강 낮음 · 파랑 보통 · 초록 높음"
                 : mapLayer == MapLayer.Population ? "인구: 진할수록 많습니다"
                 : mapLayer == MapLayer.Energy ? "에너지: 시설이 있는 지구와 발전에서 흐르는 선"
@@ -368,7 +368,7 @@ namespace Sector.UI
                 int days = crisis == null ? int.MaxValue : session.CrisisDay(crisis) - session.Day;
                 string extra = (seen > 0 ? $"\n이상 징후 {seen}건" + (session.SparkIn(zone) != null ? " · 집단 행동 임박" : "") : "") +
                                (crisis != null && crisis.Zone == zone && days <= 21 ? $"\n{crisis.Title} D-{Math.Max(0, days)}" : "");
-                mapTipText.text = $"{Tension.StageNames[stage]} · 긴장 수치 {session.ZoneTension[zone]:0} · 시설 {built}/{session.ZoneSlots}" +
+                mapTipText.text = $"{Tension.StageNames[stage]} · 긴장도 {session.ZoneTension[zone]:0} · 시설 {built}/{session.ZoneSlots}" +
                                   extra + "\n눌러서 지구 정보";
             }
             var local = root.WorldToLocal(world);
@@ -400,6 +400,69 @@ namespace Sector.UI
             mapCanvas?.MarkDirtyRepaint();
         }
 
+        // A district's weekly tension change: rising causes, easing causes (each with its subtotal, at most
+        // perSide rows, the rest summed as 기타), the net change and one sentence naming what drives it.
+        void TensionBox(VisualElement parent, int zone, int perSide)
+        {
+            float spread = Society.Zones[zone].Spread;
+            // Rounded first, so the rows add up to the subtotals and the net as shown.
+            var causes = session.TensionCauses(zone).Select(c => (c.name, value: (float)Math.Round(c.value * spread, 1))).Where(c => c.value != 0f).ToList();
+            Text(parent, "긴장도 변화 요인", "section-title");
+            var box = Add(parent, "tc-box");
+            void Side(string title, List<(string name, float value)> list, string tone)
+            {
+                if (list.Count == 0)
+                    return;
+                var head = Add(box, "tc-side");
+                Text(head, title, "tc-side-name");
+                Text(head, Signed1(list.Sum(c => c.value)), "tc-side-sum num " + tone);
+                var shown = list.Count > perSide + 1 ? list.Take(perSide).ToList() : list;
+                foreach (var (name, value) in shown)
+                {
+                    var row = Add(box, "cause-row");
+                    Text(row, name, "cause-name");
+                    Text(row, Signed1(value), "cause-value num " + tone);
+                }
+                if (shown.Count < list.Count)
+                {
+                    var row = Add(box, "cause-row");
+                    Text(row, $"기타 {list.Count - shown.Count}건", "cause-name");
+                    Text(row, Signed1(list.Skip(shown.Count).Sum(c => c.value)), "cause-value num " + tone);
+                }
+            }
+            var up = causes.Where(c => c.value > 0f).ToList();
+            var down = causes.Where(c => c.value < 0f).OrderBy(c => c.value).ToList();
+            Side("상승 요인", up, "tone--bad");
+            Side("완화 요인", down, "tone-good");
+            float net = causes.Sum(c => c.value);
+            var total = Add(box, "tc-total");
+            Text(total, "주간 변화량", "tc-total-name");
+            Text(total, Signed1(net), "tc-side-sum num " + (net > 0.05f ? "tone--bad" : net < -0.05f ? "tone-good" : ""));
+            string note;
+            if (net > 0.05f)
+                note = $"{up[0].name}{Ro(up[0].name)} 이 지구의 긴장도가 높아지고 있습니다.";
+            else if (net < -0.05f)
+            {
+                var top = down.FirstOrDefault(c => c.name != OpsSession.DecayCause).name;
+                note = top == null ? "이 지구의 긴장도가 조금씩 낮아지고 있습니다." : $"{top}{Ro(top)} 이 지구의 긴장도가 낮아지고 있습니다.";
+            }
+            else
+                note = "이번 주 이 지구의 긴장도는 지금 수준을 유지할 것으로 예상됩니다.";
+            Text(box, note, "tc-note");
+        }
+
+        static string Signed1(float v) => Mathf.Abs(v) < 0.05f ? "0.0" : (v > 0 ? "+" : "-") + Mathf.Abs(v).ToString("0.0");
+
+        // '으로' after a final consonant other than ㄹ, '로' otherwise.
+        static string Ro(string word)
+        {
+            char c = word.Length > 0 ? word[word.Length - 1] : 'a';
+            if (c < 0xAC00 || c > 0xD7A3)
+                return "로";
+            int jong = (c - 0xAC00) % 28;
+            return jong == 0 || jong == 8 ? "로" : "으로";
+        }
+
         void OpenZoneCard(int zone)
         {
             CloseZoneCard();
@@ -419,20 +482,14 @@ namespace Sector.UI
             var stageRow = Add(zoneCard, "zone-detail-head");
             var stage = Text(stageRow, "", "state-tag");
             SetStage(stage, zone);
-            Text(stageRow, $"긴장 수치 {session.ZoneTension[zone]:0}", "zone-detail-value num");
+            Text(stageRow, $"긴장도 {session.ZoneTension[zone]:0}", "zone-detail-value num");
             DeltaLabel(stageRow, -session.TensionTrend(zone), "delta", unit: "/주");
             var bar = Add(zoneCard, "mini-bar mini-bar--wide gauge-bar");
             var fill = Add(bar, "mini-fill");
             fill.style.width = Length.Percent(session.ZoneTension[zone]);
             fill.style.backgroundColor = StageColor(session.TensionStage(zone));
 
-            Text(zoneCard, "주된 원인", "section-title");
-            foreach (var (name, value) in session.TensionCauses(zone).Take(3))
-            {
-                var row = Add(zoneCard, "cause-row");
-                Text(row, name, "cause-name");
-                Text(row, $"{(value > 0 ? "+" : "")}{value * def.Spread:0.0}", "cause-value num " + (value > 0 ? "tone--bad" : "tone-good"));
-            }
+            TensionBox(zoneCard, zone, 3);
             var here = session.Anomalies.Where(a => a.Zone == zone).ToList();
             if (here.Count > 0)
             {

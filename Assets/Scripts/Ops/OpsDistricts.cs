@@ -93,20 +93,20 @@ namespace Sector.Ops
                 yield break;
             int building = UnderConstruction(zone);
             if (building > 0)
-                yield return ($"공사 소음 ({building}곳)", building * OpsTuning.ConstructionNoise);
+                yield return ("공사 소음", building * OpsTuning.ConstructionNoise);
             if (plan.Displaced > 1f)
-                yield return ($"철거로 이주한 주민 {plan.Displaced:0}명", Math.Min(3f, plan.Displaced / 300f));
+                yield return ("철거 이주민 불만", Math.Min(3f, plan.Displaced / 300f));
             var (comfort, noise) = Neighbourhood(zone);
             if (noise > 0.05f)
                 yield return ("상점·설비 소음", noise * 2f);
             if (comfort > 0.05f)
-                yield return ("공원·주민 센터", -comfort * 0.3f);
+                yield return ("공원·주민 센터 이용", -comfort * 0.3f);
             float watch = plan.Items.Where(p => IsDone(p)).Sum(p => p.Def.Watch * PowerFactor(plan, p));
             if (watch > 0.05f)
-                yield return ("감시탑", -watch);
+                yield return ("감시탑 운영", -watch);
             int dark = plan.Items.Count(p => IsDone(p) && !Powered(plan, p));
             if (dark > 0)
-                yield return ($"전력 없는 새 건물 {dark}곳", dark * 0.3f);
+                yield return ("새 건물 전력 부족", dark * 0.3f);
         }
 
         public bool CanPlace(int zone, string id, int x, int y, out string reason)

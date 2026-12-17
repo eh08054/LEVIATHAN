@@ -67,13 +67,13 @@ namespace Sector.UI
                 list.Add(new Todo { Title = "진행 중인 연구가 없습니다", Cmd = Page.Research, Hint = $"지금 쓸 수 있는 정보: {session.Info:0}. 다음 연구 과제를 고릅니다." });
             if (session.Anomalies.Count > 0)
                 list.Add(new Todo { Title = $"대응하지 않은 이상 징후 {session.Anomalies.Count}건", Cmd = Page.Watch,
-                    Hint = "'관찰' 화면에서 이상 징후에 대응하면 그 지구의 긴장 수치가 내려가고 정보를 얻습니다." });
+                    Hint = "'관찰' 화면에서 이상 징후에 대응하면 그 지구의 긴장도가 내려가고 정보를 얻습니다." });
             // 번지는 불: a district out of control can't be answered, but its neighbours can be cooled
             foreach (var z in Enumerable.Range(0, Society.Zones.Count).Where(session.ZoneLost))
             {
                 int lost = z;
                 list.Add(new Todo { Title = $"{Society.Zones[lost].Name} 통제 불능 (남은 기간 {(session.LostDaysLeft(lost) + 6) / 7}주)",
-                    Hint = "통제 불능인 지구에는 아무 조치도 할 수 없고, 이 지구는 매주 이웃 지구의 긴장 수치를 올립니다. 이웃 지구의 긴장 수치를 낮춰서 이웃 지구까지 통제 불능이 되지 않게 합니다.",
+                    Hint = "통제 불능인 지구에는 아무 조치도 할 수 없고, 이 지구는 매주 이웃 지구의 긴장도를 올립니다. 이웃 지구의 긴장도를 낮춰서 이웃 지구까지 통제 불능이 되지 않게 합니다.",
                     Go = () => { GoTo(Page.Overview); CenterOn(lost); } });
             }
             var hot = Enumerable.Range(0, Society.Zones.Count).Where(z => session.ZoneOpen(z) && !session.ZoneLost(z)).OrderByDescending(z => session.ZoneTension[z]).FirstOrDefault();
@@ -81,7 +81,7 @@ namespace Sector.UI
             {
                 int zone = hot;
                 list.Add(new Todo { Title = $"{Society.Zones[zone].Name}의 긴장 상태: {Tension.StageNames[session.TensionStage(zone)]}",
-                    Hint = $"긴장 수치: {session.ZoneTension[zone]:0}. 눌러서 이 지구의 긴장 수치를 올리는 원인을 확인하고, 원인이 된 집단의 불만을 낮추거나 원인이 된 정책을 바꿉니다.",
+                    Hint = $"긴장도: {session.ZoneTension[zone]:0}. 눌러서 이 지구의 긴장도 상승 요인을 확인하고, 원인이 된 집단의 불만을 낮추거나 원인이 된 정책을 바꿉니다.",
                     Go = () => { GoTo(Page.Overview); CenterOn(zone); OpenZoneCard(zone); } });
             }
             if (list.Count == 0 && paused && !session.IsOver)

@@ -79,7 +79,7 @@ namespace Sector.Ops
         {
             new ZoneDef { Index = 0, Name = "문화·여가 지구", Kind = "광장·공연·공원", Population = 2600f, File = "plaza", Spread = 1.3f,
                 Mix = new[] { 0.30f, 0.14f, 0.10f, 0.26f, 0.20f }, Affinity = new[] { "park", "billboard" },
-                Trait = "중앙 광장과 공연장이 있는 지구입니다. 사람이 많이 모이고 소문이 빨리 도는 곳이라 다른 지구보다 긴장 수치가 빨리 오르고, 집회도 이곳에서 열립니다." },
+                Trait = "중앙 광장과 공연장이 있는 지구입니다. 사람이 많이 모이고 소문이 빨리 도는 곳이라 다른 지구보다 긴장도가 빨리 오르고, 집회도 이곳에서 열립니다." },
             new ZoneDef { Index = 1, Name = "상업 지구", Kind = "상점가·식당 골목", Population = 3100f, File = "cafe", Spread = 1.1f,
                 Mix = new[] { 0.22f, 0.30f, 0.30f, 0.08f, 0.10f }, Affinity = new[] { "adnet", "billboard" },
                 Trait = "상인과 배달 노동자가 일하는 상점가입니다. 영업 시간과 상권에 관한 정책에 가장 민감합니다." },
@@ -88,7 +88,7 @@ namespace Sector.Ops
                 Trait = "리바이어던의 운영 센터와 세계연합 사무소가 있는 지구입니다. 감독관이 가까이 있어 민원이 이곳으로 모입니다." },
             new ZoneDef { Index = 3, Name = "주거 지구", Kind = "아파트 단지", Population = 4800f, File = "homes", Spread = 0.9f,
                 Mix = new[] { 0.14f, 0.16f, 0.04f, 0.36f, 0.30f }, Affinity = new[] { "park", "care" },
-                Trait = "가족과 노인이 사는 아파트 단지입니다. 생활 불편과 안전에 민감하지만, 긴장 수치는 천천히 오릅니다." },
+                Trait = "가족과 노인이 사는 아파트 단지입니다. 생활 불편과 안전에 민감하지만, 긴장도는 천천히 오릅니다." },
             new ZoneDef { Index = 4, Name = "교육 지구", Kind = "학교·직업 훈련원", Population = 2300f, File = "school", Spread = 1f,
                 Mix = new[] { 0.30f, 0.08f, 0.06f, 0.06f, 0.50f }, Affinity = new[] { "learning_center", "counsel" },
                 Trait = "학교와 직업 훈련원이 모인 지구입니다. 학부모와 청년이 많고 교육·진로 정책에 민감합니다." },

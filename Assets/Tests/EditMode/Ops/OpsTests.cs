@@ -892,7 +892,7 @@ namespace Sector.Ops.Tests
             var s = new OpsSession(1);
             Assert.IsTrue(s.DemolishAt(3, 1, 1));
             Assert.Greater(s.PlanOf(3).Displaced, 0f);
-            Assert.IsTrue(s.TensionCauses(3).Any(c => c.name.StartsWith("철거로 이주한")));
+            Assert.IsTrue(s.TensionCauses(3).Any(c => c.name.StartsWith("철거 이주민")));
         }
 
         [Test]

@@ -238,7 +238,7 @@ namespace Sector.UI
                     continue;
                 int anomalies = session.Anomalies.Count(a => a.Zone == z);
                 list.Add((k, ModelCity.ModelCity.TensionColor(session.ZoneTension[z]), $"{Society.Zones[z].Name} · {Tension.StageNames[stage]}",
-                    $"긴장 수치 {session.ZoneTension[z]:0}" + (anomalies > 0 ? $" · 이상 징후 {anomalies}" : "")));
+                    $"긴장도 {session.ZoneTension[z]:0}" + (anomalies > 0 ? $" · 이상 징후 {anomalies}" : "")));
             }
             return list;
         }
