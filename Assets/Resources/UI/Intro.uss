@@ -202,3 +202,6 @@
 .ci-call-role { font-size: 15px; color: rgb(159, 180, 204); }
 .ci-attach { position: absolute; left: 0; right: 0; top: 592px; flex-direction: row; justify-content: center; }
 .ci-att { margin: 0 6px; padding: 10px 16px; font-size: 16px; border-width: 1px; border-color: rgba(255, 184, 77, 0.5); background-color: rgba(40, 28, 6, 0.8); color: rgb(255, 207, 130); }
+/* the archive's picture for the current line, fading in over the frame (OpsIntro archive-pic) */
+.ci-archive-pic { position: absolute; left: 0; right: 0; top: 40px; bottom: 0; -unity-background-scale-mode: scale-and-crop; opacity: 0; transition-property: opacity; transition-duration: 0.8s; }
+.ci-archive-pic--on { opacity: 1; }

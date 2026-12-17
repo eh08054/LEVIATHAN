@@ -14,7 +14,7 @@ namespace Sector.UI
         enum SlotMode { New, Load }
 
         [NonSerialized] SlotMode slotMode;
-        [NonSerialized] int guideSlot;
+        [NonSerialized] int introSlot;
         [NonSerialized] Action confirmAction;
         [NonSerialized] bool inGame;   // a game was started or loaded from the title: quitting saves it
 
@@ -29,7 +29,7 @@ namespace Sector.UI
             cine.Q<Button>("load").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.Load); };
             cine.Q<Button>("trial")?.RegisterCallback<ClickEvent>(_ => StartSettle());   // 입주 첫해 (OpsSettle.cs)
             cine.Q<Button>("slots-back").clicked += () => { sfx.Play(Cue.Click); CloseTitlePanels(); };
-            cine.Q<Button>("guide-back").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.New); };
+            cine.Q<Button>("intro-back").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.New); };
             cine.Q<Button>("confirm-no").clicked += () => { sfx.Play(Cue.Click); HideConfirm(); };
             cine.Q<Button>("confirm-yes").clicked += () =>
             {
@@ -38,8 +38,8 @@ namespace Sector.UI
                 HideConfirm();
                 act?.Invoke();
             };
-            cine.Q<Button>("guided").clicked += () => { sfx.Play(Cue.Assign); StartNewGame(guideSlot, true); };
-            cine.Q<Button>("unguided").clicked += () => { sfx.Play(Cue.Assign); StartNewGame(guideSlot, false); };
+            cine.Q<Button>("watch-intro").clicked += () => { sfx.Play(Cue.Assign); StartNewGame(introSlot, true); };
+            cine.Q<Button>("skip-intro").clicked += () => { sfx.Play(Cue.Assign); StartNewGame(introSlot, false); };
         }
 
         // "2072년 3월 4일 · 권한 2단계", or the end of the game
@@ -65,7 +65,7 @@ namespace Sector.UI
         {
             if (cine == null) return;
             cine.Q("slots").RemoveFromClassList("ci-panel--on");
-            cine.Q("guide-pick").RemoveFromClassList("ci-panel--on");
+            cine.Q("intro-pick").RemoveFromClassList("ci-panel--on");
             HideConfirm();
         }
 
@@ -86,7 +86,7 @@ namespace Sector.UI
         void OpenSlots(SlotMode mode)
         {
             slotMode = mode;
-            cine.Q("guide-pick").RemoveFromClassList("ci-panel--on");
+            cine.Q("intro-pick").RemoveFromClassList("ci-panel--on");
             cine.Q("slots").AddToClassList("ci-panel--on");
             cine.Q<Label>("slots-title").text = mode == SlotMode.New ? "새 운영을 저장할 칸" : "불러오기";
             cine.Q<Label>("slots-note").text = mode == SlotMode.New
@@ -133,9 +133,9 @@ namespace Sector.UI
                     {
                         sfx.Play(Cue.Click);
                         if (exists)
-                            AskConfirm($"칸 {n}에 저장된 운영을 지우고 이 칸에서 새로 시작합니다. 지운 기록은 되돌릴 수 없습니다.", "지우고 이 칸에서 시작", () => OpenGuidePick(n));
+                            AskConfirm($"칸 {n}에 저장된 운영을 지우고 이 칸에서 새로 시작합니다. 지운 기록은 되돌릴 수 없습니다.", "지우고 이 칸에서 시작", () => OpenIntroPick(n));
                         else
-                            OpenGuidePick(n);
+                            OpenIntroPick(n);
                     });
                 }
                 else
@@ -175,30 +175,59 @@ namespace Sector.UI
             act();
         });
 
-        void OpenGuidePick(int slot)
+        void OpenIntroPick(int slot)
         {
-            guideSlot = slot;
+            introSlot = slot;
             cine.Q("slots").RemoveFromClassList("ci-panel--on");
-            cine.Q("guide-pick").AddToClassList("ci-panel--on");
-            cine.Q<Label>("guide-slot").text = $"이 운영은 칸 {slot}에 저장됩니다.";
+            cine.Q("intro-pick").AddToClassList("ci-panel--on");
+            cine.Q<Label>("intro-slot").text = $"이 운영은 칸 {slot}에 저장됩니다.";
         }
 
-        void StartNewGame(int slot, bool guided)
+        // a new game: the opening if asked for, then the guidance choice (AskGuidance) over the city
+        void StartNewGame(int slot, bool watchIntro)
         {
             CloseTitlePanels();
             OpsSaveStore.Current = slot;
             shownAct = 0;
-            var next = new OpsSession(seed == 0 ? 0UL : (ulong)seed) { Guided = guided };
-            Begin(next);
+            Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed));
             OpsSaveStore.Save(session);
             inGame = true;
-            if (guided)
+            if (watchIntro)
                 PlayIntro(false);
             else
             {
                 EndCinema();
-                Toast($"2071년 1월 1일, 섹터 알파의 운영을 시작합니다. 이 운영은 칸 {slot}에 저장됩니다.");
+                AskGuidance(false);
             }
+        }
+
+        // after the opening (or without it): briefing, tour and first-month steps, or straight in (OpsSession.Guided)
+        void AskGuidance(bool watched)
+        {
+            paused = true;
+            var body = OpenOverlay("안내를 받으며 시작할까요?", "ops-modal--narrow", closable: false);
+            Text(body, $"이 운영은 칸 {OpsSaveStore.Current}에 저장됩니다.", "ops-note");
+            void Choice(string title, string desc, bool guided)
+            {
+                var b = MakeButton(body, "", () =>
+                {
+                    sfx.Play(Cue.Assign);
+                    session.Guided = guided;
+                    OpsSaveStore.Save(session);
+                    CloseOverlay();
+                    if (guided)
+                        ShowBriefing(watched ? 1 : 0);
+                    else
+                    {
+                        GoTo(Page.Overview);
+                        Toast("2071년 1월 1일, 섹터 알파의 운영을 시작합니다.");
+                    }
+                }, "gp-choice");
+                Text(b, title, "gp-choice-title");
+                Text(b, desc, "gp-choice-desc");
+            }
+            Choice("안내와 함께 시작", (watched ? "운영 계약서 브리핑을" : "도시의 배경과 운영 계약서 브리핑을") + " 읽은 다음 화면 안내를 받습니다. 첫 달에는 '지금 할 일'이 해야 할 일을 한 단계씩 알려 줍니다. 처음 운영한다면 이쪽을 권합니다.", true);
+            Choice("안내 없이 시작", "브리핑과 화면 안내 없이 바로 운영을 시작합니다. 브리핑과 도움말은 오른쪽 위 메뉴에서 언제든 다시 볼 수 있습니다.", false);
         }
 
         void LoadSlot(int slot)

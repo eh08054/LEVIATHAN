@@ -512,15 +512,9 @@ namespace Sector.UI
         {
             CloseOverlay();
             shownAct = 0;
-            bool guided = session.Guided;
-            Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed) { Guided = guided });
+            Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed));
             OpsSaveStore.Save(session);
-            if (!guided)
-                return;
-            if (cine != null)
-                PlayIntro(false);
-            else
-                ShowIntro();
+            AskGuidance(false);
         }
 
         // ------------------------------------------------------------------ helpers

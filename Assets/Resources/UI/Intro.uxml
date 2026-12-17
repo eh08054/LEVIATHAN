@@ -50,19 +50,19 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <!-- a new game: with the guidance (opening, briefing, tour, first-month steps) or without -->
-            <ui:VisualElement name="guide-pick" class="ci-panel">
-                <ui:Label text="안내를 받으며 시작할까요?" class="ci-panel-title" />
-                <ui:Label name="guide-slot" text="" class="ci-panel-note" />
-                <ui:Button name="guided" class="ci-choice">
-                    <ui:Label text="안내와 함께 시작" class="ci-choice-title" />
-                    <ui:Label text="도입 영상(약 4분)과 운영 계약서 브리핑을 본 다음 화면 안내를 받습니다. 첫 달에는 '지금 할 일'이 해야 할 일을 한 단계씩 알려 줍니다. 처음 운영한다면 이쪽을 권합니다." class="ci-choice-desc" />
+            <ui:VisualElement name="intro-pick" class="ci-panel">
+                <ui:Label text="오프닝을 볼까요?" class="ci-panel-title" />
+                <ui:Label name="intro-slot" text="" class="ci-panel-note" />
+                <ui:Button name="watch-intro" class="ci-choice">
+                    <ui:Label text="오프닝 보기" class="ci-choice-title" />
+                    <ui:Label text="세계연합이 이 도시를 세우기까지의 이야기와 첫 입주 장면을 봅니다(약 4분). 오프닝이 끝나면 안내를 받을지 고릅니다. 처음 운영한다면 이쪽을 권합니다." class="ci-choice-desc" />
                 </ui:Button>
-                <ui:Button name="unguided" class="ci-choice">
-                    <ui:Label text="안내 없이 시작" class="ci-choice-title" />
-                    <ui:Label text="도입 영상과 브리핑을 건너뛰고 2071년 1월 1일의 도시에서 바로 시작합니다. 도입 영상과 도움말은 게임 안의 메뉴에서 언제든 다시 볼 수 있습니다." class="ci-choice-desc" />
+                <ui:Button name="skip-intro" class="ci-choice">
+                    <ui:Label text="건너뛰기" class="ci-choice-title" />
+                    <ui:Label text="2071년 1월 1일의 도시로 바로 갑니다. 오프닝은 게임 안의 메뉴에서 언제든 다시 볼 수 있습니다." class="ci-choice-desc" />
                 </ui:Button>
                 <ui:VisualElement class="ci-panel-foot">
-                    <ui:Button name="guide-back" text="돌아가기" class="ci-btn ci-btn--ghost" />
+                    <ui:Button name="intro-back" text="돌아가기" class="ci-btn ci-btn--ghost" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="ci-title-foot" picking-mode="Ignore">
@@ -102,8 +102,9 @@
             <!-- 3. the archive -->
             <ui:VisualElement name="s-archive" class="ci-scene" picking-mode="Ignore">
                 <ui:VisualElement class="ci-frame ci-map">
-                    <ui:Label text="기록 보관소 · 세계 무역로 2050-2069" class="ci-frame-head" />
+                    <ui:Label name="archive-head" text="기록 보관소 · 세계 무역로 2050-2069" class="ci-frame-head" />
                     <ui:VisualElement name="map" class="ci-map-canvas" />
+                    <ui:VisualElement name="archive-pic" class="ci-archive-pic" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:VisualElement class="ci-year">
                     <ui:Label name="year" text="2059" class="ci-year-big num" />
@@ -215,7 +216,6 @@
                 <ui:Label name="sub-line" text="" class="ci-sub-line" />
             </ui:VisualElement>
             <ui:VisualElement name="answer" class="ci-answer">
-                <ui:Button name="answer-read" text="운영 계약서부터 읽습니다" class="ci-btn ci-btn--ghost" />
                 <ui:Button name="answer-go" text="운영을 시작합니다" class="ci-btn" />
             </ui:VisualElement>
             <ui:Button name="skip" class="ci-skip"><ui:Label text="건너뛰기" class="ci-skip-text" /><ui:Label text="ESC" class="ci-key num" /></ui:Button>

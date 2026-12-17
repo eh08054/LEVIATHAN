@@ -22,7 +22,7 @@ namespace Sector.UI
         [NonSerialized] float cineT;
         [NonSerialized] float cineSubDone = -1f;   // the start time of the subtitle a click finished typing
         [NonSerialized] bool introReplay, introWasPaused, introDived, introRang;
-        [NonSerialized] int introWho = -1;
+        [NonSerialized] int introWho = -1, archiveShown = -1;
         VisualElement cine, cineTitle, cineIntro, cineDark, cineFlash, cineMap, cineVote, cineSweep, cineLocks, cineSub, cineAnswer, cineRinging, cineRingDot, cineStrip;
         Label cineSubWho, cineSubLine, cineMode, cineClock, cineYear, cineYearCap, cineBuilt, cinePop;
         readonly List<(VisualElement el, float at, Cue? cue)> cineCues = new List<(VisualElement, float, Cue?)>();
@@ -151,6 +151,12 @@ namespace Sector.UI
             cineBuilt = cine.Q<Label>("built");
             cinePop = cine.Q<Label>("pop");
             cineMap.generateVisualContent += DrawArchiveMap;
+            // the archive's pictures, one per line (Resources/Art/Intro/archive_<i>); without them the trade map stays
+            if (PixelArt.Load("Intro/archive_0") != null)
+            {
+                cine.Q<Label>("archive-head").text = "기록 보관소 · 세계연합 기록 2050-2069";
+                cineMap.style.display = DisplayStyle.None;
+            }
             SetPicture(cine.Q("call-pic"), "Cast/c07_neutral_tall");
 
             WireTitleSlots();   // continue, new game, load, the slot list and the guidance choice (OpsTitleSlots.cs)
@@ -169,17 +175,11 @@ namespace Sector.UI
                     if (el is Button) return;
                 if (e.button == 0) HurryIntro();
             });
-            cine.Q<Button>("answer-read").clicked += () =>
-            {
-                sfx.Play(Cue.Assign);
-                EndCinema();
-                if (!introReplay) ShowBriefing(1);
-            };
             cine.Q<Button>("answer-go").clicked += () =>
             {
                 sfx.Play(Cue.Assign);
                 EndCinema();
-                if (!introReplay) FinishBriefing();
+                if (!introReplay) AskGuidance(true);
             };
             cine.style.display = DisplayStyle.None;
         }
@@ -236,7 +236,7 @@ namespace Sector.UI
             cineT = 0f;
             cineSubDone = -1f;
             introDived = introRang = false;
-            introWho = -1;
+            introWho = archiveShown = -1;
             cineFired.Clear();
             cine.style.display = DisplayStyle.Flex;
             cine.BringToFront();
@@ -244,7 +244,6 @@ namespace Sector.UI
             cineIntro.AddToClassList("ci-intro--on");
             cineAnswer.RemoveFromClassList("ci-answer--on");
             cineRinging.RemoveFromClassList("ci-ringing--off");
-            cine.Q<Button>("answer-read").style.display = replay ? DisplayStyle.None : DisplayStyle.Flex;
             cine.Q<Button>("answer-go").text = replay ? "돌아가기" : "운영을 시작합니다";
             SetCinemaWorld(true);
             if (modelCity != null) modelCity.spin = 0f;
@@ -398,6 +397,15 @@ namespace Sector.UI
                 cineYearCap.text = cap;
                 cineYear.style.color = yr < 2069 ? new Color(1f, 0.54f, 0.48f) : new Color(0.92f, 0.95f, 1f);
                 cineMap.MarkDirtyRepaint();
+                if (li != archiveShown)
+                {
+                    archiveShown = li;
+                    var pic = cine.Q("archive-pic");
+                    var tex = PixelArt.Load($"Intro/archive_{li}");
+                    pic.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground((Texture2D)null);
+                    pic.RemoveFromClassList("ci-archive-pic--on");
+                    pic.schedule.Execute(() => pic.AddToClassList("ci-archive-pic--on")).StartingIn(30);
+                }
             }
 
             // the recovery record: losses shrink and the power saved outgrows the power used, line by line
