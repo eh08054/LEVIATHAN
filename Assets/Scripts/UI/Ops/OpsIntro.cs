@@ -151,8 +151,9 @@ namespace Sector.UI
             cineBuilt = cine.Q<Label>("built");
             cinePop = cine.Q<Label>("pop");
             cineMap.generateVisualContent += DrawArchiveMap;
-            // the archive's pictures, one per line (Resources/Art/Intro/archive_<i>); without them the trade map stays
-            if (PixelArt.Load("Intro/archive_0") != null)
+            // the archive's pictures, one per line (Resources/Art/Intro/archive_<i>, or archive_semi_<i> with
+            // introArchiveSemi; Tools/Art/archive.py); without them the trade map stays
+            if (PixelArt.Load("Intro/archive_0") != null || PixelArt.Load("Intro/archive_semi_0") != null)
             {
                 cine.Q<Label>("archive-head").text = "기록 보관소 · 세계연합 기록 2050-2069";
                 cineMap.style.display = DisplayStyle.None;
@@ -401,7 +402,7 @@ namespace Sector.UI
                 {
                     archiveShown = li;
                     var pic = cine.Q("archive-pic");
-                    var tex = PixelArt.Load($"Intro/archive_{li}");
+                    var tex = PixelArt.Load($"Intro/{(introArchiveSemi ? "archive_semi" : "archive")}_{li}");
                     pic.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground((Texture2D)null);
                     pic.RemoveFromClassList("ci-archive-pic--on");
                     pic.schedule.Execute(() => pic.AddToClassList("ci-archive-pic--on")).StartingIn(30);

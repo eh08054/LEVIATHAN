@@ -24,6 +24,8 @@ namespace Sector.UI
         [SerializeField] StyleSheet styleSheet;
         // 0 picks a new seed each run.
         [SerializeField] int seed;
+        [Tooltip("오프닝 기록 보관소 그림: 켜면 반실사(archive_semi_<i>), 끄면 실사(archive_<i>). 플레이 중에 바꿔도 다음 자막부터 바뀝니다.")]
+        [SerializeField] bool introArchiveSemi = true;
 
         OpsSession session;
         Sfx sfx;
