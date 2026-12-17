@@ -33,7 +33,7 @@ namespace Sector.Ops
             Boosted.Add(CurrentResearch);
             float cut = ResearchWork(CurrentResearch) * OpsTuning.ResearchBoost;
             ResearchLeft = Math.Max(0.01f, ResearchLeft - cut);
-            Write($"연구 앞당김: {Research.Get(CurrentResearch).Name} — {ResearchBoosts.For(CurrentResearch).Text}. 남은 연구 기간이 {OpsTuning.ResearchBoost * 100f:0}% 줄었습니다.");
+            Write($"연구 기간 단축: {Research.Get(CurrentResearch).Name} — {ResearchBoosts.For(CurrentResearch).Text}. 남은 연구 기간이 {OpsTuning.ResearchBoost * 100f:0}% 줄었습니다.");
         }
 
         internal string SaveBoost() => $"{Analyses},{AnomaliesAnswered};{string.Join(",", Boosted)}";

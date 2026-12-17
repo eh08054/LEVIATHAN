@@ -367,7 +367,7 @@ namespace Sector.Ops
                     break;
                 default:
                     Sites++;
-                    text = $"시설 부지 확장: 구역마다 +1칸 (구역당 {ZoneSlots}칸)";
+                    text = $"시설 부지 확장: 지구마다 +1칸 (지구당 {ZoneSlots}칸)";
                     break;
             }
             Write(text);

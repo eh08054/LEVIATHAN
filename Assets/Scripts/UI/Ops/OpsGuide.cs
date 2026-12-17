@@ -176,7 +176,7 @@ namespace Sector.UI
         List<TourStep> BuildTourSteps() => mainHud != null ? BuildHudTourSteps() : new List<TourStep>
         {
             new TourStep { Targets = () => Q("resource"), Title = "자원",
-                Text = "행정력(현재/최대, 주당 증감)은 정책·시설 유지비와 건설에 씁니다. 정보는 연구에 씁니다. 인구는 관리 구역에 사는 주민 수입니다." },
+                Text = "행정력(현재/최대, 주당 증감)은 정책·시설 유지비와 건설에 씁니다. 정보는 연구에 씁니다. 인구는 리바이어던이 관리하는 지구에 사는 주민 수입니다." },
             new TourStep { Targets = () => Q("clock"), Title = "시간",
                 Text = "▶로 시간을 흐르게 하고 1×·2×·4×로 빠르게 합니다. 지금은 멈춰 있습니다. 아래 줄에 다음 월간 결산까지 남은 날이 보입니다." },
             new TourStep { Targets = () => Q("delegation").Concat(Q("delegation-panel")), Title = "위임 게이지",
@@ -187,7 +187,7 @@ namespace Sector.UI
                 Text = $"가장 위가 사회 안정입니다. 0이 되면 끝납니다. 행복과 사회 정합이 아래에 있습니다. ▲▼는 지난주 대비 변화입니다. " +
                        "자율성은 두 가지입니다. 주민이 체감 자율성은 통제 정책에 떨어지고, 실제 자율성은 유도 정책에 조용히 떨어집니다." },
             new TourStep { Targets = () => Q("city-window"), Title = "도시",
-                Text = "관리 구역이 표시됩니다. 표지를 누르면 그 구역 현황을 봅니다. 사건이 나면 해당 구역에서 붉은 파동이 퍼집니다. 빈 곳을 드래그해 이동하고 휠로 확대합니다." },
+                Text = "리바이어던이 관리하는 지구가 표시됩니다. 표지를 누르면 그 지구의 현황을 봅니다. 사건이 나면 해당 지구에서 붉은 파동이 퍼집니다. 빈 곳을 드래그해 이동하고 휠로 확대합니다." },
             new TourStep { Targets = () => Q("policy"), Title = "정책 요약",
                 Text = "시행 중인 정책과 남은 슬롯입니다. '정책 결정'에서 정책을 켜고 끕니다. " +
                        (session.PolicyWindowOpen ? "지금은 결산 직후라 정책을 바꿀 수 있는 기간입니다." : "켜고 끄는 것은 다음 결산 직후에 다시 열립니다.") },

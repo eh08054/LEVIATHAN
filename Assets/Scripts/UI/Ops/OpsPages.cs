@@ -348,7 +348,7 @@ namespace Sector.UI
             Info("상태", active ? $"시행 {Math.Max(0, session.WeeksActive(def.Id))}주째 · 강도 {level}" : "미시행");
             var nextMonth = new DateTime(session.Date.Year, session.Date.Month, 1).AddMonths(1);
             Info("시행·중단", session.PolicyWindowOpen ? "지금 가능 (결정 기간)" : $"다음 결산 {nextMonth:yyyy.MM.dd}", session.PolicyWindowOpen ? "tone-good" : null);
-            Info("적용 범위", $"관리 구역 전체 ({session.Zones}구역)");
+            Info("적용 범위", $"관리하는 지구 전체 ({session.Zones}개 지구)");
 
             if (def.Kind == PolicyKind.Control)
             {
@@ -523,7 +523,7 @@ namespace Sector.UI
             for (int tier = 1; tier <= Research.Tiers; tier++)
             {
                 bool doctrine = nodes.Any(r => r.Tier == tier && r.IsDoctrine);
-                var head = Text(tree, doctrine ? $"{tier}단계 · 교리 택 1" : $"{tier}단계", "tree-tier" + (doctrine ? " tree-tier--doctrine" : ""));
+                var head = Text(tree, doctrine ? $"{tier}단계 · 교리 (둘 중 하나만 연구)" : $"{tier}단계", "tree-tier" + (doctrine ? " tree-tier--doctrine" : ""));
                 head.style.left = Length.Percent(22f + (tier - 1) * 17f);
                 head.style.top = Length.Percent(7f);
             }
@@ -560,7 +560,7 @@ namespace Sector.UI
                     Text(node, Research.LeanName(def.Lean), "tree-lean tree-lean--" + def.Lean.ToString().ToLowerInvariant()).pickingMode = PickingMode.Ignore;
                 Text(node, def.Name, "tree-node-name").pickingMode = PickingMode.Ignore;
                 Text(node, def.Concept, "tree-node-concept").pickingMode = PickingMode.Ignore;
-                string state = done ? "완료" : running ? $"{session.ResearchProgress * 100f:0}%" : forsaken ? "닫힘" : available ? "연구 가능" : "잠김";
+                string state = done ? "완료" : running ? $"{session.ResearchProgress * 100f:0}%" : forsaken ? "연구 불가" : available ? "연구 가능" : "선행 연구 필요";
                 Text(node, state, "tree-node-state").pickingMode = PickingMode.Ignore;
                 tree.Add(node);
             }
@@ -638,7 +638,7 @@ namespace Sector.UI
             if (def.IsDoctrine)
             {
                 var other = Research.Get(def.Excludes);
-                Row("교리 선택", $"'{other.Name}'과 둘 중 하나만. 고르면 다른 쪽은 영구히 닫힙니다.", session.IsForsaken(def) ? "tone--bad" : "tone--warn");
+                Row("교리 선택", $"'{other.Name}'과 둘 중 하나만 연구할 수 있습니다. 이 연구를 시작하면 다른 쪽은 다시 연구할 수 없습니다.", session.IsForsaken(def) ? "tone--bad" : "tone--warn");
                 Row("성향", def.Lean == Lean.Happiness ? "행복 쪽 · 사람들을 만족시킵니다" : "질서 쪽 · 사람들을 맞춰 둡니다");
             }
             Row("연구 비용", $"정보 {def.Info:0} · 행정력 {def.Energy:0}");
@@ -827,7 +827,7 @@ namespace Sector.UI
         {
             body.AddToClassList("pg-row");
             // 감시: cameras, zones, anomalies. 사회 동향: group trends and predictions.
-            int tab = SubNav(body, Page.Watch, (IconKind.Eye, "§감시"), (IconKind.Eye, "실시간 관찰"), (IconKind.Pin, "구역 현황"),
+            int tab = SubNav(body, Page.Watch, (IconKind.Eye, "§감시"), (IconKind.Eye, "실시간 관찰"), (IconKind.Pin, "지구 현황"),
                 (IconKind.Alert, "이상 징후"), (IconKind.People, "§사회 동향"), (IconKind.People, "집단 동향"),
                 (IconKind.Gauge, "예측 분석"));
             if (tab != 0)

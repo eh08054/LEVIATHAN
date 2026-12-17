@@ -112,10 +112,10 @@ namespace Sector.UI
             }
             if (line.StartsWith("정책 시행: "))
                 Banner(BannerKind.Info, "정책 시행", After("정책 시행: "), null, 2.6f);
-            else if (line.StartsWith("연구 앞당김: "))
+            else if (line.StartsWith("연구 기간 단축: "))
             {
                 int dash = line.IndexOf(" — ", StringComparison.Ordinal);
-                Banner(BannerKind.Leviathan, "연구 앞당김", After("연구 앞당김: "), dash >= 0 ? line.Substring(dash + 3) : null, 3f);
+                Banner(BannerKind.Leviathan, "연구 기간 단축", After("연구 기간 단축: "), dash >= 0 ? line.Substring(dash + 3) : null, 3f);
             }
             else if (line.StartsWith("연구 완료: "))
             {
@@ -133,7 +133,7 @@ namespace Sector.UI
             }
             else if (line.StartsWith("긴급 감사"))
                 Banner(BannerKind.Bad, "세계연합 긴급 감사", line);
-            else if (line.StartsWith("새 권한 분야") || line.StartsWith("정책 슬롯 +1") || line.StartsWith("관리 구역 확장"))
+            else if (line.StartsWith("새 권한 분야") || line.StartsWith("정책 슬롯 +1") || line.StartsWith("시설 부지 확장"))
                 Banner(BannerKind.Good, "새 권한", line);
             else if (line.StartsWith("권한 단계 하락"))
                 Banner(BannerKind.Bad, "권한 축소", line);

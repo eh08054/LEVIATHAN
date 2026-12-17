@@ -230,7 +230,7 @@ namespace Sector.UI
             Badge(people, IconKind.People, null, "badge badge--small");
             popLabel = Text(people, "", "resource-value");
             popRate = Text(people, "", "resource-rate");
-            people.tooltip = "관리 구역의 인구. 구역 만족도가 50보다 높으면 늘고, 낮으면 줄어듭니다.";
+            people.tooltip = "리바이어던이 관리하는 지구의 인구. 지구 만족도가 50보다 높으면 늘고, 낮으면 줄어듭니다.";
 
             var clock = Add(top, "clock");
             var clockText = Add(clock, "clock-text");
@@ -296,7 +296,7 @@ namespace Sector.UI
             var autonomyHead = Add(autonomy, "autonomy-head");
             Text(autonomyHead, "자율성", "autonomy-title");
             gapLabel = Text(autonomyHead, "", "autonomy-gap");
-            AutonomyBar(autonomy, IconKind.Eye, "주민이 체감 자율성", Felt, "felt", out feltFill, out feltValue,
+            AutonomyBar(autonomy, IconKind.Eye, "주민이 체감하는 자율성", Felt, "felt", out feltFill, out feltValue,
                 out feltDelta, IndexTip(Index.AutonomyFelt));
             AutonomyBar(autonomy, IconKind.Target, "실제 자율성", Real, "real", out realFill, out realValue,
                 out realDelta, IndexTip(Index.AutonomyReal));
@@ -378,7 +378,7 @@ namespace Sector.UI
                 Row("안정 기준 미달", $"{session.FallStreak} / {OpsTuning.FallMonths}개월", "tone--bad");
             string next = session.NextUnlock == UnlockKind.Field ? "새 분야 위임" : session.NextUnlock == UnlockKind.Slot ? "정책 슬롯 +1" : "시설 부지 확장";
             Row("다음 단계에서 열림", last ? "최고 단계" : next);
-            Row("맡은 범위", $"분야 {session.OpenFields.Count} · 슬롯 {session.Slots} · 부지 구역당 {session.ZoneSlots}");
+            Row("맡은 범위", $"분야 {session.OpenFields.Count} · 슬롯 {session.Slots} · 부지 지구당 {session.ZoneSlots}");
         }
 
         // The delegation meter: months met so far, this month's progress while the threshold holds.
@@ -557,7 +557,7 @@ namespace Sector.UI
             SetDelta(feltDelta, last == null ? 0f : felt - last[Index.AutonomyFelt], Index.AutonomyFelt);
             SetDelta(realDelta, last == null ? 0f : real - last[Index.AutonomyReal], Index.AutonomyReal);
             float gap = felt - real;
-            gapLabel.text = gap > 5f ? $"격차 {gap:0}" : "격차 없음";
+            gapLabel.text = gap > 5f ? $"체감과 실제의 차이 {gap:0}" : "체감과 실제의 차이 없음";
             gapLabel.EnableInClassList("autonomy-gap--wide", gap > 30f);
             gapLabel.tooltip = "주민이 체감 자율성과 실제 자율성의 차이. 주민은 스스로 고른다고 믿습니다.";
 
@@ -595,7 +595,7 @@ namespace Sector.UI
         // Zone list and map (observation page): satisfaction per zone; clicking switches the camera.
         void ZoneStatus(VisualElement parent)
         {
-            var panel = Card(parent, "zones-panel", IconKind.Pin, "구역 감시 현황");
+            var panel = Card(parent, "zones-panel", IconKind.Pin, "지구 감시 현황");
             var row = Add(panel, "zones-body");
             var list = Add(row, "zone-list");
             var map = new ZoneMap(z => StageColor(session.TensionStage(z)), z => true);
@@ -751,7 +751,7 @@ namespace Sector.UI
 
         static (IconKind, Color) AlertIcon(string line)
         {
-            if (line.Contains("[") && (line.Contains("민원") || line.Contains("집단") || line.Contains("반작용") || line.Contains("외부")))
+            if (line.Contains("[") && (line.Contains("민원") || line.Contains("집단") || line.Contains("반발") || line.Contains("외부")))
                 return (IconKind.Alert, new Color32(247, 147, 59, 255));
             if (line.Contains("붕괴") || line.Contains("회수") || line.Contains("하락") || line.Contains("부족"))
                 return (IconKind.Alert, Warn);

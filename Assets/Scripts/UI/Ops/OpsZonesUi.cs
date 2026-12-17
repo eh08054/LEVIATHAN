@@ -272,7 +272,7 @@ namespace Sector.UI
             Text(card, $"어울리는 시설 (+50%): {string.Join(", ", def.Affinity.Select(id => Facilities.Get(id)?.Name))}", "ops-note");
             var built = Enumerable.Range(0, session.Built.Count).Where(i => session.BuiltZone[i] == zone)
                 .Select(i => Facilities.Get(session.Built[i]).Name).ToList();
-            Text(card, $"이 구역의 시설 {built.Count}/{session.ZoneSlots}: {(built.Count == 0 ? "없음" : string.Join(", ", built))}", "ops-note");
+            Text(card, $"이 지구의 시설 {built.Count}/{session.ZoneSlots}: {(built.Count == 0 ? "없음" : string.Join(", ", built))}", "ops-note");
             var people = Residents.Cast.Where(r => Society.HomeOf(r.Id) == zone).Select(r => r.Name).ToList();
             if (people.Count > 0)
                 Text(card, $"사는 고정 인물: {string.Join(", ", people)}", "ops-note");
@@ -309,7 +309,7 @@ namespace Sector.UI
                 var card = Card(grid, "facility-card", IconKind.Facility, def.Name);
                 bool suits = OpsSession.Suits(def.Id, buildZone);
                 if (suits)
-                    Text(card, "이 구역에 어울림 · 효과 +50%", "facility-suits");
+                    Text(card, "이 지구에 어울리는 시설 · 효과 +50%", "facility-suits");
                 Text(card, def.Description, "detail-text");
                 var table = Add(card, "effect-table");
                 void Row(string name, string value)
@@ -325,7 +325,7 @@ namespace Sector.UI
                     Row("주간 효과", (def.Weekly * (suits ? 1.5f : 1f)).Describe());
                 var homes = Society.Zones.Where(z => z.Affinity.Contains(def.Id)).Select(z => z.Name).ToList();
                 if (homes.Count > 0)
-                    Row("어울리는 구역", string.Join(", ", homes));
+                    Row("어울리는 지구", string.Join(", ", homes));
                 Row("보유", $"{session.Built.Count(b => b == def.Id)}");
                 var foot = Add(card, "panel-foot");
                 if (session.CanBuild(def.Id, buildZone, out var reason))

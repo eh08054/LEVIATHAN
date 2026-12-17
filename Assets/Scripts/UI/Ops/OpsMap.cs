@@ -480,7 +480,7 @@ namespace Sector.UI
                 return Tension.StageNames[stage];
             if (zone == crisisZone)
                 return $"위기 D-{Math.Max(0, crisisDays)}";
-            return $"이상 {seen}";
+            return $"이상 징후 {seen}건";
         }
 
         void BuildEdgePointers()

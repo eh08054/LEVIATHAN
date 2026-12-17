@@ -222,7 +222,7 @@ namespace Sector.Ops.Settle
                 When = s => s.Now.PowerRatio < 0.9f,
                 Choices = new[]
                 {
-                    new ChoiceDef { Text = "구역별로 돌아가며 끕니다", Effect = "3주 동안 만족 -6", Apply = s => s.AddTemp(-6, 0, 3) },
+                    new ChoiceDef { Text = "지구별로 돌아가며 끕니다", Effect = "3주 동안 만족 -6", Apply = s => s.AddTemp(-6, 0, 3) },
                     new ChoiceDef { Text = "공장 전력을 집과 병원에 돌립니다", Effect = "자재 -30", Apply = s => s.Materials = Math.Max(0, s.Materials - 30) },
                 },
             },

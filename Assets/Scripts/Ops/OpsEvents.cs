@@ -59,7 +59,7 @@ namespace Sector.Ops
             {
                 case EventKind.Complaint: return "민원";
                 case EventKind.Crowd: return "집단 사건";
-                case EventKind.Backlash: return "정책 반작용";
+                case EventKind.Backlash: return "정책 반발";
                 case EventKind.External: return "외부 사건";
                 case EventKind.Discovery: return "연구 사건";
                 default: return "인물 사건";

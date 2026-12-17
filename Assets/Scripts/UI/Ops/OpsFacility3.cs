@@ -111,7 +111,7 @@ namespace Sector.UI
                 var glow = Add(art, "fa-card-glow"); glow.style.backgroundColor = new Color(kind.tint.r, kind.tint.g, kind.tint.b, 0.22f);
                 Art(art, "Facility/" + f.Id, "fa-card-pic");
                 var cost = Add(card, "fa-card-cost"); Text(cost, $"{f.Cost:0}", "fa-card-cost-text num");
-                if (OpsSession.Suits(f.Id, zone)) Text(card, "어울림 ×1.5", "fa-card-fit");
+                if (OpsSession.Suits(f.Id, zone)) Text(card, "어울리는 지구 · 효과 ×1.5", "fa-card-fit");
                 Text(card, f.Name, "fa-card-name");
                 var mod = FacilityModules.For(f.Id, zone).FirstOrDefault(m => f.Id == selectedFacility ? m.Id == selectedModule : true);
                 Text(card, mod != null ? "+ " + mod.Name : kind.name + " 시설", "fa-card-mod");

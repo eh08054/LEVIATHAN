@@ -120,7 +120,7 @@ namespace Sector.UI
                 Text(words, $"예산 {b.Cost:0} · {b.Weeks}주 · {b.W}×{b.H}", "district-tool-cost");
                 toolButtons[id] = button;
             }
-            Text(palette, "정리", "section-title");
+            Text(palette, "철거", "section-title");
             var demolish = MakeButton(palette, "", () => PickTool("demolish"), "district-tool");
             Add(demolish, "district-swatch district-swatch--demolish");
             var dwords = Add(demolish, "district-tool-words");
@@ -159,7 +159,7 @@ namespace Sector.UI
             }
             Stat("예산", $"{session.Credit:0}", $"+{session.CreditPerWeek:0.0}/주");
             int busy = session.UnderConstruction(z), crews = session.Crews(z);
-            Stat("공사 인력", $"{Math.Max(0, crews - busy)}/{crews}", busy > 0 ? $"공사 중 {busy}곳" : "팀 대기");
+            Stat("공사 인력", $"{Math.Max(0, crews - busy)}/{crews}", busy > 0 ? $"공사 중 {busy}곳" : "모두 대기 중");
             float cap = session.Capacity(z), pop = session.ZonePop[z];
             Stat("인구", $"{pop:0}", $"수용 {cap:0}", pop > cap * 1.05f ? "tone--bad" : null);
             Stat("만족", $"{session.ZoneSatisfaction(z):0}", $"건물 {session.DistrictComfort(z):+0.0;-0.0;0}");

@@ -62,7 +62,7 @@ namespace Sector.Ops
         // The criteria each option of an event is best under (ties share it; a criterion all options share says nothing).
         // There is no AI above Leviathan (GDD 2026-12-08): the World Union scores the public values, the residents'
         // side keeps autonomy up.
-        public static readonly string[] Criteria = { "세계연합 평가", "당장의 안정", "자율성 보존", "확실함", "행정력 절약" };
+        public static readonly string[] Criteria = { "세계연합 평가", "단기 사회 안정", "자율성(실질) 유지", "결과 확실성", "행정력 절약" };
 
         // `charter`: each option's range as charter indicators (EventCharterRange), when the caller has played them
         // forward. The World Union's score, the stability and the certainty are then read from the indicators the

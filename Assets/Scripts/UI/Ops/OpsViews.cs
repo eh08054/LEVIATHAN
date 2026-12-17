@@ -193,7 +193,7 @@ namespace Sector.UI
             var heroCard = Add(head, "hero glass");
             Text(heroCard, "관리 인구", "hero-label");
             Text(heroCard, Population(session.ManagedPopulation), "hero-value");
-            Text(heroCard, $"시범 도시 {session.Zones}개 구역 전체", "hero-sub");
+            Text(heroCard, $"시범 도시의 지구 {session.Zones}개 전체", "hero-sub");
             var satCard = Add(head, "hero glass");
             Text(satCard, "인구 가중 만족도", "hero-label");
             Toned(satCard, $"{session.PopulationSatisfaction:0.0}", session.PopulationSatisfaction, "hero-value");
@@ -235,9 +235,9 @@ namespace Sector.UI
         {
             var main = Scroll(body, "pg-main page-scroll").contentContainer;
             ZoneStatus(main);
-            var zones = Card(main, "zone-table", IconKind.Pin, "구역별 상세");
+            var zones = Card(main, "zone-table", IconKind.Pin, "지구별 상세");
             var header = Add(zones, "table-row table-row--head");
-            Text(header, "구역", "table-cell table-cell--name");
+            Text(header, "지구", "table-cell table-cell--name");
             Text(header, "인구", "table-cell table-cell--num");
             Text(header, "만족도", "table-cell table-cell--num");
             Text(header, "긴장", "table-cell table-cell--num");

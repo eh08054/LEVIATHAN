@@ -384,7 +384,7 @@ namespace Sector.UI
                 Text(head, option.Label, "ops-option-label");
                 var chips = Add(button, "ops-best");
                 foreach (var criterion in best[i])
-                    Text(chips, criterion + " 최적", "ops-best-chip");
+                    Text(chips, criterion + " 기준 최선", "ops-best-chip");
                 var (low, high) = eventCharter[i];
                 var foot = ImpactFoot(ImpactRangeText(low, high));
                 if (option.Energy > 0f)
@@ -474,9 +474,9 @@ namespace Sector.UI
                 if (worse) actual.AddToClassList("tone--warn");
             }
             string who = outcome.Who != null ? Society.Get(outcome.Who.Value).Name + " 집단" : "주민";
-            string note = outcome.Surprise > 0.35f ? $"{who}의 반응이 예측보다 좋았습니다. 모델 갱신: 수용도를 과소평가했습니다."
-                : outcome.Surprise < -0.35f ? $"{who}의 반응이 예측보다 나빴습니다. 모델 갱신: 반발을 과소평가했습니다."
-                : "예측 범위 가운데에 들어왔습니다. 모델 유지.";
+            string note = outcome.Surprise > 0.35f ? $"{who}의 반응이 예측보다 좋았습니다. 주민이 받아들이는 정도를 낮게 예측했으므로 예측 모델을 고칩니다."
+                : outcome.Surprise < -0.35f ? $"{who}의 반응이 예측보다 나빴습니다. 주민의 반발을 낮게 예측했으므로 예측 모델을 고칩니다."
+                : "결과가 예측 범위 가운데에 들어왔습니다. 예측 모델을 그대로 둡니다.";
             Text(box, note, "outcome-note");
         }
 

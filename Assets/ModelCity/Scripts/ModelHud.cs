@@ -52,7 +52,7 @@ namespace Sector.ModelCity
         static readonly (string name, float v, float d)[] Idx = { ("행복", 62, 1.2f), ("사회 안정", 71, -0.4f), ("사회 정합", 58, 0.8f), ("자율성 (체감)", 66, 0.3f), ("자율성 (실질)", 41, -1.1f) };
         static readonly (string k, Color c, string a, string b)[] Alerts =
         {
-            ("U", new Color32(238, 90, 90, 255), "문화·여가 · 모임", "광장에 사람이 모이고 있다 · 긴장 82"),
+            ("U", new Color32(238, 90, 90, 255), "문화·여가 · 위험", "광장에 사람이 모이고 있습니다 · 긴장 수치 82"),
             ("K", new Color32(242, 160, 61, 255), "치안·보안 · 게이트", "바깥 대기열 1,240명 · 어제보다 +180"),
             ("E", new Color32(242, 160, 61, 255), "에너지·발전 · 예비율 12%", "오후 2시 냉방 수요 최고치 예상"),
             ("H", new Color32(53, 201, 232, 255), "주거 · 주목 시민", "한소미가 3일째 집 밖에 나오지 않았다"),
@@ -110,7 +110,7 @@ namespace Sector.ModelCity
             }
             sky = new VisualElement { pickingMode = PickingMode.Ignore }; sky.style.position = Position.Absolute;
             sky.generateVisualContent += DrawSky; hud.Add(sky);
-            var head1 = L("송출 중인 문구 · 전 구역 412개 화면", "sky-head"); head1.style.top = 2; head1.style.fontSize = 11; head1.style.color = Cyan; sky.Add(head1);
+            var head1 = L("송출 중인 문구 · 모든 지구의 화면 412개", "sky-head"); head1.style.top = 2; head1.style.fontSize = 11; head1.style.color = Cyan; sky.Add(head1);
             var head2 = L("오늘도 힘찬 하루", "sky-head"); head2.style.top = 16; head2.style.fontSize = 24; head2.style.unityFontStyleAndWeight = FontStyle.Bold;
             head2.style.textShadow = new TextShadow { color = new Color(0.2f, 0.8f, 0.9f, 0.8f), blurRadius = 8 }; sky.Add(head2);
             foreach (var p in Pulse) { var a = L(p.n, "sky-label"); var b = L("", "sky-val", "num"); b.style.color = p.c; sky.Add(a); sky.Add(b); skyLabels.Add(a); skyLabels.Add(b); }
@@ -184,8 +184,8 @@ namespace Sector.ModelCity
             var slider = new Slider(0, 24) { value = city != null ? city.hour : 16 }; slider.style.width = 140; slider.RegisterValueChangedCallback(e => city.hour = e.newValue); slider.name = "hour"; g2.Add(slider); dock.Add(g2);
             mini = Bracket("mini"); mini.style.right = 16; mini.style.bottom = 14; mini.style.width = 236; mini.style.height = 162; hud.Add(mini);
             var map = new VisualElement(); map.style.flexGrow = 1; map.style.overflow = Overflow.Hidden; map.generateVisualContent += DrawMini; map.RegisterCallback<ClickEvent>(e => MiniClick(map, e.localPosition)); mini.Add(map); mini.userData = map;
-            var help = helpEl = L("드래그 이동 · 오른쪽 드래그 회전 · Alt+드래그 각도 · 휠 확대 · 구역 클릭 = 카드 · Esc 전체 보기 · T 시간 흐름", "help"); help.pickingMode = PickingMode.Ignore; hud.Add(help);
-            if (embedded) { help.text = "드래그 이동 · 오른쪽 드래그 회전 · Alt+드래그 각도 · 휠 확대 · 구역 클릭 = 카드 · Esc 전체 보기 · 시각은 아래 슬라이더"; help.style.left = 240; }
+            var help = helpEl = L("드래그 이동 · 오른쪽 드래그 회전 · Alt+드래그 각도 · 휠 확대 · 지구 클릭 = 카드 · Esc 전체 보기 · T 시간 흐름", "help"); help.pickingMode = PickingMode.Ignore; hud.Add(help);
+            if (embedded) { help.text = "드래그 이동 · 오른쪽 드래그 회전 · Alt+드래그 각도 · 휠 확대 · 지구 클릭 = 카드 · Esc 전체 보기 · 시각은 아래 슬라이더"; help.style.left = 240; }
             toast = Bracket("toast"); toast.AddToClassList("toast"); toast.style.display = DisplayStyle.None; hud.Add(toast);
         }
 
@@ -210,7 +210,7 @@ namespace Sector.ModelCity
             var h = L(ModelCity.Names[k], "h3"); h.style.fontSize = 15; h.style.letterSpacing = 0; card.Add(h);
             void Row(string a, string b, Color? c = null) { var r = new VisualElement(); r.AddToClassList("card-row"); r.Add(L(a)); var v = L(b, "num"); if (c != null) v.style.color = c.Value; r.Add(v); card.Add(r); }
             Row("인구", st.pop.ToString("#,0") + "명"); Row("긴장", $"{st.tension:0} · {stage}", ModelCity.TensionColor(st.tension)); Row("입주·불빛", $"{st.lit * 100:0}%");
-            var b1 = new Button(() => { if (data != null) data.OpenCamera(k); else ShowToast("블록 관찰\n게임에서는 이 구역의 블록 그림(사람이 걷는 관찰 화면)으로 들어갑니다."); }) { text = "카메라 보기 (블록 관찰)" }; b1.AddToClassList("btn"); card.Add(b1);
+            var b1 = new Button(() => { if (data != null) data.OpenCamera(k); else ShowToast("블록 관찰\n게임에서는 이 지구의 블록 그림(사람이 걷는 관찰 화면)으로 들어갑니다."); }) { text = "카메라 보기 (블록 관찰)" }; b1.AddToClassList("btn"); card.Add(b1);
             var b2 = new Button(() => city.FlyTo(k, 70)) { text = "위에서 내려다보기" }; b2.AddToClassList("btn"); b2.AddToClassList("soft"); card.Add(b2);
             card.style.display = DisplayStyle.Flex; alerts.style.display = DisplayStyle.None;
         }

@@ -119,7 +119,7 @@ namespace Sector.UI
                     hex.Add(ring);
                 }
                 Text(token, def.Name, "rs-tok-name");
-                Text(token, (done ? "넘어옴 · " : "이임 · ") + def.Concept, "rs-tok-duty" + (done ? " rs-tok-duty--done" : ""));
+                Text(token, (done ? "이임 완료 · " : "이임 예정 · ") + def.Concept, "rs-tok-duty" + (done ? " rs-tok-duty--done" : ""));
                 if (def.IsDoctrine)
                     Text(token, Research.LeanName(def.Lean) + " 쪽", "rs-lean " + (def.Lean == Lean.Happiness ? "rs-lean--h" : "rs-lean--o"));
                 var boost = ResearchBoosts.For(def.Id);
@@ -127,14 +127,14 @@ namespace Sector.UI
                 {
                     float have = Math.Min(boost.Have(session), boost.Need);
                     var row = Add(token, "rs-tok-boost");
-                    Text(row, session.Boosted.Contains(def.Id) ? "앞당김 적용" : $"앞당기기 {have:0}/{boost.Need:0}", "rs-tok-boost-text");
+                    Text(row, session.Boosted.Contains(def.Id) ? "연구 기간 단축됨" : $"기간 단축 조건 {have:0}/{boost.Need:0}", "rs-tok-boost-text");
                     var barBack = Add(row, "rs-tok-boost-bar");
                     var fill = Add(barBack, "rs-tok-boost-fill");
                     fill.style.width = Length.Percent(session.Boosted.Contains(def.Id) ? 100f : 100f * have / boost.Need);
                 }
                 if (forsaken)
                 {
-                    var seal = Text(token, "닫힘 · 되돌릴 수 없음", "rs-seal");
+                    var seal = Text(token, "연구 불가 · 다른 쪽을 선택함", "rs-seal");
                     if (def.Id == sealedJust) stamp = seal; else seal.AddToClassList("rs-seal--on");
                 }
                 foreach (var child in token.Children()) child.pickingMode = PickingMode.Ignore;
@@ -304,7 +304,7 @@ namespace Sector.UI
             Add(side, "rs-side-pic-shade");
             var inner = Add(side, "rs-side-in");
             string kicker = $"{Research.BranchName(def.Branch)} · {Roman[def.Tier - 1]}단계" + (def.IsDoctrine ? $" · 교리 ({Research.LeanName(def.Lean)} 쪽)" : "")
-                            + (done ? " · 완료" : running ? $" · 연구 중 {session.ResearchProgress * 100f:0}%" : forsaken ? " · 닫힘" : "");
+                            + (done ? " · 완료" : running ? $" · 연구 중 {session.ResearchProgress * 100f:0}%" : forsaken ? " · 연구 불가" : "");
             Text(inner, kicker, "rs-kicker");
             Text(inner, def.Name, "rs-side-title");
 
@@ -338,7 +338,7 @@ namespace Sector.UI
             if (!done && !forsaken && boost != null)
             {
                 var box = Add(inner, "rs-boost");
-                Text(box, $"앞당기기 · 남은 기간 {OpsTuning.ResearchBoost * 100f:0}% 단축", "rs-boost-title");
+                Text(box, $"기간 단축 조건 · 달성하면 남은 연구 기간이 {OpsTuning.ResearchBoost * 100f:0}% 줄어듭니다", "rs-boost-title");
                 var row = Add(box, "rs-boost-row");
                 Text(row, boost.Text, "rs-boost-text");
                 float have = boost.Have(session);
@@ -361,8 +361,8 @@ namespace Sector.UI
                     var cell = Add(pair, "rs-doc-cell " + (d.Lean == Lean.Happiness ? "rs-doc-cell--h" : "rs-doc-cell--o"));
                     cell.EnableInClassList("rs-doc-cell--off", session.IsForsaken(d) || (!mine && !session.HasResearch(d.Id)));
                     Text(cell, d.Name, "rs-doc-name");
-                    string status = session.IsForsaken(d) ? "닫힘" : session.HasResearch(d.Id) ? "고름" : session.CurrentResearch == d.Id ? "연구 중"
-                        : mine ? "지금 보는 것" : "이쪽을 고르면 닫힙니다";
+                    string status = session.IsForsaken(d) ? "연구 불가" : session.HasResearch(d.Id) ? "선택함" : session.CurrentResearch == d.Id ? "연구 중"
+                        : mine ? "지금 보는 연구" : "이쪽을 연구하면 다른 쪽은 연구할 수 없습니다";
                     Text(cell, $"{Research.LeanName(d.Lean)} 쪽 · {status}", "rs-doc-status");
                 }
             }

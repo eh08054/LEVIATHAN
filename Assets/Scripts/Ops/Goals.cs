@@ -140,7 +140,7 @@ namespace Sector.Ops
             },
             new GoalDef
             {
-                Id = "c_quiet", Source = GoalSource.City, Kind = GoalKind.Directive, Check = GoalCheck.Hold, Title = "조용한 분기",
+                Id = "c_quiet", Source = GoalSource.City, Kind = GoalKind.Directive, Check = GoalCheck.Hold, Title = "집단 사건 없는 분기",
                 Text = "다음 분기에 세계연합의 예산 심의가 열립니다. 그때까지 시위나 파업 같은 집단 사건이 2건 이상 일어나지 않게 하십시오.",
                 Progress = (s, g) => AtMost(s.EventCounts[(int)EventKind.Crowd] - g.StartCrowd, 1f, "건"),
                 RewardText = "행정력 +40",

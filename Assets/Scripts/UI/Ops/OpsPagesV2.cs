@@ -18,7 +18,7 @@ namespace Sector.UI
         {
             (Page.Policy, "정책", "무엇을 바꿀까"),
             (Page.Research, "연구", "사람의 일을 하나씩 맡습니다"),
-            (Page.Citizens, "시민", "지켜보는 열 사람"),
+            (Page.Citizens, "시민", "고정 관찰 대상 10명"),
             (Page.Watch, "관찰", "지금 이 도시에서"),
             (Page.Facility, "시설", "도시에 무엇을 더할까"),
             (Page.Report, "보고서", "한 달의 결산"),
@@ -293,7 +293,7 @@ namespace Sector.UI
             var def = Residents.Get(featured) ?? Residents.Cast[0];
             if (session.ViewProfile(def.Id)) { session.Write($"관찰 기록 열람: {def.Name} (정보 +{OpsTuning.InfoFirstProfile:0})"); Refresh(); }
             var seg = Add(tools, "pg2-seg");
-            foreach (var (label, at) in new[] { ("열 사람", 0), ("주민 집단", 1) })
+            foreach (var (label, at) in new[] { ("고정 관찰 대상", 0), ("주민 집단", 1) })
             {
                 var b = MakeButton(seg, label, () => { subPage[Page.Citizens] = at; RenderPage(); }, "pg2-seg-item");
                 b.EnableInClassList("pg2-seg-item--on", (subPage.TryGetValue(Page.Citizens, out var s) ? s : 0) == at);
@@ -331,7 +331,7 @@ namespace Sector.UI
             var line = session.Line(def);
             Text(side, $"“{line ?? def.Theme}”", "pg2-quote pg2-quote--big");
             var tabs = Add(side, "pg2-seg pg2-seg--side");
-            string[] names = { "마음", "입장과 관계", "이야기" };
+            string[] names = { "프로필", "입장과 관계", "이야기" };
             for (int i = 0; i < names.Length; i++)
             {
                 int at = i;
@@ -351,7 +351,7 @@ namespace Sector.UI
                     f.style.width = Length.Percent(v); f.style.backgroundColor = StanceTints[i];
                     Text(row, $"{v:0}", "pg2-bar-value num");
                 }
-                Text(content, "요즘", "pg2-h4");
+                Text(content, "정책에 대한 반응", "pg2-h4");
                 string Names(IEnumerable<string> ids) => string.Join(", ", ids.Select(Policies.Get).Where(p => p != null).Select(p => p.Name + (session.IsActive(p.Id) ? " ●" : "")));
                 if (def.Likes.Length > 0) Text(content, "반기는 정책 · " + Names(def.Likes), "pg2-line");
                 if (def.Dislikes.Length > 0) Text(content, "싫어하는 정책 · " + Names(def.Dislikes), "pg2-line");
@@ -372,7 +372,7 @@ namespace Sector.UI
         {
             int tab = subPage.TryGetValue(Page.Watch, out var t) ? t : 0;
             var seg = Add(tools, "pg2-seg");
-            string[] names = { "실시간", "구역 현황", "이상 징후", "집단 동향", "예측" };
+            string[] names = { "실시간", "지구 현황", "이상 징후", "집단 동향", "예측" };
             for (int i = 0; i < names.Length; i++)
             {
                 int at = i;
@@ -491,7 +491,7 @@ namespace Sector.UI
                 if (def.Info > 0) Pill(fx, IconKind.Data, $"+{def.Info:0}/주");
                 int zone = buildZone;
                 CharterPills(fx, CharterFx($"f:{def.Id}@{zone}", s => s.ForceBuild(def.Id, zone)));
-                if (suits) Text(card, "이 구역에 어울림 · ×1.5", "pg2-note pg2-note--good");
+                if (suits) Text(card, "이 지구에 어울리는 시설 · 효과 ×1.5", "pg2-note pg2-note--good");
                 var foot = Add(card, "pg2-fac-foot");
                 var cost = Add(foot, "pg2-pips");
                 cost.Add(new LineIcon(IconKind.Bolt, Caution) { style = { width = 20, height = 20 } });
@@ -585,7 +585,7 @@ namespace Sector.UI
                 if (Math.Abs(d) >= 0.05f) dl.style.color = d > 0 ? Good : Bad;
                 Text(c, CharterInfo.Name(clause), "pg2-ich-name");
                 Text(c, $"기준 {need:0}", "pg2-ich-need");
-                var kept = Text(c, a >= need ? "지킴" : "못 지킴", "pg2-ich-need");
+                var kept = Text(c, a >= need ? "기준치 이상" : "기준치 미달", "pg2-ich-need");
                 if (a < need) kept.style.color = Bad;
             }
             if (r.Survey)
@@ -618,11 +618,11 @@ namespace Sector.UI
             if (r.Chains.Count > 0)
             {
                 var chain = Glass2(rows, "pg2-rbox");
-                Text(chain, "이번 달의 연쇄", "pg2-h4");
+                Text(chain, "이번 달, 앞선 결정이 불러온 사건", "pg2-h4");
                 foreach (var link in r.Chains)
                 {
                     int arrow = link.LastIndexOf(" → ", StringComparison.Ordinal);
-                    TimelineItem(chain, null, arrow > 0 ? link.Substring(arrow + 3) : link, arrow > 0 ? "앞의 일: " + link.Substring(0, arrow) : null, "warn");
+                    TimelineItem(chain, null, arrow > 0 ? link.Substring(arrow + 3) : link, arrow > 0 ? "앞선 결정: " + link.Substring(0, arrow) : null, "warn");
                 }
             }
 
@@ -640,7 +640,7 @@ namespace Sector.UI
                     var bar = Add(row, "pg2-bar"); var f = Add(bar, "pg2-bar-fill"); f.style.width = Length.Percent(a);
                     f.style.backgroundColor = a >= need ? (Color)Palette.Cyan : Bad;
                     Text(row, $"{a:0} / {need:0}", "pg2-bar-value pg2-bar-pair num");
-                    var st = Text(row, a >= need ? "지킴" : "못 지킴", "pg2-bar-value pg2-bar-state");
+                    var st = Text(row, a >= need ? "기준치 이상" : "기준치 미달", "pg2-bar-value pg2-bar-state");
                     if (a < need) st.style.color = Bad;
                 }
             }
