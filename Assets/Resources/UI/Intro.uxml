@@ -55,7 +55,7 @@
                 <ui:Label name="guide-slot" text="" class="ci-panel-note" />
                 <ui:Button name="guided" class="ci-choice">
                     <ui:Label text="안내와 함께 시작" class="ci-choice-title" />
-                    <ui:Label text="도입 영상(약 3분)과 운영 계약서 브리핑을 본 다음 화면 안내를 받습니다. 첫 달에는 '지금 할 일'이 해야 할 일을 한 단계씩 알려 줍니다. 처음 운영한다면 이쪽을 권합니다." class="ci-choice-desc" />
+                    <ui:Label text="도입 영상(약 4분)과 운영 계약서 브리핑을 본 다음 화면 안내를 받습니다. 첫 달에는 '지금 할 일'이 해야 할 일을 한 단계씩 알려 줍니다. 처음 운영한다면 이쪽을 권합니다." class="ci-choice-desc" />
                 </ui:Button>
                 <ui:Button name="unguided" class="ci-choice">
                     <ui:Label text="안내 없이 시작" class="ci-choice-title" />
