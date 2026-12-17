@@ -440,3 +440,26 @@
 .bp-where { font-size: 14px; color: rgb(143, 180, 216); white-space: normal; margin-top: 6px; }
 .bp-card .rs-go { margin-top: 14px; }
 .bp-card .spacer { flex-grow: 1; }
+
+/* the help window (OpsHelp.cs, Help.uxml): topics on the left, one topic's text on the right */
+.hp { width: 1240px; height: 760px; flex-direction: row; border-radius: 30px; border-width: 1px; border-color: rgba(120, 200, 240, 0.35); background-color: rgba(8, 20, 40, 0.97); color: rgb(234, 243, 255); }
+.hp-side { width: 290px; padding: 28px 18px 24px 24px; border-right-width: 1px; border-color: rgba(120, 200, 240, 0.2); }
+.hp-title { margin: 0 0 18px 0; padding: 0; font-size: 30px; -unity-font-style: bold; }
+.hp-topics { flex-shrink: 0; }
+.hp-topic { min-height: 44px; margin: 0 0 4px 0; padding: 0 14px; border-width: 0; border-radius: 12px; background-color: rgba(0, 0, 0, 0); color: rgb(185, 207, 230); font-size: 18px; -unity-text-align: middle-left; }
+.hp-topic:hover { background-color: rgba(120, 200, 240, 0.1); }
+.hp-topic--on { background-color: rgba(76, 141, 255, 0.28); color: rgb(234, 243, 255); -unity-font-style: bold; }
+.hp-spacer { flex-grow: 1; }
+.hp-side-btn { min-height: 40px; margin: 6px 0 0 0; border-radius: 12px; border-width: 1px; border-color: rgba(120, 200, 240, 0.3); background-color: rgba(8, 20, 40, 0.8); color: rgb(185, 207, 230); font-size: 16px; }
+.hp-main { flex-grow: 1; padding: 28px 34px 24px 34px; }
+.hp-head { flex-direction: row; align-items: center; margin-bottom: 14px; }
+.hp-topic-title { margin: 0; padding: 0; flex-grow: 1; font-size: 28px; -unity-font-style: bold; }
+.hp-close { min-height: 40px; padding: 0 18px; border-radius: 12px; border-width: 1px; border-color: rgba(120, 200, 240, 0.35); background-color: rgba(8, 20, 40, 0.8); color: rgb(234, 243, 255); font-size: 16px; }
+.hp-body { flex-grow: 1; }
+.hp-para { padding: 0; margin-left: 0; margin-right: 0; margin-top: 0; font-size: 19px; color: rgb(205, 222, 240); white-space: normal; margin-bottom: 14px; }
+.hp-h { padding: 0; font-size: 20px; -unity-font-style: bold; color: rgb(234, 243, 255); margin: 8px 0 10px 0; }
+.hp-table { border-radius: 16px; border-width: 1px; border-color: rgba(120, 200, 240, 0.2); margin-bottom: 16px; padding: 6px 0; }
+.hp-row { flex-direction: row; align-items: center; min-height: 48px; padding: 6px 16px; }
+.hp-chip { width: 72px; min-height: 30px; border-radius: 15px; border-width: 1px; font-size: 17px; -unity-font-style: bold; -unity-text-align: middle-center; margin: 0 14px 0 0; padding: 0; }
+.hp-range { margin: 0; padding: 0; width: 92px; font-size: 16px; color: rgb(159, 192, 224); }
+.hp-cell { margin: 0; padding: 0; flex-grow: 1; flex-shrink: 1; font-size: 17px; color: rgb(205, 222, 240); white-space: normal; }

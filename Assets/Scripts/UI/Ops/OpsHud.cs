@@ -258,8 +258,8 @@ namespace Sector.UI
             MenuButton(menu, IconKind.Info, "도움말", () =>
             {
                 if (!overlayOpen && !session.IsOver)
-                    ShowIntro();
-            }).tooltip = "운영 브리핑과 화면 안내 다시 보기";
+                    ShowHelp();
+            }).tooltip = "게임의 구조 설명, 운영 브리핑과 화면 안내 다시 보기";
             MenuButton(menu, IconKind.Save, "저장", ManualSave);
             MenuButton(menu, IconKind.Reset, "초기화", ConfirmReset);
         }

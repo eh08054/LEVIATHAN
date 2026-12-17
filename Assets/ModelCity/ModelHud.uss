@@ -48,7 +48,8 @@
 .tag-name { font-size: 14px; -unity-font-style: bold; }
 .tag-pop { font-size: 14px; color: #9FB3D1; }
 .tag-name, .tag-pop, .tag-note { margin: 0; padding: 0; }
-.tag-bar { position: absolute; right: 8px; bottom: 8px; width: 32px; height: 3px; background-color: rgba(159, 179, 209, 0.25); }
+.tag-row { flex-direction: row; justify-content: space-between; padding-right: 10px; }
+.tag-bar { display: none; position: absolute; right: 8px; bottom: 8px; width: 32px; height: 3px; background-color: rgba(159, 179, 209, 0.25); }
 .tag-bar-fill { height: 3px; }
 
 .sky-label { position: absolute; font-size: 14px; color: rgba(196, 210, 232, 0.85); -unity-text-align: middle-right; width: 80px; }
@@ -58,5 +59,5 @@
 .toast { position: absolute; width: 380px; -unity-text-align: middle-center; white-space: normal; }
 .help { position: absolute; left: 16px; bottom: 14px; font-size: 14px; color: #7F93B3; }
 /* 번지는 불: a warning under the name ("폭발 D-3", "통제 불능 3주"); the tag grows to hold it */
-.tag--alarm { height: 66px; border-left-color: rgb(238, 90, 90); }
-.tag-note { font-size: 14px; -unity-font-style: bold; color: rgb(255, 120, 110); }
+.tag--alarm { border-left-color: rgb(238, 90, 90); }
+.tag-note { font-size: 14px; -unity-font-style: bold; }

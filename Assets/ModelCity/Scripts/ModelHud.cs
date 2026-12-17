@@ -16,7 +16,7 @@ namespace Sector.ModelCity
         (float tension, float pop, float lit) District(string k);
         string DateText();
         void OpenCamera(string k);
-        // 번지는 불: a short warning on the district's tag ("폭발 D-3", "통제 불능 3주"), or null
+        // the district's state word for its tag ("주의", "통제 불능"), coloured by tension; null hides it
         string Note(string k);
         bool Lost(string k);
     }
@@ -74,6 +74,10 @@ namespace Sector.ModelCity
             foreach (var c in new[] { "tl", "tr", "bl", "br" }) { var k = new VisualElement { pickingMode = PickingMode.Ignore }; k.AddToClassList("corner"); k.AddToClassList(c); e.Add(k); }
             return e;
         }
+        // The district states 안정 · 양호 · 주의 · 위험 · 심각 (tension < 20, 40, 60, 80, above), one colour each.
+        public static Color StageColor(float tension) =>
+            tension >= 80 ? new Color32(238, 90, 90, 255) : tension >= 60 ? new Color32(245, 150, 70, 255)
+            : tension >= 40 ? new Color32(232, 206, 88, 255) : tension >= 20 ? new Color32(112, 214, 140, 255) : new Color32(53, 201, 232, 255);
         static Label L(string text, params string[] cls) { var l = new Label(text); foreach (var c in cls) l.AddToClassList(c); return l; }
         static VisualElement Tabs(string[] labels, int on, System.Action<int> pick)
         {
@@ -102,8 +106,11 @@ namespace Sector.ModelCity
             foreach (var k in ModelCity.Keys)
             {
                 var t = new VisualElement { pickingMode = PickingMode.Ignore }; t.AddToClassList("tag");
-                t.Add(L(ModelCity.Names[k], "tag-name")); var pop = L("", "tag-pop", "num"); pop.name = "pop"; t.Add(pop);
-                var note = L("", "tag-note"); note.name = "note"; note.style.display = DisplayStyle.None; t.Add(note);
+                t.Add(L(ModelCity.Names[k], "tag-name"));
+                // second line: population on the left, the district's state word (coloured by stage) on the right
+                var row = new VisualElement(); row.AddToClassList("tag-row"); t.Add(row);
+                var pop = L("", "tag-pop", "num"); pop.name = "pop"; row.Add(pop);
+                var note = L("", "tag-note"); note.name = "note"; note.style.display = DisplayStyle.None; row.Add(note);
                 var bar = new VisualElement(); bar.AddToClassList("tag-bar"); var fill = new VisualElement(); fill.AddToClassList("tag-bar-fill"); bar.Add(fill); t.Add(bar);
                 foreach (var c in t.Children()) c.pickingMode = PickingMode.Ignore;
                 tagLayer.Add(t); tags[k] = (t, fill);
@@ -293,7 +300,8 @@ namespace Sector.ModelCity
                 tag.Q<Label>("pop").text = st.pop <= 0 ? "—" : st.pop >= 10000 ? (st.pop / 10000f).ToString("0.0") + "만" : st.pop.ToString("#,0");
                 var nt = tag.Q<Label>("note"); var noteText = data?.Note(k);
                 nt.text = noteText ?? ""; nt.style.display = string.IsNullOrEmpty(noteText) ? DisplayStyle.None : DisplayStyle.Flex;
-                tag.EnableInClassList("tag--alarm", !string.IsNullOrEmpty(noteText));
+                nt.style.color = StageColor(st.tension);
+                tag.EnableInClassList("tag--alarm", st.tension >= 60);
                 fill.style.width = 32 * st.tension / 100f; fill.style.backgroundColor = ModelCity.TensionColor(st.tension);
                 leaders.Add((bp, new Vector2(tp.x, r.y + TagH), new Color(col.r, col.g, col.b, 0.75f * a)));
             }

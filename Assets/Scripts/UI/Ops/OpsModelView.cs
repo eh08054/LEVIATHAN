@@ -259,12 +259,10 @@ namespace Sector.UI
         {
             if (session == null || !ModelZone.TryGetValue(k, out var z) || !session.ZoneOpen(z))
                 return null;
+            // only the district's current state; what the states mean is in the help window (OpsHelp)
             if (session.ZoneLost(z))
-                return $"통제 불능 · {(session.LostDaysLeft(z) + 6) / 7}주 남음";
-            var spark = session.SparkIn(z);
-            if (spark != null)
-                return $"집단 행동 D-{Mathf.Max(0, spark.DueDay - session.Day)}";
-            return session.ZoneTension[z] >= Tension.SpreadFrom ? "이웃 지구로 긴장 확산" : null;
+                return "통제 불능";
+            return Tension.StageNames[session.TensionStage(z)];
         }
 
         bool IModelData.Lost(string k) => session != null && ModelZone.TryGetValue(k, out var z) && session.ZoneLost(z);

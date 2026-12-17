@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- The help window (2026-12-17): how the game works, one topic at a time. Topics and text: OpsHelp.cs. Styles: hp-* in Pages.uss. -->
+    <ui:VisualElement name="help" class="hp">
+        <ui:VisualElement class="hp-side">
+            <ui:Label text="도움말" class="hp-title" />
+            <ui:VisualElement name="topics" class="hp-topics" />
+            <ui:VisualElement class="hp-spacer" />
+            <ui:Button name="replay-brief" text="운영 브리핑 다시 보기" class="hp-side-btn" />
+            <ui:Button name="replay-tour" text="화면 안내 다시 보기" class="hp-side-btn" />
+        </ui:VisualElement>
+        <ui:VisualElement class="hp-main">
+            <ui:VisualElement class="hp-head">
+                <ui:Label name="topic-title" class="hp-topic-title" />
+                <ui:Button name="close" text="닫기" class="hp-close" />
+            </ui:VisualElement>
+            <ui:ScrollView name="body" class="hp-body" horizontal-scroller-visibility="Hidden" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
