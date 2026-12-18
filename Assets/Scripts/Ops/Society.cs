@@ -148,7 +148,7 @@ namespace Sector.Ops
         {
             new PolicyLink { A = "patrol", B = "risk", Name = "예측 순찰", Weekly = new Delta(stability: 0.4f) },
             new PolicyLink { A = "curation", B = "press", Name = "여론 일원화", Weekly = new Delta(stability: 0.4f, real: -0.2f) },
-            new PolicyLink { A = "jobmatch", B = "learning", Name = "진로 파이프라인", Weekly = new Delta(cohesion: 0.4f, real: -0.1f) },
+            new PolicyLink { A = "jobmatch", B = "learning", Name = "진로 연계", Weekly = new Delta(cohesion: 0.4f, real: -0.1f) },
             new PolicyLink { A = "flow", B = "siting", Name = "도시 설계 연동", Weekly = new Delta(happiness: 0.2f, cohesion: 0.3f) },
             new PolicyLink { A = "support", B = "defaults", Name = "자동 수급", Weekly = new Delta(happiness: 0.3f, real: -0.2f) },
             new PolicyLink { A = "patrol", B = "assembly", Name = "감시 사회", Conflict = true,

@@ -457,7 +457,7 @@ namespace Sector.UI
 
         static string ImpactFoot(string text) => text.Length > 0
             ? $"{OpsTuning.ImpactWeeks}주 뒤 예상 · {text}"
-            : $"{OpsTuning.ImpactWeeks}주 안에는 지표 변화가 거의 없습니다";
+            : $"{OpsTuning.ImpactWeeks}주 뒤 예상 · 모든 지표의 변화가 1 미만";
 
         // Forecast against what happened, indicator by indicator, and what the model learns from the gap.
         void ShowOutcome(VisualElement body, EventOutcome outcome, float[] low, float[] high, float[] actualFx)

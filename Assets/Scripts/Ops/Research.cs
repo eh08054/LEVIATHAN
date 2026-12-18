@@ -207,7 +207,7 @@ namespace Sector.Ops
                 "노인의 몸과 기억력을 젊은 상태에 가깝게 되돌리는 치료를 합니다.", "life3")
                 .Doctrine("life_gene", Lean.Happiness).With(new Delta(happiness: 0.7f, felt: 0.1f, real: -0.2f)),
             Node("life_gene", Life, 5, 1, "유전 상담", "출산 상담",
-                "아이를 갖기 전에 부모의 유전 정보를 분석해 상담합니다. 권고는 따르지 않아도 됩니다. 이 연구를 끝내면 유전 설계 지구가 열립니다.", "life3")
+                "아이를 갖기 전에 부모의 유전 정보를 분석해 상담합니다. 권고는 따르지 않아도 됩니다. 이 연구를 끝내면 유전 설계 지구를 운영할 수 있습니다.", "life3")
                 .Doctrine("life_youth", Lean.Order).With(new Delta(stability: 0.3f, cohesion: 0.5f, real: -0.5f)),
         };
 

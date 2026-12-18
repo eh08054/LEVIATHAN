@@ -377,7 +377,7 @@ namespace Sector.UI
             {
                 var other = Policies.Get(Society.Other(link, def.Id));
                 bool live = session.IsActive(def.Id) && session.IsActive(other.Id);
-                var row = Text(card, $"{(link.Conflict ? "충돌" : "연계")} · {link.Name}: '{other.Name}'과(와) 함께 {link.Weekly.Describe()}",
+                var row = Text(card, $"{(link.Conflict ? "충돌" : "연계")} · {link.Name}: '{other.Name}'{Josa.Gwa(other.Name)} 함께 {link.Weekly.Describe()}",
                     "link-row");
                 row.AddToClassList(link.Conflict ? "link-row--conflict" : "link-row--synergy");
                 row.EnableInClassList("link-row--live", live);
@@ -393,7 +393,7 @@ namespace Sector.UI
                 minus.SetEnabled(canChange && level > 1);
                 plus.SetEnabled(canChange && level < Policies.MaxIntensity);
                 if (!canChange)
-                    Text(actions, "이번 주 조정함", "ops-note");
+                    Text(actions, "이번 주 조정 완료", "ops-note");
                 if (session.PolicyWindowOpen)
                     MakeButton(actions, "중단", () =>
                     {
@@ -433,7 +433,7 @@ namespace Sector.UI
             Text(head, $"예상 변화 · {ForecastWeeks}주", "glass-title");
             Add(side, "glass-line");
             bool active = session.IsActive(def.Id);
-            Text(side, active ? $"'{def.Name}'을(를) 중단하면" : $"'{def.Name}'을(를) 시행하면", "forecast-title");
+            Text(side, active ? $"'{def.Name}'{Josa.Eul(def.Name)} 중단하면" : $"'{def.Name}'{Josa.Eul(def.Name)} 시행하면", "forecast-title");
 
             var baseline = session.Forecast(null, ForecastWeeks);
             var changed = session.Forecast(s => s.ForceActive(def.Id, !active), ForecastWeeks);
@@ -620,7 +620,7 @@ namespace Sector.UI
             Art(side, BranchArt(def.Branch), "side-art");
             Text(side, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? $" · 교리({Research.LeanName(def.Lean)})" : ""), "detail-kicker");
             Text(side, def.Name, "detail-title");
-            Text(side, $"이임: {def.Concept}", "detail-concept");
+            Text(side, $"넘겨받는 일: {def.Concept}", "detail-concept");
             Text(side, def.Description, "detail-text");
             var table = Add(side, "effect-table");
             void Row(string name, string value, string tone = null)
@@ -667,7 +667,7 @@ namespace Sector.UI
 
             var foot = Add(side, "panel-foot");
             if (session.HasResearch(def.Id))
-                Text(foot, $"완료 · 이임: {def.Concept}", "ops-done");
+                Text(foot, $"완료 · 넘겨받은 일: {def.Concept}", "ops-done");
             else if (session.CurrentResearch == def.Id)
             {
                 var bar = Add(side, "bar bar--thick");
@@ -680,7 +680,7 @@ namespace Sector.UI
                 {
                     session.StartResearch(def.Id);
                     sfx.Play(Cue.Assign);
-                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, "이임: " + def.Concept, 2.6f);
+                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, "넘겨받는 일: " + def.Concept, 2.6f);
                     Refresh();
                     RenderPage();
                 }, "kbtn");
@@ -772,7 +772,7 @@ namespace Sector.UI
             }
             Profile("직업", def.Job);
             Profile("관찰 주제", def.Theme);
-            Profile("관찰 기록", session.Profiles.Contains(def.Id) ? "열람함" : "미열람");
+            Profile("관찰 기록", session.Profiles.Contains(def.Id) ? "열람 완료" : "미열람");
 
             var columns = Add(info, "citizen-columns");
             var left = Add(columns, "citizen-col");
@@ -792,7 +792,7 @@ namespace Sector.UI
                 }
             }
             Chips("반김", def.Likes, true);
-            Chips("싫어함", def.Dislikes, false);
+            Chips("싫어하는 정책", def.Dislikes, false);
             Text(left, "밝게 표시된 정책은 지금 시행 중", "ops-note");
 
             var right = Add(columns, "citizen-col");

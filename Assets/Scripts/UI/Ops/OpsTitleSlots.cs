@@ -91,7 +91,7 @@ namespace Sector.UI
             cine.Q<Label>("slots-title").text = mode == SlotMode.New ? "새 운영을 저장할 칸" : "불러오기";
             cine.Q<Label>("slots-note").text = mode == SlotMode.New
                 ? "새 운영은 고른 칸에 저장됩니다. 월간 결산 때와 시작 화면으로 돌아갈 때, 게임을 끌 때 자동으로 저장되고, 메뉴의 '저장'을 눌러 언제든 저장할 수 있습니다."
-                : "불러올 운영 기록을 고르세요.";
+                : "불러올 운영 기록을 고르십시오.";
             RenderSlots();
         }
 

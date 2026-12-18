@@ -61,7 +61,7 @@ namespace Sector.Ops
 
         static ResearchBoost Reading(Charter c, int value) => new ResearchBoost
         {
-            Text = $"{CharterInfo.Name(c)}{EulReul(CharterInfo.Name(c))} {value} 이상으로 올리기",
+            Text = $"{CharterInfo.Name(c)}{Josa.Eul(CharterInfo.Name(c))} {value} 이상으로 올리기",
             Have = s => s.CharterValue(c), Need = value, Percent = true,
         };
 
@@ -70,13 +70,6 @@ namespace Sector.Ops
             Text = $"정보를 모두 {n} 모으기",
             Have = s => s.InfoEarned, Need = n,
         };
-
-        // 을/를 after a Korean word
-        static string EulReul(string word)
-        {
-            char last = word[word.Length - 1];
-            return last >= '가' && last <= '힣' && (last - 0xAC00) % 28 != 0 ? "을" : "를";
-        }
 
         static Dictionary<string, ResearchBoost> table;
 

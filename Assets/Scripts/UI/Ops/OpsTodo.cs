@@ -130,7 +130,7 @@ namespace Sector.UI
                 Text(top, step.Title, "mh-todo-next-title");
                 Text(next, step.Hint, "mh-todo-hint");
                 if (step.Cmd != null || step.Go != null || step.Time)
-                    Text(next, step.Cmd != null ? $"눌러서 '{PageLabel(step.Cmd.Value)}' 화면 열기 ›" : step.Time ? "눌러서 시간을 흐르게 하기 ›" : step.Go == OpenDirectives ? "눌러서 지시 보기 ›" : "눌러서 이 지구 보기 ›", "mh-todo-go");
+                    Text(next, step.Cmd != null ? $"눌러서 '{PageLabel(step.Cmd.Value)}' 화면 열기 ›" : step.Time ? "눌러서 시간 진행 ›" : step.Go == OpenDirectives ? "눌러서 지시 보기 ›" : "눌러서 이 지구 보기 ›", "mh-todo-go");
             }
 
             // the rest: done steps ticked, a blocked one says why

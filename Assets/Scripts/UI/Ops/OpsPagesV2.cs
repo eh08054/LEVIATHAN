@@ -16,11 +16,11 @@ namespace Sector.UI
     {
         static readonly (Page page, string title, string sub)[] PageTitles =
         {
-            (Page.Policy, "정책", "무엇을 바꿀까"),
-            (Page.Research, "연구", "사람의 일을 하나씩 맡습니다"),
+            (Page.Policy, "정책", "도시의 규칙"),
+            (Page.Research, "연구", "사람이 하던 일을 하나씩 넘겨받습니다"),
             (Page.Citizens, "시민", "고정 관찰 대상 10명"),
             (Page.Watch, "관찰", "지금 이 도시에서"),
-            (Page.Facility, "시설", "도시에 무엇을 더할까"),
+            (Page.Facility, "시설", "도시에 더할 시설"),
             (Page.Report, "보고서", "한 달의 결산"),
             (Page.Log, "기록", "리바이어던이 한 일"),
         };
@@ -119,7 +119,7 @@ namespace Sector.UI
                 FxPill(parent, IconKind.Eye, "자율성(실질)", auto, IsGood(Index.AutonomyReal, auto) ? Good : Caution);
             }
             if (!any)
-                Pill(parent, null, $"{FxWeeks}주 안에는 지표 변화가 거의 없습니다");
+                Pill(parent, null, $"{FxWeeks}주 뒤 예상 · 모든 지표의 변화가 1 미만");
         }
 
         void FxPill(VisualElement parent, IconKind icon, string name, float v, Color color)
@@ -153,7 +153,7 @@ namespace Sector.UI
         {
             if (session.Report != null)
                 Go(tools, "결정 완료 · 운영 재개", () => { paused = false; FinishSettlement(); sfx.Play(Cue.Click); RefreshTime(); });
-            Pill(tools, null, session.PolicyWindowOpen ? "결정 기간 · 시행과 중단 가능" : "시행·중단은 다음 결산 때 · 강도는 주 1회", session.PolicyWindowOpen ? "pg2-pill--hot" : "");
+            Pill(tools, null, session.PolicyWindowOpen ? "결정 기간 · 시행과 중단 가능" : "시행과 중단은 다음 결산 때 · 강도 조정은 주 1회", session.PolicyWindowOpen ? "pg2-pill--hot" : "");
 
             var fields = Glass2(body, "pg2-rail");
             foreach (var field in Policies.AllFields)
@@ -223,9 +223,9 @@ namespace Sector.UI
             if (likes.Count + dislikes.Count > 0)
             {
                 var who = Add(card, "pg2-who");
-                if (likes.Count > 0) Text(who, "좋아함", "pg2-who-label");
+                if (likes.Count > 0) Text(who, "반기는 정책", "pg2-who-label");
                 foreach (var r in likes) Face(who, r.Id, "pg2-face").tooltip = r.Name;
-                if (dislikes.Count > 0) Text(who, "싫어함", "pg2-who-label pg2-who-label--gap");
+                if (dislikes.Count > 0) Text(who, "싫어하는 정책", "pg2-who-label pg2-who-label--gap");
                 foreach (var r in dislikes) Face(who, r.Id, "pg2-face pg2-face--bad").tooltip = r.Name;
             }
 
@@ -614,7 +614,7 @@ namespace Sector.UI
                 var e = OpsEvents.Get(id); if (e != null) TimelineItem(why, null, e.Title, OpsEvents.KindName(e.Kind), "warn");
             }
             TimelineItem(why, null, $"인구 {Signed(r.PopulationAfter - r.PopulationBefore)} · {Population(r.PopulationAfter)}",
-                $"행정력 {Signed(r.EnergyChange)} (지표 상승으로 얻음 {r.AdminEarned:0}) · 정보 {Signed(r.InfoChange)}", "");
+                $"행정력 {Signed(r.EnergyChange)} (지표 상승으로 얻은 행정력 {r.AdminEarned:0}) · 정보 {Signed(r.InfoChange)}", "");
 
             // links of the chain: an earlier answer that brought this month's event (EventDef.Because)
             if (r.Chains.Count > 0)

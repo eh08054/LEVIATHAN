@@ -116,13 +116,13 @@ namespace Sector.Ops
                     note += " · 새 시설 설계도 고르기";
                 CityDone++;
                 result.Note = note;
-                Write($"목표 달성: {def.Title} — {note}");
+                Write($"목표 달성: {def.Title}. {note}");
             }
             else
             {
                 def.Penalty?.Invoke(this);
                 result.Note = def.PenaltyText;
-                Write($"목표 실패: {def.Title} — {def.PenaltyText}");
+                Write($"목표 실패: {def.Title}. {def.PenaltyText}");
             }
             GoalResults.Add(result);
             GoalFinished?.Invoke(result);

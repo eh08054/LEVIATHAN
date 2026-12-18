@@ -167,12 +167,12 @@ namespace Sector.UI
             if (def.InfoBoost > 0) list.Add(("매주 얻는 정보", $"+{def.InfoBoost:0}", true));
             if (def.UpkeepCut > 0) list.Add(("모든 정책의 유지비", $"−{def.UpkeepCut * 100f:0}%", true));
             foreach (var p in Research.Unlocks(def.Id))
-                list.Add(($"정책 '{p.Name}'", "선택할 수 있음", true));
+                list.Add(($"정책 '{p.Name}'", "선택 가능", true));
             int events = OpsEvents.All.Count(e => e.Options.Any(o => o.Requires == def.Id));
-            if (events > 0) list.Add(($"사건 {events}건", "새 선택지가 생김", true));
-            if (def.Id == "life_gene") list.Add(("유전 설계 지구", "운영할 수 있음", true));
+            if (events > 0) list.Add(($"사건 {events}건", "새 선택지 추가", true));
+            if (def.Id == "life_gene") list.Add(("유전 설계 지구", "운영 가능", true));
             if (Research.TakeoverNodes.Contains(def.Id)) list.Add(("2075년 권한 심사", "장악 조건 중 하나", true));
-            if (def.Id == Research.StopNode) list.Add(("2075년 권한 심사", "새 진술을 할 수 있음", true));
+            if (def.Id == Research.StopNode) list.Add(("2075년 권한 심사", "새 진술 가능", true));
             return list;
         }
 
@@ -232,8 +232,8 @@ namespace Sector.UI
             }
             else
             {
-                bool can = session.CanResearch(def.Id, out _);
-                Text(inner, done ? "완료" : forsaken ? "연구 불가 · 다른 쪽 교리를 택했습니다" : can ? "연구 가능" : "아직 시작할 수 없음",
+                bool can = session.CanResearch(def.Id, out var why);
+                Text(inner, done ? "완료" : forsaken ? "연구 불가 · 다른 쪽 교리를 선택했습니다" : can ? "연구 가능" : "시작 불가 · " + why,
                     "rs-state-text" + (done ? " rs-state-text--done" : forsaken ? " rs-state-text--off" : can ? " rs-state-text--open" : " rs-state-text--wait"));
             }
 
@@ -288,7 +288,7 @@ namespace Sector.UI
                     var cell = Add(pair, "rs-doc-cell " + (d.Lean == Lean.Happiness ? "rs-doc-cell--h" : "rs-doc-cell--o"));
                     cell.EnableInClassList("rs-doc-cell--off", session.IsForsaken(d) || (!mine && !session.HasResearch(d.Id)));
                     Text(cell, d.Name, "rs-doc-name");
-                    string status = session.IsForsaken(d) ? "연구 불가" : session.HasResearch(d.Id) ? "택함" : session.CurrentResearch == d.Id ? "연구 중"
+                    string status = session.IsForsaken(d) ? "연구 불가" : session.HasResearch(d.Id) ? "선택함" : session.CurrentResearch == d.Id ? "연구 중"
                         : mine ? "지금 보는 연구" : "다른 쪽";
                     Text(cell, $"{Research.LeanName(d.Lean)} 쪽 · {status}", "rs-doc-status");
                 }

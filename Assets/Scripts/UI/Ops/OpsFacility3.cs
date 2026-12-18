@@ -160,7 +160,7 @@ namespace Sector.UI
                     b.EnableInClassList("fa-mod--on", m.Id == selectedModule);
                     Text(b, m.Name, "fa-mod-name");
                     float push = m.Push * (OpsSession.Suits(def.Id, zone) ? 1.5f : 1f);
-                    Text(b, $"{Society.Get(m.Group).Name} 만족: 주마다 +{push:0.0#}", "fa-mod-fx");
+                    Text(b, $"{Society.Get(m.Group).Name}의 만족도: 매주 +{push:0.0#}", "fa-mod-fx");
                     Text(b, m.Text, "fa-mod-text");
                     foreach (var child in b.Children()) child.pickingMode = PickingMode.Ignore;
                     row.Add(b);

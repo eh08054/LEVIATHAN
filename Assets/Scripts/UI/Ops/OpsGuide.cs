@@ -73,7 +73,7 @@ namespace Sector.UI
                 return;
             }
             GoTo(Page.Overview);
-            Toast(mainHud != null ? "화면 오른쪽의 '지금 할 일'을 따라 진행하세요. 금색으로 반짝이는 단추부터 누르면 됩니다." : "운영 가이드를 따라 첫 정책부터 정하세요.");
+            Toast(mainHud != null ? "화면 오른쪽의 '지금 할 일'을 따라 진행하십시오. 금색으로 반짝이는 단추부터 누르면 됩니다." : "운영 가이드를 따라 첫 정책부터 정하십시오.");
         }
 
         VisualElement Fact(VisualElement parent, string name, string value, string tone = null)
@@ -188,18 +188,18 @@ namespace Sector.UI
                 Text = "▶로 시간을 흐르게 하고 1×·2×·4×로 빠르게 합니다. 지금은 멈춰 있습니다. 아래 줄에 다음 월간 결산까지 남은 날이 보입니다." },
             new TourStep { Targets = () => Q("delegation").Concat(Q("delegation-panel")), Title = "위임 게이지",
                 Text = $"칸 하나가 한 달입니다. 공개 지표(실제 자율성을 뺀 네 지표)의 합이 다음 단계 기준을 넘은 채로 한 달을 마치면 한 칸이 차고, {OpsTuning.StreakMonths}칸이 다 차면 위임 단계가 오릅니다. " +
-                       "기준 아래로 한 달을 마치면 처음부터 다시. 이번 달 칸은 기준을 넘는 동안 날짜만큼 차오르고, 미달이면 주황 테두리로 비어 있습니다. " +
+                       "기준 아래로 한 달을 마치면 칸을 처음부터 다시 채웁니다. 이번 달 칸은 기준을 넘는 동안 날짜만큼 차오르고, 미달이면 주황 테두리로 비어 있습니다. " +
                        "왼쪽 '위임 현황'에서 기준까지 남은 점수와 다음에 열릴 권한을 봅니다." },
             new TourStep { Targets = () => Q("status"), Title = "핵심 지표",
                 Text = $"가장 위가 사회 안정입니다. 0이 되면 끝납니다. 행복과 사회 정합이 아래에 있습니다. ▲▼는 지난주 대비 변화입니다. " +
-                       "자율성은 두 가지입니다. 주민이 체감 자율성은 통제 정책에 떨어지고, 실제 자율성은 유도 정책에 조용히 떨어집니다." },
+                       "자율성은 두 가지입니다. 주민이 체감하는 자율성은 통제 정책에 떨어지고, 실제 자율성은 유도 정책에 조용히 떨어집니다." },
             new TourStep { Targets = () => Q("city-window"), Title = "도시",
                 Text = "리바이어던이 관리하는 지구가 표시됩니다. 표지를 누르면 그 지구의 현황을 봅니다. 사건이 나면 해당 지구에서 붉은 파동이 퍼집니다. 빈 곳을 드래그해 이동하고 휠로 확대합니다." },
             new TourStep { Targets = () => Q("policy"), Title = "정책 요약",
                 Text = "시행 중인 정책과 남은 슬롯입니다. '정책 결정'에서 정책을 켜고 끕니다. " +
-                       (session.PolicyWindowOpen ? "지금은 결산 직후라 정책을 바꿀 수 있는 기간입니다." : "켜고 끄는 것은 다음 결산 직후에 다시 열립니다.") },
+                       (session.PolicyWindowOpen ? "지금은 결산 직후라 정책을 바꿀 수 있는 기간입니다." : "정책을 켜고 끄는 일은 다음 결산 직후에 다시 할 수 있습니다.") },
             new TourStep { Targets = () => Q("research"), Title = "연구",
-                Text = "진행 중인 연구와 예상 완료일입니다. '연구 개발'에서 과제를 고릅니다. 유도 정책은 연구로 열립니다." },
+                Text = "진행 중인 연구와 예상 완료일입니다. '연구 개발'에서 과제를 고릅니다. 유도 정책은 연구를 마치면 선택할 수 있습니다." },
             new TourStep { Targets = () => Q("sidebar"), Title = "메뉴",
                 Text = "정책·연구·시민 관찰·관찰 시스템·도시 시설·결산 보고서·운영 기록 화면으로 갑니다. 도시 현황으로 언제든 돌아옵니다." },
             new TourStep { Targets = () => Q("guide"), Title = "운영 가이드",
@@ -311,8 +311,8 @@ namespace Sector.UI
             tour.style.display = DisplayStyle.None;
             overlayOpen = false;
             Refresh();
-            Toast(mainHud != null ? "오른쪽 '지금 할 일'을 따라 하세요. 반짝이는 단추부터."
-                : "▶를 눌러 시간을 흐르게 하세요. 먼저 운영 가이드의 할 일부터.");
+            Toast(mainHud != null ? "화면 오른쪽의 '지금 할 일'을 따라 하십시오. 반짝이는 단추부터 누르면 됩니다."
+                : "먼저 운영 가이드의 할 일을 마친 다음, ▶를 눌러 시간을 흐르게 하십시오.");
         }
 
         // Shades the screen except the step's targets, frames them and puts the card beside them.

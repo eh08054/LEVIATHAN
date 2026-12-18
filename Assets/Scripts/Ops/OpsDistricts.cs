@@ -125,7 +125,7 @@ namespace Sector.Ops
             else if (Credit < def.Cost)
                 reason = $"예산 부족 ({def.Cost:0} 필요)";
             else if (UnderConstruction(zone) >= Crews(zone))
-                reason = $"공사 인력이 모두 일하는 중 ({Crews(zone)}팀)";
+                reason = $"공사 인력 부족 ({Crews(zone)}팀 모두 작업 중)";
             return reason == null;
         }
 

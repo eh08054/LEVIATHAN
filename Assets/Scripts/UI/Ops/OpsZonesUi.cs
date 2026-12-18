@@ -113,7 +113,7 @@ namespace Sector.UI
             int join = Mathf.Clamp(Mathf.RoundToInt(session.ZoneTension[a.Zone] * 0.6f + (int)a.Kind * 8f), 5, 95);
             Row("예측", $"집회 참여 확률 {join}%" + (Random.value < 0.12f ? " · 일부 예측 실패 (인식 불가)" : ""));
             Row("주된 원인", a.Cause);
-            Row("같은 고민", $"약 {a.People}명");
+            Row("비슷한 불만을 가진 주민", $"약 {a.People}명");
             float trend = session.TensionTrend(a.Zone);
             Row("긴장도", $"{session.ZoneTension[a.Zone]:0} · {Tension.StageNames[session.TensionStage(a.Zone)]} · 주당 {(trend >= 0 ? "+" : "")}{trend:0.#}",
                 session.TensionStage(a.Zone) >= 3 ? "tone--bad" : session.TensionStage(a.Zone) == 2 ? "tone--warn" : null);
@@ -141,7 +141,7 @@ namespace Sector.UI
                 if (Math.Abs(r.Group) > 0.1f)
                     gains += $" · {Society.Get(a.Group).Name} 만족 {(r.Group > 0 ? "+" : "")}{r.Group:0}";
                 if (r.Defuses)
-                    gains += " · 집단 행동을 막음";
+                    gains += " · 집단 행동 방지";
                 if (r.Energy > 0f)
                     gains += $" · 행정력 {r.Energy:0}";
                 bool can = session.CanRespond(a, r, out var reason);
@@ -270,7 +270,7 @@ namespace Sector.UI
             Text(card, $"이 지구의 시설 {built.Count}/{session.ZoneSlots}: {(built.Count == 0 ? "없음" : string.Join(", ", built))}", "ops-note");
             var people = Residents.Cast.Where(r => Society.HomeOf(r.Id) == zone).Select(r => r.Name).ToList();
             if (people.Count > 0)
-                Text(card, $"사는 고정 인물: {string.Join(", ", people)}", "ops-note");
+                Text(card, $"이 지구에 사는 고정 관찰 대상: {string.Join(", ", people)}", "ops-note");
         }
 
         // ------------------------------------------------------------------ facilities (built into a zone)

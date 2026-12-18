@@ -134,7 +134,7 @@ namespace Sector.Ops
                 case AnomalyKind.Spark:
                     return new List<AnomalyResponse>
                     {
-                        R(ResponseTag.Accept, "계기가 된 조치를 바로잡고 사과합니다", "공지 한 줄과 작은 보상. 일은 커지지 않았고, 사람들은 AI가 말이 통한다고 했습니다.",
+                        R(ResponseTag.Accept, "계기가 된 조치를 바로잡고 사과합니다", "사과 공지 한 줄과 작은 보상이 나갔습니다. 일은 커지지 않았고, 사람들은 AI가 말이 통한다고 했습니다.",
                             12f, -20f, 5f, 4f, new Delta(felt: 0.4f), Stance.Trust, 10f, true),
                         R(ResponseTag.Guide, "더 큰 화제를 띄워 관심을 돌립니다", "그날 저녁 모두가 다른 이야기를 했습니다. 무엇에 화가 났었는지는 흐려졌습니다.",
                             8f, -12f, 0f, 4f, new Delta(real: -0.5f), Stance.Reliance, 6f, true),
@@ -148,7 +148,7 @@ namespace Sector.Ops
                             3f, -6f, 0f, 3f, new Delta(real: -0.3f), Stance.Reliance, 4f),
                         R(ResponseTag.Accept, "상담과 지원 정보를 연결합니다", "지원 신청 링크가 도착했습니다. 해결된 건 없지만 들어 준 사람이 있었습니다.",
                             6f, -8f, 2f, 2f, new Delta(felt: 0.2f), Stance.Trust, 5f),
-                        R(ResponseTag.Control, "순찰 경로를 그쪽으로 돌립니다", "순찰차가 두 번 지나갔습니다. 불평은 멈췄습니다. 적어도 밖에서는.",
+                        R(ResponseTag.Control, "순찰 경로를 그쪽으로 돌립니다", "순찰차가 두 번 지나갔습니다. 적어도 밖에서는 불평이 들리지 않았습니다.",
                             2f, -9f, 0f, 2f, new Delta(felt: -0.3f), Stance.Resistance, 6f),
                     };
             }

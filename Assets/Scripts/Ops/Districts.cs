@@ -88,7 +88,7 @@ namespace Sector.Ops
             new BuildingDef
             {
                 Id = "shop", Name = "상점가", Cost = 25f, Weeks = 2, Income = 4f, Noise = 0.5f, Height = 1f,
-                Desc = "매주 예산 +4. 바로 옆 집은 시끄러워합니다.",
+                Desc = "매주 예산이 4 늘어납니다. 바로 옆 집 주민들은 소음을 싫어합니다.",
                 Say = "가게가 생긴 건 좋은데, 밤늦게까지 시끄럽네.",
             },
             new BuildingDef

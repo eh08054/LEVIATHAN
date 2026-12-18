@@ -287,7 +287,7 @@ namespace Sector.UI
             swatch.style.backgroundColor = BuildingColors[tool.Id];
             var words = Add(head, "district-tool-words");
             Text(words, tool.Name, "detail-title");
-            Text(words, $"{tool.W}×{tool.H}칸 · 도로에 닿아야 함", "ops-note");
+            Text(words, $"{tool.W}×{tool.H}칸 · 도로 옆에만 건설 가능", "ops-note");
             Text(districtInfo, tool.Desc, "detail-text");
 
             void Row(VisualElement parent, string label, string value, string tone = null)

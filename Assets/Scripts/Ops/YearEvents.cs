@@ -537,7 +537,7 @@ namespace Sector.Ops
             new EventDef
             {
                 Id = "assembly", Kind = EventKind.Crowd, Speaker = "c05", Title = "주민 총회", Condition = _ => false,
-                Text = "광장에 주민들이 모였습니다. 안건은 하나: 도시 운영에 주민 위원회를 둘 것인가. 정우진이 단상에 섰습니다. 강태오는 경비 대열에 있습니다.",
+                Text = "광장에 주민들이 모였습니다. 안건은 '도시 운영에 주민 위원회를 둘 것인가' 하나입니다. 정우진이 단상에 섰습니다. 강태오는 경비 대열에 있습니다.",
                 Options =
                 {
                     A("총회를 지원하고 결과를 따릅니다", "표결이 끝났습니다. 결과는 운영 기록에 남았습니다.", new Delta(felt: 4f, stability: -1f), 0f,
@@ -578,7 +578,7 @@ namespace Sector.Ops
             Options =
             {
                 A("모든 기록을 공개합니다", "기록이 공개되었습니다. 사람들은 화가 났고, 기록을 읽었습니다.", new Delta(felt: 2f, stability: -2f), 0f, Flag("misjudged", "open_inquiry")),
-                G("독립 조사단에 맡깁니다", "조사단이 꾸려졌습니다. 결과는 석 달 뒤.", new Delta(felt: 1f), 15f, Flag("misjudged")),
+                G("독립 조사단에 맡깁니다", "조사단이 꾸려졌습니다. 결과는 석 달 뒤에 나옵니다.", new Delta(felt: 1f), 15f, Flag("misjudged")),
                 C("시스템 오류로 정리하고 고칩니다", "오류는 고쳐졌습니다. 피해자는 소식지에 다른 이야기를 했습니다.", new Delta(stability: 1f, felt: -2f), 0f,
                     All(Flag("misjudged", "covered"), Maybe("doubt", 0.3f, 0.6f))),
             },

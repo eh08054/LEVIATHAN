@@ -121,7 +121,7 @@ namespace Sector.UI
             }
             talk.RegisterCallback<ClickEvent>(_ => Next());
             var nextRow = Add(foot, "ops-row");
-            Text(nextRow, "대화를 누르면 다음 줄", "ops-note");
+            Text(nextRow, "대화를 누르면 다음 줄로 넘어갑니다", "ops-note");
             Add(nextRow, "spacer");
             MakeButton(nextRow, "다음 ▶", Next, "ops-primary").name = "tut-next";
             Next();
@@ -322,7 +322,7 @@ namespace Sector.UI
             {
                 var box = Add(content, "overheard");
                 var other = Residents.Get(talk.A == def.Id ? talk.B : talk.A);
-                Text(box, $"{OpsSession.Start.AddDays(day):yyyy.MM.dd} · {other?.Name}와(과)", "overheard-head");
+                Text(box, $"{OpsSession.Start.AddDays(day):yyyy.MM.dd} · {other?.Name}{Josa.Gwa(other?.Name)}", "overheard-head");
                 foreach (var line in talk.Lines)
                     Text(box, $"{Residents.Get(line.Who == 0 ? talk.A : talk.B)?.Name}: {line.Text}", "overheard-line");
             }

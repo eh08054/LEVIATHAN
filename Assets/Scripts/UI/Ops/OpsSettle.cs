@@ -448,7 +448,7 @@ namespace Sector.UI
             switch (lot.State)
             {
                 case SState.Closed:
-                    StLabel(stCard, "아직 계획에 없는 땅입니다. 같은 지구의 가까운 부지에 건물을 지으면 다음 부지가 열립니다.", "st-card-text");
+                    StLabel(stCard, "아직 계획에 없는 땅입니다. 같은 지구의 가까운 부지에 건물을 지으면 다음 부지에도 지을 수 있습니다.", "st-card-text");
                     break;
                 case SState.Open:
                     StLabel(stCard, $"지으면: {def.Does}." + (def.PowerUse > 0 ? $" 전력 {def.PowerUse}을 씁니다." : "") + $" 공사단 한 팀이 {def.Weeks}주 동안 짓습니다.", "st-card-text");

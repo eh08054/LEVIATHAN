@@ -266,7 +266,7 @@ namespace Sector.UI
                         return Spot(Named("tut-field-" + def.Field), $"첫 정책: {def.Name}", $"{def.Name}{Eun(def.Name)} {field} 분야의 정책입니다. 왼쪽에서 '{field}'{Eul(field)} 누르십시오.");
                     return Spot(Named("tut-enable-" + def.Id), $"첫 정책: {def.Name}",
                         $"{def.Name}{Eun(def.Name)} 식료품과 생필품을 가구마다 정해진 양만큼 나눠 주는 [통제] 정책입니다. 입주 첫 달에는 주민의 생활이 아직 자리 잡지 않아서, 배급으로 생활 복지와 사회 안정이 오릅니다. " +
-                        "다만 [통제] 정책은 주민이 알아채기 때문에 주민 신뢰가 조금씩 떨어지고, 시간이 지날수록 효과가 약해집니다. 연구로 [유도] 정책이 열리면 바꾸는 것이 좋습니다. '시행'을 누르십시오.");
+                        "다만 [통제] 정책은 주민이 알아채기 때문에 주민 신뢰가 조금씩 떨어지고, 시간이 지날수록 효과가 약해집니다. 연구를 마쳐 [유도] 정책을 선택할 수 있게 되면 그 정책으로 바꾸는 것이 좋습니다. '시행'을 누르십시오.");
                 }
                 case Tutorial.Step.Build:
                 {
@@ -290,7 +290,7 @@ namespace Sector.UI
                     string why = id == "care"
                         ? "돌봄 센터는 노인과 아픈 사람을 돌보는 곳으로, 매주 생활 복지와 사회 안정을 올립니다. 올해 세계연합이 예보한 전염병에 대비하는 데에도 도움이 됩니다."
                         : id == "park"
-                            ? $"공원은 행정력 {def.Cost:0}으로 지을 수 있고 유지비도 주당 {def.Upkeep:0}로 적은 생활 시설입니다. 매주 생활 복지와 사회 안정을 올립니다."
+                            ? $"공원은 주민이 쉬고 모이는 생활 시설입니다. 짓는 데 드는 행정력은 {def.Cost:0}, 매주 나가는 유지비는 {def.Upkeep:0}이고, 매주 생활 복지와 사회 안정을 올립니다."
                             : def.Description;
                     return Spot(Named("tut-build"), title, $"{why} 오른쪽 아래의 '{zname}에 건설'을 누르십시오.");
                 }
@@ -344,7 +344,7 @@ namespace Sector.UI
                     if (overlayOpen)
                         return (null, null, null, null, null);
                     if (!paused)
-                        return Spot(clock, "시간이 흐르는 중",
+                        return Spot(clock, "시간 경과 중",
                             $"첫 월간 결산까지 {left}일 남았습니다. 사건이 일어나거나 다음에 할 일이 생기면 시간이 저절로 멈춥니다. 2×나 4×를 누르면 시간이 더 빨리 흐릅니다.");
                     var research = Research.Get(Tutorial.ResearchId);
                     var pending = Tutorial.PendingBuild(session);
@@ -355,7 +355,7 @@ namespace Sector.UI
                         : pending != null
                             ? $"행정력이 {Facilities.Get(pending).Cost:0} 이상 모이면 {Facilities.Get(pending).Name}도 짓습니다. 지금 행정력은 {session.Energy:0}입니다. "
                             : "첫 달에 할 준비를 모두 마쳤습니다. 이제 다음 달 1일의 월간 결산까지 시간을 흐르게 합니다. ";
-                    return Spot(clock, "시간 흐르게 하기", why + "게임 속 하루는 실제 시간 8초입니다. ▶를 누르십시오.");
+                    return Spot(clock, "시간 진행", why + "게임 속 하루는 실제 시간 8초입니다. ▶를 누르십시오.");
                 }
             }
         }
@@ -372,16 +372,7 @@ namespace Sector.UI
             return tutEventPick;
         }
 
-        // 을/를 and 은/는 after a word, by whether its last syllable ends in a consonant
-        static bool Batchim(string word)
-        {
-            if (string.IsNullOrEmpty(word))
-                return false;
-            char c = word[word.Length - 1];
-            return c >= '가' && c <= '힣' && (c - '가') % 28 != 0;
-        }
-
-        static string Eul(string word) => Batchim(word) ? "을" : "를";
-        static string Eun(string word) => Batchim(word) ? "은" : "는";
+        static string Eul(string word) => Josa.Eul(word);
+        static string Eun(string word) => Josa.Eun(word);
     }
 }
