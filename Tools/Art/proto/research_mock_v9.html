@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연구 화면 v9 목업: 구분선, 입체 단추, 아이콘</title>
+<style>
+  :root {
+    --panel: rgba(16, 29, 50, .94); --line: #2A4262; --line-soft: #22385A;
+    --accent: #35C9E8; --select: #4C8DFF; --gold: #F2B65D; --good: #42D6A4; --bad: #F16D79; --warn: #F5A35C;
+    --t1: #DCE8F5; --t2: #9FB2C8; --t3: #6F86A3; --b: #35C9E8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0A1324; font-family: Pretendard, "Malgun Gothic", sans-serif; color: var(--t1); }
+  .frame { width: 1920px; height: 880px; padding: 20px 40px; display: flex; gap: 16px; }
+  svg.i { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+  .ico { display: inline-flex; width: 18px; height: 18px; flex-shrink: 0; }
+
+  /* section heading with a divider under it */
+  .sec { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--accent); padding-bottom: 8px; margin-bottom: 8px;
+    border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, rgba(53,201,232,.6), rgba(53,201,232,.08)) 1; }
+  .sec .ico { width: 20px; height: 20px; }
+  .split { height: 1px; background: linear-gradient(90deg, transparent, var(--line) 15%, var(--line) 85%, transparent); margin: 4px 0; }
+
+  /* raised game buttons */
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 7px; font-size: 16px; font-weight: 600; color: var(--t1);
+    background: linear-gradient(#2A4468, #1A2D4A 55%, #142540); border: 1px solid #3B5A82;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -2px 0 rgba(0,0,0,.35), 0 3px 0 #0A1426, 0 5px 10px rgba(0,0,0,.45); }
+  .btn .ico { width: 20px; height: 20px; color: var(--accent); }
+  .btn.pri { background: linear-gradient(#5AA0FF, #3D7AE6 55%, #2F64C8); border-color: #7DB4FF; color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.25), 0 3px 0 #1A3A7A, 0 6px 14px rgba(76,141,255,.35); }
+  .btn.pri .ico { color: #fff; }
+
+  /* left */
+  .left { width: 270px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .ring { position: relative; width: 140px; height: 140px; align-self: center; }
+  .ring svg.r { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring .ic { position: absolute; left: 50%; top: 40%; width: 32px; height: 32px; margin: -16px 0 0 -16px; color: var(--accent); }
+  .ring .pc { position: absolute; left: 0; right: 0; top: 57%; text-align: center; font-size: 24px; font-weight: 700; }
+  .left .nm { text-align: center; font-size: 19px; font-weight: 700; }
+  .due { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; color: var(--t2); }
+  .due b { font-size: 20px; color: var(--t1); }
+  .due .ico { color: var(--accent); }
+  .boost, .left .stat { margin-top: 10px; }
+  .boost .c { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+  .boost .c .ico { color: var(--gold); }
+  .boost .c span:last-child { margin-left: auto; color: var(--t2); }
+  .bar { height: 6px; border-radius: 3px; background: var(--line-soft); overflow: hidden; margin-top: 8px; box-shadow: inset 0 1px 2px rgba(0,0,0,.5); }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #C98A2E, var(--gold)); }
+  .row { display: flex; align-items: center; gap: 10px; font-size: 15px; padding: 5px 0; }
+  .row .ico { color: var(--t2); }
+  .row span:nth-child(2) { color: var(--t2); }
+  .row span:last-child { margin-left: auto; }
+  .g { color: var(--good); font-weight: 600; }
+
+  /* centre */
+  .mid { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .tabs { display: flex; gap: 8px; }
+  .tab { flex: 1; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 8px; color: var(--t2); font-size: 16px; font-weight: 600;
+    background: linear-gradient(#1E3352, #15263F); border: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 3px 0 #0A1426, 0 4px 8px rgba(0,0,0,.35); }
+  .tab .ti { width: 24px; height: 24px; color: var(--c); }
+  .tab .tc { margin-left: auto; font-size: 14px; font-weight: 400; }
+  .tab.on { color: #fff; border-color: var(--c); transform: translateY(2px);
+    background: linear-gradient(#24456E, #1A3355); box-shadow: inset 0 1px 0 rgba(255,255,255,.15), inset 0 -3px 0 var(--c), 0 1px 0 #0A1426, 0 0 16px rgba(53,201,232,.25); }
+  .graph { position: relative; flex: 1; overflow: hidden; border-radius: 8px; border: 1px solid var(--line);
+    background: linear-gradient(rgba(53,201,232,.05) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, rgba(53,201,232,.05) 1px, transparent 1px) 0 0 / 40px 40px, #0C182C; }
+  .steps { position: absolute; left: 0; right: 0; top: 14px; display: flex; justify-content: center; gap: 6px; align-items: center; }
+  .steps > span { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--t3); padding: 3px 12px; border-radius: 12px; border: 1px solid var(--line-soft); background: #101E34; }
+  .steps > .d { color: var(--t2); border-color: rgba(53,201,232,.4); }
+  .steps .d .ico { width: 14px; height: 14px; color: var(--good); }
+  .steps > .on { color: #fff; background: linear-gradient(#5AA0FF, #2F64C8); border-color: #7DB4FF; box-shadow: 0 2px 0 #1A3A7A; }
+  .steps > .dash { width: 18px; height: 1px; background: var(--line); padding: 0; border: 0; }
+  .col-l { position: absolute; top: 60px; display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--t2); }
+  .col-l .ico { color: var(--t3); }
+  .col-l::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+  svg.links { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .node { position: absolute; width: 250px; height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 10px; border-radius: 10px;
+    background: linear-gradient(#1B3050, #12233C); border: 1px solid #34507A;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 3px 0 #08111F, 0 6px 12px rgba(0,0,0,.4); }
+  .node .tile { width: 52px; height: 52px; border-radius: 8px; border: 1.5px solid var(--t3); display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0;
+    background: radial-gradient(circle at 50% 35%, #1D3558, #0C1830); box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
+  .node .tile .ic { width: 28px; height: 28px; color: var(--t2); }
+  .node .n { font-size: 17px; font-weight: 700; }
+  .node .s { display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--t2); margin-top: 3px; }
+  .node .s .ico { width: 15px; height: 15px; }
+  .node.done .tile { border-color: var(--b); } .node.done .tile .ic { color: var(--b); } .node.done .s { color: var(--good); }
+  .node.closed { opacity: .45; box-shadow: none; } .node.closed .s { color: var(--bad); } .node.closed .tile { border-style: dashed; border-color: var(--bad); }
+  .node.lock .tile .ic { color: var(--t3); } .node.lock .n { color: var(--t2); }
+  .node.open .tile { border-color: var(--t1); } .node.open .tile .ic { color: var(--t1); } .node.open .s { color: var(--t1); }
+  .node.cur { width: 300px; height: 92px; border: 2px solid var(--accent); background: linear-gradient(#17406A, #0F2A4C);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 3px 0 #061A30, 0 0 26px rgba(53,201,232,.4); }
+  .node.cur .tile { width: 64px; height: 64px; border-color: var(--accent); } .node.cur .tile .ic { width: 34px; height: 34px; color: var(--accent); }
+  .node.cur .n { font-size: 20px; } .node.cur .s { color: var(--accent); font-size: 15px; }
+  .tag { position: absolute; display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--gold); border: 1px solid rgba(242,182,93,.6); background: #1C1A12; border-radius: 11px; padding: 1px 10px; }
+  .tag .ico { width: 13px; height: 13px; }
+
+  .story { height: 132px; display: flex; gap: 18px; align-items: center; padding: 0 24px 0 18px; border-color: rgba(53,201,232,.35); }
+  .story .orb { width: 92px; height: 92px; flex-shrink: 0; background: url("../../../Assets/Resources/UiKit2/orb.png") center / contain no-repeat; }
+  .story .body { flex: 1; }
+  .story .sec { margin-bottom: 6px; }
+  .story p { font-size: 17px; line-height: 1.6; }
+
+  /* right */
+  .right { width: 470px; display: flex; flex-direction: column; gap: 12px; }
+  .detail { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+  .pic { height: 180px; background: url("../../../Assets/Resources/Art/Illust/branch_technology.png") center 35% / cover; position: relative; }
+  .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(16,29,50,.95)); }
+  .pic .ph { position: absolute; right: 10px; top: 10px; z-index: 1; font-size: 13px; color: var(--t2); background: rgba(10,19,36,.7); padding: 2px 8px; border-radius: 4px; }
+  .in { padding: 2px 22px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .in > div + div > .sec { margin-top: 6px; }
+  .ttl { display: flex; align-items: center; gap: 12px; }
+  .ttl h2 { font-size: 26px; font-weight: 700; }
+  .ttl .kick { margin-left: auto; font-size: 14px; color: var(--t2); }
+  .hand { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+  .hand .who { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); color: var(--t2); background: #0F1E36; }
+  .hand .who .ico { width: 20px; height: 20px; }
+  .hand .to { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .hand .ar { width: 22px; height: 22px; color: var(--accent); }
+  .desc { font-size: 16px; line-height: 1.55; }
+  .fx { display: flex; align-items: center; gap: 10px; font-size: 16px; padding: 4px 0; }
+  .fx .ico { width: 22px; height: 22px; padding: 3px; border-radius: 6px; background: rgba(66,214,164,.12); color: var(--good); }
+  .fx span:last-child { margin-left: auto; }
+  .un { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+  .un .ui { width: 38px; height: 38px; border-radius: 8px; border: 1.5px solid #3B5A82; padding: 7px; color: var(--accent); background: radial-gradient(circle at 50% 35%, #1D3558, #0C1830); }
+  .un .a { font-size: 16px; } .un .b { font-size: 14px; color: var(--t2); }
+  .prog { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .prog .top { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+  .prog .top .ico { color: var(--accent); }
+  .prog .top b { margin-left: auto; color: var(--accent); }
+  .prog .bar i { background: linear-gradient(90deg, #1E8FB0, var(--accent)); width: 68%; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="left box">
+    <div class="sec"><span class="ico" data-i="flask"></span>현재 연구 중</div>
+    <div class="ring">
+      <svg class="r" viewBox="0 0 140 140"><circle cx="70" cy="70" r="62" stroke="#22385A" stroke-width="8" fill="none"/><circle cx="70" cy="70" r="62" stroke="#35C9E8" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="124.7"/></svg>
+      <div class="ic" data-i="auto"></div><div class="pc">68%</div>
+    </div>
+    <div class="nm">자동 운영</div>
+    <div class="due"><span class="ico" data-i="clock"></span>예상 완료까지 <b>4주</b></div>
+    <div class="boost">
+      <div class="sec" style="color:var(--gold);border-image:linear-gradient(90deg,rgba(242,182,93,.6),rgba(242,182,93,.08)) 1"><span class="ico" data-i="bolt"></span>기간 단축 조건</div>
+      <div class="c"><span class="ico" data-i="policy"></span><span>정책 6개 동시 시행</span><span>3 / 6</span></div>
+      <div class="bar"><i style="width:50%"></i></div>
+    </div>
+    <div class="stat">
+      <div class="sec"><span class="ico" data-i="list"></span>연구 현황</div>
+      <div class="row"><span class="ico" data-i="hand"></span><span>넘겨받은 일</span><span>7 / 33</span></div>
+      <div class="row"><span class="ico" data-i="speed"></span><span>연구 속도</span><span class="g">+15%</span></div>
+      <div class="row"><span class="ico" data-i="info"></span><span>정보</span><span>62</span></div>
+      <div class="row"><span class="ico" data-i="power"></span><span>행정력</span><span>118</span></div>
+    </div>
+    <div class="btn" style="margin-top:auto"><span class="ico" data-i="map"></span>전체 연구도</div>
+  </div>
+
+  <div class="mid">
+    <div class="tabs" id="tabs"></div>
+    <div class="graph" id="graph">
+      <div class="steps"><span class="d"><span class="ico" data-i="check"></span>1단계</span><span class="dash"></span><span class="d"><span class="ico" data-i="check"></span>2단계</span><span class="dash"></span><span class="d"><span class="ico" data-i="check"></span>3단계</span><span class="dash"></span><span class="on">4단계</span><span class="dash"></span><span><span class="ico" data-i="lock" style="width:13px;height:13px"></span>5단계</span></div>
+      <svg class="links" id="links"></svg>
+    </div>
+    <div class="story box">
+      <div class="orb"></div>
+      <div class="body"><div class="sec"><span class="ico" data-i="book"></span>이 연구가 바꾸는 도시</div>
+        <p>감독관실의 결재함이 비어 갑니다. 하루 수백 건이던 운영 결재를 리바이어던이 처리하고, 공무원들은 결재 대신 예외 보고서만 읽게 됩니다. 도시가 사람의 서명 없이도 돌아간다는 사실을 아는 사람은 아직 많지 않습니다.</p></div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="detail box">
+      <div class="pic"><span class="ph">연구 그림 자리 (지금은 분야 그림)</span></div>
+      <div class="in">
+        <div class="ttl"><h2>자동 운영</h2><span class="kick">기술 · 4단계</span></div>
+        <div class="hand"><span class="who"><span class="ico" data-i="person"></span>감독관실 · 일상 운영 결재</span><span class="ar" data-i="arrow"></span><span class="who to"><span class="ico" data-i="eye"></span>리바이어던</span></div>
+        <div class="desc">매일 내리는 운영 결정 대부분을 사람의 결재 없이 처리합니다.</div>
+        <div><div class="sec"><span class="ico" data-i="chart"></span>연구 효과</div>
+          <div class="fx"><span class="ico" data-i="coin"></span><span>모든 정책의 유지비</span><span class="g">−25%</span></div>
+          <div class="fx"><span class="ico" data-i="power"></span><span>매주 남는 행정력 (지금 정책 기준)</span><span class="g">+6</span></div></div>
+        <div><div class="sec"><span class="ico" data-i="unlock"></span>해금 내용</div>
+          <div class="un"><span class="ui" data-i="branch"></span><div><div class="a">다음 연구: 만능 비서 또는 디지털 트윈</div><div class="b">5단계 · 둘 중 하나만 연구할 수 있습니다</div></div></div>
+          <div class="un"><span class="ui" data-i="event"></span><div><div class="a">사건 '비어 가는 결재실'</div><div class="b">윤재희의 이야기가 이어집니다</div></div></div></div>
+      </div>
+    </div>
+    <div class="prog box"><div class="top"><span class="ico" data-i="clock"></span>연구 진행 중<b>4주 후 완료</b></div><div class="bar"><i></i></div></div>
+  </div>
+</div>
+<script>
+  const I = {
+    edu: '<path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0zM21 6c-3-1.5-6-1.5-9 0v13c3-1.5 6-1.5 9 0z"/>',
+    psy: '<path d="M9 4a4 4 0 0 0-4 4 3.5 3.5 0 0 0-1 6 4 4 0 0 0 5 5h1V4zM15 4a4 4 0 0 1 4 4 3.5 3.5 0 0 1 1 6 4 4 0 0 1-5 5h-1V4z"/>',
+    tech: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+    life: '<path d="M7 3c0 6 10 6 10 12s-10 3-10 6M17 3c0 6-10 6-10 12M9 6h6M9 18h6M8.5 12h7"/>',
+    board: '<rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M12 17v4M7 13l3-3 3 2 4-5"/>',
+    shadow: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M12 6v12M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+    auto: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    stop: '<path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
+    lock: '<rect x="6" y="11" width="12" height="9" rx="1"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
+    unlock: '<rect x="6" y="11" width="12" height="9" rx="1"/><path d="M8.5 11V8a3.5 3.5 0 0 1 6.8-1.2"/>',
+    event: '<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+    branch: '<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 6h4l4 6M8 18h4l4-6"/>',
+    flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    bolt: '<path d="M13 2 6 13h5l-1 9 7-11h-5z"/>',
+    policy: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12l2 2 4-4"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/>',
+    hand: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5V4a1.5 1.5 0 0 1 3 0v6M13 9.5V5.5a1.5 1.5 0 0 1 3 0V12M16 10a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.5-1.7L7 14"/>',
+    speed: '<path d="M4 16a8 8 0 1 1 16 0"/><path d="m12 16 4-5"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+    power: '<path d="M12 3l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V7z"/><path d="M12 8v5M10 11h4"/>',
+    map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+    check: '<path d="m5 12 5 5 9-10"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/>',
+    chart: '<path d="M4 20V4M4 20h16"/><path d="m7 15 4-4 3 3 5-6"/>',
+    coin: '<circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v1.5M12 16v1.5"/>',
+    person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    arrow: '<path d="M4 12h15M14 7l5 5-5 5"/>',
+    back: '<path d="M20 12H5M10 7l-5 5 5 5"/>',
+    fwd: '<path d="M4 12h15M14 7l5 5-5 5"/>',
+  };
+  const svg = k => `<svg class="i" viewBox="0 0 24 24">${I[k]}</svg>`;
+  const fill = root => root.querySelectorAll("[data-i]").forEach(e => e.innerHTML = svg(e.dataset.i));
+
+  const tabs = [["edu", "교육", "#FFC566", "1 / 8"], ["psy", "심리", "#FF6B8B", "2 / 8"], ["tech", "기술", "#35C9E8", "4 / 9"], ["life", "생명 과학", "#3DDC97", "0 / 8"]];
+  document.getElementById("tabs").innerHTML = tabs.map(([k, n, c, p]) =>
+    `<div class="tab${k === "tech" ? " on" : ""}" style="--c:${c}"><span class="ti">${svg(k)}</span>${n}<span class="tc">${p}</span></div>`).join("");
+
+  const g = document.getElementById("graph"), W = g.clientWidth, H = g.clientHeight;
+  const cx = W / 2, cy = H / 2 + 14;
+  const N = [
+    { id: "open", x: 150, y: cy - 80, n: "공개 대시보드", s: ["check", "완료"], ic: "board", st: "done" },
+    { id: "shadow", x: 150, y: cy + 80, n: "그림자 연산", s: ["lock", "연구 불가"], ic: "shadow", st: "closed" },
+    { id: "cur", x: cx, y: cy, n: "자동 운영", s: ["clock", "연구 중 · 68%"], ic: "auto", st: "cur" },
+    { id: "assist", x: W - 150, y: cy - 90, n: "만능 비서", s: ["lock", "자동 운영 완료 후"], ic: "lock", st: "lock" },
+    { id: "twin", x: W - 150, y: cy + 90, n: "디지털 트윈", s: ["lock", "자동 운영 완료 후"], ic: "lock", st: "lock" },
+    { id: "limit", x: cx, y: cy + 175, n: "정지 장치", s: ["unlock", "연구 가능"], ic: "stop", st: "open" },
+  ];
+  const by = Object.fromEntries(N.map(n => [n.id, n]));
+  for (const n of N) {
+    const el = document.createElement("div");
+    el.className = "node " + n.st;
+    const w = n.st === "cur" ? 300 : 250, h = n.st === "cur" ? 92 : 72;
+    el.style.left = (n.x - w / 2) + "px"; el.style.top = (n.y - h / 2) + "px";
+    el.innerHTML = `<div class="tile"><div class="ic">${svg(n.ic)}</div></div><div><div class="n">${n.n}</div><div class="s"><span class="ico">${svg(n.s[0])}</span>${n.s[1]}</div></div>`;
+    g.appendChild(el);
+  }
+  const L = (a, b, col, wd, dash) => {
+    const A = by[a], B = by[b], aw = A.st === "cur" ? 150 : 125, bw = B.st === "cur" ? 150 : 125;
+    const x0 = A.x + aw, x1 = B.x - bw, mx = (x0 + x1) / 2;
+    return `<path d="M${x0},${A.y}H${mx}V${B.y}H${x1}" fill="none" stroke="${col}" stroke-width="${wd}" ${dash ? 'stroke-dasharray="5 5"' : ""} marker-end="url(#ah)"/>`;
+  };
+  let p = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5B7FA8"/></marker></defs>`;
+  p += L("open", "cur", "#35C9E8", 2.5) + L("shadow", "cur", "rgba(241,109,121,.4)", 1.5, true)
+     + L("cur", "assist", "#5B7FA8", 1.8) + L("cur", "twin", "#5B7FA8", 1.8);
+  const O = by.open, S = by.limit;
+  p += `<path d="M${O.x + 125},${O.y}H${cx - 230}V${S.y}H${S.x - 125}" fill="none" stroke="rgba(159,178,200,.35)" stroke-width="1.5" marker-end="url(#ah)"/>`;
+  document.getElementById("links").innerHTML = p;
+  const add = (cls, html, x, y) => { const e = document.createElement("div"); e.className = cls; e.innerHTML = html; e.style.left = x + "px"; e.style.top = y + "px"; g.appendChild(e); return e; };
+  add("tag", `<span class="ico">${svg("branch")}</span>둘 중 하나`, W - 150 - 48, cy - 11);
+  add("col-l", `<span class="ico">${svg("back")}</span>앞선 연구`, 100);
+  add("col-l", `다음 연구<span class="ico">${svg("fwd")}</span>`, W - 200);
+  fill(document);
+</script>
+</body>
+</html>
