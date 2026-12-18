@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연구 화면 v4 목업</title>
+<style>
+  :root {
+    --bg: #101C32; --surface: #192B46; --line: #2A4262; --line-soft: #22385A;
+    --accent: #35C9E8; --select: #4C8DFF; --gold: #FFC566;
+    --good: #42D6A4; --warn: #F2B65D; --bad: #F16D79;
+    --t1: #DCE8F5; --t2: #9FB2C8; --t3: #6F86A3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0A1324; font-family: Pretendard, "Malgun Gothic", sans-serif; color: var(--t1); }
+  .frame { width: 1920px; height: 880px; padding: 24px 40px; display: flex; flex-direction: column; gap: 16px; }
+  .head { display: flex; align-items: baseline; gap: 16px; }
+  .head h1 { font-size: 28px; font-weight: 700; }
+  .head .sub { font-size: 16px; color: var(--t2); }
+  .head .pills { margin-left: auto; display: flex; gap: 8px; }
+  .pill { border: 1px solid var(--line); border-radius: 16px; padding: 4px 14px; font-size: 16px; color: var(--t2); }
+  .pill b { color: var(--t1); font-weight: 600; }
+  .body { flex: 1; display: flex; gap: 16px; min-height: 0; }
+
+  /* branch rail: plain cards, the picture only as a faint strip */
+  .rail { width: 220px; display: flex; flex-direction: column; gap: 8px; }
+  .branch { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px 14px 20px; }
+  .branch::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 4px; border-radius: 2px; background: var(--c); opacity: .5; }
+  .branch.on { border-color: var(--select); background: #1D3456; }
+  .branch.on::before { opacity: 1; }
+  .branch .name { font-size: 18px; font-weight: 700; }
+  .branch .count { font-size: 14px; color: var(--t2); margin-top: 4px; }
+  .branch .bar { height: 4px; background: var(--line-soft); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .branch .bar i { display: block; height: 100%; background: var(--c); }
+
+  /* the tree: a plain panel, five tier columns */
+  .tree { flex: 1; position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .tiers { position: absolute; left: 0; right: 0; top: 0; height: 56px; display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line-soft); }
+  .tier { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; color: var(--t2); }
+  .tier small { font-size: 14px; color: var(--warn); margin-top: 2px; }
+  .colband { position: absolute; top: 56px; bottom: 0; background: rgba(242,182,93,.035); border-left: 1px dashed rgba(242,182,93,.25); border-right: 1px dashed rgba(242,182,93,.25); }
+  svg.links { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+  .node { position: absolute; width: 196px; min-height: 64px; margin-left: -98px; margin-top: -32px;
+          background: #14243D; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 10px 52px; }
+  .node .hex { position: absolute; left: 12px; top: 50%; margin-top: -15px; width: 30px; height: 30px;
+               clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); background: var(--line); }
+  .node .hex::after { content: ""; position: absolute; inset: 3px; clip-path: inherit; background: #14243D; }
+  .node .n { font-size: 16px; font-weight: 700; }
+  .node .s { font-size: 14px; color: var(--t3); margin-top: 2px; }
+  .node.done .hex { background: var(--gold); } .node.done .hex::after { background: rgba(255,197,102,.35); }
+  .node.done .s { color: var(--gold); }
+  .node.now .hex { background: var(--accent); }
+  .node.now .s { color: var(--accent); }
+  .node.open .hex { background: var(--t2); } .node.open .s { color: var(--t1); }
+  .node.lock { opacity: .55; }
+  .node.sel { border-color: var(--select); box-shadow: 0 0 0 1px var(--select), 0 0 14px rgba(76,141,255,.35); background: #1B3253; }
+  .or { position: absolute; margin-left: -18px; margin-top: -11px; width: 36px; height: 22px; border-radius: 11px;
+        background: #2A2410; border: 1px solid rgba(242,182,93,.6); color: var(--warn); font-size: 14px; text-align: center; line-height: 20px; }
+  .legend { position: absolute; left: 16px; bottom: 12px; display: flex; gap: 20px; font-size: 14px; color: var(--t3); }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; background: var(--c); vertical-align: -1px; }
+
+  /* detail panel: everything about the chosen research */
+  .side { width: 440px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+  .kick { font-size: 14px; color: var(--t2); }
+  .side h2 { font-size: 26px; font-weight: 700; margin-top: 2px; }
+  .state { display: flex; align-items: center; gap: 12px; font-size: 16px; color: var(--accent); }
+  .state .pbar { flex: 1; height: 6px; background: var(--line-soft); border-radius: 3px; overflow: hidden; }
+  .state .pbar i { display: block; height: 100%; width: 52%; background: var(--accent); }
+  .hand { border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+  .hand .label { font-size: 14px; color: var(--t2); }
+  .hand .job { font-size: 18px; font-weight: 600; margin-top: 4px; }
+  .hand .job em { font-style: normal; color: var(--t2); font-weight: 400; font-size: 16px; }
+  .desc { font-size: 16px; line-height: 1.55; color: var(--t1); }
+  .sec { font-size: 14px; color: var(--t2); margin-bottom: 8px; }
+  .fx { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .fx li { display: flex; justify-content: space-between; font-size: 16px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
+  .fx li span:last-child { color: var(--t2); }
+  .fx li .good { color: var(--good); }
+  .boost { border-left: 3px solid var(--warn); background: rgba(242,182,93,.08); padding: 10px 14px; border-radius: 0 6px 6px 0; }
+  .boost .t { font-size: 14px; color: var(--warn); }
+  .boost .r { display: flex; justify-content: space-between; font-size: 16px; margin-top: 4px; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 16px; color: var(--t2); }
+  .btn { border: 1px solid var(--line); border-radius: 8px; padding: 10px 20px; font-size: 16px; color: var(--t3); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="head">
+    <h1>연구</h1><span class="sub">사람이 하던 일을 하나씩 넘겨받습니다</span>
+    <div class="pills">
+      <span class="pill">정보 <b>13</b></span>
+      <span class="pill">행정력 <b>29</b></span>
+      <span class="pill">넘겨받은 일 <b>0 / 33</b></span>
+    </div>
+  </div>
+  <div class="body">
+    <div class="rail">
+      <div class="branch" style="--c:#FFC566"><div class="name">교육</div><div class="count">완료 0 / 8</div><div class="bar"><i style="width:0"></i></div></div>
+      <div class="branch" style="--c:#FF6B8B"><div class="name">심리</div><div class="count">완료 0 / 8</div><div class="bar"><i style="width:0"></i></div></div>
+      <div class="branch on" style="--c:#35C9E8"><div class="name">기술</div><div class="count">연구 중 1 · 완료 0 / 8</div><div class="bar"><i style="width:6%"></i></div></div>
+      <div class="branch" style="--c:#3DDC97"><div class="name">생명 과학</div><div class="count">완료 0 / 8</div><div class="bar"><i style="width:0"></i></div></div>
+    </div>
+
+    <div class="tree" id="tree">
+      <div class="colband" style="left:40%;width:20%"></div>
+      <div class="colband" style="left:80%;width:20%"></div>
+      <div class="tiers">
+        <div class="tier">1단계</div><div class="tier">2단계</div>
+        <div class="tier">3단계<small>교리 · 둘 중 하나</small></div>
+        <div class="tier">4단계</div>
+        <div class="tier">5단계<small>교리 · 둘 중 하나</small></div>
+      </div>
+      <svg class="links" id="links"></svg>
+      <div class="legend">
+        <span style="--c:var(--gold)">완료</span><span style="--c:var(--accent)">연구 중</span>
+        <span style="--c:var(--t2)">연구 가능</span><span style="--c:var(--line)">선행 연구 필요</span>
+      </div>
+    </div>
+
+    <div class="side">
+      <div>
+        <div class="kick">기술 · 1단계</div>
+        <h2>도시 센서</h2>
+      </div>
+      <div class="state">연구 중 52%<div class="pbar"><i></i></div></div>
+      <div class="hand">
+        <div class="label">리바이어던이 넘겨받는 일</div>
+        <div class="job">거리 점검 <em>· 지금은 인간 관리자가 맡고 있습니다</em></div>
+      </div>
+      <div class="desc">거리의 보행량, 조명, 소음을 센서로 실시간 측정합니다.</div>
+      <div>
+        <div class="sec">연구를 마치면</div>
+        <ul class="fx">
+          <li><span>매주 들어오는 행정력</span><span class="good">+3</span></li>
+          <li><span>정책 '동선 설계'</span><span>선택할 수 있음</span></li>
+          <li><span>사건 3건</span><span>새 선택지가 생김 ›</span></li>
+        </ul>
+      </div>
+      <div class="boost">
+        <div class="t">기간 단축 조건 · 채우면 남은 연구 기간이 30% 줄어듭니다</div>
+        <div class="r"><span>정보 분석 1번 실행하기</span><span>0 / 1</span></div>
+      </div>
+      <div class="foot"><span>완료 예정: 2월 21일</span><span class="btn">연구 중</span></div>
+    </div>
+  </div>
+</div>
+<script>
+  // tier → x %, lane → y % (inside the area under the tier header)
+  const nodes = [
+    { id: "tech1", tier: 1, lane: 0, name: "도시 센서", st: "now", s: "연구 중 52%" },
+    { id: "tech2", tier: 2, lane: -1, name: "위험 예측", st: "lock", s: "도시 센서 필요", after: ["tech1"] },
+    { id: "tech_grid", tier: 2, lane: 1, name: "스마트 그리드", st: "lock", s: "도시 센서 필요", after: ["tech1"] },
+    { id: "tech_open", tier: 3, lane: -1, name: "공개 대시보드", st: "lock", s: "선행 연구 필요", after: ["tech2", "tech_grid"] },
+    { id: "tech_shadow", tier: 3, lane: 1, name: "그림자 연산", st: "lock", s: "선행 연구 필요", after: ["tech2", "tech_grid"] },
+    { id: "tech3", tier: 4, lane: 0, name: "자동 운영", st: "lock", s: "선행 연구 필요", after: ["tech_open", "tech_shadow"] },
+    { id: "tech_limit", tier: 4, lane: 1, name: "정지 장치", st: "lock", s: "선행 연구 필요", after: ["tech_open"] },
+    { id: "tech_assist", tier: 5, lane: -1, name: "만능 비서", st: "lock", s: "선행 연구 필요", after: ["tech3"] },
+    { id: "tech_twin", tier: 5, lane: 1, name: "디지털 트윈", st: "lock", s: "선행 연구 필요", after: ["tech3"] },
+  ];
+  const doctrine = [[3], [5]];
+  const selected = "tech1";
+  const tree = document.getElementById("tree"), svg = document.getElementById("links");
+  const W = tree.clientWidth, H = tree.clientHeight, top0 = 56, bottom0 = 40;
+  const X = t => W * (t - 0.5) / 5, Y = l => top0 + (H - top0 - bottom0) * (0.5 + l * 0.27);
+  const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+  // which links touch the chosen research (its prerequisites and what it leads to)
+  const near = (a, b) => a === selected || b === selected;
+  let paths = "";
+  for (const n of nodes) for (const a of n.after || []) {
+    const f = byId[a], x0 = X(f.tier) + 98, y0 = Y(f.lane), x1 = X(n.tier) - 98, y1 = Y(n.lane), mx = (x0 + x1) / 2;
+    const d = Math.abs(y0 - y1) < 1 ? `M${x0},${y0} H${x1}` : `M${x0},${y0} H${mx - 8} Q${mx},${y0} ${mx},${y0 + Math.sign(y1 - y0) * 8} V${y1 - Math.sign(y1 - y0) * 8} Q${mx},${y1} ${mx + 8},${y1} H${x1}`;
+    const hot = near(a, n.id), done = f.st === "done" && n.st !== "lock";
+    paths += `<path d="${d}" fill="none" stroke="${hot ? "#35C9E8" : done ? "#C9A35E" : "#2E4A6E"}" stroke-width="${hot ? 2 : 1.5}" ${hot ? "" : 'opacity=".9"'}/>`;
+  }
+  svg.innerHTML = paths;
+  for (const n of nodes) {
+    const el = document.createElement("div");
+    el.className = `node ${n.st}${n.id === selected ? " sel" : ""}`;
+    el.style.left = X(n.tier) + "px"; el.style.top = Y(n.lane) + "px";
+    el.innerHTML = `<div class="hex"></div><div class="n">${n.name}</div><div class="s">${n.s}</div>`;
+    tree.appendChild(el);
+  }
+  for (const [t] of doctrine) {
+    const or = document.createElement("div");
+    or.className = "or"; or.textContent = "또는";
+    or.style.left = X(t) + "px"; or.style.top = Y(0) + "px";
+    tree.appendChild(or);
+  }
+</script>
+</body>
+</html>
