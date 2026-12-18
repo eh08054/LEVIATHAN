@@ -522,7 +522,7 @@ namespace Sector.Ops.Tests
             Assert.IsTrue(s.CanResearch("psy_need", out _), "one tier-2 node is enough");
             Assert.IsTrue(s.StartResearch("psy_tune"));
             Assert.IsFalse(s.CanResearch("psy_need", out var reason));
-            StringAssert.Contains("다른 교리", reason);
+            StringAssert.Contains("택일", reason);
             Run(s, 7 * 12);
             Assert.IsTrue(s.HasResearch("psy_tune"));
             Assert.IsTrue(s.CanResearch("psy_mood", out _) || s.CurrentResearch != null);

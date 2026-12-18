@@ -148,7 +148,7 @@
     </div>
     <div class="stat">
       <div class="sec"><span class="ico" data-i="list"></span>연구 현황</div>
-      <div class="row"><span class="ico" data-i="hand"></span><span>넘겨받은 일</span><span>7 / 33</span></div>
+      <div class="row"><span class="ico" data-i="hand"></span><span>맡은 업무</span><span>7 / 33</span></div>
       <div class="row"><span class="ico" data-i="speed"></span><span>연구 속도</span><span class="g">+15%</span></div>
       <div class="row"><span class="ico" data-i="info"></span><span>정보</span><span>62</span></div>
       <div class="row"><span class="ico" data-i="power"></span><span>행정력</span><span>118</span></div>
@@ -174,13 +174,14 @@
       <div class="pic"><span class="ph">연구 그림 자리 (지금은 분야 그림)</span></div>
       <div class="in">
         <div class="ttl"><h2>자동 운영</h2><span class="kick">기술 · 4단계</span></div>
+        <div class="sec" style="margin-bottom:0;border:0;padding:0;font-size:14px;color:var(--t2)"><span class="ico" data-i="hand"></span>업무 이관</div>
         <div class="hand"><span class="who"><span class="ico" data-i="person"></span>감독관실 · 일상 운영 결재</span><span class="ar" data-i="arrow"></span><span class="who to"><span class="ico" data-i="eye"></span>리바이어던</span></div>
         <div class="desc">매일 내리는 운영 결정 대부분을 사람의 결재 없이 처리합니다.</div>
         <div><div class="sec"><span class="ico" data-i="chart"></span>연구 효과</div>
           <div class="fx"><span class="ico" data-i="coin"></span><span>모든 정책의 유지비</span><span class="g">−25%</span></div>
           <div class="fx"><span class="ico" data-i="power"></span><span>매주 남는 행정력 (지금 정책 기준)</span><span class="g">+6</span></div></div>
         <div><div class="sec"><span class="ico" data-i="unlock"></span>해금 내용</div>
-          <div class="un"><span class="ui" data-i="branch"></span><div><div class="a">다음 연구: 만능 비서 또는 디지털 트윈</div><div class="b">5단계 · 둘 중 하나만 연구할 수 있습니다</div></div></div>
+          <div class="un"><span class="ui" data-i="branch"></span><div><div class="a">다음 연구: 만능 비서 또는 디지털 트윈</div><div class="b">5단계 · 택일</div></div></div>
           <div class="un"><span class="ui" data-i="event"></span><div><div class="a">사건 '비어 가는 결재실'</div><div class="b">윤재희의 이야기가 이어집니다</div></div></div></div>
       </div>
     </div>
@@ -232,7 +233,7 @@
   const cx = W / 2, cy = H / 2 + 14;
   const N = [
     { id: "open", x: 150, y: cy - 80, n: "공개 대시보드", s: ["check", "완료"], ic: "board", st: "done" },
-    { id: "shadow", x: 150, y: cy + 80, n: "그림자 연산", s: ["lock", "연구 불가"], ic: "shadow", st: "closed" },
+    { id: "shadow", x: 150, y: cy + 80, n: "그림자 연산", s: ["lock", "선택하지 않음"], ic: "shadow", st: "closed" },
     { id: "cur", x: cx, y: cy, n: "자동 운영", s: ["clock", "연구 중 · 68%"], ic: "auto", st: "cur" },
     { id: "assist", x: W - 150, y: cy - 90, n: "만능 비서", s: ["lock", "자동 운영 완료 후"], ic: "lock", st: "lock" },
     { id: "twin", x: W - 150, y: cy + 90, n: "디지털 트윈", s: ["lock", "자동 운영 완료 후"], ic: "lock", st: "lock" },
@@ -259,7 +260,7 @@
   p += `<path d="M${O.x + 125},${O.y}H${cx - 230}V${S.y}H${S.x - 125}" fill="none" stroke="rgba(159,178,200,.35)" stroke-width="1.5" marker-end="url(#ah)"/>`;
   document.getElementById("links").innerHTML = p;
   const add = (cls, html, x, y) => { const e = document.createElement("div"); e.className = cls; e.innerHTML = html; e.style.left = x + "px"; e.style.top = y + "px"; g.appendChild(e); return e; };
-  add("tag", `<span class="ico">${svg("branch")}</span>둘 중 하나`, W - 150 - 48, cy - 11);
+  add("tag", `<span class="ico">${svg("branch")}</span>택일`, W - 150 - 48, cy - 11);
   add("col-l", `<span class="ico">${svg("back")}</span>앞선 연구`, 100);
   add("col-l", `다음 연구<span class="ico">${svg("fwd")}</span>`, W - 200);
   fill(document);

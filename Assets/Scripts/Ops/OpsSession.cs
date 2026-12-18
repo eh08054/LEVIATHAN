@@ -567,7 +567,7 @@ namespace Sector.Ops
             else if (CurrentResearch == id)
                 reason = "진행 중";
             else if (IsForsaken(def))
-                reason = $"짝을 이루는 연구를 이미 선택했습니다: {Research.Get(def.Excludes).Name}";
+                reason = $"택일: 이미 {Research.Get(def.Excludes).Name}{Josa.Eul(Research.Get(def.Excludes).Name)} 선택했습니다";
             else if (CurrentResearch != null)
                 reason = "다른 연구가 진행 중";
             else if (def.After.Length > 0 && !def.After.Any(Done.Contains))
@@ -609,7 +609,7 @@ namespace Sector.Ops
             CurrentResearch = null;
             ResearchLeft = 0f;
             var unlocks = Research.Unlocks(def.Id).Select(p => p.Name).ToList();
-            Write($"연구 완료: {def.Name}" + (unlocks.Count > 0 ? $". 새로 선택할 수 있는 정책: {string.Join(", ", unlocks)}" : $". 리바이어던이 넘겨받은 일: {def.Concept}"));
+            Write($"연구 완료: {def.Name}" + (unlocks.Count > 0 ? $". 새로 선택할 수 있는 정책: {string.Join(", ", unlocks)}" : $". 리바이어던이 맡은 업무: {def.Concept}"));
         }
 
         // ---------------------------------------------------------------- facilities

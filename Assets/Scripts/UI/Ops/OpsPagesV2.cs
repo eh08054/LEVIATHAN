@@ -17,7 +17,7 @@ namespace Sector.UI
         static readonly (Page page, string title, string sub)[] PageTitles =
         {
             (Page.Policy, "정책", "도시의 규칙"),
-            (Page.Research, "연구", "사람이 하던 일을 하나씩 넘겨받습니다"),
+            (Page.Research, "연구", "사람이 하던 업무를 하나씩 맡습니다"),
             (Page.Citizens, "시민", "고정 관찰 대상 10명"),
             (Page.Watch, "관찰", "지금 이 도시에서"),
             (Page.Facility, "시설", "도시에 더할 시설"),

@@ -30,7 +30,7 @@ namespace Sector.UI
         {
             Pill(tools, IconKind.Data, $"정보 {session.Info:0}");
             Pill(tools, IconKind.Bolt, $"행정력 {session.Energy:0}");
-            Pill(tools, IconKind.Research, $"넘겨받은 일 {session.Done.Count(id => id != Research.StopNode)}/{Research.All.Count}");
+            Pill(tools, IconKind.Research, $"맡은 업무 {session.Done.Count(id => id != Research.StopNode)}/{Research.All.Count}");
             if (!subPage.ContainsKey(Page.Research) && session.CurrentResearch != null)
                 subPage[Page.Research] = Array.IndexOf(Research.AllBranches, Research.Get(session.CurrentResearch).Branch);
             int tab = subPage.TryGetValue(Page.Research, out var t) ? t : 0;
@@ -80,7 +80,7 @@ namespace Sector.UI
             {
                 var cell = Add(head, "rs-tier");
                 Text(cell, $"{tier}단계", "rs-tier-num");
-                if (doctrineTiers.Contains(tier)) Text(cell, "둘 중 하나", "rs-tier-doc");
+                if (doctrineTiers.Contains(tier)) Text(cell, "택일", "rs-tier-doc");
             }
 
             var lines = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -110,7 +110,7 @@ namespace Sector.UI
                 card.Add(hex);
                 var words = Add(card, "rs-node-words");
                 Text(words, def.Name, "rs-node-name");
-                string stateText = done ? "완료" : running ? $"연구 중 {session.ResearchProgress * 100f:0}%" : forsaken ? "연구 불가"
+                string stateText = done ? "완료" : running ? $"연구 중 {session.ResearchProgress * 100f:0}%" : forsaken ? "선택하지 않음"
                     : !ready ? "선행 연구 필요" : session.Info < def.Info ? "정보 부족" : session.Energy < def.Energy ? "행정력 부족" : "연구 가능";
                 Text(words, stateText, "rs-node-state");
                 foreach (var child in card.Children()) child.pickingMode = PickingMode.Ignore;
@@ -221,7 +221,7 @@ namespace Sector.UI
         {
             bool done = session.HasResearch(def.Id), running = session.CurrentResearch == def.Id, forsaken = session.IsForsaken(def);
             var inner = Add(side, "rs-side-in");
-            Text(inner, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? " · 둘 중 하나" : ""), "rs-kicker");
+            Text(inner, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? " · 택일" : ""), "rs-kicker");
             Text(inner, def.Name, "rs-side-title");
             if (running)
             {
@@ -233,14 +233,14 @@ namespace Sector.UI
             else
             {
                 bool can = session.CanResearch(def.Id, out var why);
-                Text(inner, done ? "완료" : forsaken ? "연구 불가 · 짝을 이루는 연구를 선택했습니다" : can ? "연구 가능" : "시작 불가 · " + why,
+                Text(inner, done ? "완료" : forsaken ? "선택하지 않음 · 택일에서 다른 쪽을 골랐습니다" : can ? "연구 가능" : "시작 불가 · " + why,
                     "rs-state-text" + (done ? " rs-state-text--done" : forsaken ? " rs-state-text--off" : can ? " rs-state-text--open" : " rs-state-text--wait"));
             }
 
             // the job handed over
             bool back = def.Id == Research.StopNode;
             var hand = Add(inner, "rs-hand");
-            Text(hand, back ? "사람에게 돌려주는 일" : "리바이어던이 넘겨받는 일", "rs-hand-kind");
+            Text(hand, back ? "사람에게 돌려줄 업무" : "리바이어던이 맡게 될 업무", "rs-hand-kind");
             Text(hand, def.Concept, "rs-hand-duty");
             Text(hand, back ? (done ? "이제 인간 관리자가 맡고 있습니다." : "지금은 리바이어던이 맡고 있습니다.")
                             : (done ? "이제 리바이어던이 맡고 있습니다." : "지금은 인간 관리자가 맡고 있습니다."), "rs-hand-note");
@@ -281,14 +281,14 @@ namespace Sector.UI
             if (def.IsDoctrine)
             {
                 var other = Research.Get(def.Excludes);
-                Text(inner, "둘 중 하나만 연구할 수 있습니다", "rs-sec");
+                Text(inner, "택일 · 하나를 고르면 다른 하나는 연구할 수 없습니다", "rs-sec");
                 var pair = Add(inner, "rs-doc");
                 foreach (var (d, mine) in new[] { (def, true), (other, false) }.OrderBy(x => x.Item1.Lane))
                 {
                     var cell = Add(pair, "rs-doc-cell " + (d.Lean == Lean.Happiness ? "rs-doc-cell--h" : "rs-doc-cell--o"));
                     cell.EnableInClassList("rs-doc-cell--off", session.IsForsaken(d) || (!mine && !session.HasResearch(d.Id)));
                     Text(cell, d.Name, "rs-doc-name");
-                    string status = session.IsForsaken(d) ? "연구 불가" : session.HasResearch(d.Id) ? "선택함" : session.CurrentResearch == d.Id ? "연구 중"
+                    string status = session.IsForsaken(d) ? "선택하지 않음" : session.HasResearch(d.Id) ? "선택함" : session.CurrentResearch == d.Id ? "연구 중"
                         : mine ? "지금 보는 연구" : "다른 쪽";
                     Text(cell, $"{Research.LeanName(d.Lean)} 쪽 · {status}", "rs-doc-status");
                 }
@@ -309,7 +309,7 @@ namespace Sector.UI
                 {
                     session.StartResearch(def.Id); sfx.Play(Cue.Assign);
                     if (def.IsDoctrine) sealedJust = def.Excludes;
-                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "연구 선택" : "연구 시작", def.Name, "넘겨받는 일: " + def.Concept, 2.6f);
+                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "연구 선택" : "연구 시작", def.Name, "맡게 될 업무: " + def.Concept, 2.6f);
                     Refresh(); RenderPage();
                 }, "rs-go");
                 go.name = "tut-research";
