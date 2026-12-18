@@ -567,7 +567,7 @@ namespace Sector.Ops
             else if (CurrentResearch == id)
                 reason = "진행 중";
             else if (IsForsaken(def))
-                reason = $"다른 교리를 이미 택했습니다: {Research.Get(def.Excludes).Name}";
+                reason = $"짝을 이루는 연구를 이미 선택했습니다: {Research.Get(def.Excludes).Name}";
             else if (CurrentResearch != null)
                 reason = "다른 연구가 진행 중";
             else if (def.After.Length > 0 && !def.After.Any(Done.Contains))

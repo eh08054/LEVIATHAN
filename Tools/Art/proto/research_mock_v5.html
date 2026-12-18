@@ -134,7 +134,7 @@
         <div class="legend">
           <span><i style="border-color:var(--b)"></i>완료</span><span><i style="border-color:var(--accent)"></i>연구 중</span>
           <span><i style="border-color:var(--t1)"></i>연구 가능</span><span><i style="border-color:var(--t3)"></i>선행 연구 필요</span>
-          <span><i style="border-color:var(--bad);border-style:dashed"></i>연구 불가(다른 교리 선택)</span>
+          <span><i style="border-color:var(--bad);border-style:dashed"></i>연구 불가(짝을 이루는 연구 선택)</span>
         </div>
       </div>
     </div>
@@ -146,7 +146,7 @@
         <div class="st">연구 중 40%<div class="bar"><i></i></div></div>
         <div class="hand"><div class="hi" id="handIcon"></div><div><div class="l">리바이어던이 넘겨받는 일</div><div class="j">일상 운영 결재</div></div></div>
         <div class="desc">매일 내리는 운영 결정 대부분을 사람의 결재 없이 처리합니다.</div>
-        <div><div class="sec">연구를 마치면</div>
+        <div><div class="sec">연구 결과</div>
           <ul class="fx">
             <li><span>모든 정책의 유지비</span><span class="g">−25%</span></li>
             <li><span>사건 '줄어드는 결재'</span><span>새 선택지 추가</span></li>
@@ -202,7 +202,7 @@
   const tierDone = t => nodes.filter(n => n.t === t).some(n => n.st === "done");
   document.getElementById("tiers").innerHTML = [1, 2, 3, 4, 5].map(t => {
     const doc = t === 3 || t === 5;
-    return `<div class="tm${tierDone(t) ? " done" : ""}${doc ? " doc" : ""}" style="left:${X(t)}px"><div class="num">${t}</div><div class="lb">${doc ? "교리<br>둘 중 하나" : t + "단계"}</div></div>`;
+    return `<div class="tm${tierDone(t) ? " done" : ""}${doc ? " doc" : ""}" style="left:${X(t)}px"><div class="num">${t}</div><div class="lb">${doc ? t + "단계<br>둘 중 하나" : t + "단계"}</div></div>`;
   }).join("");
 
   // links: thin lines; the chosen research's own links lit, finished paths in the branch colour

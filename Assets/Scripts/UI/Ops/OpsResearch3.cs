@@ -80,7 +80,7 @@ namespace Sector.UI
             {
                 var cell = Add(head, "rs-tier");
                 Text(cell, $"{tier}단계", "rs-tier-num");
-                if (doctrineTiers.Contains(tier)) Text(cell, "교리 · 둘 중 하나", "rs-tier-doc");
+                if (doctrineTiers.Contains(tier)) Text(cell, "둘 중 하나", "rs-tier-doc");
             }
 
             var lines = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -221,7 +221,7 @@ namespace Sector.UI
         {
             bool done = session.HasResearch(def.Id), running = session.CurrentResearch == def.Id, forsaken = session.IsForsaken(def);
             var inner = Add(side, "rs-side-in");
-            Text(inner, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? " · 교리" : ""), "rs-kicker");
+            Text(inner, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? " · 둘 중 하나" : ""), "rs-kicker");
             Text(inner, def.Name, "rs-side-title");
             if (running)
             {
@@ -233,7 +233,7 @@ namespace Sector.UI
             else
             {
                 bool can = session.CanResearch(def.Id, out var why);
-                Text(inner, done ? "완료" : forsaken ? "연구 불가 · 다른 쪽 교리를 선택했습니다" : can ? "연구 가능" : "시작 불가 · " + why,
+                Text(inner, done ? "완료" : forsaken ? "연구 불가 · 짝을 이루는 연구를 선택했습니다" : can ? "연구 가능" : "시작 불가 · " + why,
                     "rs-state-text" + (done ? " rs-state-text--done" : forsaken ? " rs-state-text--off" : can ? " rs-state-text--open" : " rs-state-text--wait"));
             }
 
@@ -250,7 +250,7 @@ namespace Sector.UI
             var effects = EffectsOf(def);
             if (effects.Count > 0)
             {
-                Text(inner, done ? "이 연구의 효과" : "연구를 마치면", "rs-sec");
+                Text(inner, "연구 결과", "rs-sec");
                 foreach (var (title, value, good) in effects)
                 {
                     var row = Add(inner, "rs-fx");
@@ -281,7 +281,7 @@ namespace Sector.UI
             if (def.IsDoctrine)
             {
                 var other = Research.Get(def.Excludes);
-                Text(inner, "교리: 둘 중 하나만 연구할 수 있습니다", "rs-sec");
+                Text(inner, "둘 중 하나만 연구할 수 있습니다", "rs-sec");
                 var pair = Add(inner, "rs-doc");
                 foreach (var (d, mine) in new[] { (def, true), (other, false) }.OrderBy(x => x.Item1.Lane))
                 {
@@ -305,11 +305,11 @@ namespace Sector.UI
                 Pill(cost, IconKind.Bolt, $"{def.Energy:0}");
                 int weeks = met ? Mathf.CeilToInt(def.Weeks * (1f - OpsTuning.ResearchBoost)) : def.Weeks;
                 Pill(cost, null, met ? $"{def.Weeks}주 → {weeks}주" : $"{def.Weeks}주");
-                var go = MakeButton(foot, def.IsDoctrine ? "이 교리를 택합니다" : "연구 시작", () =>
+                var go = MakeButton(foot, def.IsDoctrine ? "이 연구를 선택합니다" : "연구 시작", () =>
                 {
                     session.StartResearch(def.Id); sfx.Play(Cue.Assign);
                     if (def.IsDoctrine) sealedJust = def.Excludes;
-                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, "넘겨받는 일: " + def.Concept, 2.6f);
+                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "연구 선택" : "연구 시작", def.Name, "넘겨받는 일: " + def.Concept, 2.6f);
                     Refresh(); RenderPage();
                 }, "rs-go");
                 go.name = "tut-research";

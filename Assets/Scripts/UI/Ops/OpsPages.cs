@@ -523,7 +523,7 @@ namespace Sector.UI
             for (int tier = 1; tier <= Research.Tiers; tier++)
             {
                 bool doctrine = nodes.Any(r => r.Tier == tier && r.IsDoctrine);
-                var head = Text(tree, doctrine ? $"{tier}단계 · 교리 (둘 중 하나만 연구)" : $"{tier}단계", "tree-tier" + (doctrine ? " tree-tier--doctrine" : ""));
+                var head = Text(tree, doctrine ? $"{tier}단계 · 둘 중 하나만 연구" : $"{tier}단계", "tree-tier" + (doctrine ? " tree-tier--doctrine" : ""));
                 head.style.left = Length.Percent(22f + (tier - 1) * 17f);
                 head.style.top = Length.Percent(7f);
             }
@@ -618,7 +618,7 @@ namespace Sector.UI
         void RenderResearchDetail(VisualElement side, ResearchDef def)
         {
             Art(side, BranchArt(def.Branch), "side-art");
-            Text(side, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? $" · 교리({Research.LeanName(def.Lean)})" : ""), "detail-kicker");
+            Text(side, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? $" · 둘 중 하나({Research.LeanName(def.Lean)} 쪽)" : ""), "detail-kicker");
             Text(side, def.Name, "detail-title");
             Text(side, $"넘겨받는 일: {def.Concept}", "detail-concept");
             Text(side, def.Description, "detail-text");
@@ -638,7 +638,7 @@ namespace Sector.UI
             if (def.IsDoctrine)
             {
                 var other = Research.Get(def.Excludes);
-                Row("교리 선택", $"'{other.Name}'과 둘 중 하나만 연구할 수 있습니다. 이 연구를 시작하면 다른 쪽은 다시 연구할 수 없습니다.", session.IsForsaken(def) ? "tone--bad" : "tone--warn");
+                Row("둘 중 하나", $"'{other.Name}'과 둘 중 하나만 연구할 수 있습니다. 이 연구를 시작하면 다른 쪽은 다시 연구할 수 없습니다.", session.IsForsaken(def) ? "tone--bad" : "tone--warn");
                 Row("성향", def.Lean == Lean.Happiness ? "행복 쪽 · 사람들을 만족시킵니다" : "질서 쪽 · 사람들을 맞춰 둡니다");
             }
             Row("연구 비용", $"정보 {def.Info:0} · 행정력 {def.Energy:0}");
@@ -676,11 +676,11 @@ namespace Sector.UI
                 Text(foot, $"진행 {session.ResearchProgress * 100f:0}% · 예상 완료 {session.Date.AddDays(Mathf.CeilToInt(days)):yyyy.MM.dd}", "ops-note");
             }
             else if (session.CanResearch(def.Id, out var reason))
-                MakeButton(foot, def.IsDoctrine ? "이 교리를 택합니다" : "연구 시작", () =>
+                MakeButton(foot, def.IsDoctrine ? "이 연구를 선택합니다" : "연구 시작", () =>
                 {
                     session.StartResearch(def.Id);
                     sfx.Play(Cue.Assign);
-                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, "넘겨받는 일: " + def.Concept, 2.6f);
+                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "연구 선택" : "연구 시작", def.Name, "넘겨받는 일: " + def.Concept, 2.6f);
                     Refresh();
                     RenderPage();
                 }, "kbtn");
