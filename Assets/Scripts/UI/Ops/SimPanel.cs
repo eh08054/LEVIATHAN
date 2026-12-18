@@ -58,6 +58,7 @@ namespace Sector.UI
             public VisualElement Element;
             public Label Bubble;
             public float BubbleLeft;
+            public float BubbleW;   // on-screen width of the speech bubble, px
             public Label Tag;
             public float AlertLeft;
         }
@@ -70,6 +71,7 @@ namespace Sector.UI
         readonly Label caption;
         readonly VisualElement tabs;
         readonly List<Walker> walkers = new List<Walker>();
+        VisualElement bubbles;
         readonly List<(VisualElement element, float baseY)> occluders = new List<(VisualElement, float)>();
         readonly Label screenLine;
         readonly Label hoverName;
@@ -91,8 +93,6 @@ namespace Sector.UI
         float ViewH => Block != null ? BlockViewH : OldViewH;
         Vector2 ViewOffset => Block != null ? new Vector2(0f, BlockTop) : OldOffset;
         static float SpriteScale(int z) => BlockScene.ForZone(z) != null ? BlockSprite : 1f;
-        // labels inside the picture keep their on-screen size whatever the picture's scale
-        static float TextScale(int z) => BlockScene.ForZone(z) != null ? BlockScene.Width / OldViewW : 1f;
 
         public SimPanel()
         {
@@ -116,6 +116,11 @@ namespace Sector.UI
             screenLine = new Label { pickingMode = PickingMode.Ignore };
             screenLine.AddToClassList("sim-screen-line");
             layer.Add(screenLine);
+            // speech bubbles above everything in the scene, so buildings and lamp posts in front never cut them
+            bubbles = new VisualElement { pickingMode = PickingMode.Ignore };
+            bubbles.style.position = Position.Absolute;
+            bubbles.style.left = 0; bubbles.style.top = 0; bubbles.style.right = 0; bubbles.style.bottom = 0;
+            layer.Add(bubbles);
             var scan = new VisualElement { pickingMode = PickingMode.Ignore };
             scan.AddToClassList("sim-scan");
             screen.Add(scan);
@@ -143,6 +148,8 @@ namespace Sector.UI
             layer.style.height = SceneH;
             layer.style.transformOrigin = new TransformOrigin(0f, 0f);
             layer.style.scale = new Scale(new Vector3(Scale, Scale, 1f));
+            foreach (var walker in walkers)
+                SizeLabels(walker);
         }
 
         public void SetZones(int count)
@@ -307,7 +314,10 @@ namespace Sector.UI
             if (walkers.Count == wanted.Count && walkers.Select(w => w.Id + w.Zone).SequenceEqual(wanted.Select(x => x.id + x.zone)))
                 return;
             foreach (var w in walkers)
+            {
                 w.Element.RemoveFromHierarchy();
+                w.Bubble.RemoveFromHierarchy();
+            }
             walkers.Clear();
             foreach (var (id, isFixed, z) in wanted)
                 walkers.Add(MakeWalker(id, isFixed, z));
@@ -343,24 +353,15 @@ namespace Sector.UI
             w.Bubble = new Label { pickingMode = PickingMode.Ignore };
             w.Bubble.AddToClassList("sim-bubble");
             w.Bubble.style.display = DisplayStyle.None;
-            element.Add(w.Bubble);
+            bubbles.Add(w.Bubble);
             var def = Residents.Get(id);
             w.Tag = new Label(def != null ? def.Name : $"#{nextTag++:0000}") { pickingMode = PickingMode.Ignore };
             w.Tag.AddToClassList("sim-tag");
             w.Tag.style.display = tracking && isFixed ? DisplayStyle.Flex : DisplayStyle.None;
             element.Add(w.Tag);
-            float ts = TextScale(z);
-            if (ts != 1f)
-            {
-                // the picture is drawn smaller on screen than the old scenes, so labels are sized up to match
-                w.Bubble.style.fontSize = 12f * ts;
-                w.Bubble.style.width = 220f * ts;
-                w.Bubble.style.marginLeft = -110f * ts;
-                w.Bubble.style.marginBottom = 12f * ts;
-                w.Tag.style.fontSize = 8f * ts;
-            }
             element.EnableInClassList("sim-person--tracked", tracking);
             w.Element = element;
+            SizeLabels(w);
             layer.Add(element);
             SetFrame(w, "front", 0, false);
             Place(w);
@@ -390,7 +391,6 @@ namespace Sector.UI
                 w.Element.style.height = texture.height * s;
             }
             w.Element.style.scale = new Scale(new Vector3(flip ? -1f : 1f, 1f, 1f));
-            w.Bubble.style.scale = new Scale(new Vector3(flip ? -1f : 1f, 1f, 1f));
             w.Tag.style.scale = new Scale(new Vector3(flip ? -1f : 1f, 1f, 1f));
         }
 
@@ -452,7 +452,53 @@ namespace Sector.UI
             w.Bubble.text = text;
             w.Bubble.style.display = DisplayStyle.Flex;
             w.BubbleLeft = 5f;
+            SizeLabels(w);
             return true;
+        }
+
+        // Speech bubbles and ID tags live inside the scaled scene layer, so their size is set in screen pixels and
+        // divided by the layer's scale: the same size whatever the panel's width. A bubble's width follows the text
+        // (Hangul ≈ 1 em, other characters ≈ 0.55 em) up to BubbleMaxW, so short lines get small bubbles; it sits
+        // above the ID tag when the tag shows (BubbleLift, every frame while it speaks).
+        const float BubbleFont = 15f, BubbleMaxW = 240f, BubblePad = 8f, TagFont = 12f;
+
+        float LabelScale => 1f / Mathf.Max(0.01f, Scale);
+
+        // Places the bubble over its speaker's head in the bubble layer (scene units), above the ID tag when it shows,
+        // and shifted sideways to stay inside the view when the speaker stands near the edge.
+        void BubbleLift(Walker w)
+        {
+            float k = LabelScale;
+            bool tag = w.Tag.style.display != DisplayStyle.None;
+            float head = w.Pos.y - w.Element.style.height.value.value;
+            w.Bubble.style.left = w.Pos.x;
+            w.Bubble.style.top = StyleKeyword.Auto;
+            w.Bubble.style.bottom = SceneH - head;
+            w.Bubble.style.marginBottom = (tag ? TagFont * 1.3f + 6f : 6f) * k;
+            float half = w.BubbleW / 2f, viewW = screen.contentRect.width;
+            float px = (w.Pos.x - ViewOffset.x) * Scale;
+            float shift = viewW > w.BubbleW + 8f ? Mathf.Clamp(px - half, 4f, viewW - 4f - w.BubbleW) - (px - half) : 0f;
+            w.Bubble.style.marginLeft = (-half + shift) * k;
+        }
+
+        void SizeLabels(Walker w)
+        {
+            float k = LabelScale;
+            w.Tag.style.fontSize = TagFont * k;
+            w.Tag.style.paddingLeft = w.Tag.style.paddingRight = 4f * k;
+            w.Tag.style.marginBottom = 2f * k;
+            float textW = 0f;
+            foreach (char c in w.Bubble.text ?? "")
+                textW += c >= 0x1100 ? BubbleFont : BubbleFont * 0.55f;
+            float width = Mathf.Min(BubbleMaxW, textW + BubblePad * 2f + 4f);
+            w.Bubble.style.fontSize = BubbleFont * k;
+            w.Bubble.style.width = width * k;
+            w.BubbleW = width;
+            BubbleLift(w);
+            w.Bubble.style.paddingLeft = w.Bubble.style.paddingRight = BubblePad * k;
+            w.Bubble.style.paddingTop = w.Bubble.style.paddingBottom = 3f * k;
+            w.Bubble.style.borderTopLeftRadius = w.Bubble.style.borderTopRightRadius =
+                w.Bubble.style.borderBottomLeftRadius = w.Bubble.style.borderBottomRightRadius = 6f * k;
         }
 
         public IEnumerable<string> VisibleCast => walkers.Where(w => w.Fixed && w.Zone == zone).Select(w => w.Id);
@@ -481,8 +527,13 @@ namespace Sector.UI
                 if (w.BubbleLeft > 0f)
                 {
                     w.BubbleLeft -= dt;
-                    if (w.BubbleLeft <= 0f)
+                    if (w.BubbleLeft <= 0f || w.Zone != zone)
+                    {
+                        w.BubbleLeft = 0f;
                         w.Bubble.style.display = DisplayStyle.None;
+                    }
+                    else
+                        BubbleLift(w);
                 }
                 if (w.AlertLeft > 0f)
                 {
@@ -541,6 +592,7 @@ namespace Sector.UI
                     .OrderBy(x => x.Item2);
                 foreach (var (element, _) in order)
                     element.BringToFront();
+                bubbles.BringToFront();
             }
         }
     }
