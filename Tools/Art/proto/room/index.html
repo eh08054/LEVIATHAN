@@ -17,8 +17,7 @@
 <body>
 <h1>하나의 관제실 · 종이 위의 AI 주석</h1>
 <p>종이는 사람의 기록, 시안색 빛은 리바이어던의 시선입니다. 시안을 누르면 실제 크기(1920×1080)로 열립니다.</p>
-<div class="vbar" style="display:flex;gap:8px;margin:-12px 0 24px">리바이어던 주석:
-  <a href="?v=film">투명 필름(기본)</a> · <a href="?v=ink">잉크</a> · <a href="?v=amber">호박색 빛</a> · <a href="?v=glow">시안색 빛(처음 시안)</a></div>
+<p style="margin-top:-16px">리바이어던의 주석은 투명 필름입니다. 한 화면에 판독 시트 한 장을 붙이고, 시트의 번호 행이 종이 위 번호 표식과 짝을 이룹니다. 경고는 시트 안의 붉은 행입니다. 예전 주석 방식은 주소 뒤에 ?v=ink, ?v=amber, ?v=glow를 붙여 볼 수 있습니다(판독 시트에는 적용되지 않습니다).</p>
 <div class="grid">
   <a class="item" href="main.html"><div class="frame"><iframe src="main.html"></iframe></div><div class="cap">메인 화면 · 관제실 전경<small>탁자 위 도시 홀로그램과 지구 꼬리표, 왼쪽 벽에 시계와 헌장 다섯 지표의 바늘 계기판, 오른쪽 클립보드에 '지금 할 일'과 출력 쪽지, 아래 책상에 명령 키 여덟 개</small></div></a>
   <a class="item" href="report.html"><div class="frame"><iframe src="report.html"></iframe></div><div class="cap">월간 결산 보고서<small>스테이플러로 묶은 세계연합 보고서(1일→말일 표, 운영 실적, 감독관 의견, 기준 충족 도장), 모눈종이 추세 그래프, 붉은 실로 이은 연쇄 사건 카드</small></div></a>
@@ -32,8 +31,7 @@
 <script>
   const v = new URLSearchParams(location.search).get("v") || "film";
   document.querySelectorAll(".item").forEach(a => { const q = v ? "?v=" + v : ""; a.href = a.getAttribute("href").split("?")[0] + q; a.querySelector("iframe").src = a.getAttribute("href"); });
-  document.querySelectorAll(".vbar a").forEach(a => { if (a.getAttribute("href") === "?v=" + v) a.style.cssText = "color:#fff;font-weight:700"; else a.style.color = "#9FB2C8"; });
-  const fit = () => document.querySelectorAll(".frame").forEach(f => f.querySelector("iframe").style.transform = `scale(${f.clientWidth / 1920})`);
+    const fit = () => document.querySelectorAll(".frame").forEach(f => f.querySelector("iframe").style.transform = `scale(${f.clientWidth / 1920})`);
   addEventListener("resize", fit); fit();
 </script>
 </body>

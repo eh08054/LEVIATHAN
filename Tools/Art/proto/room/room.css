@@ -100,3 +100,22 @@ body.v-film .flicker { animation: none; }
 body.v-ink .ai-note.bad:not(.mon .ai-note) { border-left-color: #B3261E; box-shadow: none; } body.v-ink .ai-note.bad:not(.mon .ai-note) .k { color: #B3261E; }
 body.v-amber .ai-note.bad:not(.mon .ai-note) { background: rgba(250,196,180,.9); border-color: rgba(200,60,50,.7); box-shadow: 0 0 12px rgba(230,90,70,.4); } body.v-amber .ai-note.bad:not(.mon .ai-note) .k { color: #A02A22; }
 body.v-film .ai-note.bad:not(.mon .ai-note) { background: rgba(250,225,222,.88); border-color: rgba(179,38,30,.5); } body.v-film .ai-note.bad:not(.mon .ai-note) .k { color: #B3261E; }
+
+/* film, refined (2026-12-21): one reading sheet per screen, rows numbered, small number marks on the paper point at what each row reads.
+   A warning is a red row inside the sheet, not a separate film. Notes bound to one part (a key's forecast) stay inside that part (.fc). */
+.film { position: absolute; z-index: 4; width: 330px; padding: 10px 14px 8px; background: rgba(218,236,236,.86); border: 1px solid rgba(44,138,149,.5); color: #123F46;
+        box-shadow: 0 3px 8px rgba(0,0,0,.25); transform: rotate(-.6deg); font-size: 15px; line-height: 1.45; }
+.film::before, .film::after { content: ""; position: absolute; top: -9px; width: 46px; height: 16px; background: rgba(230,220,180,.6); }
+.film::before { left: 14px; transform: rotate(-4deg); } .film::after { right: 14px; transform: rotate(3deg); }
+.film .hd { display: flex; justify-content: space-between; font-family: Rajdhani; font-size: 13px; letter-spacing: 2px; color: #2C8A95; border-bottom: 1px solid rgba(44,138,149,.35); padding-bottom: 4px; margin-bottom: 4px; }
+.film .r { display: flex; gap: 9px; padding: 5px 0; border-bottom: 1px dashed rgba(44,138,149,.25); }
+.film .r:last-child { border-bottom: 0; }
+.film .r b { font-family: Rajdhani; font-size: 19px; color: #0B2E33; }
+.film .r .w { display: block; font-size: 13px; color: #2C8A95; }
+.film .r.bad { color: #7A1A14; } .film .r.bad b { color: #B3261E; } .film .r.bad .w { color: #B3261E; }
+.film .n, .mk { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #2C8A95; color: #1D6A73; font: 700 12px/17px Rajdhani; text-align: center; margin-top: 1px; }
+.film .r.bad .n, .mk.bad { border-color: #B3261E; color: #B3261E; }
+.mk { position: absolute; z-index: 4; background: rgba(214,238,240,.75); box-shadow: 0 0 0 3px rgba(214,238,240,.35); }
+.mk.bad { background: rgba(250,225,222,.8); box-shadow: 0 0 0 3px rgba(250,225,222,.35); }
+.mk.dark { background: rgba(3,22,30,.75); border-color: #45E3F2; color: #A8F6FF; box-shadow: 0 0 8px rgba(69,227,242,.6); }
+.mk.dark.bad { border-color: #FF3D9A; color: #FFB3D6; box-shadow: 0 0 8px rgba(255,61,154,.6); }
