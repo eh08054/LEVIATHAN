@@ -85,13 +85,14 @@
 <div class="ai-note flicker" style="left:1190px;top:790px"><span class="k">LEVIATHAN ▸ 원인</span>물류 센터 교대 시간 변경 · 같은 불만 <b>약 180명</b></div>
 <div class="vignette"></div>
 <script src="../lux/common.js"></script>
+<script>{ const v = new URLSearchParams(location.search).get("v"); if (v) document.body.classList.add("v-" + v); }</script>
 <script>
   const L = document.getElementById("left");
   const still = (sx, sy, w, h, left, top, rot, cap, who, box) => {
     const p = el(L, "ph", `<div class="img" style="width:${w}px;height:${h}px;background-size:${1536 * 1.1}px auto;background-position:-${sx * 1.1}px -${sy * 1.1}px"></div><div class="cap"><span>${cap[0]}</span><span>${cap[1]}</span></div>`, { left: left + "px", top: top + "px", transform: `rotate(${rot}deg)` });
     el(p, "clip", "", { left: (w / 2) + "px", top: "-18px" });
     if (who) { const s = el(p.querySelector(".img"), "", "", { position: "absolute", left: who[0] + "px", top: who[1] + "px", width: "40px", height: "80px", background: `url(${sprite("c02")}) 0 0/contain no-repeat`, filter: "grayscale(1)", imageRendering: "pixelated" }); }
-    if (box) { el(p, "ai-box bad", "", { left: (box[0] + 9) + "px", top: (box[1] + 9) + "px", width: "56px", height: "96px" }); el(p, "ai-note", `<span class="k" style="color:#FF9AC8">LEVIATHAN ▸ 인식</span>${box[2]}`, { left: (box[0] + 72) + "px", top: (box[1] + 10) + "px", borderColor: "var(--neon)" }); }
+    if (box) { el(p, "ai-box bad", "", { left: (box[0] + 9) + "px", top: (box[1] + 9) + "px", width: "56px", height: "96px" }); el(p, "ai-note bad", `<span class="k">LEVIATHAN ▸ 인식</span>${box[2]}`, { left: (box[0] + 72) + "px", top: (box[1] + 10) + "px" }); }
   };
   still(470, 160, 380, 250, 280, 66, 2, ["CAM-04 · 21:02", "#1"], [160, 80], [152, 72, "#C-02 · 일치 98%"]);
   still(300, 380, 300, 200, 320, 390, -2.5, ["CAM-04 · 21:41", "#2"], [125, 40], [117, 32, "음성 인식 · '교대'"]);

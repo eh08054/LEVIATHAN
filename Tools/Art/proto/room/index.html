@@ -17,6 +17,8 @@
 <body>
 <h1>하나의 관제실 · 종이 위의 AI 주석</h1>
 <p>종이는 사람의 기록, 시안색 빛은 리바이어던의 시선입니다. 시안을 누르면 실제 크기(1920×1080)로 열립니다.</p>
+<div class="vbar" style="display:flex;gap:8px;margin:-12px 0 24px">리바이어던 주석:
+  <a href="?v=">시안색 빛(처음 시안)</a> · <a href="?v=ink">잉크</a> · <a href="?v=amber">호박색 빛</a> · <a href="?v=film">투명 필름</a></div>
 <div class="grid">
   <a class="item" href="research.html"><div class="frame"><iframe src="research.html"></iframe></div><div class="cap">연구 · 업무 이관 심사<small>벽의 게시판에 그림 카드를 꽂고 붉은 실로 잇습니다. 책상에는 진행 영수증과 연구 현황, 오른쪽 클립보드에는 업무 이관 신청서가 있습니다</small></div></a>
   <a class="item" href="watch_wall.html"><div class="frame"><iframe src="watch_wall.html"></iframe></div><div class="cap">관찰 · 감시 모드<small>벽면 모니터 열 대와 비 내리는 창문. 이상 징후는 책상의 프린터가 쪽지로 출력합니다</small></div></a>
@@ -24,6 +26,9 @@
   <a class="item" href="watch_map.html"><div class="frame"><iframe src="watch_map.html"></iframe></div><div class="cap">관찰 · 동선 지도<small>인쇄된 지구 배치도에 연필 동선, 붉은 실, 불만 스티커를 붙이고, 리바이어던이 이동 예측을 빛으로 투사합니다. 아래 자는 시간 막대입니다</small></div></a>
 </div>
 <script>
+  const v = new URLSearchParams(location.search).get("v") || "";
+  document.querySelectorAll(".item").forEach(a => { const q = v ? "?v=" + v : ""; a.href = a.getAttribute("href").split("?")[0] + q; a.querySelector("iframe").src = a.getAttribute("href"); });
+  document.querySelectorAll(".vbar a").forEach(a => { if (a.getAttribute("href") === "?v=" + v) a.style.cssText = "color:#fff;font-weight:700"; else a.style.color = "#9FB2C8"; });
   const fit = () => document.querySelectorAll(".frame").forEach(f => f.querySelector("iframe").style.transform = `scale(${f.clientWidth / 1920})`);
   addEventListener("resize", fit); fit();
 </script>

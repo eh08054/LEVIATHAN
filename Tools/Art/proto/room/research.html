@@ -92,6 +92,7 @@
 <div class="ai-note flicker" style="left:1340px;top:770px;transform:rotate(.8deg)"><span class="k">LEVIATHAN ▸ 예측</span>이관 뒤 매주 남는 행정력 <b>+6</b> · 지금 정책 기준</div>
 <div class="vignette"></div>
 <script src="../lux/common.js"></script>
+<script>{ const v = new URLSearchParams(location.search).get("v"); if (v) document.body.classList.add("v-" + v); }</script>
 <script>
   const b = document.getElementById("board");
   const card = (cls, x, y, no, n, ic, st, rot) => el(b, "card " + cls, `<div class="ph"></div><div class="no"><span>${no}</span></div><div class="nm"><span class="ico">${svg(ic)}</span><span>${n}</span></div><div class="st">${st}</div>`, { left: x + "px", top: y + "px", transform: `rotate(${rot}deg)` });
