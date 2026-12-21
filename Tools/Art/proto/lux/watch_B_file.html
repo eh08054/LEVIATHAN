@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관찰 B · 기밀 감시 파일</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  :root { --paper: #ECE6D6; --paper2: #DED6C0; --manila: #C9B183; --ink: #1E2228; --ink2: #5A5850; --red: #B8322F; --blue: #2E4C7A; }
+  body { background: radial-gradient(ellipse at 55% 40%, #34302A, #121110 75%); color: var(--ink); }
+  .lamp { position: absolute; inset: 0; background: radial-gradient(ellipse 45% 55% at 55% 45%, rgba(255,226,170,.12), transparent 70%); }
+  .head { position: absolute; left: 60px; top: 30px; color: #DCD4C0; display: flex; gap: 18px; align-items: baseline; }
+  .head h1 { font-size: 36px; letter-spacing: 6px; } .head span { font-size: 14px; letter-spacing: 3px; color: #8E8778; }
+  /* left: case tabs */
+  .cases { position: absolute; left: 60px; top: 110px; width: 300px; display: flex; flex-direction: column; gap: 14px; }
+  .case { position: relative; padding: 14px 16px; background: var(--manila); box-shadow: 0 4px 10px rgba(0,0,0,.5); border-radius: 2px 8px 2px 2px; }
+  .case .no { font-family: Rajdhani; font-size: 14px; letter-spacing: 2px; color: #5a4a2c; }
+  .case b { display: block; font-size: 17px; margin: 2px 0 4px; } .case small { font-size: 14px; color: #4b3e26; }
+  .case .d { position: absolute; right: 12px; top: 12px; font-family: Rajdhani; font-weight: 700; font-size: 20px; color: var(--red); }
+  .case.on { transform: translateX(20px); background: #E2CC98; box-shadow: 0 8px 20px rgba(0,0,0,.6), inset 0 0 0 2px #F6E8C0; }
+  .case .lv { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
+  .cams { margin-top: 18px; color: #CFC8B6; font-size: 15px; }
+  .cams .t { font-size: 13px; letter-spacing: 3px; color: #8E8778; margin-bottom: 8px; }
+  .cams div.r { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(207,200,182,.15); }
+  .cams .r span:last-child { font-weight: 700; } .w { color: #E2A64A; } .bb { color: #E2635E; }
+
+  /* the open folder */
+  .folder { position: absolute; left: 400px; top: 96px; width: 1460px; height: 940px; background: var(--manila); border-radius: 6px; box-shadow: 0 20px 50px rgba(0,0,0,.7); }
+  .folder::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(0,0,0,.15); }
+  .pg { position: absolute; top: 20px; bottom: 20px; background: var(--paper); box-shadow: 0 2px 6px rgba(0,0,0,.25); padding: 26px 30px; }
+  .pg.l { left: 20px; width: 700px; } .pg.r { right: 20px; width: 700px; background-image: linear-gradient(rgba(0,0,0,.035) 1px, transparent 1px); background-size: 100% 30px; }
+  .org { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: 2px; color: var(--ink2); border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+  /* photos */
+  .ph { position: absolute; background: #fff; padding: 10px 10px 34px; box-shadow: 0 6px 14px rgba(0,0,0,.35); }
+  .ph .img { background: url("../../../../Assets/Resources/Art/Blocks/home.png") no-repeat; filter: grayscale(1) contrast(1.15) brightness(.95); image-rendering: pixelated; position: relative; }
+  .ph .cap { position: absolute; left: 10px; right: 10px; bottom: 8px; font-family: Consolas, monospace; font-size: 13px; color: var(--ink2); display: flex; justify-content: space-between; }
+  .circle { position: absolute; border: 3px solid var(--red); border-radius: 50%; transform: rotate(-8deg); opacity: .85; }
+  .pin { position: absolute; width: 18px; height: 50px; border: 3px solid #999; border-radius: 9px; top: -18px; }
+  .mug { position: absolute; left: 30px; top: 80px; width: 230px; background: #fff; padding: 10px 10px 40px; box-shadow: 0 6px 14px rgba(0,0,0,.35); transform: rotate(-3deg); }
+  .mug .img { height: 260px; background: url("../../../../Assets/Resources/Art/Cast/c02_neutral.png") center 15% / cover; filter: grayscale(1) contrast(1.1); }
+  .mug .cap { position: absolute; left: 12px; bottom: 10px; font-size: 15px; font-weight: 700; }
+  .hand { position: absolute; font-family: "Segoe Print", "Malgun Gothic"; color: var(--red); font-size: 17px; transform: rotate(-4deg); }
+  .redact { display: inline-block; height: 16px; background: var(--ink); vertical-align: -2px; }
+
+  /* right page: the report */
+  h2 { font-size: 28px; margin: 16px 0 4px; } .sub { font-size: 15px; color: var(--ink2); }
+  .sec { margin-top: 18px; font-size: 14px; letter-spacing: 3px; font-weight: 700; display: flex; gap: 8px; align-items: center; } .sec::after { content: ""; flex: 1; height: 1px; background: var(--ink); }
+  .row { display: flex; font-size: 16px; padding: 6px 0; } .row span:first-child { width: 130px; color: var(--ink2); font-size: 15px; }
+  .meter { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px; } .meter i { width: 14px; height: 12px; border: 1.5px solid var(--ink); } .meter i.f { background: var(--ink); } .meter.r i.f { background: var(--red); border-color: var(--red); }
+  .log { font-family: Consolas, monospace; font-size: 14px; line-height: 1.7; color: #2c2f35; }
+  .log b { color: var(--red); font-weight: 400; }
+  .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1.5px solid var(--ink); font-size: 16px; background: rgba(255,255,255,.35); }
+  .opt .box { width: 20px; height: 20px; border: 2px solid var(--ink); flex: none; }
+  .opt .tg { font-size: 13px; padding: 1px 6px; border: 1.5px solid; font-weight: 700; flex: none; }
+  .opt .fx { margin-left: auto; font-size: 14px; color: var(--ink2); white-space: nowrap; }
+  .opt.sel { background: rgba(184,50,47,.08); border-color: var(--red); } .opt.sel .box { border-color: var(--red); background: var(--red); }
+  .stamp { position: absolute; right: 40px; top: 70px; padding: 8px 18px; border: 4px double var(--red); color: var(--red); font-size: 24px; font-weight: 700; letter-spacing: 4px; transform: rotate(8deg); mix-blend-mode: multiply; opacity: .85; }
+  .send { position: absolute; right: 30px; bottom: 26px; width: 260px; height: 60px; background: linear-gradient(#C9423E, #8F1F1C); color: #FBEDE6; font-size: 19px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 6px; box-shadow: 0 5px 0 #5b1210, 0 8px 14px rgba(0,0,0,.4); }
+  .send .ico { width: 22px; height: 22px; }
+</style>
+</head>
+<body>
+<div class="lamp"></div>
+<div class="head"><h1>관찰 기록</h1><span>리바이어던 시민 관찰부 · 이상 징후 파일</span></div>
+<div class="cases">
+  <div class="case on"><div class="lv" style="background:var(--red)"></div><div class="no">FILE 1042</div><b>같은 자리를 오래 서성이는 주민</b><small>주거 지구 · 개인 불만</small><span class="d">D-2</span></div>
+  <div class="case"><div class="lv" style="background:#D9952E"></div><div class="no">FILE 1039</div><b>골목에서 낮은 목소리로 대화하는 이웃들</b><small>상업 지구 · 불만 확산</small><span class="d">D-4</span></div>
+  <div class="case"><div class="lv" style="background:#D9952E"></div><div class="no">FILE 1035</div><b>저녁마다 같은 곳에 모이는 노인들</b><small>의료·생명 지구 · 집회 조짐</small><span class="d">D-5</span></div>
+  <div class="cams"><div class="t">지구별 카메라 · 긴장도</div>
+    <div class="r"><span>CAM-04 주거</span><span class="w">46 주의</span></div><div class="r"><span>CAM-02 상업</span><span class="w">41 주의</span></div>
+    <div class="r"><span>CAM-06 물류·산업</span><span class="bb">63 위험</span></div><div class="r"><span>CAM-09 의료·생명</span><span class="w">44 주의</span></div>
+    <div class="r"><span>그 밖의 6개 지구</span><span>안정</span></div></div>
+</div>
+
+<div class="folder">
+  <div class="pg l" id="left">
+    <div class="org"><span>증거 사진 · CAM-04 주거 지구</span><span>2071.02.03</span></div>
+    <div class="mug"><div class="img"></div><div class="cap">#C-02 이서아</div></div>
+    <div class="hand" style="left:40px;top:430px">40분째 같은 자리</div>
+  </div>
+  <div class="pg r">
+    <div class="org"><span>세계연합 섹터 알파 · 시민 관찰부</span><span>FILE 1042</span></div>
+    <div class="stamp">관찰 대상</div>
+    <h2>이상 징후 보고서</h2><div class="sub">개인 불만 · 주거 지구 3번 골목 · 21:02부터</div>
+    <div class="sec">대상</div>
+    <div class="row"><span>이름</span><b>이서아 (27세)</b></div>
+    <div class="row"><span>직업</span><span>물류 센터 작업자 · 야간조</span></div>
+    <div class="row"><span>기분</span><span><span class="meter r"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>31 / 100</span></div>
+    <div class="row"><span>집회 참여 확률</span><span><span class="meter"><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>22% (AI 추정)</span></div>
+    <div class="sec">관찰 기록</div>
+    <div class="log">21:02 퇴근 경로에서 벗어나 골목에 멈춤<br>21:41 음성 인식: "교대 시간을 또 바꿨대. 이번 달만 세 번째야."<br>21:42 <b>이상 징후로 분류</b> · 같은 불만을 가진 주민 약 180명<br>21:43 동행인 <span class="redact" style="width:90px"></span> · 통화 기록 <span class="redact" style="width:120px"></span></div>
+    <div class="sec">대응안 (하나를 고르십시오)</div>
+    <div class="opts">
+      <div class="opt sel"><span class="box"></span><span class="tg" style="color:var(--blue)">유도</span>맞춤 추천으로 관심을 돌립니다<span class="fx">긴장도 −6 · 정보 +4</span></div>
+      <div class="opt"><span class="box"></span><span class="tg" style="color:#2F6B3A">수용</span>상담과 지원 정보를 연결합니다<span class="fx">긴장도 −9 · 행정력 4</span></div>
+      <div class="opt"><span class="box"></span><span class="tg" style="color:var(--red)">통제</span>순찰 경로를 그쪽으로 돌립니다<span class="fx">긴장도 −12 · 행정력 6</span></div>
+    </div>
+    <div class="send"><span class="ico" data-i="stamp"></span>대응 승인</div>
+  </div>
+</div>
+<script src="common.js"></script>
+<script>
+  // three surveillance stills cut from the camera picture (picture 1536x1024 shown at 0.9)
+  const L = document.getElementById("left");
+  const still = (sx, sy, w, h, left, top, rot, cap, circ) => {
+    const p = el(L, "ph", `<div class="pin" style="left:${w / 2}px"></div><div class="img" style="width:${w}px;height:${h}px;background-size:${1536 * 1.1}px auto;background-position:-${sx * 1.1}px -${sy * 1.1}px"></div><div class="cap"><span>${cap[0]}</span><span>${cap[1]}</span></div>`, { left: left + "px", top: top + "px", transform: `rotate(${rot}deg)` });
+    if (circ) el(p, "circle", "", { left: circ[0] + 10 + "px", top: circ[1] + 10 + "px", width: circ[2] + "px", height: circ[2] * 1.3 + "px" });
+    return p;
+  };
+  still(470, 160, 380, 250, 290, 70, 2, ["CAM-04 · 21:02", "#1"], [140, 70, 80]);
+  still(300, 380, 300, 200, 330, 400, -2.5, ["CAM-04 · 21:41", "#2"], [110, 30, 70]);
+  still(820, 420, 250, 170, 40, 560, 3, ["CAM-06 · 20:51 · 퇴근", "#3"], [90, 20, 60]);
+  // the person painted into still #1 and #2
+  L.querySelectorAll(".ph .img").forEach((im, i) => { if (i < 2) { const s = document.createElement("div"); Object.assign(s.style, { position: "absolute", left: (i ? 125 : 160) + "px", top: (i ? 40 : 80) + "px", width: "40px", height: "80px", background: `url(${sprite("c02")}) 0 0/contain no-repeat`, filter: "grayscale(1)", imageRendering: "pixelated" }); im.appendChild(s); } });
+  el(L, "hand", "물류 센터 → 집, 7일째 같은 길", { left: "330px", top: "700px" });
+  el(L, "hand", "교대 시간 불만 → 180명", { left: "60px", top: "820px", color: "#2E4C7A" });
+  fill();
+</script>
+</body>
+</html>
