@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>하나의 관제실 시안</title>
+<style>
+  body { margin: 0; padding: 32px 40px; background: #0A0F18; color: #DCE8F5; font-family: Pretendard, "Malgun Gothic", sans-serif; }
+  h1 { font-size: 28px; margin: 0 0 6px; } p { color: #9FB2C8; margin: 0 0 28px; }
+  h2 { font-size: 22px; margin: 36px 0 14px; border-bottom: 1px solid #2A4262; padding-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  a.item { display: block; color: inherit; text-decoration: none; }
+  .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid #2A4262; border-radius: 6px; }
+  .frame iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .cap { margin-top: 8px; font-size: 17px; font-weight: 700; } .cap small { display: block; font-weight: 400; font-size: 15px; color: #9FB2C8; margin-top: 2px; }
+</style>
+</head>
+<body>
+<h1>하나의 관제실 · 종이 위의 AI 주석</h1>
+<p>종이는 사람의 기록, 시안색 빛은 리바이어던의 시선입니다. 시안을 누르면 실제 크기(1920×1080)로 열립니다.</p>
+<div class="grid">
+  <a class="item" href="research.html"><div class="frame"><iframe src="research.html"></iframe></div><div class="cap">연구 · 업무 이관 심사<small>벽의 게시판에 그림 카드를 꽂고 붉은 실로 잇습니다. 책상에는 진행 영수증과 연구 현황, 오른쪽 클립보드에는 업무 이관 신청서가 있습니다</small></div></a>
+  <a class="item" href="watch_wall.html"><div class="frame"><iframe src="watch_wall.html"></iframe></div><div class="cap">관찰 · 감시 모드<small>벽면 모니터 열 대와 비 내리는 창문. 이상 징후는 책상의 프린터가 쪽지로 출력합니다</small></div></a>
+  <a class="item" href="watch_file.html"><div class="frame"><iframe src="watch_file.html"></iframe></div><div class="cap">관찰 · 관찰 파일<small>책상을 내려다보는 구도. 흑백 증거 사진과 보고서 위에 리바이어던의 인식 박스와 판독값이 시안색으로 떠오릅니다</small></div></a>
+  <a class="item" href="watch_map.html"><div class="frame"><iframe src="watch_map.html"></iframe></div><div class="cap">관찰 · 동선 지도<small>인쇄된 지구 배치도에 연필 동선, 붉은 실, 불만 스티커를 붙이고, 리바이어던이 이동 예측을 빛으로 투사합니다. 아래 자는 시간 막대입니다</small></div></a>
+</div>
+<script>
+  const fit = () => document.querySelectorAll(".frame").forEach(f => f.querySelector("iframe").style.transform = `scale(${f.clientWidth / 1920})`);
+  addEventListener("resize", fit); fit();
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 연구 (업무 이관 심사)</title>
+<link rel="stylesheet" href="../lux/common.css">
+<link rel="stylesheet" href="room.css">
+<style>
+  /* the cork board on the wall */
+  .board { position: absolute; left: 40px; top: 96px; width: 1210px; height: 720px; background: #2B2620; border: 12px solid #1B1712; border-radius: 4px; box-shadow: 0 16px 40px rgba(0,0,0,.7), inset 0 0 70px rgba(0,0,0,.6);
+           background-image: radial-gradient(rgba(255,230,190,.05) 1px, transparent 1.6px), radial-gradient(rgba(0,0,0,.25) 1px, transparent 1.6px); background-size: 7px 7px, 11px 11px; }
+  .board > svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+  .card { position: absolute; width: 236px; background: var(--paper); color: var(--ink); padding: 10px 10px 12px; box-shadow: 0 8px 16px rgba(0,0,0,.55); z-index: 1; }
+  .card .ph { height: 116px; background: url("../../../../Assets/Resources/Art/Illust/branch_technology.png") center / cover; filter: grayscale(1) contrast(1.15) sepia(.2); border: 1px solid #bbb; }
+  .card .no { margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-family: Rajdhani; font-size: 13px; letter-spacing: 2px; color: var(--ink2); }
+  .card .nm { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 700; margin-top: 2px; } .card .nm .ico { width: 22px; height: 22px; }
+  .card .st { position: absolute; right: 10px; top: 92px; font-size: 14px; font-weight: 700; padding: 1px 9px; border: 2.5px solid; background: rgba(234,227,208,.85); transform: rotate(-7deg); }
+  .card.done .st { color: var(--blue); } .card.off { filter: brightness(.6) grayscale(1); } .card.off .st { color: var(--red); } .card.off .nm span:last-child { text-decoration: line-through; }
+  .card.lock { background: var(--paper2); } .card.lock .ph { filter: grayscale(1) brightness(.55) blur(1px); } .card.lock .st { color: var(--ink2); }
+  .card.open .st { color: var(--green); }
+  .card.hero { width: 360px; padding: 12px 12px 16px; box-shadow: 0 18px 34px rgba(0,0,0,.7); z-index: 1; }
+  .card.hero .ph { height: 200px; filter: grayscale(.35) sepia(.3) contrast(1.05); }
+  .card.hero .nm { font-size: 30px; } .card.hero .nm .ico { width: 32px; height: 32px; }
+  .card.hero .st { top: 176px; font-size: 18px; color: var(--red); }
+  .card.hero .ln { font-size: 15px; color: var(--ink2); margin-top: 6px; }
+  .card.hero .bar { margin-top: 10px; height: 12px; border: 1.5px solid var(--ink); position: relative; } .card.hero .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 68%; background: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 6px); }
+  .tier { position: absolute; left: 24px; top: 16px; z-index: 3; display: flex; gap: 6px; align-items: center; color: #CFC6B0; font-size: 14px; }
+  .tier i { width: 34px; height: 8px; background: rgba(207,198,176,.2); } .tier i.d { background: #CFC6B0; } .tier i.on { background: var(--ai); box-shadow: 0 0 8px var(--ai); }
+
+  /* the transfer form on its clipboard */
+  .clipboard { position: absolute; left: 1290px; top: 92px; width: 590px; height: 960px; background: linear-gradient(#5A4630, #3B2D1E); border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,.7); transform: rotate(.8deg); }
+  .clipboard .metal { position: absolute; left: 50%; top: -14px; width: 200px; height: 44px; margin-left: -100px; border-radius: 8px; background: linear-gradient(#E0E0E0, #8E8E8E); box-shadow: 0 4px 8px rgba(0,0,0,.5); z-index: 3; }
+  .form { left: 22px; top: 22px; right: 22px; bottom: 22px; padding: 46px 32px 28px; }
+  .form h2 { font-size: 30px; margin: 14px 0 2px; } .form .s { font-size: 15px; color: var(--ink2); }
+  .xfer { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .xfer .b { flex: 1; border: 1.5px solid var(--ink); padding: 9px; text-align: center; font-size: 16px; } .xfer .b small { display: block; font-size: 13px; color: var(--ink2); }
+  .xfer .ar { width: 30px; height: 30px; color: var(--red); }
+  .eff { display: flex; align-items: center; gap: 10px; font-size: 17px; padding: 8px 0; border-bottom: 1px dotted var(--ink2); } .eff .ico { width: 20px; height: 20px; } .eff b { margin-left: auto; font-family: Rajdhani; font-size: 24px; color: var(--blue); }
+  .foot { position: absolute; left: 32px; right: 32px; bottom: 28px; display: flex; gap: 16px; align-items: flex-end; }
+  .foot .sig { flex: 1; border-bottom: 1.5px solid var(--ink); font-size: 13px; color: var(--ink2); padding-bottom: 4px; }
+
+  /* the printer receipt on the desk: the research running now */
+  .receipt { position: absolute; left: 70px; top: 846px; width: 330px; height: 250px; padding: 14px 16px; background: #F4F1E8; color: #222; font-family: Consolas, Pretendard, monospace; font-size: 14px; line-height: 1.55; transform: rotate(-2.5deg);
+             box-shadow: 0 10px 20px rgba(0,0,0,.6); -webkit-mask: linear-gradient(#000 92%, transparent); }
+  .receipt .t { text-align: center; font-weight: 700; letter-spacing: 2px; border-bottom: 1px dashed #555; padding-bottom: 6px; margin-bottom: 6px; }
+  .receipt .r { display: flex; justify-content: space-between; } .receipt b { font-weight: 700; }
+  .ledger { position: absolute; left: 440px; top: 852px; width: 360px; height: 200px; padding: 16px 20px; transform: rotate(1.5deg); }
+  .ledger .r { display: flex; justify-content: space-between; font-size: 16px; padding: 5px 0; border-bottom: 1px solid rgba(28,31,36,.18); } .ledger b { font-family: Rajdhani; font-size: 20px; }
+  .mug { position: absolute; left: 860px; top: 900px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #2A1A10 45%, #D9D2C4 47%, #B9B0A0 70%, transparent 71%); box-shadow: 10px 14px 20px rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div class="desk" style="height:250px"></div>
+<div class="lamp" style="left:200px;top:640px;width:1400px;height:700px"></div>
+<div class="plate"><span class="badge">연구</span><span class="sub">업무 이관 심사 · 감독국 게시판</span></div>
+<div class="tabs" style="left:470px">
+  <span><span class="ico" data-i="edu"></span>교육 1/8</span><span><span class="ico" data-i="psy"></span>심리 2/8</span><span class="on"><span class="ico" data-i="tech"></span>기술 4/9</span><span><span class="ico" data-i="life"></span>생명 과학 0/8</span>
+</div>
+
+<div class="board" id="board"><svg id="thread"></svg>
+  <div class="tier"><i class="d"></i><i class="d"></i><i class="d"></i><i class="on"></i><i></i><span style="margin-left:8px">4단계 / 5단계</span></div>
+</div>
+
+<div class="receipt"><div class="t">LEVIATHAN · 연구 진행</div>
+  <div class="r"><span>연구</span><b>자동 운영</b></div><div class="r"><span>진행</span><b>68% ████████░░░</b></div><div class="r"><span>예상 완료</span><b>4주 후</b></div>
+  <div class="r"><span>단축 조건</span><b>정책 6개 시행</b></div><div class="r"><span>현재</span><b>3 / 6</b></div><div style="text-align:center;margin-top:6px"><span class="barcode"></span></div></div>
+<div class="paper ledger"><div class="org" style="margin-bottom:6px"><span>연구 현황</span><span>2071.02</span></div>
+  <div class="r"><span>맡은 업무</span><b>7 / 33</b></div><div class="r"><span>연구 속도</span><b style="color:var(--green)">+15%</b></div><div class="r"><span>정보</span><b>62</b></div><div class="r"><span>행정력</span><b>118</b></div></div>
+<div class="mug"></div>
+
+<div class="clipboard"><div class="metal"></div>
+  <div class="paper lined form">
+    <div class="org"><span>세계연합 · 섹터 알파 감독국</span><span class="barcode"></span></div>
+    <h2>업무 이관 신청서</h2><div class="s">연구 '자동 운영' · 기술 4단계 · TEC-04</div>
+    <div class="sec">1. 이관 대상 업무</div>
+    <div class="xfer"><div class="b"><small>지금 담당</small>감독관실</div><span class="ar" data-i="arrow"></span><div class="b"><small>연구 후 담당</small><b>리바이어던</b></div></div>
+    <div class="row" style="margin-top:6px"><span>맡게 될 업무</span><b>일상 운영 결재</b></div>
+    <div class="row"><span>내용</span><span>매일 내리는 운영 결정 대부분을 사람의 결재 없이 처리합니다.</span></div>
+    <div class="sec">2. 연구 효과</div>
+    <div class="eff"><span class="ico" data-i="coin"></span>모든 정책의 유지비<b>−25%</b></div>
+    <div class="eff"><span class="ico" data-i="power"></span>매주 남는 행정력<b>+6</b></div>
+    <div class="sec">3. 해금 내용</div>
+    <div class="row"><span>다음 연구</span><span>만능 비서 또는 디지털 트윈 (택일)</span></div>
+    <div class="row"><span>사건</span><span>'비어 가는 결재실' · 윤재희</span></div>
+    <div class="row"><span>감독관 의견</span><span><i class="redact" style="width:170px"></i> <i class="redact" style="width:80px"></i></span></div>
+    <div class="stamp round" style="right:44px;top:610px;width:150px;height:150px;transform:rotate(-14deg)"><span style="font-size:12px">감독국 심사</span><span style="font-size:26px">진행 중</span><span style="font-family:Rajdhani;font-size:13px">2071.02.03</span></div>
+    <div class="foot"><div class="sig">감독관 서명 · 연구를 마치면 승인됩니다</div><div class="press" style="opacity:.55"><span class="ico" data-i="clock"></span>심사 진행 중</div></div>
+  </div>
+</div>
+<!-- LEVIATHAN's own notes projected over the paper -->
+<div class="ai-note flicker" style="left:1340px;top:770px;transform:rotate(.8deg)"><span class="k">LEVIATHAN ▸ 예측</span>이관 뒤 매주 남는 행정력 <b>+6</b> · 지금 정책 기준</div>
+<div class="vignette"></div>
+<script src="../lux/common.js"></script>
+<script>
+  const b = document.getElementById("board");
+  const card = (cls, x, y, no, n, ic, st, rot) => el(b, "card " + cls, `<div class="ph"></div><div class="no"><span>${no}</span></div><div class="nm"><span class="ico">${svg(ic)}</span><span>${n}</span></div><div class="st">${st}</div>`, { left: x + "px", top: y + "px", transform: `rotate(${rot}deg)` });
+  card("done", 40, 70, "TEC-02 · 3단계", "공개 대시보드", "board", "완료", -2);
+  card("off", 40, 410, "TEC-03 · 3단계", "그림자 연산", "shadow", "선택하지 않음", 2);
+  card("lock", 920, 40, "TEC-05A · 5단계", "만능 비서", "assist", "잠김", 2);
+  card("lock", 920, 400, "TEC-05B · 5단계", "디지털 트윈", "twin", "잠김", -1.5);
+  card("open", 560, 470, "TEC-X · 4단계", "정지 장치", "stop", "연구 가능", 1.5);
+  el(b, "card hero", `<div class="ph"></div><div class="no"><span>TEC-04 · 기술 4단계</span><span>심사 대상</span></div><div class="nm"><span class="ico">${svg("auto")}</span>자동 운영</div><div class="ln">일상 운영 결재를 리바이어던이 맡습니다.</div><div class="bar"><i></i></div><div class="st">연구 중</div>`, { left: "420px", top: "40px", transform: "rotate(-1.2deg)" });
+  [[156, 60], [156, 400], [1036, 30], [1036, 390], [676, 460], [600, 28]].forEach(([x, y]) => el(b, "pin", "", { left: x + "px", top: y + "px" }));
+  const T = (x0, y0, x1, y1, col, w, d) => `<path d="M${x0},${y0} Q${(x0 + x1) / 2},${Math.max(y0, y1) + 50} ${x1},${y1}" fill="none" stroke="${col}" stroke-width="${w}" ${d ? 'stroke-dasharray="6 6"' : ""}/>`;
+  document.getElementById("thread").innerHTML =
+    T(164, 68, 608, 36, "#C0302A", 2.5) + T(164, 408, 608, 36, "rgba(192,48,42,.35)", 1.5, 1) + T(608, 36, 1044, 38, "#C0302A", 2) + T(608, 36, 1044, 398, "#C0302A", 2) + T(164, 68, 684, 468, "rgba(220,210,180,.35)", 1.5)
+    + `<path d="M1044,50 V390" stroke="#E2C25A" stroke-width="2" stroke-dasharray="3 6"/><path d="M164,80 V400" stroke="#E2C25A" stroke-width="2" stroke-dasharray="3 6"/>`;
+  el(b, "hand", "택일", { left: "175px", top: "330px", color: "#E2C25A" });
+  el(b, "hand", "택일", { left: "1055px", top: "330px", color: "#E2C25A" });
+  // LEVIATHAN's projection over the board
+  el(b, "ai-box", "", { left: "414px", top: "34px", width: "374px", height: "380px" });
+  el(b, "ai-note", `<span class="k">LEVIATHAN ▸ 연구 중</span><b>68%</b> · 일상 운영 결재를 넘겨받는 중`, { left: "430px", top: "426px" });
+  el(b, "ai-note", `<span class="k">LEVIATHAN ▸ 택일</span>다음 단계는 택일: 만능 비서 · 디지털 트윈`, { left: "800px", top: "660px" });
+  fill();
+</script>
+</body>
+</html>
