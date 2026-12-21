@@ -13,11 +13,9 @@ namespace Sector.UI
     // (one sheet per screen, a warning is a red row); the answers are hard keys, each with its four-week charter forecast on film
     // and its "… 기준 최선" chips. Layout Resources/UI/RoomEvent.uxml, styles Resources/UI/Room.uss (rm-*), textures
     // Resources/UiKit4 (python Tools/Art/room_ui.py). The answer buttons keep the tutorial's names (tut-event-<i>) and call
-    // Choose like the old window; the result window is still the old one. Switch: roomEventTrial on OpsScreen.
+    // Choose like the old window; the result window is still the old one. Switch: roomTrial on OpsScreen (OpsRoom.cs).
     public partial class OpsScreen
     {
-        [SerializeField] bool roomEventTrial = true;
-
         bool ShowRoomEvent(EventDef def)
         {
             var tree = Resources.Load<VisualTreeAsset>("UI/RoomEvent");

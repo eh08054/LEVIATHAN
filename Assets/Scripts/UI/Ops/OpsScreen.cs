@@ -348,7 +348,7 @@ namespace Sector.UI
             var def = OpsEvents.Get(session.PendingEvent);
             if (def == null)
                 return;
-            if (roomEventTrial && ShowRoomEvent(def))   // the control-room trial (OpsRoomEvent.cs)
+            if (roomTrial && ShowRoomEvent(def))   // the control-room trial (OpsRoomEvent.cs)
                 return;
             var body = OpenOverlay($"{OpsEvents.KindName(def.Kind)} · {def.Title}", "ops-modal--event", closable: false);
             var art = PixelArt.Load(EventArt(def.Kind));
@@ -411,6 +411,8 @@ namespace Sector.UI
             // the city before the answer, to read what the answer actually did as charter indicators
             var before = OpsSession.Load(session.Save());
             var range = eventCharter != null && option < eventCharter.Count ? eventCharter[option] : ((float[])null, (float[])null);
+            int zone = session.PendingZone;
+            float zoneBefore = zone >= 0 ? session.ZoneTension[zone] : 0f;
             var result = session.Resolve(option);
             if (result == null)
             {
@@ -418,6 +420,16 @@ namespace Sector.UI
                 return;
             }
             sfx.Play(Cue.Choose);
+            if (roomTrial)
+            {
+                var last = session.LastOutcome;
+                var actual = last != null && before != null && range.Item1 != null ? before.CharterImpact(last.Actual, OpsTuning.ImpactWeeks, eventBaseline) : null;
+                if (ShowRoomOutcome(title, result, last, range.Item1, range.Item2, actual, zoneBefore, zone))
+                {
+                    Refresh();
+                    return;
+                }
+            }
             var body = OpenOverlay(title, "ops-modal--narrow", closable: false);
             Text(body, result, "ops-para");
             var outcome = session.LastOutcome;

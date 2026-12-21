@@ -105,3 +105,79 @@
 .rm-chip { margin: 4px 6px 0 0; padding: 2px 8px; border-radius: 3px; background-color: rgba(28, 31, 36, 0.08); font-size: 14px; color: rgb(28, 31, 36); }
 .rm-foot { margin-top: 10px; padding-top: 8px; border-top-width: 1px; border-color: rgba(28, 31, 36, 0.2); font-size: 14px; color: rgb(87, 85, 73); white-space: normal; }
 .rm-foot--reason { color: rgb(179, 38, 30); }
+
+/* ---------- shared pieces for the other room windows (OpsRoom.cs) ---------- */
+.rm-lamp--wide { left: 300px; width: 1320px; }
+.rm-badge--brass { background-color: rgb(176, 142, 84); color: rgb(30, 22, 8); }
+.rm-content { position: absolute; left: 48px; right: 48px; top: 100px; bottom: 36px; }
+.rm-paper { padding: 26px 32px; background-image: url("/Assets/Resources/UiKit4/paper.png"); -unity-background-scale-mode: scale-and-crop; color: rgb(28, 31, 36); }
+.rm-paper .rm-l { color: rgb(28, 31, 36); }
+.rm-code { margin-top: 4px; font-size: 14px; color: rgb(87, 85, 73); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); letter-spacing: 1px; }
+.rm-h1 { margin-top: 12px; font-size: 32px; -unity-font-style: bold; letter-spacing: 2px; white-space: normal; }
+.rm-lead { margin-top: 6px; font-size: 16px; color: rgb(87, 85, 73); white-space: normal; }
+.rm-para { margin-top: 8px; font-size: 17px; white-space: normal; }
+.rm-paper .rm-lead, .rm-paper .rm-code, .rm-paper .rm-row-key { color: rgb(87, 85, 73); }
+.rm-good { color: rgb(47, 107, 58); } .rm-bad { color: rgb(179, 38, 30); }
+.rm-paper .rm-good { color: rgb(47, 107, 58); } .rm-paper .rm-bad { color: rgb(179, 38, 30); }
+.rm-ok, .rm-no { padding: 1px 8px; border-width: 1.5px; border-radius: 3px; font-size: 14px; -unity-font-style: bold; }
+.rm-paper .rm-ok { color: rgb(47, 107, 58); border-color: rgb(47, 107, 58); }
+.rm-paper .rm-no { color: rgb(179, 38, 30); border-color: rgb(179, 38, 30); }
+.rm-num { -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); font-size: 22px; }
+
+/* buttons: the red rubber-stamp handle (primary) and a hard key (secondary) */
+.rm-press { min-height: 56px; margin: 0; padding: 0 28px; border-width: 0; border-bottom-width: 6px; border-radius: 8px; border-color: rgb(91, 18, 16);
+            background-color: rgb(176, 52, 46); color: rgb(251, 237, 230); font-size: 19px; -unity-font-style: bold; transition: translate 0.1s; }
+.rm-press:hover { background-color: rgb(196, 64, 56); translate: 0 -2px; }
+.rm-press:active { translate: 0 3px; border-bottom-width: 3px; }
+.rm-press:disabled { opacity: 0.5; }
+.rm-btn { min-height: 52px; margin: 0; padding: 0 24px 6px 24px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0);
+          background-image: url("/Assets/Resources/UiKit4/key.png"); -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 14; -unity-slice-bottom: 14;
+          color: rgb(28, 31, 36); font-size: 17px; -unity-font-style: bold; transition: translate 0.1s; }
+.rm-btn:hover { translate: 0 -3px; }
+.rm-btn:active { translate: 0 2px; }
+.rm-btnrow { flex-direction: row; justify-content: flex-end; align-items: center; }
+.rm-btnrow > * { margin-left: 16px; }
+
+/* index card (chained events) */
+.rm-card { margin-bottom: 14px; padding: 12px 16px; background-color: rgb(247, 244, 234); border-top-width: 3px; border-color: rgba(192, 57, 43, 0.55); }
+.rm-card-m { font-size: 14px; color: rgb(87, 85, 73); }
+.rm-card-t { margin-top: 6px; font-size: 17px; -unity-font-style: bold; color: rgb(28, 31, 36); white-space: normal; }
+.rm-card-s { margin-top: 4px; font-size: 15px; color: rgb(87, 85, 73); white-space: normal; }
+.rm-thread { width: 2px; height: 16px; margin: -14px 0 0 40px; background-color: rgb(179, 38, 30); }
+
+/* ---------- result window: forecast against what happened ---------- */
+.rm-res { flex-direction: row; justify-content: center; align-items: flex-start; }
+.rm-res-paper { width: 900px; rotate: -0.4deg; }
+.rm-res-side { width: 420px; margin-left: 40px; margin-top: 40px; }
+.rm-oc-row { flex-direction: row; align-items: center; min-height: 40px; border-bottom-width: 1px; border-color: rgba(28, 31, 36, 0.18); }
+.rm-oc-name { width: 130px; font-size: 16px; }
+.rm-oc-range { width: 170px; font-size: 18px; }
+.rm-oc-track { flex-grow: 1; height: 10px; margin: 0 18px; background-color: rgba(28, 31, 36, 0.12); }
+.rm-oc-band { position: absolute; top: 0; bottom: 0; background-color: rgba(44, 138, 149, 0.45); }
+.rm-oc-dot { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; background-color: rgb(28, 31, 36); }
+.rm-oc-actual { width: 110px; font-size: 20px; -unity-text-align: middle-right; }
+
+/* ---------- World Union directives: three sheets out of a sealed envelope ---------- */
+.rm-dirs { flex-direction: row; justify-content: center; align-items: flex-start; }
+.rm-dir { width: 520px; margin: 0 16px; }
+.rm-dir--a { rotate: -1.6deg; } .rm-dir--b { rotate: 0.8deg; } .rm-dir--c { rotate: 1.8deg; }
+.rm-dir .rm-press { margin-top: 18px; }
+.rm-dir-foot { position: absolute; left: 0; right: 0; bottom: 0; flex-direction: row; justify-content: space-between; align-items: flex-end; }
+
+/* ---------- monthly report: the stapled World Union report, a reading sheet, the chain cards ---------- */
+.rm-rep { flex-grow: 1; flex-direction: row; }
+.rm-rep-paper { flex-grow: 1; flex-shrink: 1; max-width: 1000px; rotate: -0.5deg; }
+.rm-rep-side { width: 460px; margin-left: 34px; }
+.rm-tbl-head { flex-direction: row; padding: 6px 0; border-bottom-width: 1.5px; border-color: rgb(28, 31, 36); }
+.rm-tbl-head .rm-l { font-size: 14px; letter-spacing: 1px; color: rgb(87, 85, 73); }
+.rm-c-name { width: 120px; } .rm-c-n { width: 64px; } .rm-c-d { width: 70px; } .rm-c-why { flex-grow: 1; flex-shrink: 1; } .rm-c-ok { width: 70px; }
+.rm-tbl-row { flex-direction: row; align-items: center; min-height: 42px; border-bottom-width: 1px; border-color: rgba(28, 31, 36, 0.18); }
+.rm-tbl-row .rm-c-why { font-size: 15px; color: rgb(87, 85, 73); white-space: normal; }
+.rm-rep-stamp { position: absolute; right: 40px; bottom: 30px; width: 150px; height: 150px; border-radius: 75px; border-width: 3px; border-color: rgba(192, 57, 43, 0.85);
+                align-items: center; justify-content: center; rotate: -12deg; }
+.rm-rep-stamp .rm-l { color: rgba(192, 57, 43, 0.9); -unity-font-style: bold; -unity-text-align: middle-center; }
+.rm-side-h { margin: 22px 0 10px 0; font-size: 15px; letter-spacing: 3px; color: rgb(216, 205, 178); }
+.rm-film--block { width: auto; margin-top: 14px; }
+.rm-paper .rm-mk { color: rgb(29, 106, 115); }
+.rm-paper .rm-mk--bad { color: rgb(179, 38, 30); }
+.rm-sheet-wrap { }

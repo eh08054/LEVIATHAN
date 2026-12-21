@@ -1,0 +1,123 @@
+/* Control-room skin (trial, 2026-12-21): laid over MainHud.uss and Pages.uss while OpsScreen.roomTrial is on (the root gets .rm-skin;
+   OpsRoom.cs adds this sheet after Pages.uss, so equal-specificity rules here win). The screens keep their layout; their
+   materials change: blue glass becomes the dark warm desk and brass-edged panels, the cyan accent becomes LEVIATHAN's teal film,
+   the blue selection becomes manila (a folder tab), primary buttons become the red rubber-stamp handle. */
+
+/* ---------- main HUD ---------- */
+.rm-skin .mh { color: rgb(236, 228, 210); }
+.rm-skin .mh-stage-kicker, .rm-skin .mh-gauge-name, .rm-skin .mh-bar-name, .rm-skin .mh-todo-sub { color: rgb(182, 169, 154); }
+.rm-skin .mh-stage-value { color: rgb(242, 200, 138); }
+.rm-skin .mh-cell { background-color: rgba(201, 168, 106, 0.22); border-radius: 1px; }
+.rm-skin .mh-cell--on { background-color: rgb(242, 200, 138); }
+.rm-skin .mh-cell--part { background-color: rgba(242, 200, 138, 0.5); }
+.rm-skin .mh-date { color: rgb(242, 200, 138); }
+.rm-skin .mh-round { border-radius: 6px; border-width: 1px; border-color: rgba(201, 168, 106, 0.45); background-color: rgb(34, 29, 24); color: rgb(222, 208, 180); }
+.rm-skin .mh-round:hover { border-color: rgb(242, 200, 138); }
+.rm-skin .mh-round--on { background-color: rgb(201, 150, 70); border-color: rgb(250, 214, 150); color: rgb(30, 22, 8); }
+.rm-skin .mh-broadcast { padding: 6px 16px; border-left-width: 4px; border-color: rgb(201, 150, 70); background-color: rgba(20, 16, 12, 0.85); color: rgb(242, 200, 138); }
+.rm-skin .mh-crisis { border-radius: 4px; border-color: rgb(192, 57, 43); background-color: rgba(60, 18, 14, 0.92); }
+.rm-skin .mh-crisis-dd { border-radius: 4px; background-color: rgb(192, 57, 43); color: rgb(252, 237, 232); }
+.rm-skin .mh-chip { border-radius: 6px; border-color: rgba(201, 168, 106, 0.4); background-color: rgba(26, 22, 18, 0.88); }
+.rm-skin .mh-chip-icon { border-radius: 4px; }
+.rm-skin .mh-chip-value { color: rgb(242, 200, 138); }
+.rm-skin .mh-gauge { padding: 6px 18px 6px 6px; border-radius: 6px; border-width: 1px; border-color: rgba(201, 168, 106, 0.3); background-color: rgba(26, 22, 18, 0.86); }
+.rm-skin .mh-gauge-in { background-color: rgba(14, 12, 10, 0.9); }
+.rm-skin .mh-gauge--warn .mh-gauge-value { color: rgb(242, 169, 59); }
+.rm-skin .mh-gauge--bad .mh-gauge-value { color: rgb(255, 120, 100); }
+
+/* the feed: printed slips off the desk printer */
+.rm-skin .mh-card { border-radius: 2px; border-width: 0; border-left-width: 6px; border-color: rgb(44, 138, 149); background-color: rgb(244, 241, 232); color: rgb(28, 31, 36); }
+.rm-skin .mh-card-title { color: rgb(28, 31, 36); }
+.rm-skin .mh-card-sub { color: rgb(87, 85, 73); }
+.rm-skin .mh-card-pic { border-radius: 2px; border-color: rgb(87, 85, 73); background-color: rgb(40, 36, 32); }
+.rm-skin .mh-card--bad { border-color: rgb(192, 57, 43); }
+.rm-skin .mh-card--bad .mh-card-pic { border-color: rgb(192, 57, 43); background-color: rgb(58, 18, 14); }
+
+/* '지금 할 일': a sheet on a clipboard */
+.rm-skin .mh-todo { border-radius: 4px; border-width: 0; border-top-width: 14px; border-color: rgb(110, 110, 110); background-image: url("/Assets/Resources/UiKit4/paper.png"); -unity-background-scale-mode: scale-and-crop; color: rgb(28, 31, 36); }
+.rm-skin .mh-todo-title, .rm-skin .mh-todo-count { color: rgb(87, 85, 73); letter-spacing: 2px; }
+.rm-skin .mh-todo-next { border-radius: 2px; border-width: 2px; border-color: rgb(28, 31, 36); background-color: rgba(255, 255, 255, 0.35); }
+.rm-skin .mh-todo-next:hover { background-color: rgba(214, 238, 240, 0.7); }
+.rm-skin .mh-todo-next-title, .rm-skin .mh-todo-text, .rm-skin .mh-todo-goal-title { color: rgb(28, 31, 36); }
+.rm-skin .mh-todo-hint, .rm-skin .mh-todo-goal-due, .rm-skin .mh-todo-goal-text { color: rgb(87, 85, 73); }
+.rm-skin .mh-todo-arrow, .rm-skin .mh-todo-mark { color: rgb(44, 138, 149); }
+.rm-skin .mh-todo-go { color: rgb(176, 52, 46); }
+.rm-skin .mh-todo-goal-src { color: rgb(176, 52, 46); }
+.rm-skin .mh-todo-item:hover, .rm-skin .mh-todo-goal:hover { background-color: rgba(214, 238, 240, 0.6); }
+.rm-skin .mh-todo-bar { border-radius: 0; background-color: rgba(28, 31, 36, 0.12); }
+.rm-skin .mh-todo-fill { border-radius: 0; background-color: rgb(44, 138, 149); }
+.rm-skin .mh-todo-fill--met { background-color: rgb(47, 107, 58); }
+
+/* the command dock: square hard keys on the desk */
+.rm-skin .mh-cmd-hex { rotate: 0deg; border-radius: 8px; border-width: 0; border-bottom-width: 5px; border-color: rgb(12, 10, 8); background-color: rgb(46, 40, 33); }
+.rm-skin .mh-cmd-icon { rotate: 0deg; }
+.rm-skin .mh-cmd--on .mh-cmd-hex { background-color: rgb(201, 150, 70); border-color: rgb(110, 76, 30); }
+.rm-skin .mh-cmd-label { color: rgb(222, 208, 180); }
+.rm-skin .mh-cmd-badge { rotate: 0deg; background-color: rgb(192, 57, 43); }
+.rm-skin .mh-cmd--hint .mh-cmd-hex { border-color: rgb(242, 200, 138); background-color: rgb(90, 70, 40); }
+
+.rm-skin .mh-mini { border-color: rgba(201, 168, 106, 0.6); }
+.rm-skin .mh-seg { border-radius: 6px; border-color: rgba(201, 168, 106, 0.35); background-color: rgba(26, 22, 18, 0.9); }
+.rm-skin .mh-seg-item { border-radius: 4px; color: rgb(182, 169, 154); }
+.rm-skin .mh-seg-item--on { background-color: rgb(199, 174, 126); color: rgb(40, 30, 14); }
+.rm-skin .mh-sysmenu { border-radius: 4px; border-color: rgba(201, 168, 106, 0.4); background-color: rgb(244, 241, 232); }
+.rm-skin .mh-sysmenu Button { color: rgb(28, 31, 36); border-radius: 2px; }
+.rm-skin .mh-sysmenu Button:hover { background-color: rgba(214, 238, 240, 0.8); }
+.rm-skin .zone-card { border-radius: 4px; background-color: rgba(26, 22, 18, 0.95); border-color: rgba(201, 168, 106, 0.4); }
+
+/* ---------- pages: dark desk, brass-edged panels, manila selection, teal film accent ---------- */
+.rm-skin .dim { background-color: rgba(14, 11, 9, 0.9); }
+.rm-skin .dim--light { background-color: rgba(14, 11, 9, 0.35); }
+.rm-skin .pg2 { color: rgb(236, 228, 210); }
+.rm-skin .pg2-title { color: rgb(242, 200, 138); letter-spacing: 3px; }
+.rm-skin .pg2-glass, .rm-skin .pg2-legacy .glass, .rm-skin .rr-panel, .rm-skin .fa-plate, .rm-skin .fa-side, .rm-skin .fa-card, .rm-skin .bp-card, .rm-skin .rr-graph {
+    border-radius: 4px; border-color: rgba(201, 168, 106, 0.32); background-color: rgba(26, 22, 18, 0.93); }
+.rm-skin .pg2-legacy { border-radius: 4px; background-color: rgba(20, 17, 14, 0.7); }
+.rm-skin .pg2-pill, .rm-skin .pg2-seg, .rm-skin .pg2-mini, .rm-skin .pg2-acard, .rm-skin .fa-zone, .rm-skin .rr-who, .rm-skin .rr-step {
+    border-radius: 4px; border-color: rgba(201, 168, 106, 0.32); background-color: rgba(30, 25, 20, 0.9); }
+.rm-skin .pg2-pill--hot { border-color: rgb(94, 196, 204); background-color: rgba(94, 196, 204, 0.14); }
+.rm-skin .pg2-seg-item { border-radius: 3px; color: rgb(182, 169, 154); }
+.rm-skin .pg2-seg-item--on, .rm-skin .pg2-feed-chips .pg2-seg-item--on, .rm-skin .fa-zone--on, .rm-skin .rr-step--on { background-color: rgb(199, 174, 126); border-color: rgb(230, 208, 158); color: rgb(40, 30, 14); }
+.rm-skin .pg2-field { border-radius: 4px; color: rgb(182, 169, 154); }
+.rm-skin .pg2-field:hover { background-color: rgba(199, 174, 126, 0.16); }
+.rm-skin .pg2-field--on { background-color: rgb(199, 174, 126); color: rgb(40, 30, 14); }
+.rm-skin .pg2-field-dot, .rm-skin .pg2-slot--on, .rm-skin .pg2-pip--on, .rm-skin .pg2-bar-fill, .rm-skin .rr-fill, .rm-skin .rr-dot, .rm-skin .pg2-tli-dot { background-color: rgb(94, 196, 204); }
+.rm-skin .pg2-slot, .rm-skin .pg2-face, .rm-skin .pg2-branch--on .pg2-branch-orb, .rm-skin .pg2-node--done .pg2-node-c, .rm-skin .rr-node--sel .rr-tile, .rm-skin .rr-node--done .rr-tile, .rm-skin .rr-who--ai, .rm-skin .fa-card:hover { border-color: rgb(94, 196, 204); }
+.rm-skin .pg2-go, .rm-skin .ops-primary, .rm-skin .rs-go { border-radius: 8px; border-width: 0; border-bottom-width: 5px; border-color: rgb(91, 18, 16); background-color: rgb(176, 52, 46); color: rgb(251, 237, 230); }
+.rm-skin .pg2-go:hover, .rm-skin .ops-primary:hover, .rm-skin .rs-go:hover { background-color: rgb(196, 64, 56); }
+.rm-skin .pg2-go--off { border-color: rgb(40, 34, 28); background-color: rgb(60, 52, 44); color: rgb(150, 140, 125); }
+.rm-skin .pg2-go--soft { border-width: 0; border-bottom-width: 5px; border-color: rgb(156, 147, 120); background-color: rgb(232, 225, 206); color: rgb(28, 31, 36); }
+.rm-skin .pg2-quote { border-radius: 2px; border-color: rgb(94, 196, 204); background-color: rgba(218, 236, 236, 0.1); }
+.rm-skin .pg2-choice--sel, .rm-skin .pg2-person--sel, .rm-skin .fa-card--sel, .rm-skin .fa-mod--on { border-color: rgb(242, 200, 138); }
+.rm-skin .pg2-person { border-radius: 4px; border-color: rgba(201, 168, 106, 0.3); background-color: rgb(30, 25, 20); }
+.rm-skin .pg2-node-c { border-color: rgba(201, 168, 106, 0.4); background-color: rgb(34, 29, 24); }
+.rm-skin .pg2-node--sel .pg2-node-c { border-color: rgb(242, 200, 138); }
+.rm-skin .rr-tile { border-color: rgba(201, 168, 106, 0.5); background-color: rgb(30, 25, 20); }
+.rm-skin .rr-sec, .rm-skin .rr-rule { border-color: rgba(94, 196, 204, 0.4); }
+.rm-skin .rr-rule { background-color: rgba(94, 196, 204, 0.4); }
+.rm-skin .rr-corner { border-color: rgb(201, 168, 106); }
+.rm-skin .rr-track { background-color: rgb(46, 40, 33); }
+.rm-skin .fa-plate { border-left-color: rgb(201, 150, 70); }
+.rm-skin .pg2-tag--guide { background-color: rgba(94, 196, 204, 0.16); color: rgb(150, 225, 230); }
+
+/* ---------- modals ---------- */
+.rm-skin .ops-overlay { background-color: rgba(12, 10, 8, 0.86); }
+.rm-skin .ops-modal, .rm-skin .tour-card, .rm-skin .hp { border-radius: 4px; border-color: rgba(201, 168, 106, 0.45); background-color: rgb(26, 22, 18); }
+.rm-skin .ops-option { border-radius: 4px; border-color: rgba(201, 168, 106, 0.35); background-color: rgb(34, 29, 24); }
+.rm-skin .ops-option:hover { border-color: rgb(242, 200, 138); background-color: rgb(52, 44, 34); }
+.rm-skin .hp-topic--on { background-color: rgb(199, 174, 126); color: rgb(40, 30, 14); }
+.rm-skin .unity-scroller .unity-base-slider__dragger { background-color: rgba(201, 168, 106, 0.5); }
+
+/* research (OpsResearch3): its raised blue 9-slice pieces give way to plain brass-edged plates and folder-tab manila */
+.rm-skin .rr-tab { background-image: none; border-top-left-radius: 6px; border-top-right-radius: 6px; border-width: 1px; border-bottom-width: 0; border-color: rgba(201, 168, 106, 0.35); background-color: rgb(40, 34, 28); }
+.rm-skin .rr-tab--on, .rm-skin .rr-tab--on:hover { background-image: none; background-color: rgb(199, 174, 126); border-color: rgb(230, 208, 158); }
+.rm-skin .rr-tab--on .rr-tab-name, .rm-skin .rr-tab--on .rr-tab-count { color: rgb(40, 30, 14); }
+.rm-skin .rr-tab-name { color: rgb(222, 208, 180); }
+.rm-skin .rr-node { background-image: none; border-radius: 4px; border-width: 1px; border-color: rgba(201, 168, 106, 0.4); background-color: rgb(34, 29, 24); }
+.rm-skin .rr-node--sel { background-image: none; border-width: 2px; border-color: rgb(242, 200, 138); background-color: rgb(52, 44, 34); }
+.rm-skin .rr-node--sel .rr-tile-ico, .rm-skin .rr-node--done .rr-tile-ico { -unity-background-image-tint-color: rgb(94, 196, 204); }
+.rm-skin .rr-node--now .rr-node-state { color: rgb(94, 196, 204); }
+.rm-skin .rr-glow { opacity: 0.25; }
+.rm-skin .rr-btn { background-image: none; border-radius: 8px; border-bottom-width: 5px; border-color: rgb(156, 147, 120); background-color: rgb(232, 225, 206); color: rgb(28, 31, 36); }
+.rm-skin .rr-btn--pri { border-color: rgb(91, 18, 16); background-color: rgb(176, 52, 46); color: rgb(251, 237, 230); }
+.rm-skin .rr-city { -unity-background-image-tint-color: rgb(200, 170, 130); opacity: 0.3; }

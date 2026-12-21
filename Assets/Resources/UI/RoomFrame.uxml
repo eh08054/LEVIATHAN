@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- The control room's frame for full-screen windows (trial, 2026-12-21): the dark desk, the desk lamp, a plate with the
+         window's name, the content, the vignette. OpsRoom.cs fills `content` (the event result, the World Union directives).
+         Styles: Room.uss (rm-*). -->
+    <ui:VisualElement name="room-frame" class="rm" picking-mode="Position">
+        <ui:VisualElement class="rm-desk" picking-mode="Ignore" />
+        <ui:VisualElement name="alarm" class="rm-alarm" picking-mode="Ignore" />
+        <ui:VisualElement class="rm-lamp rm-lamp--wide" picking-mode="Ignore" />
+        <ui:VisualElement class="rm-plate" picking-mode="Ignore">
+            <ui:Label name="badge" class="rm-badge" />
+            <ui:Label name="plate-sub" class="rm-plate-sub" />
+        </ui:VisualElement>
+        <ui:VisualElement name="content" class="rm-content" picking-mode="Ignore" />
+        <ui:VisualElement class="rm-vignette" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

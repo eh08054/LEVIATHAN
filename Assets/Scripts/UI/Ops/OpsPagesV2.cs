@@ -540,6 +540,11 @@ namespace Sector.UI
                 int at = i;
                 MakeButton(seg, names[i], () => { subPage[Page.Report] = at; RenderPage(); }, "pg2-seg-item" + (tab == i ? " pg2-seg-item--on" : ""));
             }
+            if (tab == 0 && roomTrial)   // the control-room trial (OpsRoom.cs)
+            {
+                RoomReport(body, r, pending);
+                return;
+            }
             if (tab != 0)
             {
                 body.AddToClassList("pg2-legacy");

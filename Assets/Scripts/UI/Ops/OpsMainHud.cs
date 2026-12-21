@@ -68,6 +68,7 @@ namespace Sector.UI
             var pages = Resources.Load<StyleSheet>("UI/Pages");
             if (pages != null)
                 root.styleSheets.Add(pages);
+            ApplyRoomSkin();   // the control-room trial (OpsRoom.cs), after Pages.uss so its rules win the ties
             mainHud = root.Q("main-hud");
             root.AddToClassList("ops--hud2");
             // over the city and the pages, under the overlays, toasts and effects
