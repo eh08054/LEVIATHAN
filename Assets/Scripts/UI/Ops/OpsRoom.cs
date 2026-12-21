@@ -28,6 +28,8 @@ namespace Sector.UI
         // called at the end of BuildMainHud, after Pages.uss, so the skin's rules win their ties
         void ApplyRoomSkin()
         {
+            // Code-drawn icons, rings and charts read this when they paint (statics survive play mode: set it either way).
+            Palette.Room = roomTrial;
             if (!roomTrial)
                 return;
             RoomSheet();

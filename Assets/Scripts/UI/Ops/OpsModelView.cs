@@ -184,6 +184,11 @@ namespace Sector.UI
                 if (!ModelZone.TryGetValue(k, out var z))
                     continue;
                 var c = session.ZoneLost(z) ? new Color(0.6f, 0.08f, 0.06f) : ModelCity.ModelCity.TensionColor(session.ZoneTension[z]);
+                if (Palette.Room && !session.ZoneLost(z))
+                {
+                    float t = session.ZoneTension[z];
+                    c = t >= 75 ? Palette.Red : t >= 50 ? Palette.Amber : t >= 30 ? Palette.Brass : Palette.Film;
+                }
                 c.a = z == selectedZone ? 1f : 0.75f;
                 var a = M(lr.xMin, lr.yMax);
                 p.fillColor = c;

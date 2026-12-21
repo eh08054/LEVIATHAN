@@ -264,7 +264,7 @@ namespace Sector.UI
         static void DrawGrid3(MeshGenerationContext ctx, Rect r)
         {
             var p = ctx.painter2D;
-            p.strokeColor = new Color(0.31f, 0.67f, 0.94f, 0.06f);
+            p.strokeColor = Palette.Room ? new Color(Palette.Track.r, Palette.Track.g, Palette.Track.b, 0.07f) : new Color(0.31f, 0.67f, 0.94f, 0.06f);
             p.lineWidth = 1f;
             for (float x = 40f; x < r.width; x += 40f) { p.BeginPath(); p.MoveTo(new Vector2(x, 0)); p.LineTo(new Vector2(x, r.height)); p.Stroke(); }
             for (float y = 40f; y < r.height; y += 40f) { p.BeginPath(); p.MoveTo(new Vector2(0, y)); p.LineTo(new Vector2(r.width, y)); p.Stroke(); }
@@ -278,10 +278,10 @@ namespace Sector.UI
             Vector2 At(float x, float y) => new Vector2(r.width * x / 100f, r.height * y / 100f);
             var centre = places[0];
             var c = At(centre.x, centre.y);
-            var bright = new Color32(53, 201, 232, 255);
-            var calm = new Color(0.55f, 0.75f, 0.95f, 0.75f);
-            var dead = new Color(0.95f, 0.43f, 0.47f, 0.45f);
-            var gold = new Color32(242, 182, 93, 255);
+            Color bright = Palette.Arc(new Color32(53, 201, 232, 255));
+            var calm = Palette.Icon(new Color(0.55f, 0.75f, 0.95f, 0.75f));
+            var dead = Palette.Arc(new Color(0.95f, 0.43f, 0.47f, 0.45f));
+            var gold = Palette.Arc(new Color32(242, 182, 93, 255));
             foreach (var pl in places)
             {
                 var at = At(pl.x, pl.y);
@@ -291,7 +291,7 @@ namespace Sector.UI
                     {
                         var a = at + new Vector2(NodeHalf, 0); var b = c - new Vector2(CentreHalf, 0);
                         bool off = session.IsForsaken(pl.def);
-                        Elbow(p, a, b, off ? dead : session.HasResearch(pl.def.Id) ? (Color)bright : calm, off ? 1.5f : 2f, off);
+                        Elbow(p, a, b, off ? dead : session.HasResearch(pl.def.Id) ? bright : calm, off ? 1.5f : 2f, off);
                         break;
                     }
                     case Spot.After:
@@ -531,11 +531,11 @@ namespace Sector.UI
             float rad = Mathf.Min(r.width, r.height) / 2f - 6f;
             var c = r.center;
             p.lineWidth = 8f; p.lineCap = LineCap.Round;
-            p.strokeColor = new Color32(34, 56, 90, 255);
+            p.strokeColor = Palette.Room ? (Color)new Color32(52, 44, 32, 255) : new Color32(34, 56, 90, 255);
             p.BeginPath(); p.Arc(c, rad, 0f, 360f); p.Stroke();
             if (value > 0.001f)
             {
-                p.strokeColor = new Color32(53, 201, 232, 255);
+                p.strokeColor = Palette.Arc(new Color32(53, 201, 232, 255));
                 p.BeginPath(); p.Arc(c, rad, -90f, -90f + 360f * value); p.Stroke();
             }
         }

@@ -381,9 +381,10 @@ namespace Sector.UI
         {
             var r = contentRect; float rad = Mathf.Min(r.width, r.height) / 2 - width / 2 - 1; if (rad <= 0) return;
             var p = ctx.painter2D; p.lineWidth = width; p.lineCap = LineCap.Round;
-            p.strokeColor = new Color(0.55f, 0.7f, 0.86f, 0.2f); p.BeginPath(); p.Arc(r.center, rad, 0, 360); p.Stroke();
+            p.strokeColor = Palette.Room ? new Color(Palette.Track.r, Palette.Track.g, Palette.Track.b, 0.22f) : new Color(0.55f, 0.7f, 0.86f, 0.2f);
+            p.BeginPath(); p.Arc(r.center, rad, 0, 360); p.Stroke();
             if (value <= 0.001f) return;
-            p.strokeColor = color; p.BeginPath(); p.Arc(r.center, rad, -90, -90 + 360 * value); p.Stroke();
+            p.strokeColor = Palette.Arc(color); p.BeginPath(); p.Arc(r.center, rad, -90, -90 + 360 * value); p.Stroke();
         }
     }
 }
