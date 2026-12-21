@@ -348,6 +348,8 @@ namespace Sector.UI
             var def = OpsEvents.Get(session.PendingEvent);
             if (def == null)
                 return;
+            if (roomEventTrial && ShowRoomEvent(def))   // the control-room trial (OpsRoomEvent.cs)
+                return;
             var body = OpenOverlay($"{OpsEvents.KindName(def.Kind)} · {def.Title}", "ops-modal--event", closable: false);
             var art = PixelArt.Load(EventArt(def.Kind));
             if (art != null)

@@ -1,0 +1,107 @@
+/* Control-room UI trial (2026-12-21): the event window as an urgent report on a dark desk (RoomEvent.uxml, OpsRoomEvent.cs).
+   Mock-up: Tools/Art/proto/room/event.html. Materials are textures in Resources/UiKit4 (python Tools/Art/room_ui.py):
+   USS has no gradients, shadows or noise. Paper is the human record (World Union), LEVIATHAN's notes are translucent teal film.
+   Labels get .rm-l from code to drop Unity's default margins (a `.rm Label` rule would outrank the single-class rules below). */
+
+.rm-l { margin: 0; padding: 0; }
+
+.rm { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(12, 10, 9); color: rgb(28, 31, 36); }
+.rm-desk { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: url("/Assets/Resources/UiKit4/desk.png"); -unity-background-scale-mode: scale-and-crop; }
+.rm-alarm { position: absolute; left: 260px; right: 260px; top: 0; height: 560px; background-image: url("/Assets/Resources/UiKit4/alarm.png"); -unity-background-scale-mode: stretch-to-fill;
+            transition: opacity 1.2s ease-in-out; }
+.rm-alarm--dim { opacity: 0.45; }
+.rm-lamp { position: absolute; left: 560px; top: -100px; width: 1000px; height: 900px; background-image: url("/Assets/Resources/UiKit4/lamp.png"); -unity-background-scale-mode: stretch-to-fill; }
+.rm-vignette { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: url("/Assets/Resources/UiKit4/vignette.png"); -unity-background-scale-mode: stretch-to-fill; }
+
+/* the brass plate, here a red one */
+.rm-plate { position: absolute; left: 48px; top: 26px; flex-direction: row; align-items: center; }
+.rm-badge { padding: 6px 18px; border-radius: 3px; background-color: rgb(176, 52, 46); color: rgb(252, 237, 232); font-size: 26px; -unity-font-style: bold; letter-spacing: 6px; }
+.rm-plate-sub { margin-left: 16px; font-size: 15px; letter-spacing: 3px; color: rgb(190, 176, 160); }
+
+/* left: the live camera and how to read the forecasts */
+.rm-left { position: absolute; left: 48px; top: 120px; width: 540px; }
+.rm-monitor { width: 540px; height: 340px; border-width: 10px; border-color: rgb(21, 25, 27); border-radius: 6px; background-color: rgb(5, 10, 12); overflow: hidden; }
+.rm-feed { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; -unity-background-image-tint-color: rgb(170, 180, 185); }
+.rm-scan { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: url("/Assets/Resources/UiKit4/scan.png"); background-repeat: repeat repeat; background-size: 4px 3px; }
+.rm-cam { position: absolute; left: 12px; top: 10px; font-size: 15px; color: rgb(255, 107, 94); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); letter-spacing: 1px; }
+.rm-caption { margin-top: 14px; font-size: 16px; color: rgb(182, 169, 154); white-space: normal; }
+.rm-hint-title { margin-top: 40px; font-size: 18px; -unity-font-style: bold; color: rgb(237, 228, 204); }
+.rm-hint { margin-top: 6px; font-size: 16px; color: rgb(182, 169, 154); white-space: normal; }
+
+/* right: the report and the reading sheet, the keys under them */
+.rm-right { position: absolute; left: 640px; right: 48px; top: 76px; bottom: 40px; }
+.rm-top-row { flex-direction: row; align-items: flex-start; justify-content: space-between; }
+.rm-sheet { width: 760px; rotate: 0.6deg; }
+.rm-shadow { position: absolute; left: -26px; top: -18px; right: -26px; bottom: -36px; background-image: url("/Assets/Resources/UiKit4/shadow.png");
+             -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32; }
+.rm-telex { padding: 0 40px 26px 40px; background-image: url("/Assets/Resources/UiKit4/paper_telex.png"); -unity-background-scale-mode: scale-and-crop; }
+.rm-holes { position: absolute; top: 0; bottom: 0; width: 18px; background-image: url("/Assets/Resources/UiKit4/telex_hole.png"); background-repeat: no-repeat repeat; background-size: 18px 22px; }
+.rm-holes--l { left: 4px; } .rm-holes--r { right: 4px; }
+.rm-bar { flex-direction: row; justify-content: space-between; margin: 0 -40px 16px -40px; padding: 12px 40px; background-color: rgb(192, 57, 43); }
+.rm-bar-kind { color: rgb(252, 237, 232); font-size: 16px; -unity-font-style: bold; letter-spacing: 4px; }
+.rm-bar-tx { color: rgb(252, 237, 232); font-size: 16px; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); letter-spacing: 1px; }
+.rm-org { flex-direction: row; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom-width: 2px; border-color: rgb(28, 31, 36); margin-right: 170px; }
+.rm-org-text { font-size: 14px; letter-spacing: 2px; color: rgb(87, 85, 73); }
+.rm-barcode { width: 90px; height: 16px; background-color: rgb(28, 31, 36); opacity: 0.75; }
+.rm-title { margin-top: 12px; font-size: 36px; -unity-font-style: bold; letter-spacing: 2px; margin-right: 170px; white-space: normal; }
+.rm-text { margin-top: 8px; font-size: 17px; white-space: normal; margin-right: 170px; color: rgb(28, 31, 36); }
+.rm-facts { margin-top: 14px; }
+.rm-sec { flex-direction: row; align-items: center; margin-bottom: 4px; }
+.rm-sec-label { font-size: 14px; -unity-font-style: bold; letter-spacing: 3px; }
+.rm-sec-line { flex-grow: 1; height: 2px; margin-left: 10px; background-color: rgba(28, 31, 36, 0.8); }
+.rm-row { flex-direction: row; align-items: center; min-height: 34px; border-bottom-width: 1px; border-color: rgba(28, 31, 36, 0.18); }
+.rm-row-key { width: 80px; font-size: 16px; -unity-font-style: bold; color: rgb(87, 85, 73); }
+.rm-row-val { flex-grow: 1; flex-shrink: 1; font-size: 16px; white-space: normal; }
+.rm-stamp { position: absolute; right: 44px; bottom: 22px; padding: 2px 12px; border-width: 3px; border-color: rgba(192, 57, 43, 0.85); color: rgba(192, 57, 43, 0.85);
+            font-size: 22px; -unity-font-style: bold; letter-spacing: 3px; rotate: -8deg; }
+.rm-photo { position: absolute; right: 36px; top: 64px; width: 150px; padding: 8px 8px 30px 8px; background-color: rgb(255, 255, 255); rotate: 3deg; }
+.rm-face { height: 170px; -unity-background-scale-mode: scale-and-crop; background-position-y: top; -unity-background-image-tint-color: rgb(222, 214, 200); }
+.rm-face-cap { position: absolute; left: 10px; bottom: 7px; font-size: 14px; color: rgb(87, 85, 73); }
+
+/* number marks: a small teal ring on the paper, its row on the film carries the same number */
+.rm-mk { width: 22px; height: 22px; margin-left: 8px; border-radius: 11px; border-width: 1.5px; border-color: rgb(44, 138, 149); background-color: rgba(214, 238, 240, 0.8);
+         color: rgb(29, 106, 115); font-size: 14px; -unity-text-align: middle-center; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); flex-shrink: 0; }
+.rm-mk--bad { border-color: rgb(179, 38, 30); color: rgb(179, 38, 30); background-color: rgba(250, 225, 222, 0.85); }
+.rm-mk--photo { position: absolute; right: -10px; top: -10px; }
+
+/* the reading sheet: translucent teal film, taped at both corners */
+.rm-film { width: 420px; margin-top: 30px; padding: 10px 14px 8px 14px; background-color: rgba(218, 236, 236, 0.88); border-width: 1px; border-color: rgba(44, 138, 149, 0.5);
+           color: rgb(18, 63, 70); rotate: -0.6deg; }
+.rm-tape { position: absolute; top: -10px; width: 52px; height: 18px; background-image: url("/Assets/Resources/UiKit4/tape.png"); }
+.rm-tape--l { left: 14px; rotate: -4deg; } .rm-tape--r { right: 14px; rotate: 3deg; }
+.rm-film-head { flex-direction: row; justify-content: space-between; padding-bottom: 4px; margin-bottom: 2px; border-bottom-width: 1px; border-color: rgba(44, 138, 149, 0.35); }
+.rm-film-k { font-size: 14px; letter-spacing: 2px; color: rgb(44, 138, 149); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rm-film-row { flex-direction: row; padding: 6px 0; border-bottom-width: 1px; border-color: rgba(44, 138, 149, 0.22); }
+.rm-film-row .rm-mk { margin-left: 0; margin-right: 10px; }
+.rm-film-body { flex-grow: 1; flex-shrink: 1; }
+.rm-film-what { font-size: 14px; color: rgb(44, 138, 149); }
+.rm-film-val { font-size: 16px; white-space: normal; color: rgb(18, 63, 70); }
+.rm-film-row--bad .rm-film-what { color: rgb(179, 38, 30); }
+.rm-film-row--bad .rm-film-val { color: rgb(122, 26, 20); }
+
+/* answers: hard keys, each with its forecast on film */
+.rm-options { flex-direction: row; margin-top: 34px; }
+.rm-key { flex-grow: 1; flex-basis: 0; margin: 0 11px; padding: 16px 18px 22px 18px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0);
+          background-image: url("/Assets/Resources/UiKit4/key.png"); -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 14; -unity-slice-bottom: 14;
+          color: rgb(28, 31, 36); -unity-text-align: upper-left; align-items: stretch; transition: translate 0.12s ease-out; }
+.rm-key:hover { translate: 0 -5px; }
+.rm-key:active { translate: 0 2px; }
+.rm-key:disabled { opacity: 0.55; translate: 0 0; }
+.rm-key-sel { position: absolute; left: -3px; top: -3px; right: -3px; bottom: 3px; border-width: 3px; border-radius: 10px; border-color: rgba(44, 138, 149, 0); transition: border-color 0.15s; }
+.rm-key:hover .rm-key-sel { border-color: rgba(44, 138, 149, 0.9); }
+.rm-tag { align-self: flex-start; padding: 1px 9px; border-width: 1.5px; border-radius: 3px; font-size: 14px; -unity-font-style: bold; }
+.rm-tag--control { color: rgb(192, 57, 43); border-color: rgb(192, 57, 43); }
+.rm-tag--guide { color: rgb(43, 74, 120); border-color: rgb(43, 74, 120); }
+.rm-tag--accept { color: rgb(47, 107, 58); border-color: rgb(47, 107, 58); }
+.rm-key-label { margin: 10px 0 12px 0; min-height: 52px; font-size: 18px; -unity-font-style: bold; white-space: normal; -unity-text-align: upper-left; }
+.rm-fc { padding: 8px 10px; background-color: rgba(218, 236, 236, 0.88); border-width: 1px; border-color: rgba(44, 138, 149, 0.45); }
+.rm-fc-row { flex-direction: row; min-height: 22px; align-items: center; }
+.rm-fc-name { width: 110px; font-size: 15px; color: rgb(18, 63, 70); }
+.rm-fc-val { font-size: 17px; color: rgb(18, 63, 70); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rm-fc-val--good { color: rgb(31, 107, 58); }
+.rm-fc-val--bad { color: rgb(179, 38, 30); }
+.rm-fc-none { font-size: 15px; color: rgb(44, 138, 149); white-space: normal; }
+.rm-chips { flex-direction: row; flex-wrap: wrap; margin-top: 6px; }
+.rm-chip { margin: 4px 6px 0 0; padding: 2px 8px; border-radius: 3px; background-color: rgba(28, 31, 36, 0.08); font-size: 14px; color: rgb(28, 31, 36); }
+.rm-foot { margin-top: 10px; padding-top: 8px; border-top-width: 1px; border-color: rgba(28, 31, 36, 0.2); font-size: 14px; color: rgb(87, 85, 73); white-space: normal; }
+.rm-foot--reason { color: rgb(179, 38, 30); }
