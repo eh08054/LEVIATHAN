@@ -32,9 +32,44 @@ namespace Sector.UI
 
         public event Action<int> ZoneClicked;
 
-        static readonly Color Line = new Color(0.21f, 0.79f, 0.91f, 0.55f);
-        static readonly Color Warn = new Color32(242, 182, 93, 255);
-        static readonly Color Bad = new Color32(241, 109, 121, 255);
+        // The palette: the glowing screen by default; Paper (the control-room trial, OpsRoom.cs) draws it as a printed map on the
+        // map table: graph-paper grid in blue ink, districts in black ink, people as pencil dots, tension in red and brown ink,
+        // the district under the pointer in LEVIATHAN's teal film. The paper itself is the .twin--paper background (RoomSkin.uss).
+        sealed class Palette
+        {
+            public Color Grid, Line, Warn, Bad, Hover, Closed, Dot;
+        }
+
+        static readonly Palette Screen = new Palette
+        {
+            Grid = new Color(0.47f, 0.75f, 0.96f, 0.06f), Line = new Color(0.21f, 0.79f, 0.91f, 0.55f),
+            Warn = new Color32(242, 182, 93, 255), Bad = new Color32(241, 109, 121, 255),
+            Hover = new Color(0.6f, 0.95f, 1f, 1f), Closed = new Color(0.6f, 0.62f, 0.68f, 0.3f), Dot = new Color(0.55f, 0.85f, 1f),
+        };
+
+        static readonly Palette Ink = new Palette
+        {
+            Grid = new Color32(43, 74, 120, 34), Line = new Color32(28, 31, 36, 255),
+            Warn = new Color32(160, 96, 26, 255), Bad = new Color32(179, 38, 30, 255),
+            Hover = new Color32(44, 138, 149, 255), Closed = new Color32(87, 85, 73, 110), Dot = new Color32(60, 62, 66, 255),
+        };
+
+        Palette pal = Screen;
+        Color Line => pal.Line;
+        Color Warn => pal.Warn;
+        Color Bad => pal.Bad;
+
+        // printed-map look for the control-room trial
+        public bool Paper
+        {
+            get => pal == Ink;
+            set
+            {
+                pal = value ? Ink : Screen;
+                EnableInClassList("twin--paper", value);
+                MarkDirtyRepaint();
+            }
+        }
 
         public TwinView(Vector2[][] shapes, Func<int, int> stageOf, Func<int, int> anomaliesOf, Func<int, bool> openOf,
             Func<int, int> peopleOf, Func<int, string> labelOf)
@@ -168,7 +203,7 @@ namespace Sector.UI
                 return;
             var p = ctx.painter2D;
             // grid
-            p.strokeColor = new Color(0.47f, 0.75f, 0.96f, 0.06f);
+            p.strokeColor = pal.Grid;
             p.lineWidth = 1f;
             for (int i = 1; i < 20; i++)
             {
@@ -192,18 +227,22 @@ namespace Sector.UI
                     p.LineTo(At(shapes[z][i]));
                 p.ClosePath();
                 float pulse = 0.5f + 0.5f * Mathf.Sin(time * 2.5f + z);
-                p.fillColor = new Color(glow.r, glow.g, glow.b, !open ? 0.0f : stage >= 2 ? 0.08f + 0.06f * pulse : 0.0f);
+                // on paper a tense district is washed in its ink, the hovered one in the teal film; calm ones stay paper
+                float wash = !open ? 0f : stage >= 2 ? (Paper ? 0.10f + 0.05f * pulse : 0.08f + 0.06f * pulse) : 0f;
+                var fill = Paper && open && z == hoverZone ? pal.Hover : glow;
+                if (Paper && open && z == hoverZone) wash = 0.16f;
+                p.fillColor = new Color(fill.r, fill.g, fill.b, wash);
                 p.Fill();
-                p.strokeColor = !open ? new Color(0.6f, 0.62f, 0.68f, 0.3f)
-                    : z == hoverZone ? new Color(0.6f, 0.95f, 1f, 1f) : new Color(glow.r, glow.g, glow.b, stage >= 2 ? 0.8f : 0.35f);
-                p.lineWidth = z == hoverZone ? 2.2f : 1.2f;
+                p.strokeColor = !open ? pal.Closed
+                    : z == hoverZone ? pal.Hover : new Color(glow.r, glow.g, glow.b, stage >= 2 ? 0.8f : Paper ? 0.7f : 0.35f);
+                p.lineWidth = z == hoverZone ? 2.4f : Paper ? 1.4f : 1.2f;
                 p.Stroke();
             }
             foreach (var d in dots)
             {
                 int stage = stageOf(d.Zone);
-                var c = stage >= 3 ? Bad : stage == 2 ? Warn : new Color(0.55f, 0.85f, 1f);
-                p.fillColor = new Color(c.r, c.g, c.b, 0.85f);
+                var c = stage >= 3 ? Bad : stage == 2 ? Warn : pal.Dot;
+                p.fillColor = new Color(c.r, c.g, c.b, Paper ? 0.75f : 0.85f);
                 p.BeginPath();
                 p.Arc(At(d.Pos), 1.6f, 0f, 360f);
                 p.Fill();

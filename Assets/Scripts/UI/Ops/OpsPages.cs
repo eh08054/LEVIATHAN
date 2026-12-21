@@ -860,6 +860,7 @@ namespace Sector.UI
                     z => Mathf.Clamp(Mathf.RoundToInt(session.ZonePop[z] / 120f), 4, 40),
                     z => $"{Society.Zones[z].Name} · {Tension.StageNames[session.TensionStage(z)]}" +
                          (session.Anomalies.Any(a => a.Zone == z) ? $" · 이상 {session.Anomalies.Count(a => a.Zone == z)}" : "") + "\n눌러서 카메라로");
+                twin.Paper = roomTrial;   // the control-room trial: a printed map (OpsRoom.cs)
                 twin.ZoneClicked += z =>
                 {
                     sim.ShowZone(z);

@@ -121,3 +121,12 @@
 .rm-skin .rr-btn { background-image: none; border-radius: 8px; border-bottom-width: 5px; border-color: rgb(156, 147, 120); background-color: rgb(232, 225, 206); color: rgb(28, 31, 36); }
 .rm-skin .rr-btn--pri { border-color: rgb(91, 18, 16); background-color: rgb(176, 52, 46); color: rgb(251, 237, 230); }
 .rm-skin .rr-city { -unity-background-image-tint-color: rgb(200, 170, 130); opacity: 0.3; }
+
+/* observation: the digital twin as a printed map on the map table (TwinView.Paper draws the ink) */
+.rm-skin .twin--paper { border-radius: 2px; border-width: 0; background-color: rgb(234, 227, 208); background-image: url("/Assets/Resources/UiKit4/paper.png"); -unity-background-scale-mode: scale-and-crop; }
+.rm-skin .twin--paper .twin-name { color: rgb(87, 85, 73); -unity-font-style: bold; }
+.rm-skin .twin--paper .twin-hover { border-radius: 0; border-color: rgba(44, 138, 149, 0.6); background-color: rgba(218, 236, 236, 0.95); color: rgb(18, 63, 70); }
+.rm-skin .pg2-feed-bar .pg2-cam { color: rgb(222, 208, 180); }
+.rm-skin .pg2-live { border-radius: 3px; background-color: rgb(176, 52, 46); }
+.rm-skin .pg2-feed-chips .pg2-seg-item { border-radius: 3px; border-color: rgba(201, 168, 106, 0.4); background-color: rgb(34, 29, 24); }
+.rm-skin .pg2-feed-chips .pg2-seg-item--on { border-color: rgb(230, 208, 158); background-color: rgb(199, 174, 126); color: rgb(40, 30, 14); }

@@ -400,6 +400,7 @@ namespace Sector.UI
                     z => $"{Society.Zones[z].Name} · {Tension.StageNames[session.TensionStage(z)]}");
                 twin.ZoneClicked += z => { sim.ShowZone(z); watchCamera = true; sfx.Play(Cue.Select); RenderPage(); };
                 twin.AddToClassList("pg2-twin");
+                twin.Paper = roomTrial;   // the control-room trial: a printed map (OpsRoom.cs)
                 feed.Add(twin);
             }
             else
