@@ -68,7 +68,7 @@
 </div>
 <div class="vignette"></div>
 <script src="../lux/common.js"></script>
-<script>{ const v = new URLSearchParams(location.search).get("v"); if (v) document.body.classList.add("v-" + v); }</script>
+<script>{ const v = new URLSearchParams(location.search).get("v") ?? "film"; if (v) document.body.classList.add("v-" + v); }</script>
 <script>
   const T = { culture: 22, shop: 41, admin: 18, home: 46, edu: 25, logistics: 63, energy: 30, research: 20, medical: 44, security: 28 };
   const word = t => t >= 60 ? "위험" : t >= 40 ? "주의" : t >= 25 ? "양호" : "안정";
