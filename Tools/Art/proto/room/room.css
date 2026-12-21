@@ -6,7 +6,7 @@
   --ai: #45E3F2; --ai2: #A8F6FF; --neon: #FF3D9A; --warn: #F2A93B;
   --t1: #E6EEF0; --t2: #9DB4BC; --t3: #5F7A84;
 }
-body { background: var(--room); color: var(--t1); }
+body { background: var(--room); color: var(--t1); word-break: keep-all; }
 
 /* the room: dark teal walls, a rainy window with the city, the desk lamp's pool of light */
 .room { position: absolute; inset: 0; background: linear-gradient(#0B1A20, #060D10 70%); }
