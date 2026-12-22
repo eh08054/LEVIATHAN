@@ -28,6 +28,13 @@
   <a class="item" href="watch_file.html"><div class="frame"><iframe src="watch_file.html"></iframe></div><div class="cap">관찰 · 관찰 파일<small>책상을 내려다보는 구도. 흑백 증거 사진과 보고서 위에 리바이어던의 인식 박스와 판독값이 시안색으로 떠오릅니다</small></div></a>
   <a class="item" href="watch_map.html"><div class="frame"><iframe src="watch_map.html"></iframe></div><div class="cap">관찰 · 동선 지도<small>인쇄된 지구 배치도에 연필 동선, 붉은 실, 불만 스티커를 붙이고, 리바이어던이 이동 예측을 빛으로 투사합니다. 아래 자는 시간 막대입니다</small></div></a>
 </div>
+<h2>다른 화면 · 다음 시안 (2026-12-22)</h2>
+<div class="grid">
+  <a class="item" href="policy.html"><div class="frame"><iframe src="policy.html"></iframe></div><div class="cap">정책 · 조례 서랍장<small>왼쪽 서랍장에 분야 아홉 개(시행 중인 조례는 서랍 옆에 색 꼬리표), 꺼낸 서류철에 통제 조례와 유도 조례를 나란히, 강도는 다이얼. 오른쪽 놋쇠 꽂이에 시행 중인 조례, 개정 창이 닫히면 붉은 안내판. 필름은 12주 뒤 예측</small></div></a>
+  <a class="item" href="citizens.html"><div class="frame"><iframe src="citizens.html"></iframe></div><div class="cap">시민 · 주민 파일<small>카드 상자에 주민 열 명(입장 색과 기분), 펼친 파일에 사진, 기분 8주 그래프, 반기는/싫어하는 정책 쪽지, 입장 네 막대(25 기준선)와 입장 변화, 관계 사진을 붉은 실로. 오른쪽에 녹취록과 청취 기록 카세트</small></div></a>
+  <a class="item" href="facility.html"><div class="frame"><iframe src="facility.html"></iframe></div><div class="cap">시설 · 설계 탁자<small>제도판에 지구 청사진(지은 시설, 붉은 연필로 두른 착공 예정지, 표제란), 왼쪽 시설 목록(궁합 표시, 설계도가 필요한 시설은 흐리게), 오른쪽 클립보드의 착공 신청서(모듈 하나 고르기, 지은 뒤 효과, 이 지구 주민의 말, 착공 승인)</small></div></a>
+  <a class="item" href="log.html"><div class="frame"><iframe src="log.html"></iframe></div><div class="cap">기록 · 운영 일지<small>벽의 텔레프린터에서 내려오는 기록 두루마리(종류별 머리말, 연쇄는 붉은 줄, 결산마다 절취선), 왼쪽 거름 키와 운영 달력, 오른쪽 세계연합 지시 바인더(진행 중 지시의 진척 막대, 지난 결과 도장)</small></div></a>
+</div>
 <script>
   const v = new URLSearchParams(location.search).get("v") || "film";
   document.querySelectorAll(".item").forEach(a => { const q = v ? "?v=" + v : ""; a.href = a.getAttribute("href").split("?")[0] + q; a.querySelector("iframe").src = a.getAttribute("href"); });

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 기록 (운영 일지)</title>
+<link rel="stylesheet" href="../lux/common.css">
+<link rel="stylesheet" href="room.css">
+<style>
+  /* the teleprinter's roll runs from the machine on the wall down across the desk: every line LEVIATHAN logged */
+  .machine { position: absolute; left: 520px; top: 72px; width: 760px; height: 70px; background: linear-gradient(#3A342A, #221E18); border: 2px solid #4A4234; border-radius: 6px 6px 0 0; box-shadow: 0 10px 20px rgba(0,0,0,.6); }
+  .machine::after { content: "TELEPRINTER · LEVIATHAN 운영 기록"; position: absolute; left: 20px; top: 22px; font-family: Rajdhani; font-size: 15px; letter-spacing: 3px; color: #C9A86A; }
+  .machine i { position: absolute; right: 24px; top: 26px; width: 12px; height: 12px; border-radius: 50%; background: #5EC4CC; box-shadow: 0 0 10px #5EC4CC; }
+  .roll { position: absolute; left: 560px; top: 140px; width: 680px; height: 940px; padding: 18px 30px 0 46px; color: #1C1F24; font-family: Consolas, "D2Coding", monospace; font-size: 15px; line-height: 1.55;
+          background: #F4F1E8; box-shadow: 0 14px 30px rgba(0,0,0,.6); overflow: hidden;
+          background-image: radial-gradient(circle at 18px 12px, #1A1713 5px, transparent 5.5px), radial-gradient(circle at calc(100% - 18px) 12px, #1A1713 5px, transparent 5.5px); background-size: 100% 24px; }
+  .ln { display: flex; gap: 12px; padding: 3px 0; }
+  .ln .d { width: 104px; flex: none; color: #575549; white-space: nowrap; }
+  .ln .k { width: 48px; flex: none; font-weight: 700; }
+  .ln .x { flex: 1; }
+  .ln.mark { background: rgba(192,57,43,.08); }
+  .ln.hl .x { background: linear-gradient(transparent 55%, rgba(242,200,80,.55) 55%); }
+  .tear { margin: 12px -30px 12px -46px; height: 34px; border-top: 2px dashed #9C9378; border-bottom: 2px dashed #9C9378; display: flex; align-items: center; justify-content: center; font-family: Pretendard; font-weight: 700; letter-spacing: 4px; color: #2B4A78; font-size: 15px; background: rgba(43,74,120,.06); }
+  .k-ev { color: #C0392B; } .k-po { color: #A0611A; } .k-re { color: #2B4A78; } .k-ch { color: #fff; background: #B3261E; text-align: center; border-radius: 2px; } .k-di { color: #2F6B3A; } .k-zn { color: #7A1A14; }
+
+  /* left: filter keys and the month's calendar page */
+  .keys { position: absolute; left: 48px; top: 110px; width: 430px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .keys .key { justify-content: center; font-weight: 700; min-height: 50px; }
+  .keys .key.on { background: linear-gradient(#FFE3A8, #E5BE6E); box-shadow: 0 4px 0 #8F6E2E, 0 6px 10px rgba(0,0,0,.35), inset 0 1px 0 #fff; }
+  .cal { position: absolute; left: 60px; top: 300px; width: 400px; padding: 18px 20px; transform: rotate(-1.5deg); }
+  .cal h3 { margin: 6px 0 10px; font-size: 26px; letter-spacing: 2px; } .cal h3 small { font-size: 15px; color: var(--ink2); margin-left: 8px; letter-spacing: 0; }
+  .grid7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; border-top: 2px solid var(--ink); }
+  .grid7 span { position: relative; height: 50px; border-bottom: 1px solid rgba(28,31,36,.2); border-right: 1px solid rgba(28,31,36,.12); font-family: Rajdhani; font-size: 16px; padding: 3px 5px; }
+  .grid7 span.h { height: 26px; font-family: Pretendard; font-size: 13px; color: var(--ink2); }
+  .grid7 span.today { background: rgba(94,196,204,.25); }
+  .grid7 .o { position: absolute; left: 2px; top: 2px; width: 38px; height: 38px; border: 2px solid var(--red); border-radius: 50%; transform: rotate(-8deg); }
+  .grid7 .dot { position: absolute; right: 5px; bottom: 5px; width: 8px; height: 8px; border-radius: 50%; }
+
+  /* right: the goals binder: the directive in play, then every result with its stamp */
+  .binder { position: absolute; left: 1320px; top: 100px; width: 560px; height: 860px; background: #2B4A78; border-radius: 6px; box-shadow: 0 18px 40px rgba(0,0,0,.7); }
+  .binder .rings { position: absolute; left: 18px; top: 60px; bottom: 60px; width: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+  .binder .rings i { width: 26px; height: 26px; border: 5px solid #C8C8C8; border-radius: 50%; border-right-color: transparent; }
+  .gp { position: absolute; left: 46px; right: 18px; top: 20px; bottom: 20px; padding: 22px 28px; }
+  .gp h2 { margin: 12px 0 4px; font-size: 28px; letter-spacing: 2px; }
+  .prog { position: relative; height: 22px; margin: 10px 0 4px; border: 2px solid var(--ink); }
+  .prog i { position: absolute; left: 0; top: 0; bottom: 0; width: 46%; background: repeating-linear-gradient(-45deg, #2B4A78 0 2px, transparent 2px 6px); }
+  .prog .goal { position: absolute; left: 100%; top: -8px; bottom: -8px; border-left: 2px dashed var(--red); }
+  .res { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(28,31,36,.18); font-size: 15px; }
+  .res b { display: block; font-size: 17px; } .res small { color: var(--ink2); font-size: 14px; }
+  .res .stamp { position: relative; margin-left: auto; font-size: 16px; transform: rotate(-6deg); flex: none; }
+  .tabsb { position: absolute; right: -34px; top: 80px; display: flex; flex-direction: column; gap: 8px; }
+  .tabsb span { writing-mode: vertical-rl; padding: 14px 6px; background: var(--manila); color: #3A2E1A; font-size: 14px; font-weight: 700; border-radius: 0 6px 6px 0; box-shadow: 2px 2px 4px rgba(0,0,0,.4); }
+  .tabsb span.on { background: #E6D09E; transform: translateX(4px); }
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div class="desk" style="height:150px"></div>
+<div class="lamp" style="left:300px;top:-100px;width:1300px;height:1100px"></div>
+
+<div class="plate"><span class="badge">기 록</span><span class="sub">운영 일지 · 2071년 8월</span></div>
+
+<div class="keys"><div class="key on">전체</div><div class="key">사건</div><div class="key">정책</div><div class="key">연구</div><div class="key">연쇄</div><div class="key">지구</div></div>
+<div class="paper cal"><div class="org"><span>섹터 알파 관제실</span><span>운영 달력</span></div><h3>2071년 8월<small>결산까지 21일</small></h3><div class="grid7" id="cal"></div>
+  <div style="margin-top:10px;font-size:14px;color:var(--ink2);display:flex;gap:16px"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#C0392B"></i> 사건</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#A0611A"></i> 정책</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2B4A78"></i> 연구</span><span style="color:var(--red)">○ 연쇄</span></div></div>
+
+<div class="machine"><i></i></div>
+<div class="roll" id="roll"></div>
+
+<div class="binder"><div class="rings"><i></i><i></i><i></i><i></i></div>
+  <div class="tabsb"><span class="on">진행 중</span><span>지난 결과</span></div>
+  <div class="paper gp">
+    <div class="org"><span>세계연합 지시 · 2071년 3분기</span><span class="barcode"></span></div>
+    <h2>상가 민심</h2>
+    <div style="font-size:15px;line-height:1.7">상인회의 항의가 세계연합 감독관실까지 올라왔습니다. 이번 분기가 끝나기 전에 상인층의 만족도를 55까지 올리십시오.</div>
+    <div class="prog"><i></i><span class="goal"></span></div>
+    <div style="display:flex;justify-content:space-between;font-size:14px;color:var(--ink2)"><span>지금 46 / 55</span><span>9월 30일 판정 · 7주 남음</span></div>
+    <div class="row" style="margin-top:8px"><span>보상</span><b style="color:var(--green)">행정력 +35 · 상인층 만족도 +5</b></div>
+    <div class="row"><span>실패</span><b style="color:var(--red)">예산 삭감: 행정력 −15</b></div>
+    <div class="sec" style="margin-top:22px">지난 결과</div>
+    <div class="res"><div><b>청년 일자리</b><small>2071년 2분기 · 청년층 만족도 51 / 55</small></div><span class="stamp">실 패</span></div>
+    <div class="res"><div><b>조용한 도시</b><small>2071년 1분기 · 집단 행동 1번</small></div><span class="stamp" style="--sc:#2F6B3A">달 성</span></div>
+      </div>
+</div>
+
+<div class="film" style="left:1250px;top:760px;width:330px;z-index:6"><div class="hd"><span>LEVIATHAN 판독 · 이번 달</span><span>2071-08-11</span></div>
+  <div class="r"><span class="n">1</span><span><span class="w">기록</span><b>34</b>줄 · 사건 5 · 정책 2 · 연구 1</span></div>
+  <div class="r bad"><span class="n">2</span><span><span class="w">연쇄</span>7월에 바꾼 교대 시간이 8월 작업 거부를 불렀습니다</span></div></div>
+<div class="mk bad" style="left:528px;top:278px">2</div>
+
+<div class="vignette"></div>
+<script src="../lux/common.js"></script>
+<script>{ const v = new URLSearchParams(location.search).get("v") ?? "film"; if (v) document.body.classList.add("v-" + v); }</script>
+<script>
+  const R = document.getElementById("roll");
+  const L = [
+    ["08.11 08:00", "re", "연구", "자동 운영 68% · 단축 조건 정책 6개 중 3개"],
+    ["08.10 21:42", "zn", "지구", "주거 지구 이상 징후: 같은 자리를 오래 서성이는 주민"],
+    ["08.10 14:10", "ev", "사건", "상인회 질의 '교대 규칙' · [수용] 설명회를 열었습니다"],
+    ["08.09 09:00", "po", "정책", "순찰 강화 강도 1 → 2"],
+    ["08.08 19:30", "ch", "연쇄", "물류 센터 작업 거부 · 앞선 결정: 7월 교대 시간 변경", "mark"],
+    ["08.08 07:00", "di", "지시", "상가 민심 · 상인층 만족도 44 → 46"],
+    ["08.06 16:20", "ev", "사건", "학부모 민원 '야간 학원 교통' · [유도] 경로를 바꿨습니다"],
+    ["08.05 11:00", "zn", "지구", "물류·산업 지구 긴장도 63 · 위험 단계로 올라감", "hl"],
+    ["08.04 08:00", "re", "연구", "맞춤 학습 완료 · 맡은 업무 '수업 배정'"],
+    ["08.03 13:45", "ev", "사건", "박만수의 소식지 '누가 정했나' · [통제] 배포를 늦췄습니다"],
+    ["08.02 10:00", "zn", "지구", "교육 지구 · 학습 센터 착공 (2주)"],
+    ["08.01 00:00", "po", "정책", "배급제 시행 · 강도 2"],
+  ];
+  const line = ([d, k, kw, x, cls]) => el(R, "ln" + (cls ? " " + cls : ""), `<span class="d">${d}</span><span class="k k-${k}">${kw}</span><span class="x">${x}</span>`);
+  L.forEach(line);
+  el(R, "tear", "2071년 7월 결산 · 기준 충족 4 / 5");
+  [["07.31 22:00", "ev", "사건", "청년 모임 '밤의 광장' · [수용] 광장을 열어 두었습니다"], ["07.27 09:00", "po", "정책", "물류 센터 교대 시간 변경 (일자리 배정)", "hl"], ["07.24 15:30", "zn", "지구", "상업 지구 긴장도 52 · 주의"],
+   ["07.20 08:00", "re", "연구", "맞춤 학습 시작"], ["07.15 18:00", "ev", "사건", "정전 민원 · [통제] 배전 순서를 고정했습니다"]].forEach(line);
+  // the calendar: circled days had a chained event
+  const C = document.getElementById("cal");
+  const dots = { 1: "#A0611A", 2: "#C0392B", 4: "#2B4A78", 6: "#C0392B", 8: "#C0392B", 9: "#A0611A", 10: "#C0392B", 11: "#2B4A78" };
+  let h = ["일", "월", "화", "수", "목", "금", "토"].map(d => `<span class="h">${d}</span>`).join("");
+  for (let i = 0; i < 6; i++) h += "<span></span>";   // 2071-08-01 falls on this weekday
+  for (let d = 1; d <= 31; d++) h += `<span class="${d === 11 ? "today" : ""}">${d}${d === 8 ? '<i class="o"></i>' : ""}${dots[d] ? `<i class="dot" style="background:${dots[d]}"></i>` : ""}</span>`;
+  C.innerHTML = h;
+  fill();
+</script>
+</body>
+</html>
