@@ -322,6 +322,10 @@ namespace Sector.UI
                         if (respond == null)
                             return (null, null, null, null, null);
                         var r = Tension.ResponsesFor(a.Kind)[Tutorial.AnomalyResponse(session, a)];
+                        // the control room's file: the key is pressed first, then 대응 승인 (OpsRoomPages.cs)
+                        var approve = Named("tut-approve");
+                        if (approve != null && roomPick == Tutorial.AnomalyResponse(session, a))
+                            return Spot(approve, title, $"'{r.Label}'{Eul(r.Label)} 골랐습니다. '대응 승인'을 누르면 대응을 실행합니다.");
                         return Spot(respond, title, $"대응마다 내려가는 긴장도와 얻는 정보가 다릅니다. 지금은 연구에 쓸 정보가 필요하므로, 정보를 가장 많이 얻는 대응을 고릅니다. '{r.Label}'{Eul(r.Label)} 누르십시오.");
                     }
                     string lead = $"관찰 카메라에 이상 징후가 잡혔습니다. 이상 징후에 대응하면 그 지구의 긴장도가 내려가고 정보를 얻습니다. 연구를 시작하려면 정보가 {need.Info:0} 필요하고, 지금 정보는 {session.Info:0}입니다.";
@@ -335,7 +339,7 @@ namespace Sector.UI
                         RenderPage();
                         card = Named("tut-anomaly-" + a.Id);
                     }
-                    return Spot(card, title, $"오른쪽 목록에서 이 이상 징후를 누르십시오. {Society.Zones[a.Zone].Name}에서 포착된 {Tension.KindName(a.Kind)}입니다.");
+                    return Spot(card, title, $"{(roomTrial ? "아래 출력 쪽지에서" : "오른쪽 목록에서")} 이 이상 징후를 누르십시오. {Society.Zones[a.Zone].Name}에서 포착된 {Tension.KindName(a.Kind)}입니다.");
                 }
                 default:   // Run
                 {

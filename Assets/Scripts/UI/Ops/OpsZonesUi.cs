@@ -80,6 +80,8 @@ namespace Sector.UI
         {
             if (overlayOpen || !session.Anomalies.Contains(a))
                 return;
+            if (roomTrial && OpenRoomFile(a))   // the control room's observation file (OpsRoomPages.cs)
+                return;
             if (sim.Zone != a.Zone)
                 sim.ShowZone(a.Zone);
             watchCamera = true;

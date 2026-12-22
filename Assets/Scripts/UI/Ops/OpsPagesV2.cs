@@ -43,6 +43,8 @@ namespace Sector.UI
             switch (currentPage)
             {
                 case Page.Policy: Policy2(body, tools); break;
+                case Page.Research when roomTrial: RoomResearch(head, body); break;   // the control room (OpsRoomPages.cs)
+                case Page.Watch when roomTrial: RoomWatch(head, body); break;
                 case Page.Research: Research3(body, tools); break;
                 case Page.Citizens: Citizens2(body, tools); break;
                 case Page.Facility: Facility3(body, tools); break;

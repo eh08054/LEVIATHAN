@@ -331,6 +331,12 @@ namespace Sector.UI
             overlay.Clear();
             overlay.style.display = DisplayStyle.None;
             overlayOpen = false;
+            if (fileOpen)   // the control room's observation file held time (OpsRoomPages.cs)
+            {
+                fileOpen = false;
+                paused = fileWasPaused;
+                RefreshTime();
+            }
             Refresh();
         }
 

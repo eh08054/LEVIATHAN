@@ -71,6 +71,13 @@ namespace Sector.UI
             }
         }
 
+        // The route map (control room's 동선 지도, OpsRoomPages.cs): a pencil route between two districts' centres, LEVIATHAN's
+        // forecast as a dashed teal line on to a third with a ring there, and red stickers (residents sharing the complaint).
+        public int RouteFrom = -1, RouteTo = -1, Predict = -1;
+        public Func<int, int> StickersOf;
+
+        public Vector2 CentreOf(int zone) => Center(zone);
+
         public TwinView(Vector2[][] shapes, Func<int, int> stageOf, Func<int, int> anomaliesOf, Func<int, bool> openOf,
             Func<int, int> peopleOf, Func<int, string> labelOf)
         {
@@ -264,6 +271,82 @@ namespace Sector.UI
                 p.BeginPath();
                 p.Arc(c, 4f, 0f, 360f);
                 p.Fill();
+            }
+            DrawRoute(p);
+        }
+
+        void DrawRoute(Painter2D p)
+        {
+            if (StickersOf != null)
+            {
+                var state = Random.state;
+                for (int z = 0; z < shapes.Length; z++)
+                {
+                    int n = openOf(z) ? StickersOf(z) : 0;
+                    Random.InitState(7 + z * 31);   // stickers stay where they were stuck
+                    for (int i = 0; i < n; i++)
+                    {
+                        var at = At(RandomIn(z));
+                        p.fillColor = new Color32(214, 55, 46, 255);
+                        p.BeginPath(); p.Arc(at, 4.5f, 0f, 360f); p.Fill();
+                        p.strokeColor = new Color32(122, 23, 18, 255); p.lineWidth = 1f;
+                        p.BeginPath(); p.Arc(at, 4.5f, 0f, 360f); p.Stroke();
+                    }
+                }
+                Random.state = state;
+            }
+            if (RouteFrom >= 0 && RouteTo >= 0)
+            {
+                Vector2 a = At(Center(RouteFrom)), b = At(Center(RouteTo));
+                var mid = new Vector2(b.x, a.y);   // streets run square: along, then across
+                p.strokeColor = new Color32(58, 58, 58, 190); p.lineWidth = 2.4f; p.lineJoin = LineJoin.Round; p.lineCap = LineCap.Round;
+                p.BeginPath(); p.MoveTo(a); p.LineTo(mid); p.LineTo(b); p.Stroke();
+                p.strokeColor = new Color32(58, 58, 58, 110); p.lineWidth = 1.2f;
+                p.BeginPath(); p.MoveTo(a + new Vector2(2, 2)); p.LineTo(mid + new Vector2(2, 2)); p.LineTo(b + new Vector2(2, 2)); p.Stroke();
+                p.fillColor = Color.white; p.BeginPath(); p.Arc(b, 8f, 0f, 360f); p.Fill();
+                p.strokeColor = new Color32(179, 38, 30, 255); p.lineWidth = 3f; p.BeginPath(); p.Arc(b, 8f, 0f, 360f); p.Stroke();
+            }
+            if (Predict >= 0)
+            {
+                var film = new Color32(44, 138, 149, 255);
+                var b = At(Center(Predict));
+                if (RouteTo >= 0 && RouteTo != Predict)
+                {
+                    var a = At(Center(RouteTo));
+                    var mid = new Vector2(a.x, b.y);
+                    DashTo(p, a, mid, film); DashTo(p, mid, b, film);
+                }
+                float k = time * 0.6f % 1f;
+                p.fillColor = new Color(film.r / 255f, film.g / 255f, film.b / 255f, 0.12f);
+                Ellipse(p, b, new Vector2(64f, 34f)); p.Fill();
+                p.strokeColor = film; p.lineWidth = 2f;
+                Ellipse(p, b, new Vector2(64f, 34f)); p.Stroke();
+                p.strokeColor = new Color(film.r / 255f, film.g / 255f, film.b / 255f, 1f - k); p.lineWidth = 1.5f;
+                Ellipse(p, b, new Vector2(30f + 34f * k, 16f + 18f * k)); p.Stroke();
+            }
+        }
+
+        static void Ellipse(Painter2D p, Vector2 c, Vector2 r)
+        {
+            p.BeginPath();
+            for (int i = 0; i <= 40; i++)
+            {
+                float a = i / 40f * Mathf.PI * 2f;
+                var v = c + new Vector2(Mathf.Cos(a) * r.x, Mathf.Sin(a) * r.y);
+                if (i == 0) p.MoveTo(v); else p.LineTo(v);
+            }
+            p.ClosePath();
+        }
+
+        static void DashTo(Painter2D p, Vector2 a, Vector2 b, Color color)
+        {
+            p.strokeColor = color; p.lineWidth = 3f; p.lineCap = LineCap.Butt;
+            float len = (b - a).magnitude;
+            if (len < 1f) return;
+            var dir = (b - a) / len;
+            for (float s = 0; s < len; s += 15f)
+            {
+                p.BeginPath(); p.MoveTo(a + dir * s); p.LineTo(a + dir * Mathf.Min(len, s + 8f)); p.Stroke();
             }
         }
     }

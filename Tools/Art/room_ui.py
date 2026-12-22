@@ -125,6 +125,81 @@ def main():
     ImageDraw.Draw(sc).line([(0, 0), (3, 0)], fill=(0, 0, 0, 70))
     save(sc, "scan")
 
+    room_pages()
+
+
+ART = os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Resources", "Art")
+BLOCKS = ["culture", "shop", "admin", "home", "edu", "logistics", "energy", "research", "medical", "security", "site"]
+BRANCHES = ["education", "psychology", "technology", "life"]
+
+
+def mono(img, sepia=0.0, contrast=1.15, bright=1.0):
+    """black-and-white evidence print: grey, a little contrast, an optional warm cast"""
+    g = img.convert("L").point(lambda v: max(0, min(255, int(((v - 128) * contrast + 128) * bright))))
+    out = Image.merge("RGB", (g, g, g))
+    if sepia > 0:
+        tint = Image.new("RGB", out.size, (112, 84, 52))
+        out = Image.blend(out, Image.composite(tint, out, g.point(lambda v: 255 - v)), sepia)
+    return out
+
+
+def room_pages():
+    """the research board and the observation desk (2026-12-22): cork, manila, pins, black-and-white prints"""
+    # cork board: dark warm cork with light and dark specks (tiled)
+    cork = Image.new("RGB", (256, 256), (43, 38, 32))
+    px = cork.load()
+    for y in range(256):
+        for x in range(256):
+            n = random.randint(-5, 5)
+            r, g, b = px[x, y]
+            px[x, y] = (r + n, g + n, b + n)
+    d = ImageDraw.Draw(cork)
+    for _ in range(900):
+        x, y = random.randrange(256), random.randrange(256)
+        c = (62, 54, 44) if random.random() < 0.5 else (28, 24, 20)
+        d.ellipse((x, y, x + random.choice((1, 1, 2)), y + random.choice((1, 1, 2))), fill=c)
+    save(cork.filter(ImageFilter.GaussianBlur(0.3)), "cork")
+
+    save(grain(512, 512, (199, 174, 126), amount=5, fibres=80), "manila")
+
+    # push pin: a red head with a highlight and a soft shadow
+    pin = Image.new("RGBA", (32, 32))
+    sh = Image.new("RGBA", (32, 32))
+    ImageDraw.Draw(sh).ellipse((9, 12, 27, 30), fill=(0, 0, 0, 140))
+    pin.alpha_composite(sh.filter(ImageFilter.GaussianBlur(2.5)))
+    d = ImageDraw.Draw(pin)
+    d.ellipse((6, 5, 24, 23), fill=(150, 30, 26, 255))
+    d.ellipse((8, 6, 22, 20), fill=(196, 48, 42, 255))
+    d.ellipse((11, 8, 16, 13), fill=(240, 150, 140, 255))
+    save(pin, "pin")
+
+    # black-and-white prints of the district cameras (evidence photos, the map's snapshots)
+    for key in BLOCKS:
+        src = os.path.join(ART, "Blocks", key + ".png")
+        if os.path.exists(src):
+            im = Image.open(src).convert("RGB")
+            im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+            save(mono(im, contrast=1.2), "still_" + key)
+    # mug shots of the ten residents
+    for i in range(1, 11):
+        src = os.path.join(ART, "Cast", f"c{i:02d}_neutral.png")
+        if os.path.exists(src):
+            im = Image.open(src).convert("RGBA")
+            bg = Image.new("RGBA", im.size, (226, 222, 212, 255))
+            bg.alpha_composite(im)
+            im = bg.convert("RGB")
+            if im.width > 512:
+                im = im.resize((512, int(im.height * 512 / im.width)), Image.LANCZOS)
+            save(mono(im, contrast=1.1), f"face_c{i:02d}")
+    # the research cards' photos: one per branch, old print with a warm cast
+    for b in BRANCHES:
+        src = os.path.join(ART, "Illust", f"branch_{b}.png")
+        if os.path.exists(src):
+            im = Image.open(src).convert("RGB")
+            if im.width > 640:
+                im = im.resize((640, int(im.height * 640 / im.width)), Image.LANCZOS)
+            save(mono(im, sepia=0.35, contrast=1.1), "branch_" + b)
+
 
 if __name__ == "__main__":
     main()
