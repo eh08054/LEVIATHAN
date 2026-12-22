@@ -51,6 +51,17 @@
   <a class="item" href="tutorial.html?s=3"><div class="frame"><iframe src="tutorial.html?s=3"></iframe></div><div class="cap">사건 창에서 답 고르기<small>창 위에서도 같은 방식입니다. 수첩은 왜 이 답인지(세계연합 평가 기준)를, 리바이어던 필름은 세 답을 비교한 숫자를 맡습니다</small></div></a>
   <a class="item" href="tutorial.html?s=4"><div class="frame"><iframe src="tutorial.html?s=4"></iframe></div><div class="cap">시간이 흐르는 동안<small>교육 중에는 '지금 할 일' 자리를 쪽지가 대신합니다. 점검표와 다음에 멈추는 때만 적고, 화면은 가리지 않습니다</small></div></a>
 </div>
+<h2>오프닝 · 리바이어던이 깨어나는 밤 (2026-12-22)</h2>
+<div class="grid">
+  <a class="item" href="opening.html?s=1"><div class="frame"><iframe src="opening.html?s=1"></iframe></div><div class="cap">부팅<small>빈 관제실, 감독국 회선의 텔레프린터가 부팅 기록을 찍고, 홀로그램 탁자의 고리에 이름이 켜집니다. 자막은 책상 가장자리를 따라 나오는 텔레프린터 띠입니다</small></div></a>
+  <a class="item" href="opening.html?s=2"><div class="frame"><iframe src="opening.html?s=2"></iframe></div><div class="cap">기록 열람 · 전쟁<small>코르크 벽에 기록 사진(흑백 인화)과 붉은 실, 서류철 칸막이의 큰 연도, 줄에 집게로 건 일곱 장의 연표 카드(지금 줄은 붉은 테). 필름은 그 줄의 숫자</small></div></a>
+  <a class="item" href="opening.html?s=3"><div class="frame"><iframe src="opening.html?s=3"></iframe></div><div class="cap">기록 열람 · 복구<small>테이프로 붙인 모눈종이에 다섯 줄의 전후 막대, 손글씨 '쓴 전력의 열 배를 아꼈다', 필름은 계산(410 ÷ 38)</small></div></a>
+  <a class="item" href="opening.html?s=4"><div class="frame"><iframe src="opening.html?s=4"></iframe></div><div class="cap">표결<small>세계연합 총회 표결지(의안, 찬성·반대·기권 눈금)와 붉은 '가결' 도장</small></div></a>
+  <a class="item" href="opening.html?s=5"><div class="frame"><iframe src="opening.html?s=5"></iframe></div><div class="cap">홉스<small>1651년판 『리바이어던』 속표지와 제17장, 원문에 붉은 밑줄과 한국어 번역</small></div></a>
+  <a class="item" href="opening.html?s=6"><div class="frame"><iframe src="opening.html?s=6"></iframe></div><div class="cap">도시 스캔<small>처음 켜진 홀로그램 탁자 위 도시, 지구마다 잠금 표시와 놋쇠 이름표, 넘김식 계수기 30%</small></div></a>
+  <a class="item" href="opening.html?s=7"><div class="frame"><iframe src="opening.html?s=7"></iframe></div><div class="cap">입주민<small>책상에 떨어지는 입주 허가증(흑백 사진, 직업, 배정 지구)과 '입주 승인' 도장, 계수기 19,200</small></div></a>
+  <a class="item" href="opening.html?s=8"><div class="frame"><iframe src="opening.html?s=8"></iframe></div><div class="cap">감독관의 연락<small>인터폰의 붉은 등, 작은 모니터의 윤재희, 밀랍 봉인한 봉투 두 통(운영 계약서, 2071년 기준표)</small></div></a>
+</div>
 <script>
   const v = new URLSearchParams(location.search).get("v") || "film";
   document.querySelectorAll(".item").forEach(a => { const q = v ? "?v=" + v : ""; const h = a.getAttribute("href"); a.href = h.includes("?s=") ? h + (v ? "&v=" + v : "") : h.split("?")[0] + q; a.querySelector("iframe").src = a.getAttribute("href"); });
