@@ -149,7 +149,8 @@ namespace Sector.UI
                 var b = new Button(() => GoTo(currentPage == p && p != Page.Overview ? Page.Overview : p));
                 b.AddToClassList("mh-cmd");
                 var tile = new VisualElement { pickingMode = PickingMode.Ignore }; tile.AddToClassList("mh-cmd-hex"); b.Add(tile);
-                var ic = new LineIcon(icon, new Color(0.8f, 0.93f, 1f)) { pickingMode = PickingMode.Ignore }; ic.AddToClassList("mh-cmd-icon"); tile.Add(ic);
+                // on the room's cream keys the icon is printed in dark ink (a grey, so Palette.Icon keeps it)
+                var ic = new LineIcon(icon, roomTrial ? new Color(0.16f, 0.15f, 0.135f) : new Color(0.8f, 0.93f, 1f)) { pickingMode = PickingMode.Ignore }; ic.AddToClassList("mh-cmd-icon"); tile.Add(ic);
                 var lab = new Label(label) { pickingMode = PickingMode.Ignore }; lab.AddToClassList("mh-cmd-label"); b.Add(lab);
                 var badge = new Label { pickingMode = PickingMode.Ignore }; badge.AddToClassList("mh-cmd-badge"); badge.AddToClassList("num"); tile.Add(badge);
                 dock.Add(b);
@@ -182,6 +183,7 @@ namespace Sector.UI
             mainHud.Q<Button>("menu").clicked += () => sysMenu.ToggleInClassList("mh-sysmenu--open");
             RefreshMainHudControls();
             ZeroLabels(mainHud);
+            BuildRoomMain();   // the control room's main screen (OpsRoomMain.cs), only with roomTrial
             // the 3D model is the main view (2026-11-30); the painting is no longer offered
             SetModelMode(true);
         }
@@ -293,6 +295,7 @@ namespace Sector.UI
             }
             RefreshFeed();
             RefreshTodo();
+            RefreshRoomMain();
         }
 
         // Up to two cards: the tensest district and the latest log line. Rebuilt only on change.
@@ -344,6 +347,7 @@ namespace Sector.UI
             mhDate.text = $"{d.Year}. {d.Month}. {d.Day}   {(int)h:00}:{(int)(h % 1 * 60) / 10 * 10:00}";
             RefreshBroadcast();
             TickTodo();
+            TickRoomMain();
         }
 
         // Leviathan's announcement under the clock and on the street screen: it fades out, changes and fades in.

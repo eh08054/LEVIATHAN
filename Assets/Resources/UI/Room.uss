@@ -461,3 +461,38 @@
 .rm-paper .rm-film-row--bad .rm-film-val { color: rgb(122, 26, 20); }
 .rm-paper .rm-ai-note--bad .rm-l { color: rgb(122, 26, 20); }
 .rm-paper .rmw-log-t.rm-bad { color: rgb(179, 38, 30); }
+
+/* 동선 지도: the isometric plan's district tags (TwinView.Iso) */
+.rm-skin .twin--paper.rmw-twin .twin-name--tag { position: absolute; padding: 1px 7px; background-color: rgba(250, 246, 236, 0.94); border-width: 1px; border-color: rgb(28, 31, 36); border-radius: 0; color: rgb(28, 31, 36); font-size: 14px; -unity-font-style: bold; opacity: 1; }
+
+/* report (report.html): sheets under the top one, the staple, the overseer's note and signature, graph paper, pinned chain cards */
+.rm-under { position: absolute; background-color: rgb(226, 219, 200); }
+.rm-staple { position: absolute; left: 22px; top: 26px; width: 34px; height: 5px; rotate: -38deg; background-color: rgb(196, 196, 196); border-bottom-width: 1px; border-color: rgb(110, 110, 110); }
+.rm-opinion { margin-top: 8px; margin-right: 170px; font-size: 16px; white-space: normal; }
+.rm-sign { flex-direction: row; align-items: flex-end; margin-top: 10px; margin-right: 170px; }
+.rm-paper .rm-sign-who { font-size: 14px; color: rgb(87, 85, 73); }
+.rm-paper .rm-sign-hand { margin-left: 12px; font-size: 24px; -unity-font-style: bold-and-italic; color: rgb(43, 74, 140); rotate: -4deg; }
+.rm-graphcard { margin-bottom: 18px; rotate: 1.6deg; }
+.rm-graphcard .rm-paper { padding: 14px 18px; }
+.rm-graph { height: 150px; margin-top: 8px; }
+.rm-paper .rm-graph-t { font-size: 14px; letter-spacing: 2px; -unity-font-style: bold; }
+.rm-graph-axis { flex-direction: row; justify-content: space-between; margin-top: 4px; }
+.rm-paper .rm-graph-x { font-size: 14px; color: rgb(87, 85, 73); }
+.rm-paper .rm-graph-x.rm-bad { color: rgb(179, 38, 30); }
+.rm-graph-note { font-size: 14px; white-space: normal; }
+.rm-chainboard { padding-top: 6px; }
+.rm-card--lined { padding-top: 18px; }
+.rm-thread { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+/* directives (directive.html): a clip on each sheet, the acceptance stamp where the pointer rests, the envelope they came in */
+.rm-clip { position: absolute; left: 50%; top: -18px; width: 110px; height: 30px; margin-left: -55px; border-radius: 6px; border-bottom-width: 4px; border-color: rgb(110, 110, 110); background-color: rgb(196, 196, 196); }
+.rm-paper .rm-accept { position: absolute; right: 30px; bottom: 96px; padding: 4px 18px; border-width: 3px; border-color: rgba(192, 57, 43, 0.85); color: rgba(192, 57, 43, 0.85); font-size: 30px; -unity-font-style: bold; letter-spacing: 6px; rotate: -9deg; opacity: 0; transition-property: opacity; transition-duration: 0.15s; }
+.rm-dir--sel .rm-paper .rm-accept { opacity: 0.45; }
+.rm-dir { transition-property: translate; transition-duration: 0.15s; }
+.rm-dir--sel { translate: 0 -12px; }
+.rm-env { width: 520px; height: 170px; }
+.rm-env-lbl { position: absolute; left: 34px; top: 92px; }
+.rm-env-from { font-size: 14px; letter-spacing: 3px; color: rgb(58, 46, 26); }
+.rm-env-what { margin-top: 4px; font-size: 22px; letter-spacing: 4px; -unity-font-style: bold; color: rgb(58, 46, 26); }
+.rm-env-stamp { position: absolute; right: 28px; top: 92px; padding: 4px 12px; border-width: 2px; border-color: rgb(179, 38, 30); color: rgb(179, 38, 30); font-size: 15px; letter-spacing: 3px; -unity-font-style: bold; rotate: 4deg; }
+.rm-env-seal { position: absolute; left: 50%; top: -6px; width: 60px; margin-left: -30px; -unity-text-align: middle-center; font-size: 12px; -unity-font-style: bold; color: rgba(255, 220, 210, 0.8); white-space: normal; }

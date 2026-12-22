@@ -200,6 +200,7 @@ namespace Sector.UI
                 int at = i;
                 var def = Goals.Get(offer[i]);
                 var paper = Paper(dirs, "rm-dir " + tilt[i % 3]);
+                Add(paper.parent, "rm-clip").pickingMode = PickingMode.Ignore;
                 Org(paper, $"세계연합 감독국 · 지시 {i + 1}/{offer.Count}");
                 Text(paper, $"WU-SA-{session.Date.Year}-Q{(session.Date.Month - 1) / 3 + 1}-0{i + 1}", "rm-l rm-code");
                 Text(paper, def.Title, "rm-l rm-h1");
@@ -215,6 +216,8 @@ namespace Sector.UI
                 var goal = Row(paper, "지금", p.Text);
                 Mark(goal, i + 1, false);
                 Row(paper, "판정", def.Check == GoalCheck.Hold ? "분기 말에 판정합니다" : "이루는 즉시 완료합니다");
+                var quarterEnd = new DateTime(session.Date.Year, (session.Date.Month - 1) / 3 * 3 + 3, 1).AddMonths(1).AddDays(-1);
+                Row(paper, "기한", $"{quarterEnd.Month}월 {quarterEnd.Day}일 · 남은 기간 {Math.Max(0, (quarterEnd - session.Date).Days) / 7}주");
                 Row(paper, "보상", def.RewardText, "rm-good");
                 Row(paper, "실패", def.PenaltyText, "rm-bad");
                 Row(paper, "설계도", "이루면 잠긴 시설 설계도 셋 가운데 하나");
@@ -227,10 +230,25 @@ namespace Sector.UI
                 }) { text = "이 지시를 받습니다", name = "tut-directive-" + def.Id };   // the tutorial points at it
                 accept.AddToClassList("rm-press");
                 paper.Add(accept);
+                // pointing at a sheet lifts it and shows where the acceptance stamp would land
+                var ghost = Text(paper, "수 락", "rm-l rm-accept");
+                ghost.pickingMode = PickingMode.Ignore;
+                var sheet = paper.parent;
+                sheet.RegisterCallback<PointerEnterEvent>(_ => sheet.AddToClassList("rm-dir--sel"));
+                sheet.RegisterCallback<PointerLeaveEvent>(_ => sheet.RemoveFromClassList("rm-dir--sel"));
                 rows.Add((def.Title, p.Met ? $"지금 {p.Text} · 이미 조건을 채웠습니다" : $"지금 {p.Text}", false));
             }
 
             var foot = Add(content, "rm-dir-foot");
+            // the envelope they came in: the World Union's wax seal broken, the receipt stamped
+            var env = new Envelope();
+            env.AddToClassList("rm-env");
+            foot.Add(env);
+            var lbl = Add(env, "rm-env-lbl");
+            Text(lbl, "세계연합 감독국 → 섹터 알파 관제실", "rm-l rm-env-from");
+            Text(lbl, $"분기 지시 · {session.Date.Year}년 {(session.Date.Month - 1) / 3 + 1}분기", "rm-l rm-env-what");
+            Text(env, "개봉 확인", "rm-l rm-env-stamp");
+            Text(env, "세계\n연합", "rm-l rm-env-seal");
             var film = Film(foot, $"{session.Date:yyyy-MM-dd}", "rm-film--block");
             film.style.width = 640;
             for (int i = 0; i < rows.Count; i++)
@@ -253,6 +271,17 @@ namespace Sector.UI
             RoomSheet();
             var rep = Add(body, "rm-rep");
             var paper = Paper(rep, "rm-rep-paper");
+            // two sheets under the top one, a staple through the corner (report.html)
+            var wrap = paper.parent;
+            foreach (var (deg, dx) in new[] { (1.6f, 8f), (0.6f, 3f) })
+            {
+                var under = new VisualElement { pickingMode = PickingMode.Ignore };
+                under.AddToClassList("rm-under");
+                under.style.left = dx; under.style.top = dx; under.style.right = -dx; under.style.bottom = -dx;
+                Tilt(under, deg);
+                wrap.Insert(0, under);
+            }
+            Add(wrap, "rm-staple").pickingMode = PickingMode.Ignore;
             Org(paper, "세계연합 감독국 · 섹터 알파 시범 운영");
             Text(paper, $"{r.Month:yyyy년 M월} 운영 결산", "rm-l rm-h1");
             Text(paper, "헌장 다섯 지표를 이달 1일과 말일에 읽어 비교합니다. " + GradeLine(r), "rm-l rm-lead");
@@ -300,6 +329,12 @@ namespace Sector.UI
                 Sec(paper, $"{r.Year.Year}년 헌장 판정");
                 Row(paper, "결과", $"기준치 이상인 지표 {r.Year.KeptCount}개 · {CharterInfo.Outcome(r.Year.KeptCount)}", r.Year.KeptCount <= 2 ? "rm-bad" : "");
             }
+            Sec(paper, "감독관 의견");
+            Text(paper, Opinion(kept, worst, worstGap, year), "rm-l rm-para rm-opinion");
+            var sign = Add(paper, "rm-sign");
+            Text(sign, "시범 운영 감독관 윤재희", "rm-l rm-sign-who");
+            Text(sign, "윤재희", "rm-l rm-sign-hand");
+
             var stamp = Add(paper, "rm-rep-stamp");
             stamp.pickingMode = PickingMode.Ignore;
             Text(stamp, "세계연합", "rm-l").style.fontSize = 16;
@@ -313,13 +348,17 @@ namespace Sector.UI
                 var adjust = new Button(() => GoTo(Page.Policy)) { text = "정책 조정" };
                 adjust.AddToClassList("rm-btn");
                 foot.Add(adjust);
-                var next = new Button(ResumeFromReport) { text = "결산 확인 · 다음 달로" };
+                var people = new Button(() => { subPage[Page.Report] = 1; sfx?.Play(Cue.Select); RenderPage(); }) { text = "시민 반응 보기" };
+                people.AddToClassList("rm-btn");
+                foot.Add(people);
+                var next = new Button(ResumeFromReport) { text = "결산 확인" };
                 next.AddToClassList("rm-press");
                 foot.Add(next);
             }
 
             // right: LEVIATHAN's reading sheet, then this month's chain as index cards
             var side = Add(rep, "rm-rep-side");
+            TrendCard(side, worst, year);
             var film = Film(side, $"{r.Month:yyyy-MM} 말일", "rm-film--block");
             int n = 0;
             foreach (var (title, sub) in Causes(r).Take(3))
@@ -331,17 +370,82 @@ namespace Sector.UI
             if (r.Chains.Count > 0)
             {
                 Text(side, "이번 달, 앞선 결정이 불러온 사건", "rm-l rm-side-h");
+                var board = Add(side, "rm-chainboard");
+                var cards = new List<VisualElement>();
+                int ci = 0;
                 foreach (var link in r.Chains)
                 {
                     int arrow = link.LastIndexOf(" → ", StringComparison.Ordinal);
-                    var card = Add(side, "rm-card");
-                    Text(card, "연쇄", "rm-l rm-card-m");
+                    var card = Add(board, "rm-card rm-card--lined");
+                    card.style.marginLeft = ci % 2 == 0 ? 0 : 50;
+                    card.style.marginRight = ci % 2 == 0 ? 50 : 0;
+                    Tilt(card, ci % 2 == 0 ? -1.4f : 1.6f);
+                    Text(card, $"연쇄 {++ci}", "rm-l rm-card-m");
                     Text(card, arrow > 0 ? link.Substring(arrow + 3) : link, "rm-l rm-card-t");
                     if (arrow > 0)
                         Text(card, "앞선 결정: " + link.Substring(0, arrow), "rm-l rm-card-s");
+                    Pin(card, 190, 4);
+                    cards.Add(card);
                 }
+                // red thread from pin to pin, over the cards
+                var thread = new VisualElement { pickingMode = PickingMode.Ignore };
+                thread.AddToClassList("rm-thread");
+                thread.generateVisualContent += ctx =>
+                {
+                    var tp = ctx.painter2D;
+                    for (int i = 0; i + 1 < cards.Count; i++)
+                    {
+                        Vector2 a = new Vector2(cards[i].layout.x + 190, cards[i].layout.y + 6), b = new Vector2(cards[i + 1].layout.x + 190, cards[i + 1].layout.y + 6);
+                        var c = (a + b) / 2f + new Vector2(i % 2 == 0 ? 70f : -70f, 0f);
+                        tp.strokeColor = new Color32(179, 38, 30, 230); tp.lineWidth = 2f; tp.lineCap = LineCap.Round;
+                        tp.BeginPath(); tp.MoveTo(a);
+                        for (int k = 1; k <= 24; k++) { float t = k / 24f; tp.LineTo((1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t * b); }
+                        tp.Stroke();
+                    }
+                };
+                board.Add(thread);
+                board.RegisterCallback<GeometryChangedEvent>(_ => thread.MarkDirtyRepaint());
             }
             ZeroRoom(rep);
+        }
+
+        // the overseer's note under the report: the reading furthest under the line, the hottest district, and what the year's
+        // judgment would make of the readings as they stand (OpsCharter.JudgeYear: 4+ kept = up a stage, 3 = held, 2 or fewer = warning)
+        string Opinion(int kept, int worst, float gap, int year)
+        {
+            var parts = new List<string>();
+            if (worst >= 0)
+                { string n = CharterInfo.Name((Charter)worst); parts.Add($"{n}{Josa.IGa(n)} 올해 기준보다 {gap:0} 낮습니다."); }
+            int hot = Enumerable.Range(0, Society.Zones.Count).Where(session.ZoneOpen).OrderByDescending(z => session.ZoneTension[z]).DefaultIfEmpty(-1).First();
+            if (hot >= 0 && session.TensionStage(hot) >= 3)
+                parts.Add($"{Society.Zones[hot].Name}의 긴장도가 {session.ZoneTension[hot]:0}입니다. 다음 달에도 오르면 주변 지구로 번질 수 있습니다.");
+            parts.Add(kept >= 4 ? $"지금 지표로 {year}년 말 판정을 받으면 권한이 한 단계 오릅니다."
+                : kept == 3 ? $"지금 지표로 {year}년 말 판정을 받으면 권한 단계가 그대로 유지됩니다."
+                : $"지금 지표로 {year}년 말 판정을 받으면 세계연합의 경고를 받습니다.");
+            return string.Join(" ", parts);
+        }
+
+        // graph paper taped to the report: a reading over the last six weeks against this year's line (the one furthest
+        // under it, else the one closest to it), with LEVIATHAN's dashed guess for next week
+        void TrendCard(VisualElement side, int worst, int year)
+        {
+            int k = worst;
+            if (k < 0)
+                k = Enumerable.Range(0, CharterInfo.Count).OrderBy(i => session.CharterNow[i] - CharterInfo.Threshold(year - 2070, (Charter)i)).First();
+            float need = CharterInfo.Threshold(year - 2070, (Charter)k);
+            var weeks = session.CharterHistory.Skip(Math.Max(0, session.CharterHistory.Count - 6)).Select(w => w[k]).ToList();
+            var card = Paper(side, "rm-graphcard");
+            Add(card.parent, "rm-tape rm-tape--l").pickingMode = PickingMode.Ignore;
+            Text(card, $"{CharterInfo.Name((Charter)k)} · 최근 {Math.Max(weeks.Count, 1)}주", "rm-l rm-graph-t");
+            var g = new TrendGraph(weeks, need);
+            g.AddToClassList("rm-graph");
+            card.Add(g);
+            if (weeks.Count < 2)
+                Text(card, "주간 기록이 두 주 이상 쌓이면 그래프를 그립니다.", "rm-l rm-graph-note");
+            var axis = Add(card, "rm-graph-axis");
+            Text(axis, weeks.Count > 0 ? $"{weeks.Count}주 전" : "", "rm-l rm-graph-x");
+            Text(axis, $"기준 {need:0} · 점선은 다음 주 예측", "rm-l rm-graph-x rm-bad");
+            Text(axis, "이번 주", "rm-l rm-graph-x");
         }
 
         // the part of a charter reading that moved it most this month (CharterInfo.PartNames), or null when the parts are not known
@@ -356,6 +460,75 @@ namespace Sector.UI
                 .OrderByDescending(j => Math.Abs(r.PartsAfter[k][j] - r.PartsBefore[k][j]) * weights[j])
                 .DefaultIfEmpty(-1).First();
             return top < 0 ? null : $"{names[top]} {Signed(r.PartsAfter[k][top] - r.PartsBefore[k][top])}";
+        }
+    }
+
+    // The report's graph paper: faint grid, the year's line dashed in red, the weekly readings in ink, a dashed guess for next week.
+    public class TrendGraph : VisualElement
+    {
+        readonly List<float> values; readonly float line;
+        public TrendGraph(List<float> values, float line) { this.values = values; this.line = line; pickingMode = PickingMode.Ignore; generateVisualContent += Draw; }
+
+        void Draw(MeshGenerationContext ctx)
+        {
+            var r = contentRect;
+            if (r.width <= 0f) return;
+            var p = ctx.painter2D;
+            p.strokeColor = new Color32(43, 74, 120, 40); p.lineWidth = 1f;
+            for (float x = 0; x <= r.width; x += 16f) { p.BeginPath(); p.MoveTo(new Vector2(x, 0)); p.LineTo(new Vector2(x, r.height)); p.Stroke(); }
+            for (float y = 0; y <= r.height; y += 16f) { p.BeginPath(); p.MoveTo(new Vector2(0, y)); p.LineTo(new Vector2(r.width, y)); p.Stroke(); }
+            var all = values.Concat(new[] { line }).ToList();
+            float lo = Mathf.Floor((all.Min() - 6f) / 5f) * 5f, hi = Mathf.Ceil((all.Max() + 6f) / 5f) * 5f;
+            float Y(float v) => r.height - 8f - (v - lo) / Math.Max(1f, hi - lo) * (r.height - 16f);
+            float step = (r.width - 40f) / Math.Max(1, values.Count);
+            float X(int i) => 12f + i * step;
+            var red = new Color32(192, 57, 43, 255);
+            p.strokeColor = red; p.lineWidth = 1.5f; p.lineCap = LineCap.Butt;
+            for (float x = 0; x < r.width; x += 11f) { p.BeginPath(); p.MoveTo(new Vector2(x, Y(line))); p.LineTo(new Vector2(Mathf.Min(r.width, x + 6f), Y(line))); p.Stroke(); }
+            if (values.Count < 2) return;
+            var ink = new Color32(28, 31, 36, 255);
+            p.strokeColor = ink; p.lineWidth = 2.5f; p.lineJoin = LineJoin.Round; p.lineCap = LineCap.Round;
+            p.BeginPath(); p.MoveTo(new Vector2(X(0), Y(values[0])));
+            for (int i = 1; i < values.Count; i++) p.LineTo(new Vector2(X(i), Y(values[i])));
+            p.Stroke();
+            p.fillColor = ink;
+            for (int i = 0; i < values.Count; i++) { p.BeginPath(); p.Arc(new Vector2(X(i), Y(values[i])), 4f, 0f, 360f); p.Fill(); }
+            // next week, if it keeps the last week's slope
+            int n = values.Count - 1;
+            var a = new Vector2(X(n), Y(values[n]));
+            var b = new Vector2(X(n) + step * 0.8f, Y(values[n] + (values[n] - values[n - 1]) * 0.8f));
+            p.strokeColor = new Color32(44, 138, 149, 255); p.lineWidth = 2f; p.lineCap = LineCap.Butt;
+            var d = b - a; float len = d.magnitude;
+            for (float t = 0; t < len; t += 8f) { p.BeginPath(); p.MoveTo(a + d / len * t); p.LineTo(a + d / len * Mathf.Min(len, t + 4f)); p.Stroke(); }
+        }
+    }
+
+    // The quarter's envelope (directive.html): the opened flap above the body, a broken red wax seal on the flap's point.
+    public class Envelope : VisualElement
+    {
+        public Envelope() { pickingMode = PickingMode.Ignore; generateVisualContent += Draw; }
+
+        void Draw(MeshGenerationContext ctx)
+        {
+            var r = contentRect;
+            if (r.width <= 0f) return;
+            var p = ctx.painter2D;
+            float flap = 70f;
+            // the flap, folded open above the body
+            p.fillColor = new Color32(168, 138, 85, 255);
+            p.BeginPath(); p.MoveTo(new Vector2(0, flap)); p.LineTo(new Vector2(r.width / 2f, 0)); p.LineTo(new Vector2(r.width, flap)); p.ClosePath(); p.Fill();
+            p.fillColor = new Color32(184, 154, 100, 255);
+            p.BeginPath(); p.MoveTo(new Vector2(0, flap)); p.LineTo(new Vector2(r.width, flap)); p.LineTo(new Vector2(r.width, r.height)); p.LineTo(new Vector2(0, r.height)); p.ClosePath(); p.Fill();
+            p.strokeColor = new Color32(140, 112, 66, 255); p.lineWidth = 1f;
+            p.BeginPath(); p.MoveTo(new Vector2(0, r.height)); p.LineTo(new Vector2(r.width / 2f, flap + (r.height - flap) * 0.45f)); p.LineTo(new Vector2(r.width, r.height)); p.Stroke();
+            // the seal, cracked through: two halves pulled apart
+            var c = new Vector2(r.width / 2f, 18f);
+            p.fillColor = new Color32(150, 34, 26, 255);
+            p.BeginPath(); p.MoveTo(c + new Vector2(-2, -30)); p.Arc(c + new Vector2(-4, 0), 30f, 270f, 90f, ArcDirection.CounterClockwise);
+            p.LineTo(c + new Vector2(-6, 12)); p.LineTo(c + new Vector2(2, -2)); p.LineTo(c + new Vector2(-6, -14)); p.ClosePath(); p.Fill();
+            p.fillColor = new Color32(170, 44, 34, 255);
+            p.BeginPath(); p.MoveTo(c + new Vector2(6, -30)); p.Arc(c + new Vector2(8, 0), 30f, 270f, 90f, ArcDirection.Clockwise);
+            p.LineTo(c + new Vector2(4, 12)); p.LineTo(c + new Vector2(12, -2)); p.LineTo(c + new Vector2(4, -14)); p.ClosePath(); p.Fill();
         }
     }
 }

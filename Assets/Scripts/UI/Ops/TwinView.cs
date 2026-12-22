@@ -27,6 +27,7 @@ namespace Sector.UI
         readonly Func<int, string> labelOf;
         readonly List<Dot> dots = new List<Dot>();
         readonly Label hover;
+        readonly List<Label> names = new List<Label>();
         int hoverZone = -1;
         float time;
 
@@ -78,6 +79,42 @@ namespace Sector.UI
 
         public Vector2 CentreOf(int zone) => Center(zone);
 
+        // where a district's centre lands on screen (pixels), flat or isometric
+        public Vector2 ScreenOf(int zone) => Map(Center(zone));
+
+        // The isometric printed plan (the control room's 동선 지도, after Tools/Art/proto/room/watch_map.html): the grid's ground turned
+        // 45° and halved in height, districts as inked plots (red hatching from 위험, brown at 주의), small boxes standing on them
+        // as buildings (front, side and roof in three paper tones, taller in 관리), names lifted on tags. No people dots.
+        // The ground and buildings draw on a static child that repaints only when the size, the hovered district or a stage
+        // changes; stickers, routes and rings on a second child every step.
+        bool iso;
+        VisualElement isoGround, isoTop;
+        public Func<int, float> TensionOf;
+        public bool Iso
+        {
+            get => iso;
+            set
+            {
+                iso = value;
+                if (value && isoGround == null)
+                {
+                    isoGround = new VisualElement { pickingMode = PickingMode.Ignore };
+                    isoGround.style.position = Position.Absolute;
+                    isoGround.style.left = 0; isoGround.style.top = 0; isoGround.style.right = 0; isoGround.style.bottom = 0;
+                    isoGround.generateVisualContent += DrawIsoGround;
+                    isoTop = new VisualElement { pickingMode = PickingMode.Ignore };
+                    isoTop.style.position = Position.Absolute;
+                    isoTop.style.left = 0; isoTop.style.top = 0; isoTop.style.right = 0; isoTop.style.bottom = 0;
+                    isoTop.generateVisualContent += DrawIsoTop;
+                    Insert(0, isoGround);
+                    Insert(1, isoTop);
+                    RegisterCallback<GeometryChangedEvent>(_ => { boxes = null; isoGround.MarkDirtyRepaint(); PlaceNames(); });
+                }
+                PlaceNames();
+                MarkDirtyRepaint();
+            }
+        }
+
         public TwinView(Vector2[][] shapes, Func<int, int> stageOf, Func<int, int> anomaliesOf, Func<int, bool> openOf,
             Func<int, int> peopleOf, Func<int, string> labelOf)
         {
@@ -125,6 +162,7 @@ namespace Sector.UI
                 name.AddToClassList("twin-name");
                 name.style.left = Length.Percent(shapes[z].Min(v => v.x) + 1.5f);
                 name.style.top = Length.Percent(shapes[z].Min(v => v.y) + 1.5f);
+                names.Add(name);
                 Add(name);
             }
             hover.BringToFront();
@@ -134,12 +172,77 @@ namespace Sector.UI
 
         Vector2 At(Vector2 v) => new Vector2(contentRect.width * v.x / 100f, contentRect.height * v.y / 100f);
 
+        // the isometric frame: X = ox + (u - w)·ax, Y = oy + (u + w)·ay - lift, u and w the grid's x and y in 0..1, fitted to the
+        // rect from the shapes' own spread (room above for the tallest boxes and the name tags)
+        float ox, oy, ax, ay, isoFor = -1f;
+        void Frame()
+        {
+            var r = contentRect;
+            if (r.width <= 0f) { ax = ay = 1f; return; }
+            if (Mathf.Approximately(isoFor, r.width * 10000f + r.height)) return;
+            isoFor = r.width * 10000f + r.height;
+            float dmin = float.MaxValue, dmax = float.MinValue, smin = float.MaxValue, smax = float.MinValue;
+            foreach (var sh in shapes)
+                foreach (var v in sh)
+                {
+                    float u = v.x / 100f, w = v.y / 100f;
+                    dmin = Mathf.Min(dmin, u - w); dmax = Mathf.Max(dmax, u - w);
+                    smin = Mathf.Min(smin, u + w); smax = Mathf.Max(smax, u + w);
+                }
+            const float top = 70f, pad = 16f;
+            ax = Mathf.Min((r.width - pad * 2f) / Mathf.Max(0.01f, dmax - dmin), (r.height - top - pad) / Mathf.Max(0.01f, smax - smin) * 2f);
+            ay = ax * 0.5f;
+            ox = r.width / 2f - (dmin + dmax) / 2f * ax;
+            oy = top + (r.height - top - pad) / 2f - (smin + smax) / 2f * ay;
+        }
+
+        Vector2 IsoAt(Vector2 v, float lift = 0f)
+        {
+            Frame();
+            float u = v.x / 100f, w = v.y / 100f;
+            return new Vector2(ox + (u - w) * ax, oy + (u + w) * ay - lift);
+        }
+
+        Vector2 Map(Vector2 v) => iso ? IsoAt(v) : At(v);
+
+        void PlaceNames()
+        {
+            for (int z = 0; z < names.Count; z++)
+            {
+                var n = names[z];
+                if (!iso)
+                {
+                    n.style.left = Length.Percent(shapes[z].Min(v => v.x) + 1.5f);
+                    n.style.top = Length.Percent(shapes[z].Min(v => v.y) + 1.5f);
+                    continue;
+                }
+                n.EnableInClassList("twin-name--tag", true);
+                var c = IsoAt(Center(z), ax * 0.13f);
+                string word = labelOf(z).Split(' ')[0];
+                if (TensionOf != null && openOf(z))
+                {
+                    float t = TensionOf(z);
+                    string hex = t >= 60f ? "C0392B" : t >= 40f ? "B9771A" : "2F6B3A";
+                    word += $" <color=#{hex}>{t:0}</color>";
+                }
+                n.text = word;
+                n.style.left = c.x; n.style.top = c.y;
+                n.style.translate = new Translate(Length.Percent(-50), Length.Percent(-100));
+            }
+        }
+
         int ZoneAt(Vector2 local)
         {
             var r = contentRect;
             if (r.width <= 0f)
                 return -1;
             var p = new Vector2(local.x / r.width * 100f, local.y / r.height * 100f);
+            if (iso)
+            {
+                Frame();
+                float a = (local.x - ox) / ax, b = (local.y - oy) / ay;
+                p = new Vector2((a + b) / 2f * 100f, (b - a) / 2f * 100f);
+            }
             for (int z = 0; z < shapes.Length; z++)
                 if (Inside(shapes[z], p))
                     return z;
@@ -185,9 +288,18 @@ namespace Sector.UI
             }
         }
 
+        int stageSig = -1;
         void Step(float dt)
         {
             time += dt;
+            if (iso)
+            {
+                int sig = hoverZone + 1;
+                for (int z = 0; z < shapes.Length; z++) sig = sig * 7 + (openOf(z) ? stageOf(z) + 1 : 0);
+                if (sig != stageSig) { stageSig = sig; isoGround.MarkDirtyRepaint(); PlaceNames(); }
+                isoTop.MarkDirtyRepaint();
+                return;
+            }
             foreach (var d in dots)
             {
                 // In tense districts people drift together toward one spot (a gathering forming).
@@ -206,7 +318,7 @@ namespace Sector.UI
         void Draw(MeshGenerationContext ctx)
         {
             var r = contentRect;
-            if (r.width <= 0f)
+            if (r.width <= 0f || iso)
                 return;
             var p = ctx.painter2D;
             // grid
@@ -286,7 +398,7 @@ namespace Sector.UI
                     Random.InitState(7 + z * 31);   // stickers stay where they were stuck
                     for (int i = 0; i < n; i++)
                     {
-                        var at = At(RandomIn(z));
+                        var at = Map(RandomIn(z));
                         p.fillColor = new Color32(214, 55, 46, 255);
                         p.BeginPath(); p.Arc(at, 4.5f, 0f, 360f); p.Fill();
                         p.strokeColor = new Color32(122, 23, 18, 255); p.lineWidth = 1f;
@@ -297,8 +409,8 @@ namespace Sector.UI
             }
             if (RouteFrom >= 0 && RouteTo >= 0)
             {
-                Vector2 a = At(Center(RouteFrom)), b = At(Center(RouteTo));
-                var mid = new Vector2(b.x, a.y);   // streets run square: along, then across
+                Vector2 a = Map(Center(RouteFrom)), b = Map(Center(RouteTo));
+                var mid = Map(new Vector2(Center(RouteTo).x, Center(RouteFrom).y));   // streets run square: along, then across
                 p.strokeColor = new Color32(58, 58, 58, 190); p.lineWidth = 2.4f; p.lineJoin = LineJoin.Round; p.lineCap = LineCap.Round;
                 p.BeginPath(); p.MoveTo(a); p.LineTo(mid); p.LineTo(b); p.Stroke();
                 p.strokeColor = new Color32(58, 58, 58, 110); p.lineWidth = 1.2f;
@@ -309,11 +421,11 @@ namespace Sector.UI
             if (Predict >= 0)
             {
                 var film = new Color32(44, 138, 149, 255);
-                var b = At(Center(Predict));
+                var b = Map(Center(Predict));
                 if (RouteTo >= 0 && RouteTo != Predict)
                 {
-                    var a = At(Center(RouteTo));
-                    var mid = new Vector2(a.x, b.y);
+                    var a = Map(Center(RouteTo));
+                    var mid = Map(new Vector2(Center(RouteTo).x, Center(Predict).y));
                     DashTo(p, a, mid, film); DashTo(p, mid, b, film);
                 }
                 float k = time * 0.6f % 1f;
@@ -323,6 +435,140 @@ namespace Sector.UI
                 Ellipse(p, b, new Vector2(64f, 34f)); p.Stroke();
                 p.strokeColor = new Color(film.r / 255f, film.g / 255f, film.b / 255f, 1f - k); p.lineWidth = 1.5f;
                 Ellipse(p, b, new Vector2(30f + 34f * k, 16f + 18f * k)); p.Stroke();
+            }
+        }
+
+        // buildings: (corner in grid units, footprint, height in px), built once per size, back to front
+        struct Box { public Vector2 At; public float W, D, H; public int Zone; }
+        List<Box> boxes;
+
+        void BuildBoxes()
+        {
+            boxes = new List<Box>();
+            var state = Random.state;
+            for (int z = 0; z < shapes.Length; z++)
+            {
+                Random.InitState(101 + z * 17);
+                var s = shapes[z];
+                float x0 = s.Min(v => v.x), x1 = s.Max(v => v.x), y0 = s.Min(v => v.y), y1 = s.Max(v => v.y);
+                const float step = 5.6f, size = 2.7f;
+                for (float x = x0 + 1f; x < x1 - size; x += step)
+                    for (float y = y0 + 1f; y < y1 - size; y += step)
+                    {
+                        var c = new Vector2(x, y);
+                        float h = (0.018f + Random.value * (z == 2 ? 0.11f : 0.05f)) * ax;
+                        if (!Inside(s, c) || !Inside(s, c + new Vector2(size, 0)) || !Inside(s, c + new Vector2(0, size)) || !Inside(s, c + new Vector2(size, size)))
+                            continue;
+                        if (Random.value < 0.3f) continue;   // a yard or a square here and there
+                        boxes.Add(new Box { At = c, W = size, D = size, H = h, Zone = z });
+                    }
+            }
+            Random.state = state;
+            boxes.Sort((a, b) => (a.At.x + a.At.y).CompareTo(b.At.x + b.At.y));
+        }
+
+        static readonly Color32 Front = new Color32(212, 203, 178, 255), Side = new Color32(191, 181, 153, 255), Roof = new Color32(243, 237, 223, 255);
+
+        void Quad(Painter2D p, Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color fill, Color line, float width)
+        {
+            p.BeginPath(); p.MoveTo(a); p.LineTo(b); p.LineTo(c); p.LineTo(d); p.ClosePath();
+            p.fillColor = fill; p.Fill();
+            p.strokeColor = line; p.lineWidth = width; p.Stroke();
+        }
+
+        void DrawIsoGround(MeshGenerationContext ctx)
+        {
+            var r = contentRect;
+            if (r.width <= 0f || !iso) return;
+            Frame();
+            var p = ctx.painter2D;
+            p.lineJoin = LineJoin.Round;
+            // the plan's grid: lines along both ground axes
+            p.strokeColor = pal.Grid; p.lineWidth = 1f;
+            for (int i = -4; i <= 24; i++)
+            {
+                float k = i * 5f;
+                p.BeginPath(); p.MoveTo(IsoAt(new Vector2(k, -20f))); p.LineTo(IsoAt(new Vector2(k, 120f))); p.Stroke();
+                p.BeginPath(); p.MoveTo(IsoAt(new Vector2(-20f, k))); p.LineTo(IsoAt(new Vector2(120f, k))); p.Stroke();
+            }
+            for (int z = 0; z < shapes.Length; z++)
+            {
+                bool open = openOf(z);
+                int stage = open ? stageOf(z) : 0;
+                var poly = shapes[z].Select(v => IsoAt(v)).ToArray();
+                p.BeginPath(); p.MoveTo(poly[0]);
+                for (int i = 1; i < poly.Length; i++) p.LineTo(poly[i]);
+                p.ClosePath();
+                bool hov = open && z == hoverZone;
+                p.fillColor = hov ? new Color(pal.Hover.r, pal.Hover.g, pal.Hover.b, 0.18f) : new Color(1f, 1f, 1f, open ? 0.25f : 0.08f);
+                p.Fill();
+                if (stage >= 3) Hatch(p, poly, 35f, 7f, new Color32(192, 57, 43, 128), 1.6f);
+                else if (stage == 2) Hatch(p, poly, -35f, 9f, new Color32(185, 119, 26, 102), 1.4f);
+                p.BeginPath(); p.MoveTo(poly[0]);
+                for (int i = 1; i < poly.Length; i++) p.LineTo(poly[i]);
+                p.ClosePath();
+                p.strokeColor = !open ? pal.Closed : hov ? pal.Hover : pal.Line;
+                p.lineWidth = hov ? 2.6f : 1.6f;
+                p.Stroke();
+            }
+            if (boxes == null) BuildBoxes();
+            var ink = new Color32(28, 31, 36, 255);
+            foreach (var b in boxes)
+            {
+                bool open = openOf(b.Zone);
+                float a = open ? 1f : 0.35f;
+                Color line = new Color(ink.r / 255f, ink.g / 255f, ink.b / 255f, a);
+                Color F(Color32 c) => new Color(c.r / 255f, c.g / 255f, c.b / 255f, a);
+                Vector2 x0 = b.At, xw = b.At + new Vector2(b.W, 0), xd = b.At + new Vector2(0, b.D), xwd = b.At + new Vector2(b.W, b.D);
+                float h = open ? b.H : b.H * 0.4f;
+                Quad(p, IsoAt(xd), IsoAt(xwd), IsoAt(xwd, h), IsoAt(xd, h), F(Front), line, 0.8f);
+                Quad(p, IsoAt(xw), IsoAt(xwd), IsoAt(xwd, h), IsoAt(xw, h), F(Side), line, 0.8f);
+                Quad(p, IsoAt(x0, h), IsoAt(xw, h), IsoAt(xwd, h), IsoAt(xd, h), F(Roof), line, 0.8f);
+            }
+        }
+
+        void DrawIsoTop(MeshGenerationContext ctx)
+        {
+            if (!iso || contentRect.width <= 0f) return;
+            var p = ctx.painter2D;
+            for (int z = 0; z < shapes.Length; z++)
+            {
+                int n = openOf(z) ? anomaliesOf(z) : 0;
+                if (n == 0) continue;
+                var c = IsoAt(Center(z));
+                float k = (time * 0.8f + z * 0.3f) % 1f;
+                var col = stageOf(z) >= 4 ? Bad : Warn;
+                p.strokeColor = new Color(col.r, col.g, col.b, 0.9f * (1f - k));
+                p.lineWidth = 2f;
+                Ellipse(p, c, new Vector2(8f + k * 30f, 4f + k * 15f)); p.Stroke();
+            }
+            DrawRoute(p);
+        }
+
+        // diagonal ink lines clipped to a polygon (USS and Painter2D have no pattern fill)
+        static void Hatch(Painter2D p, Vector2[] poly, float angle, float gap, Color color, float width)
+        {
+            float rad = angle * Mathf.Deg2Rad;
+            var d = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+            var n = new Vector2(-d.y, d.x);
+            float lo = poly.Min(v => Vector2.Dot(v, n)), hi = poly.Max(v => Vector2.Dot(v, n));
+            p.strokeColor = color; p.lineWidth = width; p.lineCap = LineCap.Butt;
+            var hits = new List<float>();
+            for (float k = Mathf.Ceil(lo / gap) * gap; k < hi; k += gap)
+            {
+                hits.Clear();
+                for (int i = 0, j = poly.Length - 1; i < poly.Length; j = i++)
+                {
+                    float da = Vector2.Dot(poly[j], n) - k, db = Vector2.Dot(poly[i], n) - k;
+                    if ((da > 0f) == (db > 0f)) continue;
+                    var q = Vector2.Lerp(poly[j], poly[i], da / (da - db));
+                    hits.Add(Vector2.Dot(q, d));
+                }
+                hits.Sort();
+                for (int i = 0; i + 1 < hits.Count; i += 2)
+                {
+                    p.BeginPath(); p.MoveTo(n * k + d * hits[i]); p.LineTo(n * k + d * hits[i + 1]); p.Stroke();
+                }
             }
         }
 

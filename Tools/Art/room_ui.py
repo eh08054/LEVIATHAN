@@ -5,6 +5,7 @@ paper grain, the teleprinter's sprocket holes, tape, a raised hard key (9-slice,
 a soft shadow (9-slice), the red alarm light, the desk lamp's pool, the desk and the vignette.
 
     python Tools/Art/room_ui.py        -> Assets/Resources/UiKit4/*.png
+    python Tools/Art/room_ui.py main   -> only the main screen's room (room_main, holo_over)
 """
 import math
 import os
@@ -126,6 +127,7 @@ def main():
     save(sc, "scan")
 
     room_pages()
+    room_main()
 
 
 ART = os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Resources", "Art")
@@ -201,5 +203,107 @@ def room_pages():
             save(mono(im, sepia=0.35, contrast=1.1), "branch_" + b)
 
 
+# The main screen's room (Tools/Art/proto/room/main.html), 1920 x 1080 at the UI's reference size: the dark wall, a long window
+# over the night city at the top, the desk along the bottom and the hologram table, with a feathered elliptical hole where the
+# 3D model shows through (OpsRoomMain.cs fits the model camera's rect to the hole). holo_over is the table's glowing ring and a
+# faint teal wash, laid over the model. Keep HOLE in step with RoomHole in OpsRoomMain.cs.
+W, H = 1920, 1080
+WINDOW = (420, 0, 1500, 196)
+HOLE = (960, 545, 545, 290)      # centre x, y, radius x, y
+TABLE = (960, 772, 640, 156)
+
+
+def room_main():
+    import numpy as np
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    # wall: deep teal-black, darker toward the floor
+    t = yy / H
+    img = np.zeros((H, W, 3), np.float32)
+    top, bot = np.array([11, 26, 32], np.float32), np.array([6, 13, 16], np.float32)
+    img[:] = (top * (1 - t[..., None]) + bot * t[..., None])
+    # wall panels: faint vertical seams every 240 px
+    seam = ((xx % 240) < 2) & (yy < H - 190)
+    img[seam] += 6
+    # the window: the city at night, blurred, in a dark frame with two mullions
+    x0, y0, x1, y1 = WINDOW
+    city = Image.open(os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Resources", "UiKit3", "city.png")).convert("RGB")
+    cw, ch = x1 - x0, y1 - y0
+    sc = max(cw / city.width, ch / city.height * 2.2)
+    city = city.resize((int(city.width * sc), int(city.height * sc)), Image.LANCZOS)
+    oy = int(city.height * 0.42)
+    crop = city.crop(((city.width - cw) // 2, oy, (city.width - cw) // 2 + cw, oy + ch)).filter(ImageFilter.GaussianBlur(2.5))
+    c = np.asarray(crop, np.float32) * 0.62
+    c[..., 2] *= 1.08
+    img[y0:y1, x0:x1] = c
+    # inner shadow of the window frame
+    ix = np.minimum(xx[y0:y1, x0:x1] - x0, x1 - 1 - xx[y0:y1, x0:x1])
+    iy = y1 - 1 - yy[y0:y1, x0:x1]
+    shade = np.clip(np.minimum(ix, iy) / 40.0, 0, 1)
+    img[y0:y1, x0:x1] *= (0.35 + 0.65 * shade)[..., None]
+    frame = np.array([10, 17, 20], np.float32)
+    img[y0:y1 + 6, x0 - 6:x0] = frame
+    img[y0:y1 + 6, x1:x1 + 6] = frame
+    img[y1:y1 + 6, x0 - 6:x1 + 6] = frame
+    for mx in (780, 1140):
+        img[y0:y1, mx:mx + 6] = frame
+    # lamps: a warm pool top right, a cool glow over the table
+    def pool(cx, cy, rx, ry, col, a):
+        d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
+        k = np.clip(1 - d, 0, 1) ** 1.6 * a
+        return k[..., None] * np.array(col, np.float32)
+    img += pool(1650, 300, 700, 560, (255, 196, 120), 0.10)
+    img += pool(960, 560, 760, 420, (69, 227, 242), 0.07)
+    # the desk along the bottom
+    dy0 = H - 190
+    desk = (yy >= dy0)
+    dt = np.clip((yy - dy0) / 190.0, 0, 1)
+    dcol = np.array([42, 38, 32], np.float32) * (1 - dt[..., None]) + np.array([23, 20, 15], np.float32) * dt[..., None]
+    img = np.where(desk[..., None], dcol, img)
+    img[dy0:dy0 + 2] = np.array([58, 52, 42], np.float32)
+    grainx = ((xx % 9) < 3) & desk
+    img[grainx] += 2.5
+    # shadow above the desk edge
+    sh = np.clip(1 - (dy0 - yy) / 40.0, 0, 1) * (yy < dy0)
+    img *= (1 - 0.45 * sh)[..., None]
+    # the hologram table: a dark round top with a soft rim
+    cx, cy, rx, ry = TABLE
+    d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
+    inside = d <= 1
+    tcol = np.array([31, 42, 46], np.float32) * (1 - d[..., None]) + np.array([15, 20, 22], np.float32) * d[..., None]
+    img = np.where(inside[..., None], tcol, img)
+    rim = np.clip(1 - np.abs(d - 0.985) / 0.02, 0, 1)
+    img += rim[..., None] * np.array([40, 46, 44], np.float32) * (yy < cy)[..., None]
+    # table's shadow on the desk
+    ds = np.sqrt(((xx - cx) / (rx * 1.05)) ** 2 + ((yy - cy - 40) / (ry * 1.2)) ** 2)
+    img *= (1 - 0.5 * np.clip(1 - ds, 0, 1) * (~inside))[..., None]
+    # vignette
+    vd = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H * 0.55) / (H * 0.66)) ** 2)
+    img *= (1 - 0.6 * np.clip((vd - 0.6) / 0.5, 0, 1))[..., None]
+    # the hole: the model shows through an ellipse, feathered
+    hx, hy, hrx, hry = HOLE
+    hd = np.sqrt(((xx - hx) / hrx) ** 2 + ((yy - hy) / hry) ** 2)
+    alpha = np.clip((hd - 0.80) / 0.20, 0, 1)
+    alpha = alpha * alpha * (3 - 2 * alpha)
+    out = np.dstack([np.clip(img, 0, 255), alpha * 255]).astype(np.uint8)
+    save(Image.fromarray(out, "RGBA"), "room_main")
+
+    # over the model: the table's glowing ring and a faint teal wash in the hole
+    over = np.zeros((H, W, 4), np.float32)
+    rd = np.sqrt(((xx - cx) / (rx * 0.74)) ** 2 + ((yy - cy) / (ry * 0.74)) ** 2)
+    ring = np.clip(1 - np.abs(rd - 1) / 0.012, 0, 1)
+    glow = np.clip(1 - np.abs(rd - 1) / 0.09, 0, 1) ** 2
+    a = np.clip(ring * 0.75 + glow * 0.35, 0, 1)
+    wash = np.clip(1 - hd, 0, 1) ** 0.5 * 0.08
+    a = np.maximum(a, wash)
+    over[..., 0], over[..., 1], over[..., 2] = 69, 227, 242
+    over[..., 3] = a * 255
+    over[ring > 0.5, :3] = (168, 246, 255)
+    save(Image.fromarray(over.astype(np.uint8), "RGBA"), "holo_over")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["main"]:
+        room_main()
+    else:
+        main()

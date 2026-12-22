@@ -104,7 +104,7 @@ namespace Sector.UI
         {
             if (!modelMode || modelCity == null || modelCity.cam == null || mainHud == null)
                 return;
-            modelCity.cam.rect = new Rect(0, 0, 1, 1);
+            modelCity.cam.rect = RoomCameraRect();   // the hologram table's hole in the control room (OpsRoomMain.cs), else the whole screen
             if (modelHud != null) modelHud.frame = null;
             bool overview = currentPage == Page.Overview && !overlayOpen;
             modelCity.selected = currentPage == Page.Facility ? KeyOf(buildZone)
@@ -213,6 +213,7 @@ namespace Sector.UI
             modelHud?.SetShown(modelMode && overview);
             // pages sit in the middle of the screen: the side gauges and cards make room
             mainHud?.EnableInClassList("mh--page", !overview);
+            mainHud?.EnableInClassList("mh--roommain", roomTrial && overview);
             RefreshMainHudControls();
             if (mhCrisis != null && session != null)
                 RefreshMainHud();

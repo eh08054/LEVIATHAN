@@ -24,6 +24,9 @@ namespace Sector.Ops
 
         public float CharterValue(Charter c) => CharterNow[(int)c];
 
+        // The readings week by week (the last 26 weeks, oldest first), for the report's trend graph.
+        public readonly List<float[]> CharterHistory = new List<float[]>();
+
         // Off-charter readings the AI alone sees.
         public float Autonomy => Indices[Index.AutonomyReal];
 
@@ -150,6 +153,9 @@ namespace Sector.Ops
         void CharterWeekly()
         {
             ReadCharter(survey: false);
+            CharterHistory.Add((float[])CharterNow.Clone());
+            if (CharterHistory.Count > 26)
+                CharterHistory.RemoveAt(0);
         }
 
         // At each settlement: the survey at quarter ends, earnings above the year's best, the emergency audit,
@@ -288,6 +294,7 @@ namespace Sector.Ops
                             + ";" + string.Join(",", incidentDays.Select(d => d.ToString(Inv))));
             line("charterparts", string.Join(";", CharterParts.Select(p => string.Join(",", p.Select(F)))));
             line("monthcharter", string.Join(",", monthCharter.Select(F)) + "|" + string.Join(";", monthParts.Select(p => string.Join(",", p.Select(F)))));
+            line("charterhist", string.Join(";", CharterHistory.Select(w => string.Join(",", w.Select(F)))));
             line("judgments", string.Join(";", Judgments.Select(j =>
                 j.Year.ToString(Inv) + ":" + string.Join(",", j.Values.Select(F)) + ":" + string.Join(",", j.Needed.Select(F)))));
         }
@@ -329,6 +336,13 @@ namespace Sector.Ops
                     if (v.Length == monthParts[i].Length)
                         v.CopyTo(monthParts[i], 0);
                 }
+            }
+            CharterHistory.Clear();
+            foreach (var week in get("charterhist").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var values = Floats(week);
+                if (values.Length == CharterInfo.Count)
+                    CharterHistory.Add(values);
             }
             Judgments.Clear();
             foreach (var entry in get("judgments").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))

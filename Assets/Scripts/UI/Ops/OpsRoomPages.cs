@@ -946,6 +946,8 @@ namespace Sector.UI
                 z => Mathf.Clamp(Mathf.RoundToInt(session.ZonePop[z] / 160f), 3, 30),
                 z => $"{Society.Zones[z].Name} · {Tension.StageNames[session.TensionStage(z)]} {session.ZoneTension[z]:0}");
             twin.Paper = true;
+            twin.TensionOf = z => session.ZoneTension[z];
+            twin.Iso = true;   // the printed isometric plan of the mock-up
             twin.AddToClassList("rmw-twin");
             twin.ZoneClicked += z =>
             {
@@ -1047,7 +1049,7 @@ namespace Sector.UI
             twin.Query(className: "rmw-snapnote").ForEach(e => e.RemoveFromHierarchy());
             var r = twin.contentRect;
             if (r.width <= 0) return;
-            Vector2 At(int z) { var c = twin.CentreOf(z); return new Vector2(r.width * c.x / 100f, r.height * c.y / 100f); }
+            Vector2 At(int z) => twin.ScreenOf(z);
             void Snap(Vector2 at, Texture2D tex, bool face, string cap, float tilt)
             {
                 var s = Add(twin, "rmw-snap");
