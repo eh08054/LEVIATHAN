@@ -42,9 +42,13 @@ namespace Sector.UI
             var body = Add(pageView, "pg2-body");
             switch (currentPage)
             {
-                case Page.Policy: Policy2(body, tools); break;
-                case Page.Research when roomTrial: RoomResearch(head, body); break;   // the control room (OpsRoomPages.cs)
+                case Page.Research when roomTrial: RoomResearch(head, body); break;   // the control room (OpsRoomPages.cs, OpsRoomPages2.cs)
                 case Page.Watch when roomTrial: RoomWatch(head, body); break;
+                case Page.Policy when roomTrial: RoomPolicy(head, body); break;
+                case Page.Citizens when roomTrial: RoomCitizens(head, body); break;
+                case Page.Facility when roomTrial: RoomFacility(head, body); break;
+                case Page.Log when roomTrial: RoomLog(head, body); break;
+                case Page.Policy: Policy2(body, tools); break;
                 case Page.Research: Research3(body, tools); break;
                 case Page.Citizens: Citizens2(body, tools); break;
                 case Page.Facility: Facility3(body, tools); break;

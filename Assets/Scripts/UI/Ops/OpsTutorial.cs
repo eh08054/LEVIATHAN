@@ -286,13 +286,13 @@ namespace Sector.UI
                             ? $"{def.Name}{Eun(def.Name)} {zname}에 잘 어울리는 시설이라서 이곳에 지으면 효과가 1.5배가 됩니다. 위쪽에서 '{zname.Replace(" 지구", "")}'{Eul(zname.Replace(" 지구", ""))} 누르십시오."
                             : $"{def.Name}{Eul(def.Name)} {zname}에 짓습니다. 위쪽에서 '{zname.Replace(" 지구", "")}'{Eul(zname.Replace(" 지구", ""))} 누르십시오.");
                     if (selectedFacility != id)
-                        return Spot(Named("tut-fac-" + id), title, $"아래 시설 목록에서 '{def.Name}' 카드를 누르십시오. 카드의 숫자는 짓는 데 드는 행정력입니다.");
+                        return Spot(Named("tut-fac-" + id), title, $"{(roomTrial ? "왼쪽" : "아래")} 시설 목록에서 '{def.Name}' 카드를 누르십시오. 카드의 숫자는 짓는 데 드는 행정력입니다.");
                     string why = id == "care"
                         ? "돌봄 센터는 노인과 아픈 사람을 돌보는 곳으로, 매주 생활 복지와 사회 안정을 올립니다. 올해 세계연합이 예보한 전염병에 대비하는 데에도 도움이 됩니다."
                         : id == "park"
                             ? $"공원은 주민이 쉬고 모이는 생활 시설입니다. 짓는 데 드는 행정력은 {def.Cost:0}, 매주 나가는 유지비는 {def.Upkeep:0}이고, 매주 생활 복지와 사회 안정을 올립니다."
                             : def.Description;
-                    return Spot(Named("tut-build"), title, $"{why} 오른쪽 아래의 '{zname}에 건설'을 누르십시오.");
+                    return Spot(Named("tut-build"), title, roomTrial ? $"{why} 오른쪽 착공 신청서의 '착공 승인'을 누르십시오." : $"{why} 오른쪽 아래의 '{zname}에 건설'을 누르십시오.");
                 }
                 case Tutorial.Step.Research:
                 {

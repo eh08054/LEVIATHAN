@@ -94,7 +94,7 @@ namespace Sector.UI
             pageView.style.display = overview ? DisplayStyle.None : DisplayStyle.Flex;
             dim.style.display = overview ? DisplayStyle.None : DisplayStyle.Flex;
             // the facility page keeps the city visible: the chosen district is flown to and lit (OpsFacility3.cs)
-            dim.EnableInClassList("dim--light", page == Page.Facility);
+            dim.EnableInClassList("dim--light", page == Page.Facility && !roomTrial);   // the control room covers the city with its desk
             if (page == Page.Facility && session.ZoneOpen(buildZone))
                 CenterOn(buildZone);
             foreach (var pair in menuButtons)
