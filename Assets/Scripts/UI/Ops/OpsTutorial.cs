@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Sector.Ops;
 using UnityEngine;
@@ -72,6 +73,8 @@ namespace Sector.UI
             tutAct = MakeButton(tutActRow, "", () => tutActDo?.Invoke(), "ops-primary");
             tutKey = null;
             tutTarget = null;
+            if (roomTrial)
+                BuildRoomTutorial();
         }
 
         void StopTutorial()
@@ -149,6 +152,7 @@ namespace Sector.UI
             if (root.IndexOf(tutLayer) != root.childCount - 1)
                 tutLayer.BringToFront();
 
+            bool waiting = step == Tutorial.Step.Run && !paused;
             string key = title + "|" + text + "|" + act;
             if (key != tutKey)
             {
@@ -158,6 +162,8 @@ namespace Sector.UI
                 tutActDo = actDo;
                 tutAct.text = act ?? "";
                 tutAct.style.display = act != null ? DisplayStyle.Flex : DisplayStyle.None;
+                if (roomTrial)
+                    RoomTutorialText(text, waiting);
                 RenderTutorialChecks();
             }
             if (target != tutTarget)
@@ -171,25 +177,35 @@ namespace Sector.UI
                         break;
                     }
             }
-            bool waiting = step == Tutorial.Step.Run && !paused;
             tutLayer.EnableInClassList("tut--wait", waiting);
             tutLayer.EnableInClassList("tut--modal", overlayOpen);
-            PlaceSpot(target == null ? (Rect?)null : BoxOf(new[] { target }), tutShades, tutFrame, tutCard);
+            var spot = target == null ? (Rect?)null : BoxOf(new[] { target });
+            PlaceSpot(spot, tutShades, tutFrame, tutCard);
+            if (roomTrial)
+                PlaceRoomSpot(spot, waiting);
         }
 
         void RenderTutorialChecks()
         {
+            var items = new List<(string name, bool done)>
+            {
+                ("지시", session.DirectiveOffer == null),
+                ("정책", session.IsActive(Tutorial.Policy)),
+                ("시설", Tutorial.Builds.All(session.Built.Contains)),
+                ("연구", Tutorial.ResearchStarted(session)),
+                ("첫 결산", session.Report != null),
+            };
+            if (roomTrial)
+            {
+                RenderRoomChecks(items);
+                return;
+            }
             tutChecks.Clear();
-            void Check(string name, bool done)
+            foreach (var (name, done) in items)
             {
                 var c = Text(tutChecks, (done ? "● " : "○ ") + name, "tut-check");
                 c.EnableInClassList("tut-check--done", done);
             }
-            Check("지시", session.DirectiveOffer == null);
-            Check("정책", session.IsActive(Tutorial.Policy));
-            Check("시설", Tutorial.Builds.All(session.Built.Contains));
-            Check("연구", Tutorial.ResearchStarted(session));
-            Check("첫 결산", session.Report != null);
         }
 
         // What to press now: the target (null = shade everything), the card's title and text, and an optional card

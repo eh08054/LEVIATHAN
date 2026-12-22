@@ -6,6 +6,7 @@ a soft shadow (9-slice), the red alarm light, the desk lamp's pool, the desk and
 
     python Tools/Art/room_ui.py        -> Assets/Resources/UiKit4/*.png
     python Tools/Art/room_ui.py main   -> only the main screen's room (room_main, holo_over)
+    python Tools/Art/room_ui.py tutorial -> only the tutorial (spot_hole, nb_line)
 """
 import math
 import os
@@ -301,9 +302,30 @@ def room_main():
     save(Image.fromarray(over.astype(np.uint8), "RGBA"), "holo_over")
 
 
+def room_tutorial():
+    """the first-month tutorial: the room's lights go down around one target (a soft hole, tinted in USS to the
+    darkness's alpha so it meets the four dark bands around it) and the overseer's notebook paper (ruled lines, tiled)"""
+    n = 256
+    hole = Image.new("RGBA", (n, n))
+    px = hole.load()
+    for y in range(n):
+        for x in range(n):
+            dx, dy = (x + .5) / n * 2 - 1, (y + .5) / n * 2 - 1
+            r = math.sqrt(dx * dx + dy * dy)
+            t = min(1.0, max(0.0, (r - .5) / .5))
+            px[x, y] = (0, 0, 0, int(255 * t * t * (3 - 2 * t)))
+    save(hole, "spot_hole")
+    line = Image.new("RGBA", (16, 30))
+    ImageDraw.Draw(line).line([(0, 29), (15, 29)], fill=(43, 74, 120, 36))
+    save(line, "nb_line")
+
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["main"]:
         room_main()
+    elif sys.argv[1:] == ["tutorial"]:
+        room_tutorial()
     else:
         main()
+        room_tutorial()
