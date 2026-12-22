@@ -186,6 +186,8 @@ namespace Sector.UI
             if (session.Report != null)
                 lastReport = session.Report;
             GoTo(Page.Report);
+            if (roomTrial && session.Report?.Year != null)
+                ShowRoomJudgment(session.Report);   // the World Union's letter over the January report (OpsRoomScreens.cs)
         }
 
         Expression MoodFace(ResidentDef def)

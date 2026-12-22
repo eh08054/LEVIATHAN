@@ -160,6 +160,7 @@ namespace Sector.UI
             }
             SetPicture(cine.Q("call-pic"), "Cast/c07_neutral_tall");
 
+            if (roomTrial) BuildRoomTitle();   // the control room before the shift (OpsRoomScreens.cs)
             WireTitleSlots();   // continue, new game, load, the slot list and the guidance choice (OpsTitleSlots.cs)
             cine.Q<Button>("quit").clicked += () =>
             {
@@ -204,6 +205,7 @@ namespace Sector.UI
             cineIntro.RemoveFromClassList("ci-intro--on");
             CloseTitlePanels();
             UpdateContinue();
+            RefreshRoomTitle();
             SetCinemaWorld(true);
             if (modelCity != null)
             {

@@ -31,6 +31,8 @@ namespace Sector.UI
             }
             if (topic >= 0)
                 helpTopic = topic;
+            if (roomTrial && RoomHelp())   // the control room's binder (OpsRoomScreens.cs)
+                return;
             overlay.Clear();
             overlay.style.display = DisplayStyle.Flex;
             overlayOpen = true;

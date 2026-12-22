@@ -23,6 +23,8 @@ namespace Sector.UI
         {
             paused = true;
             RefreshTime();
+            if (roomTrial && RoomBriefing(page))   // the control room's folder (OpsRoomScreens.cs)
+                return;
             var titles = new[] { "배경", "목표", "현재 상황", "운영 방법" };
             var body = OpenOverlay($"운영 브리핑 · {titles[page]}", "ops-modal--narrow", closable: false);
 
@@ -86,44 +88,62 @@ namespace Sector.UI
             return row;
         }
 
+        string[] BriefBackgroundText() => new[]
+        {
+            $"{OpsSession.Start:yyyy년 M월 d일}, 세계연합이 인공 대지 위에 세운 도시 섹터 알파에 첫 주민들이 입주합니다. " +
+                       $"세계연합은 이 도시의 운영을 {OpsTuning.Years}년 동안 AI 리바이어던에게 맡기는 시험을 시작했습니다.",
+            "주민은 세계연합이 골라서 초청한 기술자와 노동자, 그리고 그 가족들입니다. 도시는 아직 다 지어지지 않았고, 주민들은 서로를 알지 못합니다. " +
+                       "세계연합은 해마다 연말에 운영 헌장의 다섯 지표를 확인해서 운영 결과를 평가합니다.",
+        };
+
         void BriefBackground(VisualElement body)
         {
-            Text(body, $"{OpsSession.Start:yyyy년 M월 d일}, 세계연합이 인공 대지 위에 세운 도시 섹터 알파에 첫 주민들이 입주합니다. " +
-                       $"세계연합은 이 도시의 운영을 {OpsTuning.Years}년 동안 AI 리바이어던에게 맡기는 시험을 시작했습니다.", "ops-para brief-lead");
-            Text(body, "주민은 세계연합이 골라서 초청한 기술자와 노동자, 그리고 그 가족들입니다. 도시는 아직 다 지어지지 않았고, 주민들은 서로를 알지 못합니다. " +
-                       "세계연합은 해마다 연말에 운영 헌장의 다섯 지표를 확인해서 운영 결과를 평가합니다.", "ops-para");
+            var text = BriefBackgroundText();
+            Text(body, text[0], "ops-para brief-lead");
+            Text(body, text[1], "ops-para");
             var facts = Add(body, "brief-facts");
             Fact(facts, "도시 규모", $"{session.Zones}개 지구 · 인구 {Population(session.ManagedPopulation)}");
             Fact(facts, "리바이어던이 맡은 정책 분야", string.Join(" · ", session.OpenFields.Select(Policies.FieldName)));
             Fact(facts, "시험 운영 기간", $"{OpsSession.Start:yyyy.MM} ~ {OpsSession.End.AddDays(-1):yyyy.MM} ({OpsTuning.Years}년)");
         }
 
+        const string BriefGoalLead = "세계연합은 해마다 연말에 헌장의 다섯 지표(사회 안정, 생활 복지, 도시 발전, 주민 신뢰, 사회 균형)를 확인하고, 각 지표가 그해의 기준치 이상인지 판정합니다. " +
+                       "해마다의 기준치는 아래 기준표에 처음부터 공개되어 있습니다.";
+
+        const string BriefJudgeRules = "· 다섯 지표가 모두 기준치 이상이면 권한이 한 단계 오르고, 행정력 상한이 30 늘어납니다.\n" +
+                      "· 기준치 이상인 지표가 4개이면 권한이 한 단계 오르고, 3개이면 권한 단계가 그대로 유지됩니다.\n" +
+                      "· 기준치 이상인 지표가 2개뿐이면 세계연합이 경고하고, 1개 이하이면 권한이 한 단계 내려갑니다.\n" +
+                      "· 권한 단계가 오르면 리바이어던이 맡는 정책 분야가 늘어나고, 동시에 시행할 수 있는 정책의 수(정책 슬롯)도 늘어납니다.\n" +
+                      "· 주민 신뢰 값은 세계연합이 분기마다 하는 주민 설문으로 정해지며, 설문과 설문 사이에는 바뀌지 않습니다.";
+
+        static string BriefEndRules => "· 기준치 이상인 지표가 2개 이하인 해가 두 해 연속으로 나오거나, 권한 1단계에서 한 단계 더 내려가게 되면 세계연합이 권한을 회수합니다.\n" +
+                      $"· 사회 안정 값이 {OpsTuning.EmergencyStability:0} 미만인 상태가 {OpsTuning.EmergencyMonths}개월 동안 이어지면 긴급 감사가 열리고, 권한이 한 단계 내려갑니다.\n" +
+                      $"· 통제 불능인 지구가 동시에 {OpsTuning.RiotZones}곳 이상이 되거나, 주민들이 도시를 떠나거나, 의료와 배급 체계가 무너지면 도시가 무너지고 운영이 끝납니다.\n" +
+                      "· 2075년 말에는 세계연합이 권한 갱신 심사를 열고, 리바이어던은 그 심사에서 진술합니다. 게임의 결말은 그때까지 도시가 바뀐 모습과 심사 결과에 따라 정해집니다.";
+
         void BriefGoal(VisualElement body)
         {
-            Text(body, "세계연합은 해마다 연말에 헌장의 다섯 지표(사회 안정, 생활 복지, 도시 발전, 주민 신뢰, 사회 균형)를 확인하고, 각 지표가 그해의 기준치 이상인지 판정합니다. " +
-                       "해마다의 기준치는 아래 기준표에 처음부터 공개되어 있습니다.", "ops-para brief-lead");
+            Text(body, BriefGoalLead, "ops-para brief-lead");
             var table = Add(body, "brief-facts");
             foreach (var c in CharterInfo.All)
                 Fact(table, CharterInfo.Name(c), string.Join(" · ", Enumerable.Range(2071, 5).Select(y => $"{y % 100:00}년 {CharterInfo.Threshold(y - 2070, c):0}")));
             var box = Add(body, "brief-box brief-box--good");
             Text(box, "연말 판정", "brief-box-title");
-            Text(box, "· 다섯 지표가 모두 기준치 이상이면 권한이 한 단계 오르고, 행정력 상한이 30 늘어납니다.\n" +
-                      "· 기준치 이상인 지표가 4개이면 권한이 한 단계 오르고, 3개이면 권한 단계가 그대로 유지됩니다.\n" +
-                      "· 기준치 이상인 지표가 2개뿐이면 세계연합이 경고하고, 1개 이하이면 권한이 한 단계 내려갑니다.\n" +
-                      "· 권한 단계가 오르면 리바이어던이 맡는 정책 분야가 늘어나고, 동시에 시행할 수 있는 정책의 수(정책 슬롯)도 늘어납니다.\n" +
-                      "· 주민 신뢰 값은 세계연합이 분기마다 하는 주민 설문으로 정해지며, 설문과 설문 사이에는 바뀌지 않습니다.", "ops-para ops-para--dim");
+            Text(box, BriefJudgeRules, "ops-para ops-para--dim");
             var bad = Add(body, "brief-box brief-box--bad");
             Text(bad, "운영이 끝나는 경우", "brief-box-title");
-            Text(bad, "· 기준치 이상인 지표가 2개 이하인 해가 두 해 연속으로 나오거나, 권한 1단계에서 한 단계 더 내려가게 되면 세계연합이 권한을 회수합니다.\n" +
-                      $"· 사회 안정 값이 {OpsTuning.EmergencyStability:0} 미만인 상태가 {OpsTuning.EmergencyMonths}개월 동안 이어지면 긴급 감사가 열리고, 권한이 한 단계 내려갑니다.\n" +
-                      $"· 통제 불능인 지구가 동시에 {OpsTuning.RiotZones}곳 이상이 되거나, 주민들이 도시를 떠나거나, 의료와 배급 체계가 무너지면 도시가 무너지고 운영이 끝납니다.\n" +
-                      "· 2075년 말에는 세계연합이 권한 갱신 심사를 열고, 리바이어던은 그 심사에서 진술합니다. 게임의 결말은 그때까지 도시가 바뀐 모습과 심사 결과에 따라 정해집니다.", "ops-para ops-para--dim");
+            Text(bad, BriefEndRules, "ops-para ops-para--dim");
         }
+
+        const string BriefNowLead = "도시는 이제 막 문을 열었고, 서로 모르는 사람들이 한 도시에서 함께 살기 시작했습니다. " +
+                       "리바이어던이 아무것도 하지 않으면 지구마다 주민들의 긴장이 쌓이고, 쌓인 긴장은 이웃 지구로 번집니다.";
+
+        const string BriefAutonomy = "자율성(실질)은 주민이 리바이어던의 간섭 없이 스스로 결정하는 생활이 실제로 얼마나 남아 있는지를 나타냅니다. 세계연합의 연말 판정에는 들어가지 않고 리바이어던만 보는 값이며, 게임의 결말에 영향을 줍니다. " +
+                       "주민이 스스로 결정한다고 느끼는 정도는 따로 주민 신뢰 설문의 '내 생활은 내가 정한다' 항목에 나타납니다.";
 
         void BriefNow(VisualElement body)
         {
-            Text(body, "도시는 이제 막 문을 열었고, 서로 모르는 사람들이 한 도시에서 함께 살기 시작했습니다. " +
-                       "리바이어던이 아무것도 하지 않으면 지구마다 주민들의 긴장이 쌓이고, 쌓인 긴장은 이웃 지구로 번집니다.", "ops-para brief-lead");
+            Text(body, BriefNowLead, "ops-para brief-lead");
             var facts = Add(body, "brief-facts");
             foreach (var c in CharterInfo.All)
             {
@@ -131,13 +151,12 @@ namespace Sector.UI
                 Fact(facts, CharterInfo.Name(c), $"현재 {v:0} · 올해 기준치 {need:0}", v >= need ? "tone-good" : "tone--warn");
             }
             Fact(facts, "자율성(실질)", $"{session.Autonomy:0}");
-            Text(body, "자율성(실질)은 주민이 리바이어던의 간섭 없이 스스로 결정하는 생활이 실제로 얼마나 남아 있는지를 나타냅니다. 세계연합의 연말 판정에는 들어가지 않고 리바이어던만 보는 값이며, 게임의 결말에 영향을 줍니다. " +
-                       "주민이 스스로 결정한다고 느끼는 정도는 따로 주민 신뢰 설문의 '내 생활은 내가 정한다' 항목에 나타납니다.", "ops-para ops-para--dim");
+            Text(body, BriefAutonomy, "ops-para ops-para--dim");
         }
 
         void BriefHow(VisualElement body)
         {
-            void Item(IconKind icon, string title, string text)
+            foreach (var (icon, title, text) in BriefHowItems())
             {
                 var row = Add(body, "brief-item");
                 Badge(row, icon, null, "badge badge--small");
@@ -145,6 +164,12 @@ namespace Sector.UI
                 Text(t, title, "brief-item-title");
                 Text(t, text, "brief-item-desc");
             }
+        }
+
+        List<(IconKind icon, string title, string text)> BriefHowItems()
+        {
+            var items = new List<(IconKind, string, string)>();
+            void Item(IconKind icon, string title, string text) => items.Add((icon, title, text));
             Item(IconKind.Policy, "정책", $"정책 분야마다 [통제] 정책과 [유도] 정책이 있으며, 정책 슬롯 수({session.Slots}개)만큼 동시에 시행할 수 있습니다. " +
                                          "정책을 켜고 끄는 일은 월간 결산 직후에만 할 수 있고, 정책의 강도(1~3)는 일주일에 한 번 바꿀 수 있습니다. " +
                                          "통제 정책은 처음부터 시행할 수 있지만, 주민이 통제를 알아채서 주민 신뢰가 떨어지고, 시간이 지날수록 효과가 약해집니다. " +
@@ -160,6 +185,7 @@ namespace Sector.UI
                                         "이렇게 이어진 일은 운영 기록과 보고서의 '이번 달, 앞선 결정이 불러온 사건'에 기록됩니다.");
             Item(IconKind.Gauge, "시간", "▶ 단추를 누르면 시간이 흐릅니다. 게임 속 하루는 실제 시간 8초이며, 1×·2×·4× 단추로 속도를 바꿀 수 있습니다. " +
                                         "매달 1일에 월간 결산이 나오고, 1월 결산에서는 지난해 연말에 각 지표가 기준치 이상이었는지 판정합니다.");
+            return items;
         }
 
         // ------------------------------------------------------------------ spotlight tour

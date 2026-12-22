@@ -26,6 +26,8 @@ namespace Sector.UI
             var def = Story.Scene(session.PendingScene);
             if (def == null)
                 return;
+            if (roomTrial && RoomScene(def))   // the overseer's camera and the transcript (OpsRoomScreens.cs)
+                return;
             var body = OpenOverlay($"관찰 기록 · {def.Title}", "ops-modal--event scene-modal", closable: false);
             var a = Residents.Get(def.A);
             var b = Residents.Get(def.B);
@@ -138,6 +140,11 @@ namespace Sector.UI
                 return;
             }
             sfx.Play(Cue.Choose);
+            if (roomTrial && RoomSceneResult(def, result, before))
+            {
+                Refresh();
+                return;
+            }
             var body = OpenOverlay(def.Title, "ops-modal--narrow", closable: false);
             Text(body, result, "ops-para");
             foreach (var pair in before)

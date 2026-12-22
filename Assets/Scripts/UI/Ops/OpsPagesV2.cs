@@ -552,6 +552,11 @@ namespace Sector.UI
                 RoomReport(body, r, pending);
                 return;
             }
+            if (tab == 1 && roomTrial)   // the residents' reaction on survey sheets (OpsRoomScreens.cs)
+            {
+                RoomReportPeople(body, r, pending);
+                return;
+            }
             if (tab != 0)
             {
                 body.AddToClassList("pg2-legacy");
