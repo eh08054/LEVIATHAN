@@ -44,9 +44,16 @@
   <a class="item" href="year_judgment.html"><div class="frame"><iframe src="year_judgment.html"></iframe></div><div class="cap">연말 판정 · 세계연합 판정서<small>기송관으로 도착한 판정서. 12월 말 값과 기준을 비교한 표, 충족 수, 권한 단계 도장, 놋쇠 권한 계기(1 → 2단계). 필름에는 미달한 지표, 내년 기준과의 차이, 새 권한으로 열리는 것</small></div></a>
   <a class="item" href="report_people.html"><div class="frame"><iframe src="report_people.html"></iframe></div><div class="cap">결산 · 시민 반응 탭<small>집단 다섯 개의 설문지(만족도와 변화, 40 기준선, 가장 큰 원인), 입장이 바뀐 주민 사진과 꼬리표, 거리에서 들은 말 쪽지. 필름은 가장 크게 떨어진 집단과 그 여파</small></div></a>
 </div>
+<h2>튜토리얼 · 첫 달 현장 교육 (2026-12-22)</h2>
+<div class="grid">
+  <a class="item" href="tutorial.html?s=1"><div class="frame"><iframe src="tutorial.html?s=1"></iframe></div><div class="cap">시작 · 첫 지시<small>목표가 없는 단계는 방의 불을 낮추고 감독관 윤재희의 교육 수첩만 가운데에 펼칩니다. 맨 위 줄은 첫 달 점검표(빨간 연필로 체크), 여백에는 손글씨 조언</small></div></a>
+  <a class="item" href="tutorial.html?s=2"><div class="frame"><iframe src="tutorial.html?s=2"></iframe></div><div class="cap">화면 아래 키 누르기<small>누를 곳에만 탁상등 빛이 떨어지고 빨간 유성 연필로 동그라미와 화살표를 그립니다. 수첩은 이유를 말하고, 아래 칸 하나가 누를 곳을 키 모양으로 적습니다</small></div></a>
+  <a class="item" href="tutorial.html?s=3"><div class="frame"><iframe src="tutorial.html?s=3"></iframe></div><div class="cap">사건 창에서 답 고르기<small>창 위에서도 같은 방식입니다. 수첩은 왜 이 답인지(세계연합 평가 기준)를, 리바이어던 필름은 세 답을 비교한 숫자를 맡습니다</small></div></a>
+  <a class="item" href="tutorial.html?s=4"><div class="frame"><iframe src="tutorial.html?s=4"></iframe></div><div class="cap">시간이 흐르는 동안<small>교육 중에는 '지금 할 일' 자리를 쪽지가 대신합니다. 점검표와 다음에 멈추는 때만 적고, 화면은 가리지 않습니다</small></div></a>
+</div>
 <script>
   const v = new URLSearchParams(location.search).get("v") || "film";
-  document.querySelectorAll(".item").forEach(a => { const q = v ? "?v=" + v : ""; a.href = a.getAttribute("href").split("?")[0] + q; a.querySelector("iframe").src = a.getAttribute("href"); });
+  document.querySelectorAll(".item").forEach(a => { const q = v ? "?v=" + v : ""; const h = a.getAttribute("href"); a.href = h.includes("?s=") ? h + (v ? "&v=" + v : "") : h.split("?")[0] + q; a.querySelector("iframe").src = a.getAttribute("href"); });
     const fit = () => document.querySelectorAll(".frame").forEach(f => f.querySelector("iframe").style.transform = `scale(${f.clientWidth / 1920})`);
   addEventListener("resize", fit); fit();
 </script>
