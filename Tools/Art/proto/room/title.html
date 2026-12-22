@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 타이틀</title>
+<link rel="stylesheet" href="../lux/common.css">
+<link rel="stylesheet" href="room.css">
+<style>
+  /* the title: the control room before the shift. The hologram table is dark but for the city's faint outline, the window
+     shows the city at night, the menu is a row of cream keys on the console, the save slots are file cards in a drawer */
+  .holo { position: absolute; left: 560px; top: 360px; width: 800px; height: 420px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(69,227,242,.16), rgba(69,227,242,.04) 55%, transparent 70%); }
+  .holo::before { content: ""; position: absolute; left: 140px; right: 140px; top: 90px; bottom: 120px; border-radius: 50%; border: 2px solid rgba(69,227,242,.35); box-shadow: 0 0 30px rgba(69,227,242,.25); }
+  .holo i { position: absolute; bottom: 150px; width: 26px; background: linear-gradient(rgba(69,227,242,.5), rgba(69,227,242,.06)); border: 1px solid rgba(69,227,242,.4); }
+  .table { position: absolute; left: 470px; top: 690px; width: 980px; height: 120px; border-radius: 50%; background: radial-gradient(ellipse at center 30%, #3A342A, #17140F 70%); box-shadow: 0 -2px 0 #4A4234, 0 30px 50px rgba(0,0,0,.7); }
+  .logo { position: absolute; left: 0; right: 0; top: 150px; text-align: center; }
+  .logo h1 { margin: 0; font-family: Rajdhani; font-size: 120px; letter-spacing: 34px; color: #E8DFC8; text-shadow: 0 0 30px rgba(255,190,120,.25); }
+  .logo .s { margin-top: 6px; font-size: 16px; letter-spacing: 8px; color: #B6A99A; }
+  .plate2 { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); padding: 6px 22px; background: linear-gradient(#C9A86A, #8D6E36); color: #1E1608; font-weight: 700; font-size: 15px; letter-spacing: 6px; border-radius: 3px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 3px 8px rgba(0,0,0,.6); }
+
+  /* the console: the menu keys */
+  .console { position: absolute; left: 330px; right: 330px; bottom: 44px; height: 150px; padding: 26px 34px; display: flex; gap: 18px; align-items: center;
+             background: linear-gradient(#2E2922, #1A1712); border: 2px solid #4A4234; border-radius: 10px 10px 4px 4px; box-shadow: 0 -10px 30px rgba(0,0,0,.6); }
+  .console .key { flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 88px; padding: 10px 18px; }
+  .console .key b { font-size: 20px; }
+  .console .key small { font-size: 14px; color: var(--ink2); }
+  .console .key.main { flex: 1.5; background: linear-gradient(#FFE3A8, #E5BE6E); box-shadow: 0 4px 0 #8F6E2E, 0 8px 14px rgba(0,0,0,.4), inset 0 1px 0 #fff; }
+  .console .key.off { opacity: .8; }
+  .console .led { position: absolute; left: 34px; top: 10px; font-family: Rajdhani; font-size: 13px; letter-spacing: 3px; color: #C9A86A; }
+
+  /* the drawer of save slots, pulled out on the right */
+  .drawer { position: absolute; right: 48px; top: 250px; width: 380px; padding: 16px 16px 10px; background: #2E2216; border: 6px solid #1B140D; border-radius: 4px; box-shadow: 0 20px 40px rgba(0,0,0,.7); }
+  .drawer .t { font-size: 14px; letter-spacing: 3px; color: #C9A86A; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .slot { position: relative; padding: 10px 14px 10px 16px; margin-bottom: 8px; background: var(--paper); color: var(--ink); border-top: 4px solid #8D6E36; box-shadow: 0 3px 6px rgba(0,0,0,.4); }
+  .slot b { display: block; font-size: 17px; } .slot small { font-size: 14px; color: var(--ink2); }
+  .slot .n { position: absolute; right: 14px; top: 10px; font-family: Rajdhani; font-size: 22px; color: var(--ink2); }
+  .slot.last { transform: translateX(-26px); border-top-color: var(--red); }
+  .slot.empty { background: rgba(0,0,0,.3); color: #8D836D; border-top-color: #4A4234; box-shadow: none; }
+  .slot.empty b { font-size: 15px; font-weight: 400; letter-spacing: 2px; }
+
+  /* the shift card on the left: what the overseer left for the next shift */
+  .note { left: 60px; top: 300px; width: 360px; padding: 18px 22px; transform: rotate(-2deg); }
+  .note h3 { margin: 8px 0 6px; font-size: 22px; }
+  .note p { margin: 0 0 6px; font-size: 15px; line-height: 1.7; }
+  .foot { position: absolute; left: 60px; right: 60px; bottom: 12px; display: flex; justify-content: space-between; font-family: Rajdhani; font-size: 13px; letter-spacing: 3px; color: #6E6556; }
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div class="window" style="left:420px;top:40px;width:1080px;height:280px"></div>
+<div class="mullion" style="left:780px;top:40px;width:8px;height:280px"></div><div class="mullion" style="left:1140px;top:40px;width:8px;height:280px"></div>
+<div class="lamp" style="left:400px;top:120px;width:1100px;height:900px;opacity:.7"></div>
+
+<div class="plate2">세계연합 · 섹터 알파 관제실</div>
+<div class="logo"><h1>LEVIATHAN</h1><div class="s">도시 운영 AI 시험 · 2071 – 2075</div></div>
+
+<div class="holo" id="holo"></div>
+<div class="table"></div>
+
+<div class="paper note lined">
+  <div class="org"><span>교대 인계 · 감독관실</span><span>2071.04.01</span></div>
+  <h3>다음 근무자에게</h3>
+  <p>3월 결산이 끝났습니다. 기준치 이상인 지표는 다섯 개 가운데 세 개입니다.</p>
+  <p>물류·산업 지구의 긴장도가 63으로 위험 단계에 들어섰습니다. 이번 달 안에 손을 써야 합니다.</p>
+  <div style="margin-top:10px;font-size:20px;font-style:italic;color:#2B4A8C;transform:rotate(-3deg)">— 윤재희</div>
+  <div class="clip" style="left:300px;top:-22px"></div>
+</div>
+
+<div class="drawer">
+  <div class="t"><span>운영 기록 서랍</span><span>칸 5개</span></div>
+  <div class="slot last"><span class="n">1</span><b>2071년 4월 1일 · 권한 1단계</b><small>마지막으로 저장한 운영 · 기준 충족 3 / 5</small></div>
+  <div class="slot"><span class="n">2</span><b>2072년 9월 14일 · 권한 3단계</b><small>2072.09.14 저장 · 기준 충족 4 / 5</small></div>
+  <div class="slot"><span class="n">3</span><b>2071년 1월 1일 · 권한 1단계</b><small>입주 첫날</small></div>
+  <div class="slot empty"><span class="n">4</span><b>빈 칸</b></div>
+  <div class="slot empty"><span class="n">5</span><b>빈 칸</b></div>
+</div>
+
+<div class="console">
+  <span class="led">CONSOLE · 근무 시작</span>
+  <div class="key main"><b>이어서 운영</b><small>칸 1 · 2071년 4월 1일 · 권한 1단계</small></div>
+  <div class="key"><b>새 운영 시작</b><small>빈 칸을 고릅니다</small></div>
+  <div class="key"><b>불러오기</b><small>서랍의 기록</small></div>
+  <div class="key off"><b>시험판: 입주 첫해</b><small>새 핵심 구조를 시험하는 1년</small></div>
+  <div class="key off" style="flex:.6"><b>끝내기</b></div>
+</div>
+<div class="mk" style="left:664px;top:906px">1</div>
+<div class="film" style="left:1490px;top:700px;width:380px"><div class="hd"><span>LEVIATHAN 대기 중</span><span>00:00</span></div>
+  <div class="r"><span class="n">1</span><span><span class="w">이어서 운영할 기록</span>2071년 4월 1일 · 지구 <b>10</b>곳 · 인구 <b>18,503</b>명</span></div>
+  <div class="r bad"><span class="n">2</span><span><span class="w">긴장이 높은 지구</span>물류·산업 <b>63</b> 위험 · 상업 <b>52</b> 주의</span></div></div>
+
+<div class="foot"><span>SECTOR α · WORLD UNION PILOT</span><span>2071 – 2075</span></div>
+<div class="vignette"></div>
+<script src="../lux/common.js"></script>
+<script>{ const v = new URLSearchParams(location.search).get("v") ?? "film"; if (v) document.body.classList.add("v-" + v); }</script>
+<script>
+  // the city's faint outline on the dark hologram table
+  { const H = document.getElementById("holo");
+  [[230, 60], [270, 110], [310, 80], [350, 150], [390, 120], [430, 180], [470, 90], [510, 130], [550, 70]].forEach(([x, h]) => { const i = document.createElement("i"); i.style.left = x + "px"; i.style.height = h + "px"; H.appendChild(i); }); }
+  fill();
+</script>
+</body>
+</html>

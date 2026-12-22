@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 결산 · 시민 반응</title>
+<link rel="stylesheet" href="../lux/common.css">
+<link rel="stylesheet" href="room.css">
+<style>
+  /* the report's other tabs: 시민 반응 open. Five group cards as survey sheets (satisfaction this month and the change,
+     the policy that moved it most), the residents whose stance changed as pinned photos with a tag, and the street
+     voices as clipped interview slips. Paper tabs for 요약 / 시민 반응 / 정책 / 사건 */
+  .grp { top: 110px; width: 300px; height: 280px; padding: 18px 20px; box-sizing: border-box; }
+  .grp h3 { margin: 10px 0 2px; font-size: 22px; }
+  .grp .big { font-family: Rajdhani; font-size: 56px; line-height: 1; }
+  .grp .d { font-family: Rajdhani; font-size: 20px; margin-left: 8px; }
+  .grp .up { color: #2D6B3A; } .grp .dn { color: var(--red); }
+  .grp .bar { height: 10px; margin: 10px 0 6px; border: 1.5px solid var(--ink); position: relative; }
+  .grp .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); }
+  .grp .bar u { position: absolute; left: 40%; top: -5px; bottom: -5px; border-left: 2px dashed var(--red); }
+  .grp .row > span:first-child { width: 96px; }
+  .grp.bad { border-top: 6px solid var(--red); }
+  .who { position: absolute; width: 170px; padding: 8px 8px 58px; background: #F4F0E6; box-shadow: 0 8px 16px rgba(0,0,0,.5); }
+  .who img { width: 154px; height: 150px; object-fit: cover; object-position: top; filter: grayscale(1); display: block; }
+  .who b { position: absolute; left: 10px; top: 166px; font-size: 16px; color: var(--ink); }
+  .who small { position: absolute; left: 10px; top: 188px; font-size: 14px; color: var(--ink2); }
+  .who .tag { position: absolute; right: -14px; top: 18px; padding: 3px 10px; font-size: 14px; font-weight: 700; color: #fff; transform: rotate(6deg); box-shadow: 0 3px 6px rgba(0,0,0,.4); }
+  .voice { width: 330px; padding: 14px 18px; box-sizing: border-box; font-size: 16px; line-height: 1.65; }
+  .voice b { display: block; font-size: 14px; color: var(--ink2); margin-top: 6px; }
+  .sh { position: absolute; font-size: 15px; letter-spacing: 3px; color: var(--t2); }
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div class="desk" style="top:0"></div>
+<div class="lamp" style="left:200px;top:0;width:1500px;height:1100px"></div>
+<div class="plate"><span class="badge">월간 결산</span><span class="sub">2071년 3월</span></div>
+<div class="tabs" style="left:520px"><span>요약</span><span class="on">시민 반응</span><span>정책</span><span>사건</span></div>
+
+<div id="groups"></div>
+
+<div class="sh" style="left:60px;top:440px">입장이 바뀐 주민</div>
+<div class="who" style="left:60px;top:476px;transform:rotate(-3deg)"><img src="../../../../Assets/Resources/Art/Cast/c01_neutral.png"><b>박만수</b><small>물류·산업 · 관망 → 저항</small><span class="tag" style="background:var(--red)">저항</span></div>
+<div class="who" style="left:260px;top:490px;transform:rotate(2deg)"><img src="../../../../Assets/Resources/Art/Cast/c03_neutral.png"><b>정우진</b><small>교육 · 의심 → 신뢰</small><span class="tag" style="background:#2D6B3A">신뢰</span></div>
+<div class="who" style="left:460px;top:478px;transform:rotate(-1deg)"><img src="../../../../Assets/Resources/Art/Cast/c05_neutral.png"><b>한소미</b><small>상업 · 신뢰 → 의존</small><span class="tag" style="background:#2B4A8C">의존</span></div>
+<div class="pin" style="left:137px;top:470px"></div><div class="pin" style="left:337px;top:484px"></div><div class="pin" style="left:537px;top:472px"></div>
+<div class="hand" style="left:80px;top:760px">박만수 · 배급제가 시작된 주에 저항으로 바뀜</div>
+
+<div class="sh" style="left:720px;top:440px">거리에서 들은 말</div>
+<div class="paper voice" style="left:720px;top:476px;transform:rotate(-1.5deg)">"배급표가 나온 뒤로 줄은 짧아졌는데, 고를 수 있는 게 없어요."<b>노인 · 주거 지구 · 3월 12일</b></div>
+<div class="paper voice" style="left:1080px;top:490px;transform:rotate(1deg)">"야간 순찰이 늘어서 가게 문을 일찍 닫습니다. 손님이 안 옵니다."<b>상인 · 상업 지구 · 3월 20일</b></div>
+<div class="paper voice" style="left:720px;top:650px;transform:rotate(1deg)">"학교 앞 공원이 생긴 건 좋아요. 아이가 거기서 놀아요."<b>학부모 · 교육 지구 · 3월 26일</b></div>
+<div class="paper voice" style="left:1080px;top:670px;transform:rotate(-1deg)">"창고가 자동화된다는 소문이 돌아요. 다들 불안해합니다."<b>노동자 · 물류·산업 지구 · 3월 28일</b></div>
+<div class="clip" style="left:760px;top:458px"></div><div class="clip" style="left:1130px;top:472px"></div>
+
+<div class="mk bad" style="left:690px;top:108px">1</div>
+<div class="film" style="left:1450px;top:470px;width:400px"><div class="hd"><span>LEVIATHAN 판독 · 시민 반응</span><span>2071.03.31</span></div>
+  <div class="r bad"><span class="n">1</span><span><span class="w">가장 크게 떨어진 집단</span>노동자 <b>36</b> · 지난달보다 7 낮음, 원인 배급제</span></div>
+  <div class="r"><span class="n">2</span><span><span class="w">가장 크게 오른 집단</span>학부모 <b>58</b> · 공원 1곳</span></div>
+  <div class="r"><span class="n">3</span><span><span class="w">입장이 바뀐 주민</span><b>3</b>명 · 저항 1, 신뢰 1, 의존 1</span></div>
+  <div class="r bad"><span class="n">4</span><span><span class="w">40 아래로 내려간 집단</span>노동자 · 물류·산업 긴장도에 주당 +2</span></div></div>
+<div class="mk bad" style="left:690px;top:252px">4</div>
+
+<div style="position:absolute;left:1450px;top:900px;display:flex;gap:12px">
+  <div class="key" style="min-width:180px;justify-content:center">주민 파일 열기</div>
+  <div class="press" style="min-width:180px">결산 확인</div>
+</div>
+<div class="vignette"></div>
+<script src="../lux/common.js"></script>
+<script>{ const v = new URLSearchParams(location.search).get("v") ?? "film"; if (v) document.body.classList.add("v-" + v); }</script>
+<script>
+  const G = [["청년", 47, 2, "직업 훈련 (유도)", "교육"], ["노동자", 36, -7, "배급제 (통제)", "물류·산업"], ["상인", 44, -3, "야간 순찰 (통제)", "상업"], ["노인", 52, 1, "돌봄 센터", "주거"], ["학부모", 58, 5, "공원", "교육"]];
+  const host = document.getElementById("groups");
+  G.forEach(([n, v, d, p, z], i) => {
+    const e = document.createElement("div");
+    e.className = "paper grp" + (v < 40 ? " bad" : "");
+    e.style.left = 60 + i * 340 + "px"; e.style.transform = `rotate(${[-1, 1.2, -.6, .8, -1.2][i]}deg)`;
+    e.innerHTML = `<div class="org"><span>집단 설문</span><span>${i + 1} / 5</span></div><h3>${n}</h3>
+      <div><span class="big">${v}</span><span class="d ${d >= 0 ? "up" : "dn"}">${d >= 0 ? "▲" : "▼"} ${Math.abs(d)}</span></div>
+      <div class="bar"><i style="width:${v}%"></i><u></u></div>
+      <div class="row"><span>많이 사는 곳</span><span>${z}</span></div>
+      <div class="row"><span>가장 큰 원인</span><span>${p}</span></div>`;
+    host.appendChild(e);
+  });
+  fill();
+</script>
+</body>
+</html>

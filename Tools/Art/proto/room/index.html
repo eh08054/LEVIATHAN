@@ -35,6 +35,15 @@
   <a class="item" href="facility.html"><div class="frame"><iframe src="facility.html"></iframe></div><div class="cap">시설 · 설계 탁자<small>제도판에 지구 청사진(지은 시설, 붉은 연필로 두른 착공 예정지, 표제란), 왼쪽 시설 목록(궁합 표시, 설계도가 필요한 시설은 흐리게), 오른쪽 클립보드의 착공 신청서(모듈 하나 고르기, 지은 뒤 효과, 이 지구 주민의 말, 착공 승인)</small></div></a>
   <a class="item" href="log.html"><div class="frame"><iframe src="log.html"></iframe></div><div class="cap">기록 · 운영 일지<small>벽의 텔레프린터에서 내려오는 기록 두루마리(종류별 머리말, 연쇄는 붉은 줄, 결산마다 절취선), 왼쪽 거름 키와 운영 달력, 오른쪽 세계연합 지시 바인더(진행 중 지시의 진척 막대, 지난 결과 도장)</small></div></a>
 </div>
+<h2>다른 화면 · 다음 시안 2 (2026-12-22)</h2>
+<div class="grid">
+  <a class="item" href="title.html"><div class="frame"><iframe src="title.html"></iframe></div><div class="cap">타이틀 · 관제실 입구<small>근무 전의 관제실. 꺼진 홀로그램 탁자, 창밖의 밤 도시, 콘솔의 크림색 키(이어서 운영, 새 운영 시작, 불러오기, 시험판, 끝내기), 오른쪽 서랍에 저장 칸 다섯 개, 왼쪽에 감독관의 인계 쪽지</small></div></a>
+  <a class="item" href="briefing.html"><div class="frame"><iframe src="briefing.html"></iframe></div><div class="cap">부임 브리핑 · 서류철<small>색인 탭 네 개(배경, 목표, 지금 도시, 운영 방법). '목표' 쪽을 펼쳐 연말 판정 규칙, 운영이 끝나는 경우, 2071~2075 공개 기준표를 보이고, 필름이 지금 값과 기준의 차이를 적습니다</small></div></a>
+  <a class="item" href="help.html"><div class="frame"><iframe src="help.html"></iframe></div><div class="cap">도움말 · 운영 지침서 바인더<small>색인 탭 아홉 개. '지구와 긴장'을 펼쳐 긴장도가 쌓이는 원인, 이웃으로 번지는 계산 그림, 단계 자(55 번짐, 80 조짐, 100 통제 불능)를 보이고, 필름이 지금 도시를 그 자 위에 적습니다</small></div></a>
+  <a class="item" href="scene.html"><div class="frame"><iframe src="scene.html"></iframe></div><div class="cap">주민 장면 · 감독관실 카메라<small>흑백 카메라 화면에 두 화자, 한 줄씩 찍히는 녹취록, 핀으로 꽂은 사진. 답은 하드 키(수용, 유도, 통제)이고, 필름이 두 화자의 입장과 각 답이 움직일 값을 적습니다</small></div></a>
+  <a class="item" href="year_judgment.html"><div class="frame"><iframe src="year_judgment.html"></iframe></div><div class="cap">연말 판정 · 세계연합 판정서<small>기송관으로 도착한 판정서. 12월 말 값과 기준을 비교한 표, 충족 수, 권한 단계 도장, 놋쇠 권한 계기(1 → 2단계). 필름에는 미달한 지표, 내년 기준과의 차이, 새 권한으로 열리는 것</small></div></a>
+  <a class="item" href="report_people.html"><div class="frame"><iframe src="report_people.html"></iframe></div><div class="cap">결산 · 시민 반응 탭<small>집단 다섯 개의 설문지(만족도와 변화, 40 기준선, 가장 큰 원인), 입장이 바뀐 주민 사진과 꼬리표, 거리에서 들은 말 쪽지. 필름은 가장 크게 떨어진 집단과 그 여파</small></div></a>
+</div>
 <script>
   const v = new URLSearchParams(location.search).get("v") || "film";
   document.querySelectorAll(".item").forEach(a => { const q = v ? "?v=" + v : ""; a.href = a.getAttribute("href").split("?")[0] + q; a.querySelector("iframe").src = a.getAttribute("href"); });
