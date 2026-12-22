@@ -7,6 +7,7 @@ a soft shadow (9-slice), the red alarm light, the desk lamp's pool, the desk and
     python Tools/Art/room_ui.py        -> Assets/Resources/UiKit4/*.png
     python Tools/Art/room_ui.py main   -> only the main screen's room (room_main, holo_over)
     python Tools/Art/room_ui.py tutorial -> only the tutorial (spot_hole, nb_line)
+    python Tools/Art/room_ui.py intro  -> only the opening (arch_<i>, graph, eye_ring)
 """
 import math
 import os
@@ -320,12 +321,48 @@ def room_tutorial():
     save(line, "nb_line")
 
 
+def room_intro():
+    """the opening in the room (OpsRoomIntro.cs): the archive's pictures as old black-and-white prints, graph paper
+    for the recovery record (tiled), and the hologram table's ring glowing for the first time"""
+    import numpy as np
+    art = os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "Resources", "Art", "Intro")
+    for i in range(7):
+        src = os.path.join(art, f"archive_{i}.png")
+        if os.path.exists(src):
+            im = Image.open(src).convert("RGB").resize((768, 384), Image.LANCZOS)
+            save(mono(im, sepia=0.18, contrast=1.15), f"arch_{i}")
+    g = Image.new("RGB", (48, 48), (239, 237, 228))
+    d = ImageDraw.Draw(g)
+    for k in (0, 24):
+        d.line([(0, k), (47, k)], fill=(206, 222, 220))
+        d.line([(k, 0), (k, 47)], fill=(206, 222, 220))
+    save(g, "graph")
+    w, h = 760, 240
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    rx, ry = 340.0, 90.0
+    dx, dy = (xx - w / 2) / rx, (yy - h / 2) / ry
+    r = np.sqrt(dx * dx + dy * dy)
+    grad = np.sqrt((dx / rx) ** 2 + (dy / ry) ** 2) / np.maximum(r, 1e-3)
+    dist = np.abs(r - 1) / np.maximum(grad, 1e-4)   # px from the ellipse line
+    a = np.clip(1 - dist / 2.2, 0, 1) * 0.85 + np.exp(-dist / 9) * 0.45 + np.where(r < 1, np.exp(-(1 - r) * 5) * 0.18, 0)
+    edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
+    a *= np.clip(edge / 24.0, 0, 1)   # no hard box at the texture's edge
+    out = np.zeros((h, w, 4), np.float32)
+    out[..., 0], out[..., 1], out[..., 2] = 69, 227, 242
+    out[dist < 1.6, :3] = (168, 246, 255)
+    out[..., 3] = np.clip(a, 0, 1) * 255
+    save(Image.fromarray(out.astype(np.uint8), "RGBA"), "eye_ring")
+
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["main"]:
         room_main()
     elif sys.argv[1:] == ["tutorial"]:
         room_tutorial()
+    elif sys.argv[1:] == ["intro"]:
+        room_intro()
     else:
         main()
         room_tutorial()
+        room_intro()

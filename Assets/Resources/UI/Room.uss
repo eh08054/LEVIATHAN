@@ -1051,3 +1051,161 @@
 .rmtu--slip .rmtu-check { flex-grow: 0; width: 33%; margin-bottom: 4px; }
 .rmtu--slip .rmtu-title { font-size: 19px; }
 .rmtu--slip .rmtu-body { font-size: 15px; color: rgb(87, 85, 73); }
+
+/* ---------- the opening in the room (OpsRoomIntro.cs, mock-up opening.html): .ci--roomop hides the old scenes and lens,
+   the subtitle is the teleprinter strip on the desk, the answer a red key ---------- */
+.ci--roomop .ci-scene, .ci--roomop .ci-lens, .ci--roomop .ci-dark, .ci--roomop .ci-built { display: none; }
+.ci--roomop #s-city { display: flex; }
+.ci--roomop .ci-sweep { background-color: rgba(69, 227, 242, 0.18); }
+.ci--roomop .ci-lock { border-width: 0; }
+.ci--roomop .ci-lock-lab { background-color: rgb(206, 172, 110); border-width: 0; border-radius: 2px; padding: 2px 9px; }
+.ci--roomop .ci-lock-name { color: rgb(30, 22, 8); -unity-font-style: bold; font-size: 15px; }
+.ci--roomop .ci-lock-val { color: rgb(90, 26, 20); }
+.ci--roomop .ci-sub { left: 260px; right: 260px; top: 918px; bottom: auto; min-height: 92px; padding: 14px 60px; align-items: flex-start; justify-content: center;
+                      background-image: url("/Assets/Resources/UiKit4/paper_telex.png"); -unity-background-scale-mode: scale-and-crop; background-color: rgb(241, 237, 226);
+                      border-radius: 0; rotate: -0.3deg; }
+.ci--roomop .ci-sub--band { background-color: rgb(241, 237, 226); }
+.ci--roomop .ci-sub-who { font-size: 14px; letter-spacing: 3px; color: rgb(87, 85, 73); margin-bottom: 2px; }
+.ci--roomop .ci-sub-line { font-size: 20px; color: rgb(12, 14, 18); -unity-text-align: upper-left; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.ci--roomop .ci-skip { right: 276px; bottom: 26px; }
+.ci--roomop .ci-skip-text { font-size: 14px; color: rgb(138, 127, 104); }
+.ci--roomop .ci-answer { left: auto; right: 160px; top: 800px; bottom: auto; }
+.ci--roomop .ci-answer .rmo-go { min-height: 64px; padding: 0 34px; border-width: 0; border-bottom-width: 6px; border-radius: 8px; border-color: rgb(91, 18, 16);
+                                 background-image: none; background-color: rgb(176, 52, 46); color: rgb(251, 237, 230); font-size: 20px; -unity-font-style: bold; }
+.ci--roomop .ci-answer .rmo-go:hover { background-color: rgb(196, 64, 56); translate: 0 -2px; }
+
+.rmo { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.rmo-back { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(5, 11, 13); transition-property: opacity; transition-duration: 1.2s; }
+.rmo-back--clear { opacity: 0; }
+.rmo-scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; transition-property: opacity; transition-duration: 0.5s; }
+.rmo-scene--on { opacity: 1; }
+.rmo-cue { opacity: 0; transition-property: opacity, translate; transition-duration: 0.45s; }
+.rmo-cue--on { opacity: 1; }
+.rmo-desk { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; background-image: url("/Assets/Resources/UiKit4/desk.png"); -unity-background-scale-mode: scale-and-crop;
+            border-top-width: 2px; border-color: rgb(30, 24, 18); }
+.rmo-rec { position: absolute; right: 48px; top: 34px; font-size: 16px; letter-spacing: 3px; color: rgb(240, 122, 94); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rmo-film-at { position: absolute; }
+.rmo-film { width: auto; margin-top: 0; }
+.rmo-org { flex-direction: row; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom-width: 2px; border-color: rgb(28, 31, 36); }
+.rmo-org-t { font-size: 14px; letter-spacing: 2px; color: rgb(87, 85, 73); }
+
+/* boot: the teleprinter on the wall, its roll, the table's ring */
+.rmo-tp { background-color: rgb(46, 41, 33); border-radius: 8px 8px 2px 2px; border-bottom-width: 4px; border-color: rgb(25, 22, 18); }
+.rmo-tp-k { position: absolute; left: 18px; top: 14px; font-size: 13px; letter-spacing: 2px; color: rgb(201, 168, 106); }
+.rmo-tp-led { position: absolute; right: 18px; top: 16px; width: 10px; height: 10px; border-radius: 5px; background-color: rgb(107, 227, 138); }
+.rmo-roll { padding: 18px 22px 26px 22px; background-color: rgb(241, 237, 226); }
+.rmo-roll-line { font-size: 15px; min-height: 28px; color: rgb(28, 31, 36); }
+.rmo-roll--gold { color: rgb(141, 110, 54); }
+.rmo-roll--ok { color: rgb(47, 107, 58); -unity-font-style: bold; }
+.rmo-eye { background-image: url("/Assets/Resources/UiKit4/eye_ring.png"); -unity-background-scale-mode: stretch-to-fill; justify-content: center; transition-duration: 1.2s; }
+.rmo-eye-name { font-size: 34px; letter-spacing: 18px; color: rgb(168, 246, 255); -unity-text-align: middle-center; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+
+/* archive: prints on cork, the year card, index cards on a string */
+.rmo-cork { background-image: url("/Assets/Resources/UiKit4/cork.png"); background-repeat: repeat repeat; background-size: 256px 256px; border-width: 12px; border-color: rgb(42, 33, 25); }
+.rmo-prints { position: absolute; }
+.rmo-print { padding: 12px 12px 40px 12px; background-color: rgb(244, 241, 232); }
+.rmo-print-ph { flex-grow: 1; -unity-background-scale-mode: scale-and-crop; }
+.rmo-print-cap { position: absolute; left: 14px; bottom: 10px; font-size: 14px; color: rgb(87, 85, 73); }
+.rmo-pin { background-image: url("/Assets/Resources/UiKit4/pin.png"); }
+.rmo-thread { background-color: rgb(179, 38, 30); }
+.rmo-yr { padding: 10px 22px 12px 22px; background-image: url("/Assets/Resources/UiKit4/manila.png"); border-top-right-radius: 10px; }
+.rmo-yr-big { font-size: 88px; color: rgb(42, 32, 16); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); margin-bottom: -10px; }
+.rmo-yr-cap { font-size: 18px; letter-spacing: 2px; color: rgb(42, 32, 16); -unity-font-style: bold; }
+.rmo-string { background-color: rgb(184, 149, 90); }
+.rmo-ic { padding: 18px 12px 12px 12px; background-color: rgb(234, 227, 208); transition-property: opacity, translate, rotate; transition-duration: 0.35s; }
+.rmo-ic-clip { position: absolute; left: 79px; top: -6px; width: 10px; height: 22px; border-width: 2px; border-color: rgb(142, 142, 142); border-radius: 5px; }
+.rmo-ic-date { font-size: 20px; color: rgb(28, 31, 36); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rmo-ic-text { font-size: 14px; color: rgb(28, 31, 36); white-space: normal; }
+.rmo-ic--dim { opacity: 0.45; }
+.rmo-ic--now { translate: 0 10px; rotate: -1.5deg; border-width: 2px; border-color: rgb(192, 57, 43); }
+
+/* recovery: graph paper */
+.rmo-graph { padding: 26px 36px; background-image: url("/Assets/Resources/UiKit4/graph.png"); background-repeat: repeat repeat; background-size: 48px 48px; }
+.rmo-graph-h { margin: 8px 0 18px 0; font-size: 24px; -unity-font-style: bold; color: rgb(28, 31, 36); }
+.rmo-gr { flex-direction: row; align-items: center; padding: 12px 0; border-bottom-width: 1px; border-color: rgba(28, 31, 36, 0.18); }
+.rmo-gr-name { width: 300px; flex-direction: row; align-items: center; }
+.rmo-gr-t { flex-shrink: 1; font-size: 16px; color: rgb(28, 31, 36); white-space: normal; }
+.rmo-gr .rm-mk { color: rgb(29, 106, 115); }
+.rmo-gr-bars { flex-grow: 1; height: 34px; margin: 0 14px; }
+.rmo-gr-a { position: absolute; left: 0; top: 0; height: 14px; background-color: rgba(28, 31, 36, 0.35); }
+.rmo-gr-b { position: absolute; left: 0; top: 18px; height: 14px; background-color: rgb(47, 107, 58); }
+.rmo-gr-b--red { background-color: rgb(179, 38, 30); }
+.rmo-gr-n { width: 150px; font-size: 24px; color: rgb(28, 31, 36); -unity-text-align: middle-right; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rmo-graph-note { margin-top: 14px; font-size: 14px; color: rgb(87, 85, 73); }
+.rmo-hand-red { font-size: 24px; color: rgb(192, 57, 43); }
+
+/* vote: the tally sheet */
+.rmo-tally-paper { flex-grow: 1; padding: 40px 60px; }
+.rmo-tally-paper .rm-org { margin-right: 0; }
+.rm-paper .rmo-q { margin: 26px 0 8px 0; font-size: 34px; -unity-font-style: bold; white-space: normal; }
+.rm-paper .rmo-qs { font-size: 16px; color: rgb(87, 85, 73); white-space: normal; margin-bottom: 18px; }
+.rmo-tr { flex-direction: row; align-items: center; margin-top: 22px; }
+.rm-paper .rmo-tr-k { width: 90px; font-size: 22px; -unity-font-style: bold; }
+.rmo-tr-track { flex-grow: 1; height: 26px; margin: 0 18px; }
+.rmo-tr-fill { height: 26px; background-color: rgba(28, 31, 36, 0.82); }
+.rm-paper .rmo-tr-n { width: 90px; font-size: 40px; -unity-text-align: middle-right; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rmo-tr .rm-mk { position: absolute; right: -36px; color: rgb(29, 106, 115); }
+.rmo-stamp { border-width: 5px; border-radius: 100px; border-color: rgba(192, 57, 43, 0.85); align-items: center; justify-content: center; scale: 1.5 1.5;
+             transition-property: opacity, scale; transition-duration: 0.18s; }
+.rmo-stamp.rmo-cue--on { scale: 1 1; }
+.rm-paper .rmo-stamp-b { font-size: 52px; -unity-font-style: bold; letter-spacing: 6px; color: rgba(192, 57, 43, 0.9); }
+.rm-paper .rmo-stamp-s { font-size: 14px; letter-spacing: 2px; color: rgba(192, 57, 43, 0.9); }
+
+/* Hobbes: the book open at chapter 17 */
+.rmo-book { flex-direction: row; }
+.rmo-page { flex-grow: 1; flex-basis: 0; padding: 50px 60px; background-color: rgb(232, 221, 192); }
+.rmo-page--l { align-items: center; }
+.rmo-spine { width: 18px; background-color: rgb(190, 176, 142); }
+.rmo-b-t1 { margin-top: 120px; font-size: 64px; letter-spacing: 8px; color: rgb(42, 34, 20); }
+.rmo-b-t2 { margin-top: 18px; font-size: 22px; -unity-font-style: italic; -unity-text-align: upper-center; color: rgb(42, 34, 20); }
+.rmo-b-t3 { margin-top: 70px; font-size: 18px; letter-spacing: 3px; -unity-text-align: upper-center; color: rgb(42, 34, 20); }
+.rmo-b-t3--low { margin-top: 120px; }
+.rmo-b-ch { font-size: 16px; letter-spacing: 3px; color: rgb(106, 90, 60); white-space: normal; }
+.rmo-b-en { margin-top: 28px; font-size: 22px; color: rgb(42, 34, 20); white-space: normal; }
+.rmo-b-ko { margin-top: 34px; font-size: 21px; -unity-font-style: bold; color: rgb(42, 34, 20); white-space: normal; }
+.rmo-b-hand { position: absolute; left: 70px; bottom: 60px; font-size: 22px; -unity-font-style: bold-and-italic; color: rgb(43, 74, 120); rotate: -2deg; }
+
+/* city and arrivals: the flap counter */
+.rmo-counter { padding: 16px 18px; background-color: rgb(10, 8, 6); border-width: 2px; border-color: rgb(43, 38, 32); border-radius: 6px; }
+.rmo-digits { flex-direction: row; }
+.rmo-digit { width: 52px; height: 74px; margin-right: 4px; border-radius: 4px; background-color: rgb(30, 26, 20); border-bottom-width: 1px; border-color: rgb(0, 0, 0);
+             font-size: 56px; color: rgb(255, 196, 107); -unity-text-align: middle-center; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rmo-digit--unit { width: 34px; font-size: 40px; }
+.rmo-counter-t { margin-top: 10px; font-size: 15px; color: rgb(201, 191, 168); white-space: normal; }
+
+/* arrivals: entry permits */
+.rmo-cards { position: absolute; }
+.rmo-idc { flex-direction: row; padding: 22px 26px; background-color: rgb(234, 227, 208); }
+.rmo-idc-ph { width: 190px; height: 240px; flex-shrink: 0; margin-right: 22px; -unity-background-scale-mode: scale-and-crop; background-position-y: top;
+              border-width: 1px; border-color: rgb(153, 153, 153); }
+.rmo-idc-f { flex-grow: 1; }
+.rmo-idc-name { margin: 8px 0 12px 0; font-size: 30px; -unity-font-style: bold; color: rgb(28, 31, 36); }
+.rmo-idc-row { flex-direction: row; min-height: 32px; align-items: center; border-bottom-width: 1px; border-color: rgba(28, 31, 36, 0.18); }
+.rmo-idc-k { width: 90px; font-size: 15px; color: rgb(87, 85, 73); }
+.rmo-idc-v { flex-shrink: 1; font-size: 16px; color: rgb(28, 31, 36); }
+.rmo-idc-stripe { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; padding: 6px 26px; background-color: rgb(43, 74, 120); color: rgb(230, 238, 240); font-size: 13px; letter-spacing: 3px; }
+.rmo-ok-stamp { padding: 2px 14px; border-width: 3px; border-color: rgba(43, 74, 120, 0.85); color: rgba(43, 74, 120, 0.85); font-size: 26px; -unity-font-style: bold; letter-spacing: 3px;
+                opacity: 0; scale: 1.5 1.5; transition-property: opacity, scale; transition-duration: 0.16s; }
+.rmo-ok-stamp--on { opacity: 1; scale: 1 1; }
+
+/* the call: monitor, intercom, envelopes */
+.rmo-mon { border-width: 14px; border-color: rgb(21, 25, 27); border-radius: 10px; background-color: rgb(5, 10, 12); overflow: hidden; }
+.rmo-mon-ph { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; background-position-y: top; -unity-background-image-tint-color: rgb(225, 225, 225); }
+.rmo-mon-live { position: absolute; left: 14px; top: 12px; font-size: 14px; letter-spacing: 2px; color: rgb(255, 107, 94); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rmo-mon-tag { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 14px; background-color: rgba(0, 0, 0, 0.55); }
+.rmo-mon-who { font-size: 16px; -unity-font-style: bold; color: rgb(255, 255, 255); }
+.rmo-mon-role { font-size: 14px; color: rgb(204, 204, 204); }
+.rmo-phone { background-color: rgb(46, 41, 33); border-radius: 12px; border-bottom-width: 6px; border-color: rgb(25, 22, 18); }
+.rmo-phone-lamp { position: absolute; left: 24px; top: 24px; width: 26px; height: 26px; border-radius: 13px; background-color: rgb(224, 69, 58); }
+.rmo-phone-lamp--ok { background-color: rgb(107, 227, 138); }
+.rmo-phone-lbl { position: absolute; left: 66px; top: 20px; }
+.rmo-phone-k { font-size: 13px; letter-spacing: 2px; color: rgb(201, 168, 106); }
+.rmo-phone-v { font-size: 16px; color: rgb(241, 232, 210); }
+.rmo-phone-grill { position: absolute; left: 24px; right: 24px; bottom: 24px; height: 100px; border-radius: 6px; background-image: url("/Assets/Resources/UiKit4/scan.png");
+                   background-repeat: repeat repeat; background-size: 4px 8px; background-color: rgb(21, 18, 14); }
+.rmo-env { padding: 22px 26px; background-color: rgb(217, 201, 162); }
+.rmo-env-flap { position: absolute; left: 0; right: 0; top: 0; height: 100px; border-bottom-width: 1px; border-color: rgba(0, 0, 0, 0.12); }
+.rmo-env-seal { position: absolute; left: 137px; top: 72px; width: 56px; height: 56px; border-radius: 28px; background-color: rgb(160, 40, 32); align-items: center; justify-content: center; }
+.rmo-env-seal-t { font-size: 12px; -unity-font-style: bold; color: rgb(247, 217, 201); -unity-text-align: middle-center; }
+.rmo-env-t { margin-top: 118px; font-size: 20px; -unity-font-style: bold; color: rgb(58, 46, 26); }
+.rmo-env-s { font-size: 14px; color: rgb(106, 90, 60); }

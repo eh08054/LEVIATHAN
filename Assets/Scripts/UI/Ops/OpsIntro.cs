@@ -161,6 +161,7 @@ namespace Sector.UI
             SetPicture(cine.Q("call-pic"), "Cast/c07_neutral_tall");
 
             if (roomTrial) BuildRoomTitle();   // the control room before the shift (OpsRoomScreens.cs)
+            if (roomTrial) BuildRoomIntro();   // the opening in the room (OpsRoomIntro.cs)
             WireTitleSlots();   // continue, new game, load, the slot list and the guidance choice (OpsTitleSlots.cs)
             cine.Q<Button>("quit").clicked += () =>
             {
@@ -241,6 +242,7 @@ namespace Sector.UI
             introDived = introRang = false;
             introWho = archiveShown = -1;
             cineFired.Clear();
+            ResetRoomIntro();
             cine.Query(className: "ci-card").ForEach(c => c.RemoveFromClassList("ci-card--gone"));
             feedFoldUntil = 0f;
             cine.style.display = DisplayStyle.Flex;
@@ -507,6 +509,7 @@ namespace Sector.UI
             cineRingDot.style.scale = new Scale(Vector2.one * (1f + 0.35f * ring));
             cineRingDot.style.opacity = 1f - ring * 0.7f;
             cineRinging.EnableInClassList("ci-ringing--off", t >= CallAt + 2.2f);
+            TickRoomIntro(t);
         }
 
         // puts a district lock on its place in the model; false while it is off screen or the model is missing
