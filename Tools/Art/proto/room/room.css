@@ -119,3 +119,19 @@ body.v-film .ai-note.bad:not(.mon .ai-note) { background: rgba(250,225,222,.88);
 .mk.bad { background: rgba(250,225,222,.8); box-shadow: 0 0 0 3px rgba(250,225,222,.35); }
 .mk.dark { background: rgba(3,22,30,.75); border-color: #45E3F2; color: #A8F6FF; box-shadow: 0 0 8px rgba(69,227,242,.6); }
 .mk.dark.bad { border-color: #FF3D9A; color: #FFB3D6; box-shadow: 0 0 8px rgba(255,61,154,.6); }
+
+/* proposed colour roles (colors.html, 2026-12-23): the primary key is brass, not red (red means danger); what is chosen
+   gets a brass outline, not teal (teal is LEVIATHAN's only) */
+.go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 0 26px; border-radius: 8px; font-size: 18px; font-weight: 700; color: #2A1E08;
+      background: linear-gradient(#E9CD8E, #B08A45); box-shadow: 0 5px 0 #6E5428, 0 9px 16px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.55); }
+.go .ico { width: 22px; height: 22px; }
+.key.pick { box-shadow: 0 4px 0 #9C9378, 0 0 0 3px #C9A86A, 0 8px 16px rgba(0,0,0,.45), inset 0 1px 0 #fff; }
+/* the main room as a backdrop: the city in the table's hole, the room picture over it */
+.roombg { position: absolute; inset: 0; background: url("../../../../Assets/Resources/UiKit4/room_main.png") 0 0 / 1920px 1080px; z-index: 1; pointer-events: none; }
+.citybg { position: absolute; left: 415px; top: 255px; width: 1090px; height: 580px; background: url("../../../../Assets/Resources/Macro/city_main.png") center 55% / cover; filter: saturate(.9) hue-rotate(-8deg); }
+.citybg::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 1px, transparent 1px 4px), rgba(20,60,70,.18); }
+.htag { position: absolute; z-index: 3; font-size: 14px; font-weight: 700; padding: 2px 9px; color: #A8F6FF; background: rgba(3,22,30,.82); border-left: 2px solid #45E3F2; white-space: nowrap; }
+.htag small { font-weight: 500; color: #7FD6E0; margin-left: 6px; }
+.htag .st { margin-left: 6px; font-weight: 700; }
+.htag.warn { border-left-color: #E8A23C; } .htag.warn .st { color: #F2B65A; }
+.htag.bad { border-left-color: #E04A3A; } .htag.bad .st { color: #FF8A7A; }

@@ -39,6 +39,7 @@ const I = {
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
   chat: '<path d="M4 5h16v11H9l-5 4z"/>',
   stamp: '<path d="M9 3h6v6l3 3v3H6v-3l3-3z"/><path d="M4 20h16"/>',
+  build: '<path d="M3 21h18M5 21V10l5-3v14M10 9l9-4v16"/><path d="M13 10h3M13 14h3"/>',
 };
 const svg = k => `<svg class="i" viewBox="0 0 24 24">${I[k] || ""}</svg>`;
 const fill = root => (root || document).querySelectorAll("[data-i]").forEach(e => e.innerHTML = svg(e.dataset.i));

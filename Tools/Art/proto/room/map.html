@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 도시 지도 (지구 꼬리표, 지구 설명, 지구 대장)</title>
+<link rel="stylesheet" href="../lux/common.css">
+<link rel="stylesheet" href="room.css">
+<style>
+  /* the city map on the hologram table (replaces the old blue tags, map tip and district card):
+     - tags on the hologram are LEVIATHAN's projection: teal film, the stage word coloured only at 주의 (amber) and 위험+ (red);
+     - hovering a district: a small reading slip next to the pointer (film), the district's ground lit in teal;
+     - clicking: the district ledger slides over the right column, a paper card (the human record: trait, people, facilities,
+       residents who live there) with a tension ruler, LEVIATHAN's cause reading on film, anomaly slips clipped on,
+       keys 카메라로 보기 / 여기에 건설 (brass, the primary key). */
+  .lit { position: absolute; z-index: 2; left: 740px; top: 420px; width: 200px; height: 90px; border: 2px solid rgba(69,227,242,.9); box-shadow: 0 0 22px rgba(69,227,242,.6), inset 0 0 30px rgba(69,227,242,.35); background: rgba(69,227,242,.12); transform: skewX(-28deg) rotate(4deg); }
+  .sel { position: absolute; z-index: 2; left: 600px; top: 690px; width: 200px; height: 90px; border: 2px solid #C9A86A; box-shadow: 0 0 18px rgba(201,168,106,.55); background: rgba(201,168,106,.1); transform: skewX(-28deg) rotate(4deg); }
+  .cursor { position: absolute; z-index: 6; left: 850px; top: 474px; width: 0; height: 0; border-left: 10px solid #fff; border-top: 6px solid transparent; border-bottom: 10px solid transparent; transform: rotate(-20deg); filter: drop-shadow(0 1px 2px #000); }
+  .tip { left: 530px; top: 300px; width: 300px; z-index: 6; }
+  .tip .ttl { font-size: 17px; font-weight: 700; color: #0B2E33; margin-bottom: 2px; }
+  .tip .go-hint { font-size: 13px; color: #2C8A95; margin-top: 4px; }
+
+  .ledger { left: 1360px; top: 120px; width: 520px; height: 900px; padding: 22px 28px; z-index: 5; transform: rotate(.4deg); }
+  .ledger .close { position: absolute; right: -16px; top: -16px; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #2A1E08; background: linear-gradient(#E9CD8E, #B08A45); box-shadow: 0 3px 6px rgba(0,0,0,.5); }
+  .ledger h2 { font-size: 30px; letter-spacing: 2px; margin: 10px 0 0; }
+  .ledger .kind { font-size: 15px; color: var(--ink2); margin-bottom: 4px; }
+  .ledger .trait { font-size: 15px; line-height: 1.6; color: #3A3830; margin: 6px 0 2px; }
+  .ruler { position: relative; height: 54px; margin: 14px 0 4px; }
+  .ruler .band { position: absolute; top: 18px; height: 12px; }
+  .ruler .tick { position: absolute; top: 34px; font: 600 12px Rajdhani; color: var(--ink2); transform: translateX(-50%); }
+  .ruler .nm { position: absolute; top: 0; font-size: 12px; color: var(--ink2); transform: translateX(-50%); white-space: nowrap; }
+  .ruler .needle { position: absolute; top: 10px; width: 3px; height: 28px; background: var(--ink); }
+  .ruler .val { position: absolute; top: -6px; font: 700 22px Rajdhani; transform: translateX(-50%); }
+  .slips { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .slip { position: relative; background: #F7F3E6; padding: 8px 12px 8px 16px; font-size: 14px; line-height: 1.45; box-shadow: 0 2px 4px rgba(0,0,0,.25); border-left: 4px solid #B8741F; }
+  .slip.bad { border-left-color: var(--red); }
+  .slip b { display: block; font-size: 13px; letter-spacing: 1px; }
+  .keys { position: absolute; left: 28px; right: 28px; bottom: 24px; display: flex; gap: 12px; }
+  .keys > * { flex: 1; }
+  .cfilm { position: relative; width: auto; margin: 14px -6px 0; transform: rotate(-.4deg); }
+  .cfilm .sum { display: flex; justify-content: space-between; font-size: 14px; color: #2C8A95; padding: 4px 0 0; }
+  .cfilm .r b { margin-left: auto; }
+  .cfilm .r.bad b { color: #B3261E; }
+  .cfilm .r.good b { color: #2F6B3A; }
+  .cfilm .say { font-size: 14px; color: #123F46; padding-top: 6px; border-top: 1px solid rgba(44,138,149,.35); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div class="citybg"></div>
+<div class="roombg"></div>
+<div class="plate"><span class="badge">리바이어던</span><span class="sub">섹터 알파 관제실 · 2071년 · 권한 1단계 · 헌장 지표 5/5 충족</span></div>
+
+<!-- tags projected on the hologram -->
+<div class="htag bad" style="left:770px;top:440px">상업<small>3,073명</small><span class="st">위험</span></div>
+<div class="htag" style="left:830px;top:500px">의료·생명<small>1,094명</small><span class="st">양호</span></div>
+<div class="htag" style="left:930px;top:560px">주거<small>4,771명</small><span class="st">양호</span></div>
+<div class="htag" style="left:1180px;top:575px">연구·개발<small>892명</small><span class="st">양호</span></div>
+<div class="htag" style="left:560px;top:640px">에너지·발전<small>696명</small><span class="st">양호</span></div>
+<div class="htag" style="left:900px;top:615px">관리 (AI 센터)<small>1,193명</small><span class="st">양호</span></div>
+<div class="htag" style="left:1050px;top:680px">교육<small>2,282명</small><span class="st">양호</span></div>
+<div class="htag warn" style="left:640px;top:730px">물류·산업<small>1,690명</small><span class="st">주의</span></div>
+<div class="htag" style="left:880px;top:740px">문화·여가<small>2,580명</small><span class="st">안정</span></div>
+<div class="htag" style="left:700px;top:810px">치안·보안<small>596명</small><span class="st">양호</span></div>
+
+<!-- hover: the district under the pointer lit in teal, a reading slip beside the pointer -->
+<div class="lit"></div>
+<div class="cursor"></div>
+<div class="film tip"><div class="hd"><span>LEVIATHAN 판독</span><span>2071-03-12</span></div>
+  <div class="ttl">상업 지구</div>
+  <div class="r bad"><span class="n">1</span><span>긴장도 <b>62</b> · 위험 · 일주일에 +1.8</span></div>
+  <div class="r"><span class="n">2</span><span>시설 <b>1</b>/3 · 이상 징후 <b>1</b>건</span></div>
+  <div class="go-hint">누르면 지구 대장을 엽니다</div></div>
+
+<!-- click: the district ledger -->
+<div class="sel"></div>
+<div class="paper ledger">
+  <div class="clip" style="left:240px;top:-22px"></div>
+  <div class="close">×</div>
+  <div class="org"><span>섹터 알파 지구 대장 · 05</span><span class="barcode"></span></div>
+  <h2>물류·산업 지구</h2>
+  <div class="kind">창고, 공장, 화물 터미널</div>
+  <div class="trait">도시에 들어오는 모든 물자가 이곳을 지납니다. 교대 근무가 많아 밤에도 불이 꺼지지 않습니다.</div>
+  <div class="sec">긴장도</div>
+  <div class="ruler" id="ruler"></div>
+  <div class="row"><span>인구</span>1,690명 · 기본 인구의 104%</div>
+  <div class="row"><span>시설</span>2/3 · 물류 센서망, 공동 연구동</div>
+  <div class="row"><span>사는 사람</span>이서아 (물류 센터 작업자)</div>
+  <div class="sec">이상 징후 2건</div>
+  <div class="slips">
+    <div class="slip bad"><b>집회 조짐 · 03.11</b>화물 터미널 휴게실에서 야간조 열두 명이 근무표를 두고 모였습니다.</div>
+    <div class="slip"><b>개인 불만 · 03.09</b>창고 3동 작업자가 배급표가 늦게 나온다고 항의했습니다.</div>
+  </div>
+  <div class="film cfilm"><div class="hd"><span>LEVIATHAN 판독 · 이번 주 긴장도 변화</span><span>+1.2</span></div>
+    <div class="r bad"><span class="n">1</span><span>노동층 불만</span><b>+1.6</b></div>
+    <div class="r bad"><span class="n">2</span><span>상업 지구발 긴장 확산</span><b>+0.4</b></div>
+    <div class="r good"><span class="n">3</span><span>물류 센서망 운영</span><b>-0.5</b></div>
+    <div class="r good"><span class="n">4</span><span>자연 감소</span><b>-0.3</b></div>
+    <div class="say">노동층 불만으로 이 지구의 긴장도가 높아지고 있습니다.</div></div>
+  <div class="keys"><span class="key" style="justify-content:center"><span class="ico" data-i="eye"></span>카메라로 보기</span><span class="go"><span class="ico" data-i="build"></span>여기에 건설</span></div>
+</div>
+
+<script src="../lux/common.js"></script>
+<script>
+  // the tension ruler: 0-100 in the five stages, the needle at 45
+  const R = document.getElementById("ruler"), W = 464;
+  const stages = [["안정", 0, 20, "#5E8C61"], ["양호", 20, 40, "#8FAF7A"], ["주의", 40, 60, "#C89B4A"], ["위험", 60, 80, "#C0392B"], ["심각", 80, 100, "#7A1A14"]];
+  stages.forEach(([n, a, b, c]) => {
+    el(R, "band", "", { left: a / 100 * W + "px", width: (b - a) / 100 * W - 2 + "px", background: c, opacity: .75 });
+    el(R, "nm", n, { left: (a + b) / 200 * W + "px" });
+  });
+  [0, 20, 40, 55, 60, 80, 100].forEach(v => el(R, "tick", v, { left: v / 100 * W + "px" }));
+  el(R, "needle", "", { left: 45 / 100 * W - 1 + "px" });
+  el(R, "val", "45", { left: 45 / 100 * W + 22 + "px", top: "-8px", fontSize: "20px" });
+  fill();
+</script>
+</body>
+</html>

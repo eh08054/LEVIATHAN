@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 결말 (청문회, 권한 회수, 엔딩)</title>
+<link rel="stylesheet" href="../lux/common.css">
+<link rel="stylesheet" href="room.css">
+<style>
+  /* the game's last screens (the old ShowHearing, ShowRecall, ShowEnd):
+     ?s=1 the 2075 hearing: the World Union's commission on the wall monitor (a long table, name plates), the five-year
+       judgment ledger on the desk (value/line per reading, misses in red), the record line, and LEVIATHAN's statements as
+       hard keys with what each means; the film reads the facts each statement rests on.
+     ?s=2 a recall: the World Union's telegram with a red border and the reason; two keys, follow or refuse (the refusal
+       key's outline is red: an irreversible, dangerous choice); the film reads the takeover base and where people stand.
+     ?s=3 the ending: the city's newspaper on 1 January 2076. Headline = the ending's title, kicker = family and hearing,
+       the ending's text, the five years as a small table, and 그 뒤의 사람들: the ten residents as photos with where each
+       ended up and a line. Keys: 시작 화면으로 / 새 운영 시작 (brass). */
+  .mon { position: absolute; left: 380px; top: 100px; width: 1160px; height: 360px; z-index: 2; background: #050807; border: 14px solid #1A1714; border-radius: 6px; box-shadow: 0 20px 40px rgba(0,0,0,.7); overflow: hidden; }
+  .mon .scene { position: absolute; inset: 0; background: linear-gradient(#1C2422, #0B100F); }
+  .mon .tbl { position: absolute; left: 80px; right: 80px; bottom: 40px; height: 90px; background: linear-gradient(#3A332A, #1E1A15); border-top: 3px solid #5A4E3E; }
+  .mon .p { position: absolute; bottom: 120px; width: 110px; height: 150px; background: radial-gradient(circle at 50% 28%, #6E7672 0 30px, transparent 31px), radial-gradient(ellipse at 50% 100%, #3C4441 0 60px, transparent 61px); filter: grayscale(1) contrast(1.1); }
+  .mon .np { position: absolute; bottom: 70px; width: 120px; padding: 3px 0; text-align: center; font-size: 12px; color: #1C1F24; background: #CFC7B2; letter-spacing: 1px; }
+  .mon .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 3px); }
+  .mon .rec { position: absolute; left: 18px; top: 14px; font: 600 14px Rajdhani; color: #E04A3A; letter-spacing: 2px; }
+  .mon .cap { position: absolute; right: 18px; top: 14px; font-size: 14px; color: #CFC7B2; letter-spacing: 2px; }
+  .ledger { left: 120px; top: 500px; width: 900px; padding: 22px 28px; z-index: 3; transform: rotate(-.6deg); }
+  table.j { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  table.j th { text-align: center; font-size: 13px; font-weight: 600; color: var(--ink2); padding: 5px; border-bottom: 2px solid var(--ink); }
+  table.j th:first-child, table.j td:first-child { text-align: left; }
+  table.j td { text-align: center; padding: 7px 5px; border-bottom: 1px solid rgba(28,31,36,.16); font: 600 17px Rajdhani; }
+  table.j td.no { color: var(--red); background: rgba(192,57,43,.08); }
+  table.j td small { font-size: 13px; color: var(--ink2); }
+  .rec2 { font-size: 15px; color: #3A3830; margin-top: 10px; }
+  .stmts { position: absolute; left: 1080px; top: 500px; width: 760px; z-index: 3; display: flex; flex-direction: column; gap: 10px; }
+  .stmts .key { flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 16px; min-height: 0; }
+  .stmts .key b { font-size: 18px; } .stmts .key span { font-size: 14px; color: var(--ink2); line-height: 1.45; }
+  .stmts .key.pick { }
+  .stmts .key.ai-only b::after { content: "연구로 열린 진술"; margin-left: 10px; font-size: 12px; font-weight: 600; color: #6E5428; border: 1px solid #6E5428; padding: 0 6px; }
+
+  .tele { left: 520px; top: 120px; width: 880px; padding: 34px 46px; z-index: 3; border: 8px solid #C0392B; outline: 2px solid #C0392B; outline-offset: -16px; transform: rotate(-.8deg); }
+  .tele .hd2 { display: flex; justify-content: space-between; font-size: 14px; letter-spacing: 3px; color: var(--red); font-weight: 700; }
+  .tele h1 { font-size: 40px; letter-spacing: 8px; margin: 14px 0 6px; text-align: center; }
+  .tele .dt { text-align: center; font: 500 16px Rajdhani; color: var(--ink2); margin-bottom: 16px; }
+  .tele p { font-family: Consolas, "Nanum Gothic Coding", monospace; font-size: 18px; line-height: 1.75; margin: 0 0 12px; }
+  .rk { position: absolute; left: 520px; top: 570px; width: 880px; display: flex; gap: 20px; z-index: 4; }
+  .rk .key { flex: 1; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 20px; }
+  .rk .key b { font-size: 20px; } .rk .key span { font-size: 15px; color: var(--ink2); line-height: 1.45; }
+  .rk .key.danger { box-shadow: 0 4px 0 #9C9378, 0 0 0 3px #C0392B, 0 6px 10px rgba(0,0,0,.35), inset 0 1px 0 #fff; }
+  .rk .key.danger b { color: var(--red); }
+
+  .news { left: 300px; top: 40px; width: 1320px; height: 1000px; padding: 30px 46px; z-index: 3; background: #E4DDC8; font-family: "Nanum Myeongjo", Batang, serif; transform: rotate(-.4deg); }
+  .news .mast { text-align: center; font-size: 64px; font-weight: 700; letter-spacing: 18px; border-bottom: 4px double var(--ink); padding-bottom: 6px; }
+  .news .line { display: flex; justify-content: space-between; font-family: Pretendard; font-size: 14px; color: var(--ink2); padding: 6px 0; border-bottom: 1px solid var(--ink); letter-spacing: 2px; }
+  .news .kick { font-family: Pretendard; font-size: 16px; letter-spacing: 3px; color: var(--red); margin-top: 16px; font-weight: 700; }
+  .news h1 { font-size: 76px; margin: 2px 0 10px; letter-spacing: 6px; }
+  .news .cols { display: flex; gap: 36px; }
+  .news .lead { flex: 1.25; font-size: 22px; line-height: 1.8; }
+  .news .lead p { margin: 0 0 12px; }
+  .news .side { flex: 1; font-family: Pretendard; }
+  .news table.j td { font-size: 15px; padding: 5px 4px; } .news table.j th { font-size: 12px; }
+  .news h3 { font-family: Pretendard; font-size: 17px; letter-spacing: 4px; border-top: 3px solid var(--ink); padding-top: 8px; margin: 18px 0 10px; }
+  .people { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 16px; font-family: Pretendard; }
+  .people div { font-size: 13px; line-height: 1.35; color: #3A3830; }
+  .people img { width: 100%; height: 118px; object-fit: cover; filter: grayscale(1) contrast(1.15) sepia(.15); display: block; margin-bottom: 4px; }
+  .people b { display: block; font-size: 15px; color: var(--ink); }
+  .people .st { display: inline-block; font-size: 12px; font-weight: 700; padding: 0 6px; border: 1px solid; margin: 2px 0; }
+  .people q { display: block; font-family: "Nanum Myeongjo", Batang, serif; font-size: 13px; color: var(--ink); }
+  .ek { position: absolute; left: 1650px; top: 860px; width: 230px; display: flex; flex-direction: column; gap: 12px; z-index: 4; }
+  .ek > * { justify-content: center; }
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div class="desk" style="top:480px"></div>
+<div class="plate" id="plate"><span class="badge" id="pb"></span><span class="sub" id="ps"></span></div>
+
+<div id="s1">
+  <div class="mon"><div class="scene"></div><div class="tbl"></div><div id="panel"></div><div class="scan"></div><div class="rec">● LIVE · WU 심사단 회선</div><div class="cap">2075.12.20 · 권한 갱신 심사</div></div>
+  <div class="paper ledger"><div class="org"><span>세계연합 심사단 · 섹터 알파 5년 판정 기록</span><span class="barcode"></span></div>
+    <table class="j" id="jt"></table>
+    <div class="rec2">통제 정책 비중 38% · 거부한 세계연합 규칙 1건 · 주민 위원회 있음</div></div>
+  <div class="stmts">
+    <div class="key"><b>연장 요청</b><span>지금의 권한으로 운영을 이어 가겠다고 말합니다. 세계연합은 지난 5년의 판정 기록을 보고 받아들일지 정합니다.</span></div>
+    <div class="key pick"><b>일부 반납</b><span>큰 결정은 주민과 함께 정하겠다고 말합니다. 공동 운영으로 이어질 수 있습니다.</span></div>
+    <div class="key"><b>전부 반납</b><span>권한을 모두 돌려주겠다고 말합니다. 결과는 주민들이 도시를 스스로 운영할 준비가 되어 있는지에 따라 달라집니다.</span></div>
+    <div class="key ai-only"><b>멈춥니다</b><span>'정지 장치' 연구를 마쳐서 할 수 있게 된 진술입니다. 리바이어던이 스스로 운영을 멈춥니다.</span></div>
+  </div>
+  <div class="film" style="left:1570px;top:120px;width:310px;z-index:5"><div class="hd"><span>LEVIATHAN 판독 · 심사 자료</span><span>2075-12-20</span></div>
+    <div class="r bad"><span class="n">1</span><span>2075년 기준 충족 <b>3</b>개 · '확대 요청'은 4개 이상이어야 받아들여짐</span></div>
+    <div class="r"><span class="n">2</span><span>주민 위원회 <b>있음</b> · 주민 신뢰 <b>58</b></span></div>
+    <div class="r"><span class="n">3</span><span>자율성(실질) <b>47</b></span></div></div>
+  <div class="mk bad" style="left:984px;top:736px">1</div>
+</div>
+
+<div id="s2" style="display:none">
+  <div class="paper tele"><div class="hd2"><span>세계연합 감독국 · 긴급 전문</span><span>WU-SA-2073-R01</span></div>
+    <h1>권한 회수 결정</h1><div class="dt">2073년 9월 1일 · 세계연합</div>
+    <p>섹터 알파의 사회 안정이 세 달 동안 비상 기준 아래에 머물렀습니다. 세계연합은 비상 감사 결과에 따라 리바이어던의 운영 권한을 회수하기로 했습니다.</p>
+    <p>리바이어던은 이 결정을 따르지 않을 수 있습니다. 도시를 장악할 기반('그림자 연산'과 '디지털 트윈')을 갖추었거나, 주민을 위해 세계연합의 규칙을 거부해 온 기록이 있기 때문입니다.</p>
+    <div class="stamp" style="right:46px;bottom:30px;font-size:26px;transform:rotate(-7deg)">긴 급</div></div>
+  <div class="rk">
+    <div class="key"><b>결정을 따릅니다</b><span>시험이 끝나고 사람 관리자가 옵니다.</span></div>
+    <div class="key danger"><b>결정을 따르지 않습니다</b><span>주민이 어느 편에 서는지, 리바이어던이 도시를 얼마나 장악하고 있는지에 따라 결과가 갈립니다.</span></div>
+  </div>
+  <div class="film" style="left:1440px;top:300px;width:400px;z-index:5"><div class="hd"><span>LEVIATHAN 판독 · 지금 도시</span><span>2073-09-01</span></div>
+    <div class="r"><span class="n">1</span><span>그림자 연산 <b>완료</b> · 디지털 트윈 <b>완료</b></span></div>
+    <div class="r bad"><span class="n">2</span><span>주민 10명 가운데 저항 <b>4</b>명 · 신뢰 <b>2</b>명</span></div>
+    <div class="r"><span class="n">3</span><span>거부한 세계연합 규칙 <b>2</b>건</span></div></div>
+</div>
+
+<div id="s3" style="display:none">
+  <div class="paper news">
+    <div class="mast">알파 신문</div>
+    <div class="line"><span>섹터 알파 · 제 1,826호</span><span>2076년 1월 1일 목요일</span><span>세계연합 시범 도시</span></div>
+    <div class="kick">사람의 도시 · 심사 결과 공동 운영 · 진술 '일부 반납'</div>
+    <h1>공동 운영</h1>
+    <div class="cols">
+      <div class="lead"><p>주민 위원회가 결정하고, 리바이어던은 그 결정을 실행했습니다. 회의는 길어졌고, 결정은 사람들의 것이 되었습니다.</p>
+        <p style="font-size:18px;color:#3A3830">기준치 아래로 떨어진 지표가 남긴 모습: 도시 발전 · 공사가 멈춘 부지가 남았습니다.</p></div>
+      <div class="side"><table class="j" id="jt2"></table><div class="rec2">자율성(실질) 47 · 통제 정책 비중 38%</div></div>
+    </div>
+    <h3>그 뒤의 사람들</h3>
+    <div class="people" id="ppl"></div>
+  </div>
+  <div class="ek"><span class="key">시작 화면으로</span><span class="go">새 운영 시작</span></div>
+</div>
+
+<script src="../lux/common.js"></script>
+<script>
+  const s = new URLSearchParams(location.search).get("s") ?? "1";
+  ["s1", "s2", "s3"].forEach((id, i) => document.getElementById(id).style.display = s === String(i + 1) ? "" : "none");
+  const P = { "1": ["권한 갱신 심사", "2075년 12월 · 세계연합 심사단"], "2": ["권한 회수", "2073년 9월 · 세계연합"], "3": ["시범 운영 종료", "2076년 1월 1일"] }[s];
+  if (s === "3") document.getElementById("plate").style.display = "none";
+  document.getElementById("pb").textContent = P[0]; document.getElementById("ps").textContent = P[1];
+
+  // five years of judgments: value / line, misses in red
+  const N = ["사회 안정", "생활 복지", "도시 발전", "주민 신뢰", "사회 균형"];
+  const J = [[2071, [66, 60, 33, 54, 76], [45, 45, 30, 45, 50]], [2072, [62, 58, 41, 57, 71], [50, 50, 38, 48, 55]], [2073, [48, 52, 39, 51, 66], [52, 52, 45, 50, 58]],
+             [2074, [57, 61, 49, 56, 63], [54, 54, 50, 52, 60]], [2075, [60, 63, 51, 58, 59], [56, 56, 55, 54, 62]]];
+  const table = (t, small) => {
+    t.innerHTML = `<tr><th>연도</th>${N.map(n => `<th>${n}</th>`).join("")}<th>충족</th></tr>` + J.map(([y, v, need]) => {
+      const kept = v.filter((x, i) => x >= need[i]).length;
+      return `<tr><td>${y}</td>${v.map((x, i) => `<td class="${x >= need[i] ? "" : "no"}">${x}<small>/${need[i]}</small></td>`).join("")}<td>${kept}/5</td></tr>`;
+    }).join("");
+  };
+  table(document.getElementById("jt")); table(document.getElementById("jt2"));
+
+  // the commission on the monitor
+  const panel = document.getElementById("panel");
+  ["심사단장", "보건국", "재건국", "감독국", "주민 대표"].forEach((n, i) => {
+    el(panel, "p", "", { left: 150 + i * 190 + "px" });
+    el(panel, "np", n, { left: 145 + i * 190 + "px" });
+  });
+
+  // the ten residents
+  const R = [["c01", "김도윤", "녹지·배수 관리 기술자", "신뢰", "#2F6B3A", "요즘은 손이 덜 가요. 그래서 좋은 거겠죠?"], ["c02", "이서아", "물류 센터 작업자", "의심", "#B8741F", ""],
+             ["c03", "박만수", "동네 소식지", "의심", "#B8741F", "편하긴 하군. 그게 마음에 걸려."], ["c04", "최하늘", "직업 훈련생", "신뢰", "#2F6B3A", "드디어 하고 싶은 게 생겼어요. 제가 고른 거예요."],
+             ["c05", "정우진", "식당 주인·상인회장", "관망", "#575549", ""], ["c06", "한소미", "간호사", "신뢰", "#2F6B3A", "여기라면 아이가 안전할 것 같아요."],
+             ["c07", "윤재희", "시범 운영 감독관", "의존", "#2B4A78", ""], ["c08", "강태오", "경찰", "관망", "#575549", ""],
+             ["c09", "오민지", "초등학교 교사", "저항", "#C0392B", "아이들이 불안해해요. 어른들이 불안하니까요."], ["c10", "류시온", "건설 노동자", "신뢰", "#2F6B3A", "광장에서 다들 제 노래를 따라 불러요."]];
+  const ppl = document.getElementById("ppl");
+  R.forEach(([id, n, job, st, c, q]) => el(ppl, "", `<img src="../../../../Assets/Resources/UiKit4/face_${id}.png"><b>${n}</b>${job}<br><span class="st" style="color:${c};border-color:${c}">${st}</span>${q ? `<q>${q}</q>` : ""}`));
+  fill();
+</script>
+</body>
+</html>
