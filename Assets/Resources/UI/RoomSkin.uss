@@ -133,7 +133,7 @@
 .rm-skin .pg2-feed-chips .pg2-seg-item { border-radius: 3px; border-color: rgba(201, 168, 106, 0.4); background-color: rgb(34, 29, 24); }
 .rm-skin .pg2-feed-chips .pg2-seg-item--on { border-color: rgb(230, 208, 158); background-color: rgb(199, 174, 126); color: rgb(40, 30, 14); }
 
-/* ---------- the main screen as the control room (OpsRoomMain.cs, mock-up Tools/Art/proto/room/main.html) ----------
+/* ---------- the main screen as the control room (OpsRoomMain.cs, mock-up Tools/Mockups/02_main/room_main.html) ----------
    .mh--room is on the HUD all the time with roomTrial (cream keys), .mh--roommain only while the overview shows (the room itself). */
 .rmm-light, .rmm-back, .rmm-over, .rmm-scan, .rmm-plate, .rmm-ticker, .rmm-dials, .rmm-col, .rmm-day, .rmm-time, .rmm-holo-mk { display: none; }
 .rmm-back { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: url("/Assets/Resources/UiKit4/room_main.png"); -unity-background-scale-mode: stretch-to-fill; }

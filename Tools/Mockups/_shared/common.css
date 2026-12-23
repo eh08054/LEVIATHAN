@@ -1,0 +1,12 @@
+/* shared by the lux mock-ups: fonts and a reset */
+@font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Pretendard"; src: url("../../../Assets/Fonts/Pretendard/Pretendard-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Rajdhani"; src: url("../../../Assets/Fonts/Rajdhani/Rajdhani-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Rajdhani"; src: url("../../../Assets/Fonts/Rajdhani/Rajdhani-Bold.ttf"); font-weight: 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { font-family: Pretendard, "Malgun Gothic", sans-serif; }
+.num { font-family: Rajdhani, Pretendard, sans-serif; font-weight: 700; }
+svg.i { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ico { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; flex: none; }

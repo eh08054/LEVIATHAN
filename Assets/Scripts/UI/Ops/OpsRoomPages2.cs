@@ -9,7 +9,7 @@ using Index = Sector.Ops.Index;
 namespace Sector.UI
 {
     // The control room's policy, citizen, facility and log pages (trial, 2026-12-22), built after the mock-ups
-    // Tools/Art/proto/room/policy.html, citizens.html, facility.html and log.html:
+    // Tools/Mockups/06_pages/room_policy.html, citizens.html, facility.html and log.html:
     //  - policy: the ordinance cabinet (one drawer per field, a coloured flag where an ordinance is in force), the folder
     //    with one printed ordinance per policy of the field (its effect on the charter readings, the residents who like
     //    or dislike it, the intensity dial, the upkeep and the keys), the brass rack of ordinances in force, the sign of

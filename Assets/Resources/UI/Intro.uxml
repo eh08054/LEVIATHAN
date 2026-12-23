@@ -1,5 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <!-- The title screen and the opening (2026-12-09, after Tools/Art/proto/intro_mock.html): the player is
+    <!-- The title screen and the opening (2026-12-09, after Tools/Mockups/03_title/hud2_opening.html): the player is
          LEVIATHAN waking up and reading the World Union's records. One clock drives it (OpsIntro.cs): scenes and
          cues (.ci-cue) switch on by time, counters and the map are filled from code. Styles: Intro.uss. -->
     <Style src="project://database/Assets/Resources/UI/Intro.uss" />

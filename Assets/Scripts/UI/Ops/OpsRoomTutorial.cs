@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace Sector.UI
 {
-    // The first-month tutorial in the control room (mock-up Tools/Art/proto/room/tutorial.html): the room's lights go
+    // The first-month tutorial in the control room (mock-up Tools/Mockups/03_title/room_tutorial.html): the room's lights go
     // down around the one thing to press (a soft hole in the darkness and the desk lamp's pool instead of hard black
     // bands), a red grease-pencil ring and a scrawled word mark it, and the overseer 윤재희's training notebook says why
     // (the body) and what to press (one boxed line with the key). While time runs the notebook folds into a slip in the

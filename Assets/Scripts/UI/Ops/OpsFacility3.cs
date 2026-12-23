@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Sector.UI
 {
-    // The facility page, third version (2026-12-09, after Tools/Art/proto/fac_research_mock_v3.html): the city model
+    // The facility page, third version (2026-12-09, after Tools/Mockups/04_research/hud2_fac_research_v3.html): the city model
     // shows through the middle, flown to the chosen district and lit; a district plate on top, a row of build cards
     // with pictures at the bottom (Resources/Art/Facility/<id>, Blender kit renders for now), and a side panel for the
     // chosen facility with the modules this district offers (FacilityModules), the 12-week forecast and a resident who

@@ -1,4 +1,4 @@
-"""Textures for the control-room UI trial (Tools/Art/proto/room/, docs/Dialog.md 2026-12-21).
+"""Textures for the control-room UI trial (Tools/Mockups/, docs/Dialog.md 2026-12-21).
 
 USS has no gradients, shadows or noise, so the room's materials are drawn here once with PIL (no paid generation):
 paper grain, the teleprinter's sprocket holes, tape, a raised hard key (9-slice, its bottom edge baked in),
@@ -9,6 +9,7 @@ a soft shadow (9-slice), the red alarm light, the desk lamp's pool, the desk and
     python Tools/Art/room_ui.py tutorial -> only the tutorial (spot_hole, nb_line)
     python Tools/Art/room_ui.py light    -> only the cursor's light (light_hole)
     python Tools/Art/room_ui.py intro  -> only the opening (arch_<i>, graph, eye_ring)
+    python Tools/Art/room_ui.py title  -> only the title screen (title_window, title_holo, title_shade, title_grain)
 """
 import math
 import os
@@ -206,7 +207,7 @@ def room_pages():
             save(mono(im, sepia=0.35, contrast=1.1), "branch_" + b)
 
 
-# The main screen's room (Tools/Art/proto/room/main.html), 1920 x 1080 at the UI's reference size: the dark wall, a long window
+# The main screen's room (Tools/Mockups/02_main/room_main.html), 1920 x 1080 at the UI's reference size: the dark wall, a long window
 # over the night city at the top, the desk along the bottom and the hologram table, with a feathered elliptical hole where the
 # 3D model shows through (OpsRoomMain.cs fits the model camera's rect to the hole). holo_over is the table's glowing ring and a
 # faint teal wash, laid over the model. Keep HOLE in step with RoomHole in OpsRoomMain.cs.
@@ -368,6 +369,38 @@ def room_intro():
     save(Image.fromarray(out.astype(np.uint8), "RGBA"), "eye_ring")
 
 
+def room_title():
+    """the title screen (2026-12-23, mock-up Tools/Mockups/03_title/room_title_bg.html?v=t2_window): the picture made for
+    it (Tools/Art/painted/city_bg/t2_window.png, the control room's window over the half-built city), a shade that darkens
+    the left where the name and the menu sit plus a soft edge, and a tile of film grain laid over everything"""
+    import numpy as np
+    src = os.path.join(os.path.dirname(__file__), "painted", "city_bg", "t2_window.png")
+    Image.open(src).convert("RGB").save(os.path.join(OUT, "title_window.png"))
+    print("title_window")
+    # the hologram seen through the pointer's lens (made by Tools/Art/title_holo.py from the same picture)
+    holo = os.path.join(os.path.dirname(__file__), "painted", "city_bg", "t2_window_holo.png")
+    Image.open(holo).convert("RGB").save(os.path.join(OUT, "title_holo.png"))
+    print("title_holo")
+    w, h = 960, 540
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    u, v = xx / w, yy / h
+    left = np.clip(1 - u / 0.52, 0, 1)
+    left = 0.78 * np.clip(left * 1.55 - 0.55, 0, 1) + 0.35 * np.clip(left * 1.6, 0, 1) * (1 - np.clip(left * 1.55 - 0.55, 0, 1))
+    edge = np.sqrt(((u - 0.6) / 0.8) ** 2 + ((v - 0.5) / 0.75) ** 2)
+    vig = np.clip((edge - 0.55) / 0.5, 0, 1) * 0.55
+    a = 1 - (1 - left) * (1 - vig)
+    out = np.zeros((h, w, 4), np.uint8)
+    out[..., 0], out[..., 1], out[..., 2] = 3, 7, 10
+    out[..., 3] = (np.clip(a, 0, 1) * 255).astype(np.uint8)
+    save(Image.fromarray(out, "RGBA"), "title_shade")
+    rng = np.random.default_rng(11)
+    n = rng.normal(0, 1, (256, 256))
+    g = np.zeros((256, 256, 4), np.uint8)
+    g[..., :3] = np.where(n[..., None] > 0, 255, 0)
+    g[..., 3] = (np.clip(np.abs(n) * 3, 0, 7)).astype(np.uint8)
+    save(Image.fromarray(g, "RGBA"), "title_grain")
+
+
 if __name__ == "__main__":
     import sys
     if sys.argv[1:] == ["main"]:
@@ -378,8 +411,11 @@ if __name__ == "__main__":
         room_intro()
     elif sys.argv[1:] == ["light"]:
         room_light()
+    elif sys.argv[1:] == ["title"]:
+        room_title()
     else:
         main()
         room_tutorial()
         room_intro()
         room_light()
+        room_title()

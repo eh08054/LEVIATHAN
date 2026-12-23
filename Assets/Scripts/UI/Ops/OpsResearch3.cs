@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Sector.UI
 {
-    // The research page, fifth version (2026-12-18, the user's reference picture; mock-ups research_mock_v8..v10).
+    // The research page, fifth version (2026-12-18, the user's reference picture; mock-ups Tools/Mockups/04_research/hud2_research_v8..v10).
     // Left: the research running now (a ring with its icon, weeks left, the boost condition) and a summary. Centre:
     // raised branch tabs over a graph that shows only the chosen research and its neighbours (what it needs on the
     // left, what it opens on the right, its 택일 partner or same-tier sibling above or below), with arrows. Right: the

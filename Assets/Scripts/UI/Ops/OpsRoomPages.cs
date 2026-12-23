@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 namespace Sector.UI
 {
     // The control room's research and observation pages (trial, 2026-12-22), built after the mock-ups the user chose
-    // (Tools/Art/proto/room/research.html, watch_wall.html, watch_file.html, watch_map.html; docs/Dialog.md):
+    // (Tools/Mockups/04_research/room_research.html, watch_wall.html, watch_file.html, watch_map.html; docs/Dialog.md):
     //  - research: the supervisors' cork board (the chosen research pinned in the middle, what it needs on the left, what it
     //    opens on the right, red thread between them, a gold dashed line to its 택일 partner), the transfer form on its
     //    clipboard (업무 이관 신청서 with the start button), the printer receipt of the research running now and the ledger;
@@ -53,8 +53,10 @@ namespace Sector.UI
             return b;
         }
 
-        // the page's light: evenly dim with the cursor's light (OpsRoom.RoomLights), not a vignette
-        void Vignette(VisualElement body) => RoomLights(Add(body, "rm-light rm-light--page").parent);
+        // the pages are lit evenly: the cursor's light (OpsRoom.RoomLights) is only for reading documents, in the room
+        // windows that open over them (RoomFrame.uxml, RoomEvent.uxml; 2026-12-23, the user's call). Kept as the one place
+        // a page would add its lighting.
+        void Vignette(VisualElement body) { }
 
         static Label Hand(VisualElement parent, string text, float left, float top, Color color)
         {

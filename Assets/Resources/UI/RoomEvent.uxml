@@ -1,5 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- Control-room event window (trial, 2026-12-21; mock-up Tools/Art/proto/room/event.html). The room goes dark under a red
+    <!-- Control-room event window (trial, 2026-12-21; mock-up Tools/Mockups/07_events/room_event.html). The room goes dark under a red
          alarm light, the teleprinter's urgent report lands on the desk, LEVIATHAN's reading sheet (film) is taped beside it,
          and the answers are hard keys with their four-week forecast on film. Filled by OpsRoomEvent.cs; styles Room.uss (rm-*);
          textures Resources/UiKit4 from Tools/Art/room_ui.py. -->

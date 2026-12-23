@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 namespace Sector.UI
 {
-    // The title screen and the opening (2026-12-09, after Tools/Art/proto/intro_mock.html). The game opens on the title
+    // The title screen and the opening (2026-12-09, after Tools/Mockups/03_title/hud2_opening.html). The game opens on the title
     // over the slowly turning city model. A new game plays the opening: LEVIATHAN boots, opens its eye, reads the
     // World Union's records (the war on a map of trade routes, the assembly's vote), scans the city (the model dives in
     // from the sky, district locks), recognises the arriving residents and takes the overseer's call, whose answer

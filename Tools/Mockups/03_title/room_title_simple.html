@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 타이틀 단순안</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<style>
+  /* the simpler title (2026-12-23): only the name, the menu and one moving picture of the game.
+     Three pictures: a = the city's skyline from the ground at night (the live 3D model, camera drifting slowly),
+     b = the street cameras in black and white, c = the whole city from above, turning slowly.
+     The pictures are captures of the real model (img/n1-n3.png); in the game they would be the live model. */
+  body { background: #05090C; color: #E6EEF0; }
+  .bg { position: absolute; inset: 0; overflow: hidden; }
+  .bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shade { position: absolute; inset: 0; pointer-events: none; }
+
+  /* the menu: plain words; the one the pointer rests on gets the brass bar (brass = what the player works) */
+  .menu { position: absolute; display: flex; }
+  .item { position: relative; cursor: pointer; color: #C9D3D6; transition: color .15s, transform .15s; }
+  .item b { display: block; font-size: 24px; font-weight: 600; letter-spacing: 1px; }
+  .item small { display: block; margin-top: 3px; font-size: 14px; color: #7F9298; }
+  .item::before { content: ""; position: absolute; background: #CEAC6A; opacity: 0; transition: opacity .15s; }
+  .item:hover, .item.on { color: #F2E6CC; }
+  .item:hover::before, .item.on::before { opacity: 1; }
+  .item.dim b { font-size: 20px; color: #8C9A9E; }
+
+  .kicker { font-size: 15px; letter-spacing: 6px; color: #9DB4BC; }
+  .name { font-family: Rajdhani; font-weight: 700; color: #EDE6D4; letter-spacing: 26px; line-height: 1; }
+  .sub { font-size: 17px; letter-spacing: 6px; color: #B7AE9C; }
+  .foot { position: absolute; bottom: 22px; font-family: Rajdhani; font-size: 14px; letter-spacing: 3px; color: #5F7A84; }
+
+  /* ---------- a: the skyline at night, menu on the left */
+  .v-a .bg img { animation: drift 40s ease-in-out infinite alternate; transform-origin: 55% 70%; }
+  @keyframes drift { from { transform: scale(1.04) translateX(0) } to { transform: scale(1.12) translateX(-40px) } }
+  .v-a .shade { background: linear-gradient(90deg, rgba(4,8,11,.92) 0, rgba(4,8,11,.6) 30%, transparent 55%), linear-gradient(transparent 70%, rgba(4,8,11,.7)); }
+  .v-a .head { position: absolute; left: 120px; top: 250px; }
+  .v-a .name { font-size: 108px; margin: 14px 0 12px -4px; }
+  .v-a .menu { left: 120px; top: 560px; flex-direction: column; gap: 26px; }
+  .v-a .item { padding-left: 22px; }
+  .v-a .item::before { left: 0; top: 4px; bottom: 4px; width: 4px; }
+  .v-a .item:hover, .v-a .item.on { transform: translateX(6px); }
+  .v-a .foot { left: 120px; }
+
+  /* ---------- b: the street cameras, black and white, menu along the bottom */
+  .v-b .bg img { filter: grayscale(1) contrast(1.15) brightness(.55); opacity: 0; transition: opacity 1.2s; }
+  .v-b .bg img.show { opacity: 1; }
+  .v-b .shade { background: repeating-linear-gradient(transparent 0 3px, rgba(0,0,0,.25) 3px 4px), radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.75)), linear-gradient(transparent 55%, rgba(0,0,0,.85)); }
+  .v-b .cam { position: absolute; left: 60px; top: 48px; font-family: Rajdhani; font-size: 22px; letter-spacing: 3px; color: #E6E6E6; }
+  .v-b .cam i { display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; background: #C0392B; animation: blink 1.4s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0 } }
+  .v-b .clock { position: absolute; right: 60px; top: 48px; font-family: Rajdhani; font-size: 22px; letter-spacing: 3px; color: #E6E6E6; }
+  .v-b .frame { position: absolute; inset: 36px; border: 1px solid rgba(255,255,255,.25); pointer-events: none; }
+  .v-b .frame::before, .v-b .frame::after { content: ""; position: absolute; width: 40px; height: 40px; border: 3px solid rgba(255,255,255,.6); }
+  .v-b .frame::before { left: -2px; top: -2px; border-right: none; border-bottom: none; }
+  .v-b .frame::after { right: -2px; bottom: -2px; border-left: none; border-top: none; }
+  .v-b .head { position: absolute; left: 0; right: 0; top: 660px; text-align: center; }
+  .v-b .name { font-size: 112px; margin: 12px 0 10px 26px; }
+  .v-b .menu { left: 0; right: 0; bottom: 90px; justify-content: center; gap: 64px; }
+  .v-b .item { text-align: center; padding-bottom: 10px; }
+  .v-b .item::before { left: 20%; right: 20%; bottom: 0; height: 3px; }
+  .v-b .foot { right: 60px; }
+
+  /* ---------- c: the whole city from above, title on top, menu on the bottom */
+  .v-c .bg img { animation: turn 60s ease-in-out infinite alternate; transform-origin: 50% 62%; }
+  @keyframes turn { from { transform: scale(1.0) rotate(0) } to { transform: scale(1.08) rotate(1.5deg) } }
+  .v-c .shade { background: linear-gradient(rgba(4,8,11,.85), transparent 35%, transparent 70%, rgba(4,8,11,.9)); }
+  .v-c .head { position: absolute; left: 0; right: 0; top: 96px; text-align: center; }
+  .v-c .name { font-size: 96px; margin: 12px 0 10px 26px; }
+  .v-c .menu { left: 0; right: 0; bottom: 84px; justify-content: center; gap: 18px; }
+  .v-c .item { min-width: 220px; padding: 16px 22px; text-align: center; background: rgba(8,16,20,.72); border: 1px solid rgba(201,211,214,.18); }
+  .v-c .item::before { left: -1px; right: -1px; top: -1px; bottom: -1px; background: none; border: 2px solid #CEAC6A; }
+  .v-c .foot { left: 0; right: 0; text-align: center; }
+
+  /* the variant switch for the review */
+  .pick { position: absolute; right: 24px; bottom: 60px; display: flex; gap: 6px; z-index: 9; }
+  .pick a { padding: 6px 12px; font-size: 14px; color: #9DB4BC; background: rgba(0,0,0,.6); border: 1px solid #2A3A40; text-decoration: none; }
+  .pick a.on { color: #F2E6CC; border-color: #CEAC6A; }
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<div class="shade"></div>
+<div class="extra" id="extra"></div>
+
+<div class="head">
+  <div class="kicker">세계연합 · 섹터 알파 · 2071 – 2075</div>
+  <div class="name">LEVIATHAN</div>
+  <div class="sub">도시 운영 AI 시험</div>
+</div>
+
+<div class="menu">
+  <div class="item on"><b>이어서 운영</b><small>칸 1 · 2071년 4월 1일</small></div>
+  <div class="item"><b>새 운영 시작</b><small>빈 칸을 고릅니다</small></div>
+  <div class="item"><b>불러오기</b><small>저장한 운영 3개</small></div>
+  <div class="item dim"><b>끝내기</b></div>
+</div>
+
+<div class="foot">SECTOR α · WORLD UNION PILOT · v0.6</div>
+
+<div class="pick">
+  <a href="?v=a">A 지상에서 본 야경</a><a href="?v=b">B 감시 카메라</a><a href="?v=c">C 위에서 본 도시</a>
+</div>
+
+<script>
+  const v = new URLSearchParams(location.search).get("v") ?? "a";
+  document.body.classList.add("v-" + v);
+  document.querySelectorAll(".pick a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "?v=" + v));
+  const bg = document.getElementById("bg");
+  // only one item lights at a time: the pointer, else the first
+  const items = [...document.querySelectorAll(".item")];
+  items.forEach(i => i.addEventListener("mouseenter", () => items.forEach(j => j.classList.toggle("on", j === i))));
+  if (v === "a") bg.innerHTML = '<img src="../_shared/img/n2.png">';
+  if (v === "c") bg.innerHTML = '<img src="../_shared/img/n3.png">';
+  if (v === "b") {
+    // the street cameras: one block picture after another, with the camera's name and the time
+    const cams = [["still_home", "주거 지구"], ["still_shop", "상업 지구"], ["still_logistics", "물류·산업 지구"], ["still_admin", "관리 지구"], ["still_culture", "문화·여가 지구"]];
+    bg.innerHTML = cams.map(([k]) => `<img src="../../../Assets/Resources/UiKit4/${k}.png">`).join("");
+    const ex = document.getElementById("extra");
+    ex.innerHTML = '<div class="frame"></div><div class="cam"><i></i><span id="camname"></span></div><div class="clock" id="clock"></div>';
+    const imgs = [...bg.querySelectorAll("img")];
+    let at = 0, sec = 0;
+    const show = () => { imgs.forEach((im, i) => im.classList.toggle("show", i === at)); document.getElementById("camname").textContent = `CAM ${String(at + 1).padStart(2, "0")} · ${cams[at][1]}`; };
+    show(); setInterval(() => { at = (at + 1) % imgs.length; show(); }, 5000);
+    const tick = () => { sec++; const h = 23, m = 40 + Math.floor(sec / 60) % 20, s = sec % 60; document.getElementById("clock").textContent = `2071.04.01  ${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`; };
+    tick(); setInterval(tick, 1000);
+  }
+</script>
+</body>
+</html>

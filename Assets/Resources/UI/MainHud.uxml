@@ -1,5 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <!-- Main screen HUD, option B (game HUD), drawn after Tools/Art/proto/ui_mock.html?v=b. Layout lives here (open
+    <!-- Main screen HUD, option B (game HUD), drawn after Tools/Mockups/02_main/hud2_main.html?v=b. Layout lives here (open
          in UI Builder); OpsMainHud.cs fills the data, the repeated items (gauges, side bars, feed cards, commands)
          and wires the buttons. Styles: Assets/UI/MainHud.uss. -->
     <Style src="project://database/Assets/UI/MainHud.uss" />

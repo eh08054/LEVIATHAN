@@ -8,10 +8,10 @@ using Index = Sector.Ops.Index;
 
 namespace Sector.UI
 {
-    // The control room's other screens (trial, 2026-12-22; mock-ups Tools/Art/proto/room/title.html, briefing.html, help.html,
+    // The control room's other screens (trial, 2026-12-22; mock-ups Tools/Mockups/03_title/room_title.html, briefing.html, help.html,
     // scene.html, year_judgment.html, report_people.html):
-    //  - title: the room before the shift (the hologram table over the turning model, cream keys on the console, the save slots
-    //    in a drawer, the overseer's handover note, LEVIATHAN's film on the saved city); the old buttons are restyled (.ci--room);
+    //  - title: one picture made for it (the control room's window over the half-built city), the name and the four choices
+    //    (2026-12-23; the old buttons are restyled by .ci--room);
     //  - briefing: the overseer's folder, two pages and four index tabs;
     //  - help: the operating manual, a ring binder with nine index tabs (the topic's text on the left, the city now on the right);
     //  - resident scene: the office camera, the transcript typed line by line, the answers as hard keys, then the record;
@@ -23,7 +23,11 @@ namespace Sector.UI
     {
         // ================================================================== title
 
-        VisualElement rmtNote, rmtDrawer, rmtFilm;
+        // The title (2026-12-23, the user's call: the old room title held too much, the handover note, the save drawer, the
+        // film, the plate and the console; mock-up Tools/Mockups/03_title/room_title_bg.html?v=t2_window): one picture made
+        // for it (UiKit4/title_window, the control room's window over the half-built city, drifting slowly), a shade on the
+        // left, film grain, the name and Intro.uxml's four choices. The save slots open in Intro.uxml's own panels.
+        VisualElement rmtBg;
 
         void BuildRoomTitle()
         {
@@ -31,103 +35,94 @@ namespace Sector.UI
                 return;
             RoomSheet();
             cine.AddToClassList("ci--room");
-            var back = new VisualElement { pickingMode = PickingMode.Ignore };
-            back.AddToClassList("rmt-back");
-            cineTitle.Insert(0, back);
-            var over = new VisualElement { pickingMode = PickingMode.Ignore };
-            over.AddToClassList("rmt-over");
-            cineTitle.Insert(1, over);
-            Text(cineTitle, "세계연합 · 섹터 알파 관제실", "rm-l rmt-plate").pickingMode = PickingMode.Ignore;
-            Text(cineTitle, "도시 운영 AI 시험 · 2071 – 2075", "rm-l rmt-sub").pickingMode = PickingMode.Ignore;
-            var menu = cine.Q("menu");
-            if (menu != null)
-                Text(menu, "CONSOLE · 근무 시작", "rm-l rmt-led").pickingMode = PickingMode.Ignore;
-            rmtNote = Add(cineTitle, "rmt-note");
-            rmtNote.pickingMode = PickingMode.Ignore;
-            rmtDrawer = Add(cineTitle, "rmt-drawer");
-            rmtFilm = Add(cineTitle, "rmt-film-at");
-            rmtFilm.pickingMode = PickingMode.Ignore;
-            // the slot panels open over the drawer
+            rmtBg = new VisualElement { pickingMode = PickingMode.Ignore };
+            rmtBg.AddToClassList("rmt-bg");
+            cineTitle.Insert(0, rmtBg);
+            var shade = new VisualElement { pickingMode = PickingMode.Ignore };
+            shade.AddToClassList("rmt-shade");
+            cineTitle.Insert(1, shade);
+            var kicker = new VisualElement { pickingMode = PickingMode.Ignore };
+            kicker.AddToClassList("rmt-kicker");
+            Add(kicker, "rmt-kicker-line");
+            Text(kicker, "세계연합 · 섹터 알파 · 2071 – 2075", "rm-l rmt-kicker-text");
+            cineTitle.Add(kicker);
+            Text(cineTitle, "도시 운영 AI 시험", "rm-l rmt-sub").pickingMode = PickingMode.Ignore;
+            var grain = new VisualElement { pickingMode = PickingMode.Ignore };
+            grain.AddToClassList("rmt-grain");
+            cineTitle.Add(grain);
+            // the picture drifts one way and back, 48 s each (a USS transition toggled by a class)
+            rmtBg.schedule.Execute(() => rmtBg.ToggleInClassList("rmt-bg--b")).StartingIn(100).Every(48000);
+            BuildTitleLens();
+            // the slot panels open over everything
             cine.Q("slots")?.BringToFront();
             cine.Q("intro-pick")?.BringToFront();
         }
 
-        void RefreshRoomTitle()
+        // The hologram lens (2026-12-23, mock-up Tools/Mockups/03_title/room_title_holo.html): around the pointer the picture
+        // turns into LEVIATHAN's view of the city (HoloLens inside rmt-bg, so it drifts with the picture), with a faint
+        // teal ring, four ticks and a coordinate tag; the hologram flickers now and then. Hidden while the pointer is
+        // off the screen or a slot panel is open.
+        HoloLens rmtLens;
+        VisualElement rmtRing;
+        Label rmtScan;
+
+        void BuildTitleLens()
         {
-            if (rmtNote == null)
+            var tex = Resources.Load<Texture2D>("UiKit4/title_holo");
+            if (tex == null)
                 return;
-            int latest = OpsSaveStore.Latest();
-            var saved = latest != 0 ? OpsSaveStore.Load(latest) : null;
-            int hot = saved == null ? -1 : Enumerable.Range(0, Society.Zones.Count).Where(saved.ZoneOpen)
-                .OrderByDescending(z => saved.ZoneTension[z]).DefaultIfEmpty(-1).First();
+            rmtLens = new HoloLens(tex);
+            rmtBg.Add(rmtLens);
+            rmtRing = new VisualElement { pickingMode = PickingMode.Ignore };
+            rmtRing.AddToClassList("rmt-ring");
+            for (int i = 0; i < 4; i++)
+                Add(rmtRing, "rmt-tick rmt-tick--" + i).pickingMode = PickingMode.Ignore;
+            cineTitle.Insert(2, rmtRing);
+            rmtScan = Text(cineTitle, "", "rm-l rmt-scan");
+            rmtScan.pickingMode = PickingMode.Ignore;
+            rmtScan.RemoveFromHierarchy();
+            cineTitle.Insert(3, rmtScan);
+            ShowTitleLens(null);
 
-            // the overseer's handover note
-            rmtNote.Clear();
-            var paper = Paper(rmtNote, "rmt-note-paper");
-            Org(paper, "교대 인계 · 감독관실");
-            Text(paper, saved != null ? $"{saved.Date:yyyy.MM.dd}" : $"{OpsSession.Start:yyyy.MM.dd}", "rm-l rm-code");
-            Text(paper, "다음 근무자에게", "rm-l rmt-note-h");
-            if (saved == null)
-                Text(paper, "섹터 알파의 첫 입주가 곧 시작됩니다. 콘솔의 '새 운영 시작'을 누르십시오.", "rm-l rmt-note-p");
-            else if (saved.IsOver)
-                Text(paper, "지난 운영은 끝났습니다. 서랍에서 다른 기록을 고르거나 새 운영을 시작하십시오.", "rm-l rmt-note-p");
-            else
+            // the drift moves the picture under a still pointer, so the lens is also redrawn every 33 ms; it flickers
+            // like the mock-up (3.2 s loop: a dip to 0.82 at 47 %, to 0.9 at 73 %)
+            Vector2? last = null;
+            void Tick()
             {
-                Text(paper, $"{saved.Date.Month}월 {saved.Date.Day}일까지 운영했습니다. 지금 기준치 이상인 헌장 지표는 다섯 개 가운데 {saved.ClausesKeptNow}개입니다.", "rm-l rmt-note-p");
-                if (hot >= 0 && saved.TensionStage(hot) >= 2)
-                    Text(paper, $"{Society.Zones[hot].Name}의 긴장도가 {saved.ZoneTension[hot]:0}이고 {Tension.StageNames[saved.TensionStage(hot)]} 단계입니다. 이 지구부터 살펴보십시오.", "rm-l rmt-note-p");
-                else
-                    Text(paper, "주의 단계 이상인 지구는 없습니다.", "rm-l rmt-note-p");
+                if (cineTitle.resolvedStyle.display == DisplayStyle.None)
+                    return;
+                bool panel = cine.Q("slots")?.ClassListContains("ci-panel--on") == true
+                             || cine.Q("intro-pick")?.ClassListContains("ci-panel--on") == true;
+                ShowTitleLens(panel ? null : last);
+                float t = Time.realtimeSinceStartup % 3.2f / 3.2f;
+                rmtLens.style.opacity = t >= 0.47f && t < 0.48f ? 0.82f : t >= 0.73f && t < 0.74f ? 0.9f : 1f;
             }
-            Text(paper, "— 윤재희", "rm-l rmt-sign");
-            Add(paper.parent, "rm-clip").pickingMode = PickingMode.Ignore;
-
-            // the drawer of save slots: a click on a filled card loads it
-            rmtDrawer.Clear();
-            var head = Add(rmtDrawer, "rmt-drawer-head");
-            Text(head, "운영 기록 서랍", "rm-l rmt-drawer-k");
-            Text(head, $"칸 {OpsSaveStore.SlotCount}개", "rm-l rmt-drawer-k");
-            for (int slot = 1; slot <= OpsSaveStore.SlotCount; slot++)
-            {
-                int n = slot;
-                var s = n == latest ? saved : OpsSaveStore.Load(n);
-                bool exists = OpsSaveStore.Exists(n);
-                var card = Add(rmtDrawer, "rmt-slot");
-                Text(card, n.ToString(), "rm-l rmt-slot-n");
-                if (s != null)
-                {
-                    card.EnableInClassList("rmt-slot--last", n == latest);
-                    Text(card, SlotSummary(s), "rm-l rmt-slot-main");
-                    var at = OpsSaveStore.SavedAt(n);
-                    Text(card, (n == latest ? "마지막 저장 · " : "") + (at != null ? $"{at.Value:M월 d일}" : "") +
-                               (s.IsOver ? "" : $" · 기준 충족 {s.ClausesKeptNow}/{CharterInfo.Count}"), "rm-l rmt-slot-sub");
-                    card.RegisterCallback<ClickEvent>(_ => LoadSlot(n));
-                }
-                else
-                {
-                    card.AddToClassList("rmt-slot--empty");
-                    Text(card, exists ? "읽을 수 없는 기록" : "빈 칸", "rm-l rmt-slot-main");
-                }
-            }
-
-            // LEVIATHAN's film on the saved city
-            rmtFilm.Clear();
-            var film = Film(rmtFilm, "대기 중");
-            if (saved == null)
-                FilmRow(film, 1, "이어서 운영할 기록", "저장된 운영이 없습니다", false);
-            else
-            {
-                FilmRow(film, 1, "이어서 운영할 기록", $"{saved.Date:yyyy년 M월 d일} · 지구 {saved.Zones}곳 · 인구 {Population(saved.ManagedPopulation)}", false);
-                var tense = Enumerable.Range(0, Society.Zones.Count).Where(saved.ZoneOpen).Where(z => saved.TensionStage(z) >= 2)
-                    .OrderByDescending(z => saved.ZoneTension[z]).Take(2).ToList();
-                FilmRow(film, 2, "긴장이 높은 지구", tense.Count == 0 ? "주의 단계 이상인 지구가 없습니다"
-                    : string.Join(" · ", tense.Select(z => $"{Society.Zones[z].Name} {saved.ZoneTension[z]:0} {Tension.StageNames[saved.TensionStage(z)]}")),
-                    tense.Any(z => saved.TensionStage(z) >= 3));
-            }
-            ZeroRoom(rmtNote);
-            ZeroRoom(rmtDrawer);
-            ZeroRoom(rmtFilm);
+            cineTitle.RegisterCallback<PointerMoveEvent>(e => { last = e.position; Tick(); }, TrickleDown.TrickleDown);
+            cineTitle.RegisterCallback<PointerLeaveEvent>(e => { last = null; Tick(); });
+            rmtLens.schedule.Execute(Tick).Every(33);
         }
+
+        void ShowTitleLens(Vector2? world)
+        {
+            if (rmtLens == null)
+                return;
+            rmtLens.Place(world);
+            bool on = world.HasValue;
+            rmtRing.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            rmtScan.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!on)
+                return;
+            var p = cineTitle.WorldToLocal(world.Value);
+            rmtRing.style.left = p.x - 130;
+            rmtRing.style.top = p.y - 130;
+            rmtScan.style.left = p.x + 100;
+            rmtScan.style.top = p.y - 108;
+            rmtScan.text = $"LEVIATHAN · SCAN  {Mathf.RoundToInt(p.x):0000} / {Mathf.RoundToInt(p.y):0000}";
+        }
+
+        // the old room title filled its note, drawer and film here; the new title has nothing to refresh (the continue
+        // key's note is UpdateContinue's)
+        void RefreshRoomTitle() { }
 
         // ================================================================== briefing: the overseer's folder
 

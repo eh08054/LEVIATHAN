@@ -1,5 +1,5 @@
 /* Control-room UI trial (2026-12-21): the event window as an urgent report on a dark desk (RoomEvent.uxml, OpsRoomEvent.cs).
-   Mock-up: Tools/Art/proto/room/event.html. Materials are textures in Resources/UiKit4 (python Tools/Art/room_ui.py):
+   Mock-up: Tools/Mockups/07_events/room_event.html. Materials are textures in Resources/UiKit4 (python Tools/Art/room_ui.py):
    USS has no gradients, shadows or noise. Paper is the human record (World Union), LEVIATHAN's notes are translucent teal film.
    Labels get .rm-l from code to drop Unity's default margins (a `.rm Label` rule would outrank the single-class rules below). */
 
@@ -781,72 +781,63 @@
 .rml-film-at { position: absolute; left: 14px; top: 572px; width: 426px; }
 
 /* ---------- the other room screens (OpsRoomScreens.cs; mock-ups title, briefing, help, scene, year_judgment, report_people) ---------- */
-/* title: the room before the shift. .ci--room restyles Intro.uxml's title (menu = console keys, slots = drawer) */
-.ci--room .ci-title { background-color: rgba(0, 0, 0, 0); }
+/* title (2026-12-23, mock-up Tools/Mockups/03_title/room_title_bg.html?v=t2_window): one picture made for the title (the
+   control room's window over the half-built city, drifting slowly), the name and four choices on the left over a shade, a
+   tile of film grain over all; the slot panels are dark glass on the right. .ci--room restyles Intro.uxml's title. */
+.ci--room .ci-title { background-color: rgb(4, 8, 11); overflow: hidden; }
 .ci--room .ci-shade-left, .ci--room .ci-shade-bottom, .ci--room .ci-logo-orb, .ci--room .ci-menu-sep { display: none; }
-.rmt-back, .rmt-over { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: stretch-to-fill; }
-.rmt-back { background-image: url("/Assets/Resources/UiKit4/room_main.png"); }
-.rmt-over { background-image: url("/Assets/Resources/UiKit4/holo_over.png"); }
-.rmt-plate { position: absolute; left: 760px; width: 400px; top: 64px; padding: 6px 0; border-radius: 3px; background-color: rgb(176, 142, 84); color: rgb(30, 22, 8);
-             font-size: 15px; -unity-font-style: bold; letter-spacing: 6px; -unity-text-align: middle-center; }
-.rmt-sub { position: absolute; left: 0; right: 0; top: 232px; font-size: 16px; letter-spacing: 8px; color: rgb(182, 169, 154); -unity-text-align: middle-center; }
-.ci--room .ci-logo { left: 0; right: 0; top: 104px; align-items: center; }
-.ci--room .ci-logo-name { font-size: 118px; letter-spacing: 34px; color: rgb(232, 223, 200); text-shadow: 0 0 14px rgba(255, 190, 120, 0.25); }
-.ci--room .ci-menu { left: 330px; right: 330px; top: auto; bottom: 40px; width: auto; flex-direction: row; align-items: center; padding: 30px 22px 20px 22px;
-                     background-color: rgb(38, 34, 28); border-width: 2px; border-color: rgb(74, 66, 52); border-radius: 10px; }
-.ci--room .ci-menu-item { flex-grow: 1; flex-basis: 0; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 88px; margin: 0 8px;
-                          padding: 8px 18px 14px 18px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0);
-                          background-image: url("/Assets/Resources/UiKit4/key.png"); -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 14; -unity-slice-bottom: 14;
-                          transition-property: translate; transition-duration: 0.12s; }
-.ci--room .ci-menu-item:hover { padding-left: 18px; border-left-width: 0; background-color: rgba(0, 0, 0, 0); translate: 0 -4px; }
-.ci--room #continue { flex-grow: 1.5; -unity-background-image-tint-color: rgb(255, 222, 160); }
-.ci--room #quit { flex-grow: 0.6; }
-.ci--room .ci-menu-label { font-size: 20px; color: rgb(28, 31, 36); }
-.ci--room .ci-menu-item:hover .ci-menu-label { color: rgb(28, 31, 36); }
-.ci--room .ci-menu-note { margin-top: 4px; font-size: 14px; color: rgb(87, 85, 73); -unity-text-align: middle-left; white-space: normal; }
-.rmt-led { position: absolute; left: 30px; top: 7px; font-size: 13px; letter-spacing: 3px; color: rgb(201, 168, 106); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
-.ci--room .ci-title-foot { left: 60px; bottom: 8px; }
-.rmt-note { position: absolute; left: 60px; top: 300px; width: 380px; rotate: -2deg; }
-.rmt-note .rm-paper { padding: 20px 24px; }
-.rmt-note .rm-clip { left: 30%; }
-.rmt-note-h { margin-top: 8px; font-size: 22px; -unity-font-style: bold; }
-.rmt-note-p { margin-top: 6px; font-size: 15px; white-space: normal; }
-.rm-paper .rmt-sign { margin-top: 10px; font-size: 20px; -unity-font-style: bold-and-italic; color: rgb(43, 74, 140); }
-.rmt-drawer { position: absolute; right: 48px; top: 250px; width: 400px; padding: 14px 16px 8px 16px; background-color: rgb(46, 34, 22); border-width: 6px; border-color: rgb(27, 20, 13); border-radius: 4px; }
-.rmt-drawer-head { flex-direction: row; justify-content: space-between; margin-bottom: 10px; }
-.rmt-drawer-k { font-size: 14px; letter-spacing: 3px; color: rgb(201, 168, 106); }
-.rmt-slot { min-height: 58px; margin-bottom: 8px; padding: 8px 40px 8px 14px; background-image: url("/Assets/Resources/UiKit4/paper.png"); -unity-background-scale-mode: scale-and-crop;
-            border-top-width: 4px; border-color: rgb(141, 110, 54); transition-property: translate; transition-duration: 0.12s; }
-.rmt-slot:hover { translate: -10px 0; }
-.rmt-slot--last { translate: -22px 0; border-color: rgb(179, 38, 30); }
-.rmt-slot--last:hover { translate: -30px 0; }
-.rmt-slot-main { font-size: 17px; -unity-font-style: bold; color: rgb(28, 31, 36); }
-.rmt-slot-sub { margin-top: 2px; font-size: 14px; color: rgb(87, 85, 73); white-space: normal; }
-.rmt-slot-n { position: absolute; right: 12px; top: 8px; font-size: 22px; color: rgb(87, 85, 73); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
-.rmt-slot--empty { background-image: none; background-color: rgba(0, 0, 0, 0.3); border-color: rgb(74, 66, 52); }
-.rmt-slot--empty:hover { translate: 0 0; }
-.rmt-slot--empty .rmt-slot-main { font-size: 15px; -unity-font-style: normal; letter-spacing: 2px; color: rgb(141, 131, 109); }
-.rmt-slot--empty .rmt-slot-n { color: rgb(110, 101, 86); }
-.rmt-film-at { position: absolute; right: 48px; top: 690px; width: 400px; }
-.rmt-film-at .rm-film { width: 400px; margin-top: 0; }
-.ci--room .ci-panel { right: 48px; top: 230px; width: 600px; padding: 22px 24px; border-width: 6px; border-left-width: 6px; border-color: rgb(27, 20, 13); border-radius: 4px; background-color: rgb(46, 34, 22); }
-.ci--room .ci-panel-title { color: rgb(232, 223, 200); font-size: 26px; }
-.ci--room .ci-panel-note { color: rgb(182, 169, 154); }
-.ci--room .ci-slot { border-width: 0; border-top-width: 4px; border-left-width: 0; border-color: rgb(141, 110, 54); background-color: rgba(0, 0, 0, 0);
-                     background-image: url("/Assets/Resources/UiKit4/paper.png"); -unity-background-scale-mode: scale-and-crop; transition-property: translate; }
-.ci--room .ci-slot:hover { border-color: rgb(179, 38, 30); background-color: rgba(0, 0, 0, 0); translate: -8px 0; }
-.ci--room .ci-slot--empty { background-image: none; background-color: rgba(0, 0, 0, 0.3); border-color: rgb(74, 66, 52); }
-.ci--room .ci-slot-num, .ci--room .ci-slot-sub { color: rgb(87, 85, 73); }
-.ci--room .ci-slot-main { color: rgb(28, 31, 36); }
-.ci--room .ci-slot--empty .ci-slot-main, .ci--room .ci-slot--empty .ci-slot-num { color: rgb(141, 131, 109); }
-.ci--room .ci-choice { border-width: 0; border-top-width: 4px; border-left-width: 0; border-color: rgb(141, 110, 54); background-color: rgba(0, 0, 0, 0);
-                       background-image: url("/Assets/Resources/UiKit4/paper.png"); -unity-background-scale-mode: scale-and-crop; }
-.ci--room .ci-choice:hover { border-color: rgb(179, 38, 30); background-color: rgba(0, 0, 0, 0); }
-.ci--room .ci-choice-title, .ci--room .ci-choice:hover .ci-choice-title { color: rgb(28, 31, 36); }
-.ci--room .ci-choice-desc { color: rgb(87, 85, 73); }
-.ci--room .ci-btn, .ci--room .ci-btn--ghost { border-width: 0; border-radius: 0; padding: 10px 24px 16px 24px; background-color: rgba(0, 0, 0, 0); color: rgb(28, 31, 36);
-                                              background-image: url("/Assets/Resources/UiKit4/key.png"); -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-top: 14; -unity-slice-bottom: 14; }
-.ci--room .ci-btn:hover, .ci--room .ci-btn--ghost:hover { background-color: rgba(0, 0, 0, 0); scale: 1 1; translate: 0 -2px; }
+.rmt-bg { position: absolute; left: -40px; top: -24px; right: -40px; bottom: -24px; background-image: url("/Assets/Resources/UiKit4/title_window.png");
+          -unity-background-scale-mode: scale-and-crop; scale: 1.02 1.02; translate: 0 0;
+          transition-property: scale, translate; transition-duration: 48s; transition-timing-function: ease-in-out-sine; }
+.rmt-bg--b { scale: 1.07 1.07; translate: -24px -8px; }
+/* the hologram lens around the pointer (HoloLens draws the picture; these are its ring, ticks and coordinate tag) */
+.rmt-ring { position: absolute; width: 260px; height: 260px; border-radius: 130px; border-width: 1px; border-color: rgba(69, 227, 242, 0.35);
+            background-color: rgba(69, 227, 242, 0.03); }
+.rmt-tick { position: absolute; background-color: rgba(69, 227, 242, 0.7); }
+.rmt-tick--0 { left: 129px; top: -1px; width: 1px; height: 12px; }
+.rmt-tick--1 { left: 129px; bottom: -1px; width: 1px; height: 12px; }
+.rmt-tick--2 { left: -1px; top: 129px; width: 12px; height: 1px; }
+.rmt-tick--3 { right: -1px; top: 129px; width: 12px; height: 1px; }
+.rmt-scan { position: absolute; font-size: 14px; letter-spacing: 2px; color: rgba(168, 246, 255, 0.85); white-space: nowrap;
+            -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rmt-shade, .rmt-grain { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.rmt-shade { background-image: url("/Assets/Resources/UiKit4/title_shade.png"); -unity-background-scale-mode: stretch-to-fill; }
+.rmt-grain { background-image: url("/Assets/Resources/UiKit4/title_grain.png"); background-repeat: repeat repeat; background-size: 256px 256px; }
+.rmt-kicker { position: absolute; left: 120px; top: 214px; flex-direction: row; align-items: center; }
+.rmt-kicker-line { width: 40px; height: 1px; margin-right: 14px; background-color: rgb(206, 172, 106); }
+.rmt-kicker-text { font-size: 15px; letter-spacing: 6px; color: rgb(168, 188, 194); }
+.ci--room .ci-logo { left: 116px; top: 240px; }
+.ci--room .ci-logo-name { font-size: 112px; letter-spacing: 24px; color: rgb(239, 232, 214); text-shadow: 0 0 16px rgba(255, 214, 150, 0.2); }
+.rmt-sub { position: absolute; left: 120px; top: 380px; font-size: 17px; letter-spacing: 6px; color: rgb(183, 174, 156); }
+.ci--room .ci-menu { left: 98px; top: 540px; width: 600px; }
+.ci--room .ci-menu-item { flex-direction: row; justify-content: flex-start; align-items: center; margin: 0 0 6px 0; padding: 10px 26px 10px 22px;
+                          border-width: 0; border-left-width: 3px; border-color: rgba(0, 0, 0, 0); border-radius: 0; background-color: rgba(0, 0, 0, 0);
+                          transition-property: padding-left, background-color, border-color; transition-duration: 0.15s; }
+.ci--room .ci-menu-item:hover { padding-left: 28px; border-left-color: rgb(206, 172, 106); background-color: rgba(206, 172, 106, 0.14); }
+.ci--room .ci-menu-label { font-size: 24px; -unity-font-style: bold; color: rgb(195, 206, 209); }
+.ci--room .ci-menu-item:hover .ci-menu-label { color: rgb(244, 233, 207); }
+.ci--room .ci-menu-note { margin-left: 18px; font-size: 14px; color: rgb(127, 146, 152); -unity-text-align: middle-left; }
+.ci--room .ci-menu-item:hover .ci-menu-note { color: rgb(185, 169, 133); }
+.ci--room #quit .ci-menu-label { font-size: 20px; color: rgb(138, 152, 156); }
+.ci--room #quit:hover .ci-menu-label { color: rgb(244, 233, 207); }
+.ci--room .ci-title-foot { left: 120px; right: 60px; bottom: 26px; }
+.ci--room .ci-foot-text { font-size: 14px; letter-spacing: 3px; color: rgb(95, 122, 132); }
+.ci--room .ci-panel { right: 96px; top: 200px; width: 680px; padding: 26px 30px; border-width: 1px; border-left-width: 3px; border-radius: 0;
+                      border-color: rgba(206, 172, 106, 0.35); border-left-color: rgb(206, 172, 106); background-color: rgba(5, 10, 14, 0.9); }
+.ci--room .ci-panel-title { font-size: 28px; color: rgb(239, 232, 214); }
+.ci--room .ci-panel-note { color: rgb(160, 174, 178); }
+.ci--room .ci-slot, .ci--room .ci-choice { border-color: rgba(195, 206, 209, 0.14); background-color: rgba(255, 255, 255, 0.03); }
+.ci--room .ci-slot:hover, .ci--room .ci-choice:hover { border-color: rgb(206, 172, 106); background-color: rgba(206, 172, 106, 0.12); }
+.ci--room .ci-slot--off:hover { border-color: rgba(195, 206, 209, 0.14); background-color: rgba(255, 255, 255, 0.03); }
+.ci--room .ci-slot-num { color: rgb(206, 172, 106); }
+.ci--room .ci-slot-main { color: rgb(230, 238, 240); }
+.ci--room .ci-slot-sub { color: rgb(150, 165, 170); }
+.ci--room .ci-choice:hover .ci-choice-title { color: rgb(244, 233, 207); }
+.ci--room .ci-choice-desc { color: rgb(160, 174, 178); }
+.ci--room .ci-btn { border-radius: 2px; background-color: rgb(206, 172, 106); color: rgb(42, 30, 8); }
+.ci--room .ci-btn:hover { scale: 1 1; background-color: rgb(226, 196, 134); }
+.ci--room .ci-btn--ghost { border-width: 1px; border-color: rgba(195, 206, 209, 0.3); background-color: rgba(5, 10, 14, 0.6); color: rgb(230, 238, 240); -unity-font-style: normal; }
+.ci--room .ci-btn--ghost:hover { border-color: rgb(206, 172, 106); background-color: rgba(206, 172, 106, 0.14); }
 
 /* briefing: the overseer's folder */
 .rmb-folder { position: absolute; left: 120px; top: 0; width: 1320px; height: 876px; border-radius: 6px; background-image: url("/Assets/Resources/UiKit4/manila.png"); -unity-background-scale-mode: scale-and-crop; }

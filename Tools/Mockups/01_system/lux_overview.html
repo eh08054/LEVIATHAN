@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연구·관찰 화면 시안 모음</title>
+<style>
+  body { margin: 0; padding: 32px 40px; background: #0A0F18; color: #DCE8F5; font-family: Pretendard, "Malgun Gothic", sans-serif; }
+  h1 { font-size: 28px; margin: 0 0 6px; } p { color: #9FB2C8; margin: 0 0 28px; }
+  h2 { font-size: 22px; margin: 36px 0 14px; border-bottom: 1px solid #2A4262; padding-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  a.item { display: block; color: inherit; text-decoration: none; }
+  .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid #2A4262; border-radius: 6px; }
+  .frame iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .cap { margin-top: 8px; font-size: 17px; font-weight: 700; } .cap small { display: block; font-weight: 400; font-size: 15px; color: #9FB2C8; margin-top: 2px; }
+</style>
+</head>
+<body>
+<h1>연구·관찰 화면 시안 모음</h1>
+<p>시안을 누르면 실제 크기(1920×1080)로 열립니다. 움직이는 연출은 열어서 확인하십시오.</p>
+<h2>연구 화면</h2>
+<div class="grid">
+  <a class="item" href="../04_research/lux_research_A_holo.html"><div class="frame"><iframe src="../04_research/lux_research_A_holo.html"></iframe></div><div class="cap">A. AI의 시야<small>홀로그램 패널, 도는 고리, 흐르는 연결선, 업무 아이콘이 리바이어던에게 넘어가는 애니메이션</small></div></a>
+  <a class="item" href="../04_research/lux_research_B_dossier.html"><div class="frame"><iframe src="../04_research/lux_research_B_dossier.html"></iframe></div><div class="cap">B. 세계연합 기밀 문서<small>분야별 서류철, 핀으로 꽂은 연구 카드와 붉은 실, 오른쪽은 업무 이관 신청서와 심사 도장</small></div></a>
+  <a class="item" href="../04_research/lux_research_C_command.html"><div class="frame"><iframe src="../04_research/lux_research_C_command.html"></iframe></div><div class="cap">C. 전략 관제판<small>금속 판과 금색 강조, 그림이 들어간 연구 카드, 단계 보석 줄, 무게감 있는 금색 단추</small></div></a>
+  <a class="item" href="../04_research/lux_research_D_complete.html"><div class="frame"><iframe src="../04_research/lux_research_D_complete.html"></iframe></div><div class="cap">D. A+B 혼합: 연구를 마친 순간<small>업무 카드가 감독관실에서 리바이어던으로 날아가고, 승인 도장이 찍히고, 주민이 한마디 합니다</small></div></a>
+  <a class="item" href="../04_research/lux_research_E_radial.html"><div class="frame"><iframe src="../04_research/lux_research_E_radial.html"></iframe></div><div class="cap">E. 방사형 연구도<small>리바이어던을 가운데 두고 네 분야가 바깥으로 뻗습니다. 33개 연구를 한눈에 봅니다</small></div></a>
+</div>
+<h2>관찰 화면</h2>
+<div class="grid">
+  <a class="item" href="../05_observe/lux_watch_A_hud.html"><div class="frame"><iframe src="../05_observe/lux_watch_A_hud.html"></iframe></div><div class="cap">A. 감시 HUD<small>카메라가 화면을 꽉 채우고, 고른 사람에게 조준 고리와 프로필 카드, 예상 이동 경로가 붙습니다</small></div></a>
+  <a class="item" href="../05_observe/lux_watch_B_file.html"><div class="frame"><iframe src="../05_observe/lux_watch_B_file.html"></iframe></div><div class="cap">B. 기밀 감시 파일<small>흑백 증거 사진과 손글씨 메모, 타자 친 보고서, 검열 줄, 대응안 체크</small></div></a>
+  <a class="item" href="../05_observe/lux_watch_C_wall.html"><div class="frame"><iframe src="../05_observe/lux_watch_C_wall.html"></iframe></div><div class="cap">C. 관제실 모니터 벽<small>지구 열 곳을 모니터 벽에 띄우고, 아래 책상에는 CRT 프로필과 커다란 대응 키, 다이얼</small></div></a>
+  <a class="item" href="../05_observe/lux_watch_D_scan.html"><div class="frame"><iframe src="../05_observe/lux_watch_D_scan.html"></iframe></div><div class="cap">D. A+B 혼합: 얼굴 대조<small>카메라 옆에서 얼굴을 스캔해 시민 등록부와 대조하고, 관찰 파일 종이에 대응 단추가 붙습니다</small></div></a>
+  <a class="item" href="../05_observe/lux_watch_E_twin.html"><div class="frame"><iframe src="../05_observe/lux_watch_E_twin.html"></iframe></div><div class="cap">E. 디지털 트윈과 동선 예측<small>도시를 입체 지도로 보고, 7일 동선과 앞으로의 이동, 같은 불만을 가진 주민의 분포를 겹칩니다</small></div></a>
+</div>
+<script>
+  const fit = () => document.querySelectorAll(".frame").forEach(f => f.querySelector("iframe").style.transform = `scale(${f.clientWidth / 1920})`);
+  addEventListener("resize", fit); fit();
+</script>
+</body>
+</html>

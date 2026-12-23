@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 시설 (설계 탁자)</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<link rel="stylesheet" href="../_shared/room.css">
+<style>
+  /* the drafting table: a cyanotype plan of the district taped down, a ruler and a pencil */
+  .table { position: absolute; left: 330px; top: 92px; width: 1060px; height: 860px; background: linear-gradient(#4A3F30, #3A3126); border: 10px solid #241D15; border-radius: 4px; box-shadow: 0 20px 44px rgba(0,0,0,.7); }
+  .blue { position: absolute; left: 40px; top: 36px; width: 960px; height: 700px; background: #1D4470; box-shadow: 0 8px 18px rgba(0,0,0,.5);
+          background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px); background-size: 24px 24px; transform: rotate(-.5deg); }
+  .blue svg { position: absolute; inset: 0; }
+  .blue .t { position: absolute; left: 24px; bottom: 20px; width: 300px; border: 2px solid rgba(255,255,255,.8); color: #EAF2FF; font-size: 13px; letter-spacing: 1px; }
+  .blue .t div { display: flex; justify-content: space-between; padding: 4px 10px; border-top: 1px solid rgba(255,255,255,.5); } .blue .t div:first-child { border-top: 0; font-size: 16px; font-weight: 700; letter-spacing: 3px; }
+  .wl { position: absolute; color: #EAF2FF; font-size: 13px; letter-spacing: 1px; }
+  .ruler { position: absolute; left: 60px; top: 770px; width: 820px; height: 44px; background: linear-gradient(#D9C79A, #BFA977); border-radius: 3px; transform: rotate(-1.5deg); box-shadow: 0 6px 10px rgba(0,0,0,.5);
+           background-image: repeating-linear-gradient(90deg, #2A2010 0 1px, transparent 1px 10px), linear-gradient(#D9C79A, #BFA977); background-size: 100% 12px, 100% 100%; background-repeat: no-repeat; }
+  .pencil { position: absolute; left: 700px; top: 700px; width: 300px; height: 14px; background: linear-gradient(#F2B33D, #C98A1E); transform: rotate(-24deg); border-radius: 2px; box-shadow: 0 4px 6px rgba(0,0,0,.5); }
+  .pencil::after { content: ""; position: absolute; right: -24px; top: 0; border-left: 24px solid #E8C89A; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+
+  /* the catalog: facility sheets in a ring binder, the chosen one lifted with a clip */
+  .cat { position: absolute; left: 40px; top: 96px; width: 260px; display: flex; flex-direction: column; gap: 10px; }
+  .fs { position: relative; display: flex; gap: 10px; padding: 8px; background: var(--paper); color: var(--ink); box-shadow: 0 4px 8px rgba(0,0,0,.5); }
+  .fs .p { width: 76px; height: 66px; flex: none; background: #DDD4BC center / contain no-repeat; filter: grayscale(1) contrast(1.15); }
+  .fs b { font-size: 16px; display: block; } .fs small { font-size: 13px; color: var(--ink2); display: block; margin-top: 2px; line-height: 1.4; }
+  .fs .fit { position: absolute; right: 8px; bottom: 6px; font-size: 12px; font-weight: 700; color: var(--green); border: 1.5px solid var(--green); padding: 0 5px; }
+  .fs.on { transform: translateX(22px) rotate(-1deg); box-shadow: 0 10px 18px rgba(0,0,0,.6), 0 0 0 2px #E2C58A; }
+  .fs.lock { background: var(--paper2); opacity: .75; } .fs.lock .p { filter: grayscale(1) brightness(.6) blur(1px); }
+
+  /* the construction request on a clipboard */
+  .clipboard { position: absolute; left: 1420px; top: 92px; width: 460px; height: 880px; background: #5A4632; border-radius: 10px; box-shadow: 0 18px 40px rgba(0,0,0,.7); }
+  .clipboard .metal { position: absolute; left: 50%; top: -14px; width: 150px; height: 40px; margin-left: -75px; border-radius: 6px; background: linear-gradient(#E0E0E0, #8E8E8E); z-index: 5; }
+  .form { position: absolute; left: 16px; right: 16px; top: 22px; bottom: 16px; padding: 24px 26px; }
+  .form h2 { margin: 14px 0 2px; font-size: 28px; letter-spacing: 2px; } .form .s { font-size: 14px; color: var(--ink2); }
+  .mod { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; padding: 7px 0; border-bottom: 1px solid rgba(28,31,36,.15); }
+  .mod i { width: 18px; height: 18px; border: 2px solid var(--ink); flex: none; margin-top: 2px; position: relative; }
+  .mod.on i::after { content: "✓"; position: absolute; left: 1px; top: -6px; font-size: 20px; color: var(--blue); font-weight: 700; }
+  .mod small { display: block; color: var(--ink2); font-size: 13px; }
+  .eff { display: flex; font-size: 15px; padding: 5px 0; border-bottom: 1px solid rgba(28,31,36,.15); } .eff b { margin-left: auto; font-family: Rajdhani; font-size: 19px; }
+  .resident { display: flex; gap: 10px; align-items: center; margin-top: 14px; padding: 8px; background: #FFF9E8; box-shadow: 0 2px 4px rgba(0,0,0,.2); font-size: 14px; color: var(--ink2); transform: rotate(-1deg); }
+  .resident .f { width: 48px; height: 56px; flex: none; background: url("../../../Assets/Resources/Art/Cast/c05_neutral.png") center 12% / cover; filter: grayscale(1); border: 3px solid #fff; }
+  .resident b { color: var(--ink); }
+  .foot { position: absolute; left: 26px; right: 26px; bottom: 22px; display: flex; justify-content: space-between; align-items: center; }
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div class="desk" style="height:150px"></div>
+<div class="lamp" style="left:300px;top:-100px;width:1300px;height:1100px"></div>
+
+<div class="plate"><span class="badge">시 설</span><span class="sub">상업 지구 · 설계 탁자 · 시설 자리 3곳 중 1곳 비어 있음</span></div>
+
+<div class="cat" id="cat"></div>
+
+<div class="table">
+  <div class="blue"><svg id="plan" width="960" height="700"></svg>
+    <div class="t"><div><span>섹터 알파 · 상업 지구</span></div><div><span>긴장도</span><span>70 · 위험</span></div><div><span>인구</span><span>3,069명</span></div><div><span>시설 자리</span><span>3곳 중 2곳 사용</span></div><div><span>도면 번호</span><span>SA-COM-2071-02</span></div></div>
+  </div>
+  <div class="tape" style="left:20px;top:20px;transform:rotate(-30deg)"></div><div class="tape" style="left:950px;top:24px;transform:rotate(28deg)"></div>
+  <div class="tape" style="left:24px;top:720px;transform:rotate(25deg)"></div><div class="tape" style="left:946px;top:716px;transform:rotate(-26deg)"></div>
+  <div class="ruler"></div><div class="pencil"></div>
+  <div class="mk" style="left:606px;top:352px">1</div>
+  <div class="mk bad" style="left:800px;top:318px">2</div>
+</div>
+
+<div class="clipboard"><div class="metal"></div>
+  <div class="paper lined form">
+    <div class="org"><span>세계연합 · 섹터 알파 감독국</span><span class="barcode"></span></div>
+    <h2>착공 신청서</h2><div class="s">야간 진료소 · 상업 지구 3번 자리</div>
+    <div class="sec">1. 시설</div>
+    <div class="row"><span>짓는 곳</span>상업 지구 · 남쪽 광장 옆</div>
+    <div class="row"><span>건설 비용</span>행정력 40</div>
+    <div class="row"><span>유지비</span>행정력 2 / 주</div>
+    <div class="row"><span>지구 궁합</span><b style="color:var(--green)">상업 지구에서 효과 ×1.5</b></div>
+    <div class="sec">2. 모듈 · 하나를 고릅니다</div>
+    <div class="mod on"><i></i><span>야간 상점 순회 진료<small>상인층 만족 +4 · 늦게까지 문을 여는 가게를 돕습니다</small></span></div>
+    <div class="mod"><i></i><span>노인 방문 진료<small>노인층 만족 +4</small></span></div>
+    <div class="sec">3. 지은 뒤 · 4주</div>
+    <div class="eff">지구 긴장도<b style="color:var(--green)">−6 / 주</b></div>
+    <div class="eff">생활 복지<b style="color:var(--green)">▲2</b></div>
+    <div class="eff">매주 남는 행정력<b style="color:var(--red)">−2</b></div>
+    <div class="resident"><div class="f"></div><div><b>정우진 · 이 지구 주민</b><br>"밤늦게 다친 손님을 둘러업고 뛴 게 한두 번이 아니오."</div></div>
+    <div class="stamp round" style="left:150px;bottom:64px;width:124px;height:124px;transform:rotate(-12deg)"><span style="font-size:12px">감독국</span><span style="font-size:22px">착공 가능</span><span style="font-family:Rajdhani;font-size:12px">2071.02.11</span></div>
+    <div class="foot"><div class="key" style="min-width:110px;justify-content:center">취소</div><div class="press"><span class="ico" data-i="stamp"></span>착공 승인</div></div>
+  </div>
+</div>
+
+<div class="film" style="left:1060px;top:770px;width:340px"><div class="hd"><span>LEVIATHAN 판독</span><span>2071-02-11</span></div>
+  <div class="r"><span class="n">1</span><span><span class="w">3번 자리</span>상인 주거지와 가깝습니다 · 긴장도 <b>70 → 58</b> (2주 뒤)</span></div>
+  <div class="r bad"><span class="n">2</span><span><span class="w">2번 자리 · 홍보 전광판</span>상인층이 싫어하는 시설입니다 · 긴장 +2 / 주</span></div></div>
+
+<div class="vignette"></div>
+<script src="../_shared/common.js"></script>
+<script>{ const v = new URLSearchParams(location.search).get("v") ?? "film"; if (v) document.body.classList.add("v-" + v); }</script>
+<script>
+  const FAC = "../../../Assets/Resources/Art/Facility/";
+  const L = [["clinic", "야간 진료소", "행정력 40 · 유지 2/주", "on", true], ["park", "공원", "행정력 30 · 유지 1/주", "", true], ["care", "돌봄 센터", "행정력 35 · 유지 1/주", "", false],
+    ["counsel", "상담소", "행정력 40 · 유지 2/주", "", false], ["billboard", "홍보 전광판", "행정력 40 · 유지 2/주", "", false], ["colab", "공동 연구동", "행정력 50 · 유지 2/주", "lock", false],
+    ["drones", "드론 관제소", "설계도가 필요합니다", "lock", false]];
+  const C = document.getElementById("cat");
+  L.forEach(([id, n, c, cls, fit]) => el(C, "fs " + cls, `<div class="p" style="background-image:url('${FAC}${id}.png')"></div><div><b>${n}</b><small>${c}</small></div>${fit ? '<span class="fit">궁합</span>' : ""}`));
+  el(C.children[0], "clip", "", { right: "18px", top: "-16px", transform: "rotate(10deg)" });
+  // the plan: streets, the district's blocks (isometric, in white line), facilities built, the chosen site circled in red pencil
+  const iso = (x, y, z = 0) => [480 + (x - y) * 26, 120 + (x + y) * 13 - z];
+  const poly = pts => pts.map(p => p.join(",")).join(" ");
+  let s = "";
+  for (let i = 0; i <= 16; i += 4) { s += `<line x1="${iso(i, 0)[0]}" y1="${iso(i, 0)[1]}" x2="${iso(i, 16)[0]}" y2="${iso(i, 16)[1]}" stroke="rgba(255,255,255,.35)" stroke-width="10"/>`; s += `<line x1="${iso(0, i)[0]}" y1="${iso(0, i)[1]}" x2="${iso(16, i)[0]}" y2="${iso(16, i)[1]}" stroke="rgba(255,255,255,.35)" stroke-width="10"/>`; }
+  const box = (x, y, w, d, h, dash) => { const st = `fill="none" stroke="#EAF2FF" stroke-width="1.4" ${dash ? 'stroke-dasharray="5 4"' : ""}`;
+    s += `<polygon points="${poly([iso(x, y + d), iso(x + w, y + d), iso(x + w, y + d, h), iso(x, y + d, h)])}" ${st}/><polygon points="${poly([iso(x + w, y), iso(x + w, y + d), iso(x + w, y + d, h), iso(x + w, y, h)])}" ${st}/><polygon points="${poly([iso(x, y, h), iso(x + w, y, h), iso(x + w, y + d, h), iso(x, y + d, h)])}" ${st}/>`; };
+  let seed = 3; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let bx = 0; bx < 16; bx += 4) for (let by = 0; by < 16; by += 4) { if ((bx === 8 && by === 8) || (bx === 0 && by === 4) || (bx === 12 && by === 0)) continue; for (let k = 0; k < 2; k++) box(bx + .7 + k * 1.5, by + .8, 1.1, 2.2, 18 + r() * 40); }
+  // built facilities (solid fill) and the site (dashed, circled)
+  s += `<polygon points="${poly([iso(0.6, 4.6), iso(3.4, 4.6), iso(3.4, 7.4), iso(0.6, 7.4)])}" fill="rgba(255,255,255,.18)" stroke="#EAF2FF" stroke-width="2"/>`; box(1, 5, 2, 2, 30);
+  s += `<polygon points="${poly([iso(12.6, 0.6), iso(15.4, 0.6), iso(15.4, 3.4), iso(12.6, 3.4)])}" fill="rgba(255,255,255,.18)" stroke="#EAF2FF" stroke-width="2"/>`; box(13, 1, 2, 2, 46);
+  box(9, 9, 2, 2, 34, true);
+  const [cx, cy] = iso(10, 10, 14);
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="92" ry="54" fill="none" stroke="#E5533D" stroke-width="3" transform="rotate(-6 ${cx} ${cy})"/>`;
+  document.getElementById("plan").innerHTML = s;
+  const lab = (t, xy, css) => el(document.querySelector(".blue"), "wl", t, Object.assign({ left: xy[0] + "px", top: xy[1] + "px" }, css || {}));
+  lab("1 · 공원", iso(1, 7.6)); lab("2 · 홍보 전광판", iso(13.5, 3.6));
+  lab("3 · 착공 예정지", [cx + 70, cy - 70], { color: "#FFB4A6", fontFamily: "'Segoe Print', 'Nanum Pen Script'", fontSize: "18px", transform: "rotate(-4deg)" });
+  lab("남쪽 광장", iso(8.6, 13.4));
+  fill();
+</script>
+</body>
+</html>

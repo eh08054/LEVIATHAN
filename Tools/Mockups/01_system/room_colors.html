@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 색의 역할 (제안)</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<link rel="stylesheet" href="../_shared/room.css">
+<style>
+  /* a proposal for what each colour means in the control room (2026-12-23): one meaning per colour, the conflicts in
+     today's screens, and the same small sample drawn the old way and the proposed way */
+  body { background: #14110E; color: #E9E2D2; }
+  h1 { position: absolute; left: 60px; top: 36px; font-size: 32px; letter-spacing: 2px; }
+  .lead { position: absolute; left: 60px; top: 86px; width: 1100px; font-size: 17px; line-height: 1.6; color: #BDB3A0; }
+  table.c { position: absolute; left: 60px; top: 150px; width: 1180px; border-collapse: collapse; }
+  table.c th { text-align: left; font-size: 14px; font-weight: 600; color: #9C927F; padding: 8px 10px; border-bottom: 2px solid #4A4234; }
+  table.c td { padding: 11px 10px; border-bottom: 1px solid #2E2922; font-size: 16px; line-height: 1.45; vertical-align: top; }
+  table.c td.w { font-weight: 700; white-space: nowrap; }
+  .sw { display: inline-block; width: 46px; height: 30px; border-radius: 4px; vertical-align: middle; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+  .no { color: #E58A80; }
+  .side { position: absolute; left: 1290px; top: 150px; width: 570px; }
+  .side h2 { font-size: 20px; margin-bottom: 10px; }
+  .side ol { padding-left: 22px; font-size: 16px; line-height: 1.55; color: #D6CDBA; }
+  .side li { margin-bottom: 10px; }
+  .side li b { color: #F2E7CF; }
+  .cmp { position: absolute; left: 1290px; top: 640px; width: 570px; display: flex; gap: 20px; }
+  .cmp > div { flex: 1; }
+  .cmp .cap { font-size: 14px; color: #9C927F; margin-bottom: 8px; letter-spacing: 2px; }
+  .mini { position: relative; height: 220px; background: linear-gradient(#2A2620, #17140F); border-radius: 6px; padding: 16px; }
+  .mini .paper { position: relative; padding: 12px 14px; font-size: 14px; }
+  .mini .row { font-size: 14px; }
+  .mini .row > span:first-child { width: 70px; font-size: 13px; }
+  .bad { color: var(--red); font-weight: 700; }
+  .k { display: flex; justify-content: center; align-items: center; height: 44px; margin-top: 12px; border-radius: 6px; font-weight: 700; font-size: 15px; }
+  .k.red { color: #FBEDE6; background: linear-gradient(#D04A44, #8F1F1C); box-shadow: 0 4px 0 #5B1210; }
+  .k.brass { color: #2A1E08; background: linear-gradient(#E9CD8E, #B08A45); box-shadow: 0 4px 0 #6E5428, inset 0 1px 0 rgba(255,255,255,.5); }
+  .sel-old { box-shadow: 0 0 0 2px var(--ai), 0 0 14px rgba(69,227,242,.5) !important; }
+  .sel-new { box-shadow: 0 0 0 3px #C9A86A, 0 6px 14px rgba(0,0,0,.5) !important; }
+  .mini .film { position: relative; width: auto; margin-top: 12px; transform: none; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>색의 역할 · 제안</h1>
+<div class="lead">한 색에는 한 가지 뜻만 줍니다. 리바이어던과 관련된 요소(리바이어던이 계산한 값, 예측, 리바이어던이 투사하는 도시 홀로그램)만 청록으로 칠하고, 사람이 만든 기록과 방의 장치에는 청록을 쓰지 않습니다.</div>
+
+<table class="c">
+  <tr><th style="width:70px">색</th><th style="width:150px">이름</th><th>뜻</th><th style="width:330px">쓰는 곳</th><th style="width:210px">쓰지 않는 곳</th></tr>
+  <tr><td><span class="sw" style="background:#EAE3D0"></span></td><td class="w">종이 · 검은 잉크</td><td>사람이 남긴 기록입니다. 세계연합 문서, 주민 정보, 보고서가 여기에 속합니다.</td><td>사건 보고서, 조례, 지시서, 주민 파일, 결산 보고서</td><td>리바이어던의 판독</td></tr>
+  <tr><td><span class="sw" style="background:#45E3F2"></span></td><td class="w">청록</td><td>리바이어던이 보고 계산한 것입니다. 사람의 기록 위에 투명 필름으로 얹습니다.</td><td>판독 필름, 예측 범위, 번호 표식, 도시 홀로그램과 3D 모형, 홀로그램 위 지구 꼬리표</td><td class="no">선택 표시, 버튼, 방의 장식</td></tr>
+  <tr><td><span class="sw" style="background:linear-gradient(#E9CD8E,#B08A45)"></span></td><td class="w">놋쇠</td><td>플레이어가 다루는 관제실의 장치입니다. 누를 수 있는 것과 지금 고른 것을 표시합니다.</td><td>명판, 주 실행 키(승인·확정), 고른 항목의 테두리, 계기의 바늘판</td><td>상태(좋음·나쁨)</td></tr>
+  <tr><td><span class="sw" style="background:#C7AE7E"></span></td><td class="w">마닐라</td><td>서류철이라는 재질일 뿐, 신호가 아닙니다.</td><td>서류철, 색인 탭의 바탕</td><td class="no">선택 표시</td></tr>
+  <tr><td><span class="sw" style="background:#C0392B"></span></td><td class="w">빨강</td><td>위험, 기준 미달, 경고입니다. 도장 인주도 빨강이지만, 도장은 테두리 모양으로 구별합니다.</td><td>기준 미달 행, 위험·심각 단계, 경보등, 공식 도장(가결·승인·수락)</td><td class="no">주 실행 키</td></tr>
+  <tr><td><span class="sw" style="background:#B8741F"></span></td><td class="w">갈색 · 호박</td><td>주의입니다. 아직 기준 위에 있지만 나빠지는 중입니다.</td><td>주의 단계, 기준에 가까운 값, 손글씨 메모</td><td></td></tr>
+  <tr><td><span class="sw" style="background:#2F6B3A"></span></td><td class="w">초록</td><td>기준 충족과 좋아짐입니다.</td><td>기준 충족 표시, 오른 값</td><td>버튼</td></tr>
+  <tr><td><span class="sw" style="background:#0E1E26"></span></td><td class="w">방의 어둠</td><td>배경입니다. 정보가 없습니다.</td><td>벽, 책상, 창 밖</td><td></td></tr>
+</table>
+
+<div class="side">
+  <h2>지금 화면에서 부딪치는 곳</h2>
+  <ol>
+    <li><b>빨강이 두 가지 뜻입니다.</b> 경고에도 쓰고, 주 실행 키(빨간 도장 손잡이)에도 씁니다. 그래서 '착공 승인' 같은 평범한 확인이 위험한 행동처럼 보입니다. 제안: 주 실행 키를 놋쇠로 바꿉니다.</li>
+    <li><b>선택 표시가 청록입니다.</b> 고른 답 키가 청록으로 빛나서, 리바이어던의 판독처럼 보입니다. 제안: 고른 것은 놋쇠 테두리로 표시합니다.</li>
+    <li><b>놋쇠와 마닐라가 거의 같은 색입니다.</b> 지금은 마닐라가 '고른 것'도 표시합니다. 제안: 마닐라는 재질로만 씁니다.</li>
+    <li><b>3D 모형의 푸른 안개.</b> 모형은 리바이어던이 투사하는 홀로그램이므로 청록 계열로 둡니다. 다만 밤 안개가 남색(#16223F 근처)이라 청록과 섞여 보입니다. 제안: 안개를 짙은 청록으로 옮깁니다.</li>
+  </ol>
+</div>
+
+<div class="cmp">
+  <div><div class="cap">지금</div><div class="mini">
+    <div class="paper"><div class="row"><span>사회 안정</span>61 · 기준 45</div><div class="row"><span>주민 신뢰</span><span class="bad">41 · 기준 45</span></div></div>
+    <div class="key sel-old" style="margin-top:12px;min-height:44px">수용 · 이야기를 듣습니다</div>
+    <div class="k red">대응 승인</div>
+  </div></div>
+  <div><div class="cap">제안</div><div class="mini">
+    <div class="paper"><div class="row"><span>사회 안정</span>61 · 기준 45</div><div class="row"><span>주민 신뢰</span><span class="bad">41 · 기준 45</span></div></div>
+    <div class="key sel-new" style="margin-top:12px;min-height:44px">수용 · 이야기를 듣습니다</div>
+    <div class="k brass">대응 승인</div>
+  </div></div>
+</div>
+<script src="../_shared/common.js"></script>
+</body>
+</html>

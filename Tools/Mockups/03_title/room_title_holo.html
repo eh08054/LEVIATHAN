@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>시작 화면 · 마우스 주변의 홀로그램</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<style>
+  /* hologram lens (2026-12-23): around the pointer the picture turns into LEVIATHAN's view of it, the same picture as
+     teal outlines and scan lines (Tools/Art/painted/city_bg/t2_window_holo.png, made from the picture so it lines up).
+     Both pictures drift together; the hologram shows through a soft round mask that follows the pointer. */
+  .stage { position: absolute; inset: -30px; animation: drift 50s ease-in-out infinite alternate; }
+  .stage .bg { inset: 0; animation: none; }
+  .holo { position: absolute; inset: 0; background: url("../../Art/painted/city_bg/t2_window_holo.png") center / cover;
+          -webkit-mask-image: radial-gradient(circle var(--r, 130px) at var(--x, -999px) var(--y, -999px), #000 0, #000 45%, rgba(0,0,0,.5) 70%, transparent 100%);
+                  mask-image: radial-gradient(circle var(--r, 130px) at var(--x, -999px) var(--y, -999px), #000 0, #000 45%, rgba(0,0,0,.5) 70%, transparent 100%);
+          animation: flick 3.2s steps(1) infinite; }
+  @keyframes flick { 0%, 100% { opacity: 1 } 47% { opacity: .82 } 48% { opacity: 1 } 73% { opacity: .9 } 74% { opacity: 1 } }
+  .ring { position: absolute; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; pointer-events: none;
+          border: 1px solid rgba(69, 227, 242, .35); box-shadow: 0 0 24px rgba(69, 227, 242, .18), inset 0 0 40px rgba(69, 227, 242, .10);
+          left: -999px; top: -999px; transition: opacity .3s; }
+  .ring i { position: absolute; left: 50%; top: -1px; width: 1px; height: 12px; background: rgba(69, 227, 242, .7); }
+  .ring i:nth-child(2) { top: auto; bottom: -1px; } .ring i:nth-child(3), .ring i:nth-child(4) { top: 50%; left: -1px; width: 12px; height: 1px; }
+  .ring i:nth-child(4) { left: auto; right: -1px; }
+  .tag { position: absolute; font-family: Rajdhani; font-size: 14px; letter-spacing: 2px; color: rgba(168, 246, 255, .85); pointer-events: none; white-space: nowrap; left: -999px; top: -999px; }
+
+  /* the title over a picture made for it (Tools/Art/city_bg.py, t2_*): the picture carries the mood, the UI only
+     the name and four choices. The picture drifts slowly; a faint grain and a soft edge shade tie the two together. */
+  body { background: #04080B; color: #E6EEF0; }
+  .bg { position: absolute; inset: -30px; background-size: cover; background-position: center; animation: drift 50s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: scale(1.03) translate(0, 0) } to { transform: scale(1.08) translate(-24px, -8px) } }
+  .shade { position: absolute; inset: 0; pointer-events: none; }
+  .grain { position: absolute; inset: 0; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
+           background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>"); }
+
+  .title { position: absolute; }
+  .kicker { font-size: 15px; letter-spacing: 6px; color: #A8BCC2; display: flex; align-items: center; gap: 14px; }
+  .kicker::before { content: ""; width: 40px; height: 1px; background: #CEAC6A; }
+  .name { font-family: Rajdhani; font-weight: 700; font-size: 112px; line-height: 1; letter-spacing: 24px; margin: 16px 0 10px -4px;
+          color: #EFE8D6; text-shadow: 0 0 40px rgba(255, 214, 150, .18), 0 2px 0 rgba(0, 0, 0, .4);
+          background: linear-gradient(#F6F0E2 40%, #BFB49C); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub { font-size: 17px; letter-spacing: 6px; color: #B7AE9C; }
+
+  .menu { position: absolute; display: flex; flex-direction: column; gap: 6px; }
+  .item { position: relative; display: flex; align-items: baseline; gap: 18px; padding: 10px 26px 10px 22px; cursor: pointer; color: #C3CED1; transition: color .15s, background .15s, padding .15s; }
+  .item b { font-size: 23px; font-weight: 600; letter-spacing: 1px; }
+  .item small { font-size: 14px; color: #7F9298; }
+  .item::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; background: #CEAC6A; opacity: 0; transition: opacity .15s; }
+  .item.on { color: #F4E9CF; background: linear-gradient(90deg, rgba(206, 172, 106, .16), transparent); padding-left: 28px; }
+  .item.on::before { opacity: 1; }
+  .item.on small { color: #B9A985; }
+  .item.dim b { font-size: 19px; color: #8A989C; }
+  .foot { position: absolute; bottom: 26px; font-family: Rajdhani; font-size: 14px; letter-spacing: 3px; color: #5F7A84; }
+
+  /* layouts: left (subject on the right) or centre (subject in the middle) */
+  .left .title { left: 120px; top: 230px; }
+  .left .menu { left: 98px; top: 540px; }
+  .left .foot { left: 120px; }
+  .left .shade { background: linear-gradient(90deg, rgba(3, 7, 10, .78), rgba(3, 7, 10, .35) 32%, transparent 52%), radial-gradient(ellipse 80% 75% at 60% 50%, transparent 55%, rgba(0, 0, 0, .55)); }
+  .centre .title { left: 0; right: 0; top: 110px; text-align: center; }
+  .centre .kicker { justify-content: center; } .centre .kicker::after { content: ""; width: 40px; height: 1px; background: #CEAC6A; }
+  .centre .name { margin-left: 24px; }
+  .centre .menu { left: 0; right: 0; bottom: 96px; flex-direction: row; justify-content: center; gap: 10px; }
+  .centre .item { flex-direction: column; align-items: center; gap: 4px; padding: 12px 30px; }
+  .centre .item::before { left: 25%; right: 25%; top: auto; bottom: 0; width: auto; height: 3px; }
+  .centre .item.on { padding-left: 30px; background: linear-gradient(0deg, rgba(206, 172, 106, .16), transparent); }
+  .centre .foot { left: 0; right: 0; text-align: center; }
+  .centre .shade { background: linear-gradient(rgba(3, 7, 10, .55), transparent 30%, transparent 65%, rgba(3, 7, 10, .7)), radial-gradient(ellipse 80% 75% at 50% 50%, transparent 55%, rgba(0, 0, 0, .5)); }
+
+  .pick { position: absolute; right: 24px; bottom: 22px; display: flex; gap: 6px; z-index: 9; }
+  .pick a { padding: 6px 12px; font-size: 14px; color: #9DB4BC; background: rgba(0, 0, 0, .6); border: 1px solid #2A3A40; text-decoration: none; }
+  .pick a.on { color: #F2E6CC; border-color: #CEAC6A; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><div class="bg" id="bg"></div><div class="holo" id="holo"></div></div>
+<div class="shade"></div>
+<div class="grain"></div>
+<div class="ring" id="ring"><i></i><i></i><i></i><i></i></div>
+<div class="tag" id="tag">LEVIATHAN · SCAN</div>
+
+<div class="title">
+  <div class="kicker">세계연합 · 섹터 알파 · 2071 – 2075</div>
+  <div class="name">LEVIATHAN</div>
+  <div class="sub">도시 운영 AI 시험</div>
+</div>
+
+<div class="menu">
+  <div class="item on"><b>이어서 운영</b><small>칸 1 · 2071년 4월 1일</small></div>
+  <div class="item"><b>새 운영 시작</b><small>빈 칸을 고릅니다</small></div>
+  <div class="item"><b>불러오기</b><small>저장한 운영 3개</small></div>
+  <div class="item dim"><b>끝내기</b></div>
+</div>
+<div class="foot">SECTOR α · WORLD UNION PILOT · v0.6</div>
+
+
+<script>
+  // each candidate picture and the layout it was made for
+  const PICS = [["t2_fog_right", "left", "안개 위의 탑"], ["t2_fog_centre", "centre", "안개 바다 한가운데"], ["t2_fence", "left", "철책 너머"],
+                ["t2_window", "left", "관제실 창문"], ["t2_dusk_plain", "left", "해 질 녘 평원"]];
+  const v = new URLSearchParams(location.search).get("v") ?? PICS[0][0];
+  const [key, layout] = PICS.find(p => p[0] === v) ?? PICS[0];
+  document.body.classList.add(layout);
+  document.getElementById("bg").style.backgroundImage = `url("../../Art/painted/city_bg/${key}.png")`;
+  // the lens follows the pointer; the mask is in the stage's own (drifting) coordinates
+  const stage = document.getElementById("stage"), holo = document.getElementById("holo"), ring = document.getElementById("ring"), tag = document.getElementById("tag");
+  const place = (x, y) => {
+    const r = stage.getBoundingClientRect(), sx = r.width / stage.offsetWidth;
+    holo.style.setProperty("--x", (x - r.left) / sx + "px"); holo.style.setProperty("--y", (y - r.top) / sx + "px");
+    holo.style.setProperty("--r", 130 / sx + "px");
+    ring.style.left = x + "px"; ring.style.top = y + "px";
+    tag.style.left = x + 100 + "px"; tag.style.top = y - 108 + "px";
+    tag.textContent = `LEVIATHAN · SCAN  ${String(Math.round(x)).padStart(4, "0")} / ${String(Math.round(y)).padStart(4, "0")}`;
+  };
+  let last = [1500, 520];
+  addEventListener("mousemove", e => { last = [e.clientX, e.clientY]; place(...last); });
+  (function loop() { place(...last); requestAnimationFrame(loop); })();
+  const items = [...document.querySelectorAll(".item")];
+  items.forEach(i => i.addEventListener("mouseenter", () => items.forEach(j => j.classList.toggle("on", j === i))));
+</script>
+</body>
+</html>

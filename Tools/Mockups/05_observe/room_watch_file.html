@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 관찰 · 관찰 파일</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<link rel="stylesheet" href="../_shared/room.css">
+<style>
+  /* looking down at the desk */
+  .top { position: absolute; inset: 0; background: linear-gradient(#2A2620, #17140F); }
+  .top::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 3px, transparent 3px 9px); }
+  .reflect { position: absolute; right: -100px; top: -100px; width: 900px; height: 700px; background: radial-gradient(ellipse, rgba(255,61,154,.10), rgba(69,227,242,.05) 40%, transparent 70%); transform: rotate(-20deg); }
+  .slips { position: absolute; left: 48px; top: 120px; width: 330px; display: flex; flex-direction: column; gap: 14px; }
+  .slip { position: relative; padding: 12px 14px 12px 20px; background: #F4F1E8; color: #222; box-shadow: 0 8px 16px rgba(0,0,0,.55); }
+  .slip .h { display: flex; justify-content: space-between; font-family: Consolas, Pretendard, monospace; font-size: 13px; color: #555; }
+  .slip .d { font-family: Rajdhani; font-size: 20px; font-weight: 700; color: var(--red); }
+  .slip b { display: block; font-size: 17px; margin-top: 4px; } .slip .s { font-size: 14px; color: #555; }
+  .slip .lv { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
+  .slip.on { transform: translateX(18px); box-shadow: 0 0 0 2px var(--ai), 0 0 20px rgba(69,227,242,.45), 0 12px 20px rgba(0,0,0,.6); }
+  .slip:nth-child(2) { transform: rotate(1.2deg); } .slip:nth-child(3) { transform: rotate(-1deg); }
+  .done { margin-top: 18px; padding: 12px 14px; border: 1px dashed rgba(207,200,182,.4); color: #BDB6A4; font-size: 15px; line-height: 1.6; }
+  .done b { color: #E8E0CC; }
+
+  .folder { position: absolute; left: 420px; top: 96px; width: 1460px; height: 950px; background: var(--manila); border-radius: 6px; box-shadow: 0 24px 50px rgba(0,0,0,.75); }
+  .folder::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: rgba(0,0,0,.18); }
+  .pg { top: 18px; bottom: 18px; padding: 24px 28px; }
+  .pg.l { left: 18px; width: 704px; } .pg.r { right: 18px; width: 704px; }
+  .ph { position: absolute; background: #fff; padding: 9px 9px 32px; box-shadow: 0 6px 14px rgba(0,0,0,.35); z-index: 1; }
+  .ph .img { position: relative; background: url("../../../Assets/Resources/Art/Blocks/home.png") no-repeat; filter: grayscale(1) contrast(1.15); image-rendering: pixelated; }
+  .ph .cap { position: absolute; left: 10px; right: 10px; bottom: 8px; font-family: Consolas, monospace; font-size: 13px; color: var(--ink2); display: flex; justify-content: space-between; }
+  .mug { position: absolute; left: 28px; top: 70px; width: 220px; background: #fff; padding: 9px 9px 38px; box-shadow: 0 6px 14px rgba(0,0,0,.35); transform: rotate(-3deg); z-index: 1; }
+  .mug .img { height: 250px; background: url("../../../Assets/Resources/Art/Cast/c02_neutral.png") center 15% / cover; filter: grayscale(1) contrast(1.1); }
+  .mug .cap { position: absolute; left: 12px; bottom: 9px; font-size: 15px; font-weight: 700; }
+  h2 { font-size: 28px; margin: 14px 0 2px; } .sub { font-size: 15px; color: var(--ink2); }
+  .meter { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 8px; } .meter i { width: 14px; height: 12px; border: 1.5px solid var(--ink); } .meter i.f { background: var(--ink); } .meter.r i.f { background: var(--red); border-color: var(--red); }
+  .log { font-family: Consolas, Pretendard, monospace; font-size: 14px; line-height: 1.75; color: #2C2F35; } .log b { color: var(--red); font-weight: 400; }
+  .keys { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .foot { position: absolute; left: 28px; right: 28px; bottom: 24px; display: flex; align-items: center; gap: 16px; }
+  .foot .note { flex: 1; font-size: 14px; color: var(--ink2); }
+</style>
+</head>
+<body>
+<div class="top"></div><div class="reflect"></div>
+<div class="lamp" style="left:300px;top:0;width:1600px;height:1100px"></div>
+<div class="plate"><span class="badge">관찰</span><span class="sub">관찰 파일 · 시민 관찰부</span></div>
+<div class="tabs" style="left:470px"><span><span class="ico" data-i="cam"></span>감시 모드</span><span class="on"><span class="ico" data-i="event"></span>관찰 파일</span><span><span class="ico" data-i="map"></span>동선 지도</span></div>
+
+<div class="slips">
+  <div class="slip on"><div class="lv" style="background:var(--red)"></div><div class="h"><span>FILE 1042 · 21:42</span><span class="d">D-2</span></div><b>같은 자리를 오래 서성이는 주민</b><div class="s">주거 지구 · 개인 불만</div></div>
+  <div class="slip"><div class="lv" style="background:var(--warn)"></div><div class="h"><span>FILE 1039 · 21:38</span><span class="d" style="color:#B9771A">D-4</span></div><b>골목에서 낮은 목소리로 대화하는 이웃들</b><div class="s">상업 지구 · 불만 확산</div></div>
+  <div class="slip"><div class="lv" style="background:var(--warn)"></div><div class="h"><span>FILE 1035 · 21:30</span><span class="d" style="color:#B9771A">D-5</span></div><b>저녁마다 같은 곳에 모이는 노인들</b><div class="s">의료·생명 지구 · 집회 조짐</div></div>
+  <div class="done">이번 주 처리한 파일 <b>4</b>건<br>대응으로 얻은 정보 <b>+11</b></div>
+</div>
+
+<div class="folder">
+  <div class="paper pg l" id="left">
+    <div class="org"><span>증거 사진 · CAM-04 주거 지구</span><span>2071.02.03</span></div>
+    <div class="mug"><div class="img"></div><div class="cap">#C-02 이서아</div></div>
+    <div class="hand" style="left:40px;top:420px">40분째 같은 자리</div>
+  </div>
+  <div class="paper lined pg r">
+    <div class="org"><span>세계연합 섹터 알파 · 시민 관찰부</span><span>FILE 1042 <span class="barcode"></span></span></div>
+    <div class="stamp" style="right:34px;top:64px;font-size:22px;transform:rotate(8deg);border-style:double;border-width:4px">관찰 대상</div>
+    <h2>이상 징후 보고서</h2><div class="sub">개인 불만 · 주거 지구 3번 골목 · 21:02부터</div>
+    <div class="sec">대상</div>
+    <div class="row"><span>이름</span><b>이서아 (27세)</b></div>
+    <div class="row"><span>직업</span><span>물류 센터 작업자 · 야간조</span></div>
+    <div class="row"><span>기분</span><span><span class="meter r"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>31 / 100</span></div>
+    <div class="row"><span>입장</span><span>의심</span></div>
+    <div class="sec">관찰 기록</div>
+    <div class="log">21:02 퇴근 경로에서 벗어나 골목에 멈춤<br>21:41 음성: "교대 시간을 또 바꿨대. 이번 달만 세 번째야."<br>21:42 <b>이상 징후로 분류</b><br>21:43 동행인 <span class="redact" style="width:90px"></span> · 통화 기록 <span class="redact" style="width:120px"></span></div>
+    <div class="sec">대응 · 하나를 고르십시오</div>
+    <div class="keys">
+      <div class="key sel"><span class="tg" style="color:var(--blue)">유도</span>맞춤 추천으로 관심을 돌립니다<span class="fx">긴장도 −6 · 정보 +4</span></div>
+      <div class="key"><span class="tg" style="color:var(--green)">수용</span>상담과 지원 정보를 연결합니다<span class="fx">긴장도 −9 · 행정력 4</span></div>
+      <div class="key"><span class="tg" style="color:var(--red)">통제</span>순찰 경로를 그쪽으로 돌립니다<span class="fx">긴장도 −12 · 행정력 6</span></div>
+    </div>
+    <div class="foot"><span class="note">승인하면 이 파일은 '처리함'으로 옮겨집니다.</span><div class="press"><span class="ico" data-i="stamp"></span>대응 승인</div></div>
+  </div>
+</div>
+
+<!-- LEVIATHAN's projection: over the photos and in the report's margin -->
+<div class="film" style="left:1196px;top:770px;width:420px"><div class="hd"><span>LEVIATHAN 판독 · #C-02 이서아</span><span>21:43</span></div>
+  <div class="r bad"><span class="n">1</span><span>표정 판독 · 불안 <b>0.62</b> · 분노 <b>0.21</b></span></div>
+  <div class="r"><span class="n">2</span><span>집회 참여 확률 · <b>22%</b> · 신뢰도 72%</span></div>
+  <div class="r"><span class="n">3</span><span>원인 · 물류 센터 교대 시간 변경 · 같은 불만 <b>약 180명</b></span></div></div>
+<div class="mk bad" style="left:650px;top:196px">1</div><div class="mk" style="left:1362px;top:362px">2</div><div class="mk" style="left:1626px;top:452px">3</div>
+<div class="vignette"></div>
+<script src="../_shared/common.js"></script>
+<script>{ const v = new URLSearchParams(location.search).get("v") ?? "film"; if (v) document.body.classList.add("v-" + v); }</script>
+<script>
+  const L = document.getElementById("left");
+  const still = (sx, sy, w, h, left, top, rot, cap, who, box) => {
+    const p = el(L, "ph", `<div class="img" style="width:${w}px;height:${h}px;background-size:${1536 * 1.1}px auto;background-position:-${sx * 1.1}px -${sy * 1.1}px"></div><div class="cap"><span>${cap[0]}</span><span>${cap[1]}</span></div>`, { left: left + "px", top: top + "px", transform: `rotate(${rot}deg)` });
+    el(p, "clip", "", { left: (w / 2) + "px", top: "-18px" });
+    if (who) { const s = el(p.querySelector(".img"), "", "", { position: "absolute", left: who[0] + "px", top: who[1] + "px", width: "40px", height: "80px", background: `url(${sprite("c02")}) 0 0/contain no-repeat`, filter: "grayscale(1)", imageRendering: "pixelated" }); }
+    if (box) { el(p, "ai-box bad", "", { left: (box[0] + 9) + "px", top: (box[1] + 9) + "px", width: "56px", height: "96px" }); el(p, "ai-note bad", `<span class="k">LEVIATHAN ▸ 인식</span>${box[2]}`, { left: (box[0] + 72) + "px", top: (box[1] + 10) + "px" }); }
+  };
+  still(470, 160, 380, 250, 280, 66, 2, ["CAM-04 · 21:02", "#1"], [160, 80], [152, 72, "#C-02 · 일치 98%"]);
+  still(300, 380, 300, 200, 320, 390, -2.5, ["CAM-04 · 21:41", "#2"], [125, 40], [117, 32, "음성 인식 · '교대'"]);
+  still(820, 420, 250, 170, 36, 560, 3, ["CAM-06 · 20:51 · 퇴근", "#3"]);
+  el(L, "hand", "물류 센터 → 집, 7일째 같은 길", { left: "330px", top: "690px" });
+  el(L, "hand", "교대 시간 불만 → 180명", { left: "50px", top: "830px", color: "#2B4A78" });
+  fill();
+</script>
+</body>
+</html>

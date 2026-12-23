@@ -1,4 +1,4 @@
-/* Main screen HUD, option B (2026-11-27), drawn to match Tools/Art/proto/ui_mock.html?v=b (its CSS values × 1.2,
+/* Main screen HUD, option B (2026-11-27), drawn to match Tools/Mockups/02_main/hud2_main.html?v=b (its CSS values × 1.2,
    since the mock-up was 1600 wide and the panel is 1920). Layout: Assets/Resources/UI/MainHud.uxml, data:
    OpsMainHud.cs. USS has no gradients or box shadows: the emblem's orb is a texture (Resources/UiKit2/orb.png),
    the rest are flat translucent fills. Motion by USS transitions. The root gets .ops--hud2 so the old top bar,

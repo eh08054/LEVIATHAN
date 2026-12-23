@@ -82,7 +82,7 @@ namespace Sector.UI
         // where a district's centre lands on screen (pixels), flat or isometric
         public Vector2 ScreenOf(int zone) => Map(Center(zone));
 
-        // The isometric printed plan (the control room's 동선 지도, after Tools/Art/proto/room/watch_map.html): the grid's ground turned
+        // The isometric printed plan (the control room's 동선 지도, after Tools/Mockups/05_observe/room_watch_map.html): the grid's ground turned
         // 45° and halved in height, districts as inked plots (red hatching from 위험, brown at 주의), small boxes standing on them
         // as buildings (front, side and roof in three paper tones, taller in 관리), names lifted on tags. No people dots.
         // The ground and buildings draw on a static child that repaints only when the size, the hovered district or a stage

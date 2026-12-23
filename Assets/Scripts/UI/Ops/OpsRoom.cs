@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Sector.UI
 {
-    // The control-room trial across the game (2026-12-21; mock-ups Tools/Art/proto/room/, docs/Dialog.md). One switch, roomTrial:
+    // The control-room trial across the game (2026-12-21; mock-ups Tools/Mockups/, docs/Dialog.md). One switch, roomTrial:
     //  - the skin (RoomSkin.uss, root class .rm-skin) lays the room's materials over the main HUD, the pages and the old modals;
     //  - rebuilt windows on the room frame (RoomFrame.uxml): the event (OpsRoomEvent.cs), its result, the World Union directives;
     //  - the monthly report's summary tab as the stapled World Union report with a reading sheet and the chain cards.

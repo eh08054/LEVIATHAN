@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Sector.UI
 {
-    // The opening in the control room (2026-12-22, mock-up Tools/Art/proto/room/opening.html): the same clock, lines,
+    // The opening in the control room (2026-12-22, mock-up Tools/Mockups/03_title/room_opening.html): the same clock, lines,
     // cues and sounds as OpsIntro.cs, but each scene is a thing in the empty room on the morning of the first arrivals:
     // the teleprinter printing the boot log and the table's ring lighting up, the archive's prints pinned on cork with
     // index cards on a string, the recovery record on graph paper, the stamped tally sheet, Hobbes's book open at

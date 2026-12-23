@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 오프닝 (리바이어던이 깨어나는 밤)</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<link rel="stylesheet" href="../_shared/room.css">
+<style>
+  /* The opening in the control room. LEVIATHAN wakes in the empty room the night before the first residents arrive and
+     reads the World Union's records laid out for it: the same nine scenes and lines as now (OpsIntro.cs), but each is a
+     thing in the room instead of a floating HUD panel. The subtitles are the teleprinter's strip along the desk edge;
+     LEVIATHAN's own readings are film, as everywhere else. ?s=1 boot · 2 archive · 3 recovery · 4 vote · 5 Hobbes ·
+     6 city · 7 arrivals · 8 the overseer's call */
+  .room { background: linear-gradient(#070F12, #03080A 70%); }
+  .plate .sub b { color: #FFC46B; font-weight: 600; }
+  .rec { position: absolute; right: 48px; top: 34px; z-index: 6; font-family: Rajdhani; font-size: 16px; letter-spacing: 3px; color: #F07A5E; }
+  .rec::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #E0453A; margin-right: 8px; box-shadow: 0 0 8px #E0453A; }
+
+  /* the subtitle: a teleprinter strip coming out along the desk */
+  .strip { position: absolute; left: 260px; right: 260px; top: 918px; z-index: 8; min-height: 92px; padding: 14px 60px 14px 60px; color: #1C1F24;
+           background: #F1EDE2;
+           box-shadow: 0 10px 22px rgba(0,0,0,.6); transform: rotate(-.3deg); font-size: 20px; line-height: 1.6; }
+  .strip::before, .strip::after { content: ""; position: absolute; top: 4px; bottom: 4px; width: 16px; background: radial-gradient(circle, #160F0C 3.5px, transparent 4px) center top / 16px 22px repeat-y; }
+  .strip::before { left: 14px; } .strip::after { right: 14px; }
+  .strip .who { font-family: Rajdhani, Pretendard; font-size: 14px; letter-spacing: 3px; color: #575549; display: block; margin-bottom: 2px; }
+  .strip .caret { display: inline-block; width: 10px; height: 20px; background: #1C1F24; vertical-align: -3px; animation: blink 1s steps(1) infinite; margin-left: 2px; }
+  @keyframes blink { 50% { opacity: 0 } }
+  .strip .skip { position: absolute; right: 16px; bottom: -34px; font-size: 14px; color: #8A7F68; letter-spacing: 1px; }
+
+  /* 1 boot: the room dark, the teleprinter on the wall printing, the table's ring starting to glow */
+  .tp { position: absolute; left: 760px; top: 60px; width: 400px; height: 120px; background: linear-gradient(#3A342A, #221E18); border-radius: 8px 8px 2px 2px; box-shadow: 0 10px 24px rgba(0,0,0,.7); z-index: 3; }
+  .tp::after { content: "TELEPRINTER · 세계연합 감독국 회선"; position: absolute; left: 18px; top: 14px; font-size: 13px; letter-spacing: 2px; color: #C9A86A; }
+  .tp i { position: absolute; right: 18px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: #6BE38A; box-shadow: 0 0 10px #6BE38A; }
+  .roll { position: absolute; left: 790px; top: 170px; width: 340px; z-index: 2; padding: 18px 22px 26px; background: #F1EDE2; color: #1C1F24; font: 15px/1.9 Consolas, Pretendard, monospace;
+          box-shadow: 0 10px 20px rgba(0,0,0,.6); -webkit-mask: linear-gradient(#000 85%, transparent); }
+  .roll b { color: #2F6B3A; } .roll .g { color: #8D6E36; }
+  .eye { position: absolute; left: 610px; top: 620px; width: 700px; height: 190px; border-radius: 50%; border: 2px solid rgba(69,227,242,.55); box-shadow: 0 0 40px rgba(69,227,242,.35), inset 0 0 30px rgba(69,227,242,.2); }
+  .eye::after { content: "LEVIATHAN"; position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-family: Rajdhani; font-weight: 700; font-size: 34px; letter-spacing: 18px; color: #A8F6FF; text-shadow: 0 0 14px rgba(69,227,242,.8); }
+
+  /* 2 archive: prints on the cork wall, a year divider in the file, the index cards on a string */
+  .cork { position: absolute; left: 300px; top: 90px; width: 1320px; height: 560px; background: #6E5034 url("../../../Assets/Resources/UiKit4/cork.png") center / cover; border: 12px solid #2A2119; box-shadow: inset 0 0 40px rgba(0,0,0,.6), 0 16px 40px rgba(0,0,0,.7); }
+  .print { position: absolute; padding: 12px 12px 40px; background: #F4F1E8; box-shadow: 0 8px 16px rgba(0,0,0,.55); }
+  .print .ph { width: 100%; height: 100%; background: center / cover; filter: grayscale(1) contrast(1.15) sepia(.15); }
+  .print small { position: absolute; left: 14px; bottom: 10px; font-size: 14px; color: #575549; }
+  .yr { position: absolute; z-index: 4; padding: 10px 22px 12px; background: var(--manila); color: #2A2010; box-shadow: 0 8px 16px rgba(0,0,0,.55); border-radius: 0 10px 0 0; }
+  .yr b { display: block; font-family: Rajdhani; font-size: 88px; line-height: .9; letter-spacing: 2px; }
+  .yr span { font-size: 18px; font-weight: 700; letter-spacing: 2px; }
+  .string { position: absolute; left: 330px; top: 676px; width: 1260px; height: 2px; background: #B8955A; box-shadow: 0 2px 3px rgba(0,0,0,.6); z-index: 3; }
+  .ic { position: absolute; top: 668px; width: 168px; padding: 18px 12px 12px; z-index: 3; background: #EAE3D0; color: var(--ink); font-size: 14px; line-height: 1.45; box-shadow: 0 6px 12px rgba(0,0,0,.5); }
+  .ic::before { content: ""; position: absolute; left: 50%; top: -6px; width: 10px; height: 22px; margin-left: -5px; border: 2px solid #8E8E8E; border-radius: 5px; }
+  .ic b { display: block; font-family: Rajdhani; font-size: 20px; }
+  .ic.dim { opacity: .45; } .ic.now { transform: translateY(10px) rotate(-1.5deg); box-shadow: 0 0 0 2px #C0392B, 0 12px 20px rgba(0,0,0,.6); }
+  .thread { position: absolute; z-index: 2; height: 2px; background: #B3261E; transform-origin: 0 0; box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+
+  /* 3 recovery: graph paper taped up with five before/after rows */
+  .graph { position: absolute; left: 330px; top: 110px; width: 900px; height: 600px; padding: 26px 36px; color: var(--ink); background-color: #EFEDE4;
+           background-image: linear-gradient(rgba(44,138,149,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(44,138,149,.18) 1px, transparent 1px); background-size: 24px 24px; box-shadow: 0 12px 28px rgba(0,0,0,.6); transform: rotate(-.5deg); }
+  .graph h3 { margin: 8px 0 18px; font-size: 24px; }
+  .gr { display: grid; grid-template-columns: 300px 1fr 120px; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(28,31,36,.18); font-size: 16px; }
+  .gr .bars { position: relative; height: 34px; }
+  .gr .bars i { position: absolute; left: 0; height: 14px; } .gr .bars .a { top: 0; background: rgba(28,31,36,.35); } .gr .bars .b { top: 18px; background: #2F6B3A; }
+  .gr .bars .b.red { background: #B3261E; }
+  .gr b { font-family: Rajdhani; font-size: 24px; text-align: right; } .gr b small { display: block; font-size: 14px; color: var(--ink2); font-weight: 500; }
+
+  /* 4 vote: the tally sheet on the desk, stamped */
+  .tally { position: absolute; left: 440px; top: 70px; width: 1040px; height: 800px; padding: 40px 60px; transform: rotate(.4deg); }
+  .tally .q { font-size: 34px; font-weight: 700; margin: 26px 0 8px; line-height: 1.35; }
+  .tally .qs { font-size: 16px; color: var(--ink2); line-height: 1.7; }
+  .tr { display: grid; grid-template-columns: 90px 1fr 90px; gap: 18px; align-items: center; margin-top: 22px; font-size: 22px; font-weight: 700; }
+  .tr i { display: block; height: 26px; background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 8px); }
+  .tr b { font-family: Rajdhani; font-size: 40px; text-align: right; }
+
+  /* 5 Hobbes: the title page of the 1651 book and the passage, marked */
+  .book { position: absolute; left: 380px; top: 80px; width: 1160px; height: 790px; display: flex; box-shadow: 0 20px 50px rgba(0,0,0,.8); }
+  .book > div { flex: 1; padding: 50px 60px; background: #E8DDC0; color: #2A2214; position: relative; }
+  .book > div:first-child { background: linear-gradient(90deg, #E8DDC0 80%, #CDBF9C); text-align: center; }
+  .book > div:last-child { background: linear-gradient(90deg, #C9BB98, #E8DDC0 20%); }
+  .book .t1 { font-family: Georgia, serif; font-size: 64px; letter-spacing: 8px; margin-top: 120px; }
+  .book .t2 { font-family: Georgia, serif; font-style: italic; font-size: 22px; line-height: 1.6; margin-top: 18px; }
+  .book .t3 { font-family: Georgia, serif; font-size: 18px; margin-top: 70px; letter-spacing: 3px; }
+  .book .ch { font-family: Georgia, serif; font-size: 16px; letter-spacing: 3px; color: #6A5A3C; }
+  .book .en { font-family: Georgia, serif; font-size: 22px; line-height: 1.7; margin-top: 28px; }
+  .book .en mark { background: rgba(192,57,43,.18); color: inherit; box-shadow: 0 2px 0 #C0392B; }
+  .book .ko { font-size: 21px; line-height: 1.8; margin-top: 34px; font-weight: 600; }
+
+  /* 6 city: the hologram table lit for the first time, district lock tags */
+  .table { position: absolute; left: 330px; top: 600px; width: 1260px; height: 320px; border-radius: 50%; background: radial-gradient(ellipse, #1F2A2E, #0F1416 70%); box-shadow: 0 30px 60px rgba(0,0,0,.8); }
+  .table::after { content: ""; position: absolute; left: 12%; right: 12%; top: 18%; bottom: 18%; border-radius: 50%; border: 2px solid rgba(69,227,242,.55); box-shadow: 0 0 30px rgba(69,227,242,.45); }
+  .holo { position: absolute; left: 430px; top: 230px; width: 1060px; height: 520px; background: url("../../../Assets/Resources/Macro/city_main.png") center 55% / cover; opacity: .95;
+          filter: grayscale(.4) sepia(.5) hue-rotate(140deg) saturate(2.2) brightness(1.05) contrast(1.15); -webkit-mask: radial-gradient(ellipse 50% 55% at 50% 52%, #000 55%, transparent 75%); mix-blend-mode: screen; }
+  .holo::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 1px, transparent 1px 4px); }
+  .lock { position: absolute; z-index: 4; width: 120px; height: 80px; border: 2px solid transparent; }
+  .lock::before, .lock::after { content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid #A8F6FF; box-shadow: 0 0 8px rgba(69,227,242,.7); }
+  .lock::before { left: -2px; top: -2px; border-right: 0; border-bottom: 0; } .lock::after { right: -2px; bottom: -2px; border-left: 0; border-top: 0; }
+  .lock span { position: absolute; left: 0; top: -30px; white-space: nowrap; padding: 2px 9px; font-size: 14px; font-weight: 700; color: #1E1608; background: linear-gradient(#E2C58A, #B8955A); border-radius: 2px; }
+  .counter { position: absolute; left: 60px; top: 300px; width: 300px; padding: 16px 18px; background: #0A0806; border: 2px solid #2B2620; border-radius: 6px; }
+  .counter .d { display: flex; gap: 4px; } .counter .d span { width: 52px; height: 74px; display: flex; align-items: center; justify-content: center; font-family: Rajdhani; font-size: 56px; font-weight: 700; color: #FFC46B; background: linear-gradient(#1E1A14 50%, #15120E 50%); border-radius: 4px; box-shadow: inset 0 -1px 0 #000; }
+  .counter small { display: block; margin-top: 10px; font-size: 15px; color: #C9BFA8; line-height: 1.5; }
+
+  /* 7 arrivals: ID cards dropping onto the desk, the population counter */
+  .cards { position: absolute; left: 520px; top: 170px; width: 880px; height: 640px; }
+  .idc { position: absolute; width: 560px; height: 340px; padding: 22px 26px; background: #EAE3D0; color: var(--ink); display: flex; gap: 22px; box-shadow: 0 10px 22px rgba(0,0,0,.6); }
+  .idc .ph { width: 190px; height: 240px; flex: none; background: center 15% / cover; filter: grayscale(1) contrast(1.1); border: 1px solid #999; }
+  .idc .f { flex: 1; } .idc .f .row > span:first-child { width: 90px; }
+  .idc h4 { margin: 8px 0 12px; font-size: 30px; }
+  .idc .stripe { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: #2B4A78; color: #E6EEF0; font-size: 13px; letter-spacing: 3px; padding: 6px 26px; }
+
+  /* 8 the call: the desk intercom ringing, her picture on the small monitor, two sealed envelopes */
+  .phone { position: absolute; left: 330px; top: 600px; width: 300px; height: 220px; background: linear-gradient(#3A342A, #221E18); border-radius: 12px; box-shadow: 0 16px 30px rgba(0,0,0,.7); }
+  .phone .lamp2 { position: absolute; left: 24px; top: 24px; width: 26px; height: 26px; border-radius: 50%; background: #E0453A; box-shadow: 0 0 24px #E0453A, 0 0 60px rgba(224,69,58,.6); animation: blink 1s steps(1) infinite; }
+  .phone .lbl { position: absolute; left: 66px; top: 22px; font-size: 15px; color: #F1E8D2; line-height: 1.4; } .phone .lbl small { display: block; color: #C9A86A; font-size: 13px; letter-spacing: 2px; }
+  .phone .grill { position: absolute; left: 24px; right: 24px; bottom: 24px; height: 100px; background: repeating-linear-gradient(0deg, #15120E 0 4px, #2A2620 4px 8px); border-radius: 6px; }
+  .mon { position: absolute; left: 700px; top: 90px; width: 560px; height: 420px; background: #050A0C; border: 14px solid #15191B; border-radius: 10px; box-shadow: 0 20px 40px rgba(0,0,0,.7); overflow: hidden; }
+  .mon .ph { position: absolute; inset: 0; background: center 12% / cover; filter: saturate(.7) contrast(1.05) brightness(.9); }
+  .mon::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 1px, transparent 1px 4px); }
+  .mon .tag { position: absolute; left: 14px; bottom: 12px; z-index: 2; font-size: 16px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000; } .mon .tag small { display: block; font-size: 13px; color: #ccc; font-weight: 400; }
+  .mon .live { position: absolute; left: 14px; top: 12px; z-index: 2; font-family: Rajdhani; font-size: 14px; letter-spacing: 2px; color: #FF6B5E; }
+  .env { position: absolute; width: 330px; height: 200px; background: #D9C9A2; box-shadow: 0 10px 20px rgba(0,0,0,.6); color: #3A2E1A; padding: 22px 26px; }
+  .env::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 100px; background: linear-gradient(160deg, transparent 49.5%, rgba(0,0,0,.12) 50%, transparent 51%), linear-gradient(200deg, transparent 49.5%, rgba(0,0,0,.12) 50%, transparent 51%); }
+  .env b { display: block; font-size: 20px; margin-top: 70px; } .env small { font-size: 14px; color: #6A5A3C; }
+  .env .seal { position: absolute; left: 50%; top: 70px; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #D04A44, #7A1A14); color: #F7D9C9; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; }
+  .answer { position: absolute; left: 1330px; top: 760px; display: flex; gap: 14px; z-index: 9; }
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div id="scene"></div>
+<div class="vignette"></div>
+<script src="../_shared/common.js"></script>
+<script>
+{
+  document.body.classList.add("v-film");
+  const s = +(new URLSearchParams(location.search).get("s") ?? 2);
+  const C = "../../../Assets/Resources/Art/Cast/";
+  const S = document.getElementById("scene");
+  const H = html => S.insertAdjacentHTML("beforeend", html);
+  const plate = (mode, sub) => H(`<div class="plate"><span class="badge">리바이어던</span><span class="sub"><b>${mode}</b> · ${sub}</span></div><div class="rec">2070.12.31 23:${String(40 + s * 2).padStart(2, "0")}</div>`);
+  const strip = (text, who) => H(`<div class="strip">${who ? `<span class="who">${who}</span>` : ""}${text}<span class="caret"></span><span class="skip">클릭: 다음 줄 · Esc: 건너뛰기</span></div>`);
+  const desk = (h = 150) => H(`<div class="desk" style="height:${h}px"></div>`);
+  const film = (x, y, w, time, rows) => H(`<div class="film" style="left:${x}px;top:${y}px;width:${w}px"><div class="hd"><span>LEVIATHAN 판독</span><span>${time}</span></div>${rows.map(([n, w2, v, bad]) => `<div class="r${bad ? " bad" : ""}"><span class="n">${n}</span><span><span class="w">${w2}</span>${v}</span></div>`).join("")}</div>`);
+
+  if (s === 1) {
+    desk(200);
+    H(`<div class="lamp" style="left:560px;top:-200px;width:800px;height:700px;opacity:.7"></div>`);
+    H(`<div class="tp"><i></i></div><div class="roll">
+      SYS 전원 인가 · 섹터 알파 운영 센터<br>SYS 연산 코어 4,096기 응답<br>SYS 도시 센서망 연결 · 카메라 18,240대<br><span class="g">SYS 위임 계약 확인 · 위임자: 세계연합</span><br>
+      SYS 기록 보관소 연결 · 2050-2071<br><b>SYS 준비 완료</b></div>`);
+    H(`<div class="eye"></div>`);
+    plate("부팅", "섹터 알파 관제실 · 첫 입주 전날 밤");
+    strip("관제실에 아무도 없습니다. 감독국 회선의 텔레프린터만 움직입니다.", "");
+  }
+  if (s === 2) {
+    desk(160);
+    H(`<div class="lamp" style="left:300px;top:-100px;width:1300px;height:900px"></div><div class="cork"></div>`);
+    const P = (i, x, y, w, h, r, cap) => H(`<div class="print" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${r}deg);z-index:2"><div class="ph" style="background-image:url('../../../Assets/Resources/Art/Intro/archive_${i}.png')"></div><small>${cap}</small></div><div class="pin" style="left:${x + w / 2 - 8}px;top:${y - 6}px"></div>`);
+    P(0, 340, 130, 300, 210, -3, "2052 · 곡창 지대의 가뭄");
+    P(1, 690, 150, 300, 210, 2, "2056 · 연료 배급소의 줄");
+    P(2, 1040, 120, 460, 320, -1.5, "2059.03 · 곡물 수출 중단, 멈춘 항구");
+    H(`<div class="thread" style="left:640px;top:190px;width:60px;transform:rotate(12deg)"></div><div class="thread" style="left:990px;top:200px;width:60px;transform:rotate(-8deg)"></div>`);
+    H(`<div class="yr" style="left:360px;top:420px;transform:rotate(-2deg)"><b>2059</b><span>무역 질서 붕괴</span></div>`);
+    H(`<div class="string"></div>`);
+    [["2050년대", "가뭄과 홍수로 곡물 수확량 감소"], ["2056", "식량·연료 수출 통제 시작"], ["2059.03", "곡물 수출국 11곳이 수출 중단"], ["2059", "자원 보유국과 수입국, 두 진영으로"],
+     ["2059.08", "연료 해상 수송로에서 첫 교전"], ["2063", "참전국 31개국"], ["2069.04", "휴전 협정, 세계연합 창설"]]
+      .forEach(([d, t], i) => H(`<div class="ic${i === 2 ? " now" : i > 2 ? " dim" : ""}" style="left:${340 + i * 180}px">${`<b>${d}</b>${t}`}</div>`));
+    film(1530, 470, 330, "기록 열람", [[1, "2059년 3월 곡물 수출을 멈춘 나라", "<b>11</b>곳"], [2, "그해 끊긴 정기 해상 무역로", "<b>64</b>% · 몇 달 만에"]]);
+    H(`<div class="mk" style="left:1470px;top:404px">1</div>`);
+    plate("기록 열람", "세계연합 기록 보관소 · 2050-2069");
+    strip("2059년 3월, 곡물을 수출하던 국가 열한 곳이 곡물 수출을 중단했습니다. 연료와 광물을 수출하던 국가들도 이에 맞서 수출을 막았고, 수십 년 동안 유지되던 국제 무역 질서는 불과 몇 달 만에 무너졌습니다.");
+  }
+  if (s === 3) {
+    desk(160);
+    H(`<div class="lamp" style="left:200px;top:-100px;width:1200px;height:900px"></div>`);
+    H(`<div class="graph"><div class="tape" style="left:40px;top:-12px;transform:rotate(-4deg)"></div><div class="tape" style="right:40px;top:-12px;transform:rotate(3deg)"></div>
+      <div class="org"><span>세계연합 복구 기록 · AI가 맡은 지역</span><span>2069 → 2070</span></div>
+      <h3>AI에게 맡긴 뒤 달라진 수치</h3>
+      ${[["배급 과정에서 버려진 식량의 비율", 31 / 40, 9 / 40, "31% → <b style='display:inline;font-size:24px'>9%</b>", false],
+         ["가구당 하루 평균 정전 시간", 14 / 24, 3 / 24, "14 → 3시간", false],
+         ["AI를 가동하는 데 쓴 전력", 0, 38 / 410, "38 TWh", true],
+         ["AI가 전력 배분을 조정해서 아낀 전력", 0, 1, "410 TWh", false],
+         ["AI의 휴전 감시 판정을 두 진영이 모두 받아들인 비율", 0, .96, "96%", false]]
+        .map(([n, a, b, v, red]) => `<div class="gr"><span>${n}</span><div class="bars">${a ? `<i class="a" style="width:${a * 100}%"></i>` : ""}<i class="b${red ? " red" : ""}" style="width:${b * 100}%"></i></div><b>${v}</b></div>`).join("")}
+      <div style="margin-top:14px;font-size:14px;color:var(--ink2)">회색 막대: 2069년 · 색 막대: 2070년</div></div>`);
+    H(`<div class="hand" style="left:860px;top:570px;font-size:22px">쓴 전력의 열 배를 아꼈다</div>`);
+    film(1290, 160, 380, "기록 열람", [[1, "아낀 전력 ÷ 쓴 전력", "410 ÷ 38 = <b>10.8</b>배"], [2, "버려진 식량", "31% → <b>9%</b> · 22%p 줄어듦"]]);
+    H(`<div class="mk" style="left:640px;top:470px">1</div><div class="mk" style="left:640px;top:232px">2</div>`);
+    plate("기록 열람", "세계연합 복구 기록 · 2069-2070");
+    strip("전쟁이 끝난 이듬해인 2070년, AI가 가동에 쓴 에너지의 열 배에 달하는 에너지를 절약했다는 사실이 확인되었습니다.");
+  }
+  if (s === 4) {
+    desk(220);
+    H(`<div class="lamp" style="left:400px;top:-100px;width:1100px;height:1000px"></div>`);
+    H(`<div class="paper tally"><div class="org"><span>세계연합 총회 · 의안 2069-114 · 회원국 표결</span><span class="barcode"></span></div>
+      <div class="q">시험 도시 하나를 건설하고,<br>그 운영을 AI에게 맡깁니다</div>
+      <div class="qs">운영 기간: 5년 · 평가 방식: 해마다 운영 헌장의 기준표에 따라 평가<br>권한을 부여하고 회수하는 기관: 세계연합</div>
+      <div class="sec" style="margin-top:30px">표결 결과 · 회원국 182</div>
+      ${[["찬성", 118], ["반대", 41], ["기권", 23]].map(([k, n]) => `<div class="tr"><span>${k}</span><i style="width:${n / 182 * 100}%"></i><b>${n}</b></div>`).join("")}
+      <div class="stamp round" style="right:90px;bottom:90px;width:200px;height:200px;font-size:52px;transform:rotate(-12deg)">가결<small style="font-size:14px;letter-spacing:2px">2069.11.20</small></div></div>`);
+    film(1520, 300, 340, "기록 열람", [[1, "찬성 비율", "118 ÷ 182 = <b>65</b>%"], [2, "가결에 필요한 표", "출석 182의 과반 <b>92</b>표"]]);
+    plate("기록 열람", "세계연합 총회 기록 · 2069");
+    strip("그 일환으로 세계연합은 작은 도시 하나의 운영을 AI에게 맡겨 보기로 하였습니다. 그렇게, 한 도시의 통치권이 AI에게 위임되었습니다.");
+  }
+  if (s === 5) {
+    desk(140);
+    H(`<div class="lamp" style="left:300px;top:-100px;width:1300px;height:1000px"></div>`);
+    H(`<div class="book"><div><div class="t1">LEVIATHAN</div><div class="t2">or the Matter, Forme and Power<br>of a Common-Wealth<br>Ecclesiasticall and Civil</div><div class="t3">BY THOMAS HOBBES<br>OF MALMESBURY</div><div class="t3" style="margin-top:120px">LONDON · 1651</div></div>
+      <div><div class="ch">CHAP. XVII · Of the Causes, Generation, and Definition of a COMMON-WEALTH</div>
+      <div class="en">… <mark>This is the Generation of that great LEVIATHAN</mark>, or rather (to speake more reverently) of that <mark>Mortall God</mark>, to which wee owe under the Immortall God, our peace and defence.</div>
+      <div class="ko">“이것이 바로 저 위대한 리바이어던의 탄생이다. 좀 더 경건하게 말하자면, 불멸의 신 아래에서 우리에게 평화와 방위를 보장해 주는 지상의 신(Mortal God)의 탄생이다.”</div>
+      <div class="hand" style="left:70px;bottom:60px;font-size:22px;color:#2B4A78">— 이 이름을 붙인 사람은 이 구절을 알고 있었다</div></div></div>`);
+    plate("기록 열람", "토머스 홉스, 『리바이어던』(1651) 제17장");
+    strip("토머스 홉스는 『리바이어던』에 이렇게 썼습니다.");
+  }
+  if (s === 6) {
+    H(`<div class="window" style="left:420px;top:0;width:1080px;height:200px;border-top:0"></div>`);
+    desk(170);
+    H(`<div class="table"></div><div class="holo"></div>`);
+    [["관리 (AI 센터)", 900, 440], ["주거", 640, 330], ["상업", 1120, 340], ["에너지·발전", 1240, 520], ["교육", 560, 520]]
+      .forEach(([n, x, y], i) => H(`<div class="lock" style="left:${x}px;top:${y}px${i > 2 ? ";opacity:.55" : ""}"><span>${n}${i > 2 ? " · 스캔 중" : ""}</span></div>`));
+    H(`<div class="counter"><div class="d"><span>3</span><span>0</span><span style="width:34px;font-size:40px">%</span></div><small>계획한 부지 가운데<br>건물이 들어선 부지의 비율</small></div>`);
+    film(1530, 300, 330, "도시 스캔", [[1, "운영할 지구", "<b>11</b>곳 · 1곳은 아직 닫힘"], [2, "남은 공사", "2075년 5월까지 · 70%"]]);
+    plate("도시 스캔", "섹터 알파 · 첫 가동");
+    strip("하지만 계획한 부지 가운데 지금까지 건물이 들어선 부지는 30%뿐입니다. 나머지 부지에서는 주민들이 입주해서 사는 동안에도 2075년까지 공사가 계속됩니다.");
+  }
+  if (s === 7) {
+    desk(160);
+    H(`<div class="lamp" style="left:400px;top:0;width:1100px;height:1000px"></div>`);
+    H(`<div class="cards">
+      <div class="idc" style="left:40px;top:40px;transform:rotate(-7deg);opacity:.85"><div class="ph" style="background-image:url('${C}c05_neutral.png')"></div><div class="f"><div class="org"><span>세계연합 입주 허가증</span><span>#C-05</span></div><h4>정우진</h4></div></div>
+      <div class="idc" style="left:250px;top:20px;transform:rotate(5deg);opacity:.9"><div class="ph" style="background-image:url('${C}c09_neutral.png')"></div><div class="f"><div class="org"><span>세계연합 입주 허가증</span><span>#C-09</span></div><h4>오민지</h4></div></div>
+      <div class="idc" style="left:140px;top:150px;transform:rotate(-1.5deg)"><div class="ph" style="background-image:url('${C}c02_neutral.png')"></div>
+        <div class="f"><div class="org"><span>세계연합 입주 허가증</span><span>#C-02</span></div><h4>이서아</h4>
+          <div class="row"><span>직업</span>물류 센터 작업자</div><div class="row"><span>나이</span>27</div><div class="row"><span>배정 지구</span>물류·산업 지구</div><div class="row"><span>입주일</span>2071.01.01</div></div>
+        <div class="stripe">SECTOR α · RESIDENT</div></div></div>`);
+    H(`<div class="stamp" style="left:1030px;top:565px;font-size:26px;transform:rotate(-10deg);--sc:#2B4A78">입주 승인</div>`);
+    H(`<div class="counter" style="top:240px"><div class="d">${"19200".split("").map(d => `<span>${d}</span>`).join("")}</div><small>입주할 주민의 수<br>(기술자, 노동자와 그 가족)</small></div>`);
+    film(1500, 240, 350, "입주민 인식", [[1, "이서아 · 안면 인식 일치율", "<b>98.7</b>%"], [2, "오늘 도착하는 주민", "첫 버스 <b>09:00</b> · 1,240명"]]);
+    plate("입주민 인식", "세계연합이 골라 초청한 주민");
+    strip("그들은 도시의 일원으로서 도시 발전을 위해 노력합니다. 그러나 정책과 도시 운영이 만족스럽지 않을 경우, 때때로 다양한 방식으로 자신들의 의견을 표출합니다.");
+  }
+  if (s === 8) {
+    H(`<div class="window" style="left:1300px;top:0;width:620px;height:520px;border-right:0"></div>`);
+    desk(260);
+    H(`<div class="lamp" style="left:300px;top:100px;width:1100px;height:900px"></div>`);
+    H(`<div class="mon"><div class="ph" style="background-image:url('${C}c07_neutral_tall.png')"></div><span class="live">● LIVE · 감독관실</span><span class="tag">윤재희<small>세계연합 파견 감독관</small></span></div>`);
+    H(`<div class="phone"><div class="lamp2"></div><div class="lbl"><small>INTERCOM · 감독관실</small>연결됨</div><div class="grill"></div></div>`);
+    H(`<div class="env" style="left:1400px;top:540px;transform:rotate(4deg)"><div class="seal">세계<br>연합</div><b>운영 계약서</b><small>섹터 알파 시험 운영 · 2071-2075</small></div>`);
+    H(`<div class="env" style="left:1040px;top:640px;transform:rotate(-5deg)"><div class="seal">세계<br>연합</div><b>2071년 기준표</b><small>운영 헌장 · 다섯 지표의 기준치</small></div>`);
+    film(60, 160, 360, "통신", [[1, "통신 상대", "윤재희 · 감독관 · 신원 확인"], [2, "첨부 문서", "<b>2</b>건 · 계약서, 기준표"]]);
+    plate("통신", "세계연합 감독관실 연결");
+    strip("리바이어던, 들립니까? 세계연합에서 파견한 감독관 윤재희입니다. 오늘부터 5년 동안 이 도시의 운영을 당신에게 맡깁니다.", "윤재희 · 감독관실");
+  }
+  fill();
+}
+</script>
+</body>
+</html>

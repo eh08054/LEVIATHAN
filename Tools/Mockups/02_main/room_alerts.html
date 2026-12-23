@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 알림 (배너, 짧은 안내, 결산 도장)</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<link rel="stylesheet" href="../_shared/room.css">
+<style>
+  /* the old cyan banners, toasts and the settlement stamp, in the room (?s=1 banners and a toast, ?s=2 the stamp):
+     - a banner is a slip the teleprinter in the broadcast strip pushes down: who sent it decides its material
+       (세계연합 = paper and black ink, LEVIATHAN = teal film), good news gets a green check, bad news a red edge
+       and a red word; at most three hang there, the newest on top, each for a few seconds;
+     - a toast (a short "can't do that now") is a strip of embossed label tape stuck above the keys;
+     - the settlement: the month's report slides onto the desk and the round stamp is pressed on it, red ink (the seal),
+       with the count of readings kept; then the report page opens. */
+  .stage { position: absolute; inset: 0; }
+  .dim { position: absolute; inset: 0; background: rgba(8,6,4,.6); z-index: 8; }
+  .ticker { position: absolute; left: 495px; top: 240px; width: 1265px; height: 48px; z-index: 5; background: #0B0907; border: 2px solid #2B2620; display: flex; align-items: center; }
+  .ticker .k { height: 100%; display: flex; align-items: center; padding: 0 16px; font-size: 13px; letter-spacing: 3px; color: #2A1E08; background: linear-gradient(#E9CD8E, #B08A45); }
+  .ticker .t { margin-left: 22px; font-size: 21px; color: #FFC46B; }
+  .slot { position: absolute; left: 1170px; top: 286px; width: 440px; height: 10px; z-index: 6; background: #050403; border-radius: 0 0 4px 4px; box-shadow: inset 0 3px 4px #000; }
+  .bn { position: absolute; left: 1180px; width: 420px; z-index: 5; padding: 12px 18px 14px; color: var(--ink); background: #F4EFE2; box-shadow: 0 8px 18px rgba(0,0,0,.55); }
+  .bn::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: repeating-linear-gradient(90deg, transparent 0 8px, rgba(0,0,0,.08) 8px 9px); }
+  .bn .kk { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: 2px; color: var(--ink2); }
+  .bn .tt { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  .bn .dd { font-size: 15px; color: #3A3830; margin-top: 3px; line-height: 1.45; }
+  .bn.bad { border-left: 6px solid var(--red); } .bn.bad .kk b { color: var(--red); }
+  .bn.good .ok { position: absolute; right: 16px; top: 34px; width: 44px; height: 44px; border: 3px solid #2F6B3A; border-radius: 50%; color: #2F6B3A; display: flex; align-items: center; justify-content: center; transform: rotate(-8deg); opacity: .85; }
+  .bn.good .ok .ico { width: 26px; height: 26px; }
+  .bn.film { background: rgba(218,236,236,.92); border: 1px solid rgba(44,138,149,.5); color: #123F46; }
+  .bn.film .kk { color: #2C8A95; font-family: Rajdhani, Pretendard; }
+  .bn.film .tt b { font-family: Rajdhani; font-size: 24px; }
+  .bn.old { opacity: .55; }
+  .tape { position: absolute; left: 50%; top: 1010px; z-index: 6; transform: translateX(-50%) rotate(-1deg); width: auto; height: auto; padding: 8px 18px; background: #151515; color: #EDEDED; font-size: 17px; letter-spacing: 3px; font-weight: 700;
+          text-shadow: 0 1px 0 #000, 0 -1px 0 rgba(255,255,255,.25); box-shadow: 0 3px 6px rgba(0,0,0,.6); border-radius: 2px; }
+  .cap { position: absolute; z-index: 7; font-family: "Segoe Print", "Malgun Gothic"; font-size: 16px; color: #E9CD8E; }
+
+  /* the stamp */
+  .rep { left: 640px; top: 170px; width: 640px; height: 640px; padding: 34px 44px; z-index: 9; transform: rotate(-1.5deg); }
+  .rep h1 { text-align: center; font-size: 30px; letter-spacing: 6px; margin: 8px 0 4px; }
+  .rep .no { text-align: center; font: 500 15px Rajdhani; color: var(--ink2); margin-bottom: 14px; }
+  .rep .row b { margin-left: auto; font-family: Rajdhani; font-size: 19px; }
+  .rep .row .ok { color: #2F6B3A; font-weight: 700; margin-left: 14px; width: 70px; text-align: right; }
+  .seal { position: absolute; left: 960px; top: 530px; width: 260px; height: 260px; z-index: 10; border-radius: 50%; border: 8px solid rgba(192,57,43,.88); color: rgba(192,57,43,.9); display: flex; flex-direction: column; align-items: center; justify-content: center;
+          transform: rotate(-12deg); mix-blend-mode: multiply; box-shadow: inset 0 0 0 4px rgba(244,239,226,.6), inset 0 0 0 10px rgba(192,57,43,.7); }
+  .seal .a { font-size: 22px; letter-spacing: 6px; font-weight: 700; }
+  .seal .b { font: 700 80px/1 Rajdhani; margin: 4px 0; }
+  .seal .c { font-size: 20px; letter-spacing: 4px; font-weight: 700; }
+  .handle { position: absolute; left: 1330px; top: 330px; width: 130px; height: 220px; z-index: 10; transform: rotate(14deg); }
+  .handle::before { content: ""; position: absolute; left: 35px; top: 0; width: 60px; height: 120px; border-radius: 30px 30px 8px 8px; background: linear-gradient(90deg, #5A1712, #A8352C 45%, #5A1712); box-shadow: 0 10px 20px rgba(0,0,0,.6); }
+  .handle::after { content: ""; position: absolute; left: 0; top: 116px; width: 130px; height: 34px; border-radius: 4px; background: linear-gradient(#8D6E36, #4A3A1C); box-shadow: 0 16px 30px rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div class="citybg"></div>
+<div class="roombg"></div>
+<div class="plate"><span class="badge">리바이어던</span><span class="sub">섹터 알파 관제실 · 2071년 · 권한 1단계 · 헌장 지표 5/5 충족</span></div>
+<div class="ticker"><span class="k">리바이어던 방송</span><span class="t">“상업 지구에 사람들이 모이고 있으니 다른 길로 다녀 주세요.”</span></div>
+
+<div class="stage" id="s1">
+  <div class="slot"></div>
+  <div class="bn bad" style="top:296px"><div class="kk"><span>관찰 · 03.12 14:20</span><b>위험</b></div><div class="tt">상업 지구 긴장도 62, 위험 단계</div><div class="dd">이웃 지구로 번지기 시작했습니다. 관찰 화면에서 이상 징후 1건이 기다립니다.</div></div>
+  <div class="bn film" style="top:420px"><div class="kk"><span>LEVIATHAN · 연구 완료</span><span>03.11</span></div><div class="tt">도시 센서 <b>100%</b></div><div class="dd">이제 매주 정보가 2 더 들어옵니다. 다음 연구를 고를 수 있습니다.</div></div>
+  <div class="bn good old" style="top:532px"><div class="kk"><span>세계연합 감독국 · 지시 달성</span><span>03.10</span></div><div class="tt">조용한 도시</div><div class="dd">보상: 행정력 +40 · 설계도 셋 가운데 하나</div><div class="ok"><span class="ico" data-i="check"></span></div></div>
+  <div class="cap" style="left:1620px;top:300px;transform:rotate(3deg)">← 가장 새 쪽지가 맨 위</div>
+  <div class="cap" style="left:1620px;top:540px;transform:rotate(2deg)">← 몇 초 뒤 흐려지고 사라짐</div>
+  <div class="tape">정책은 월간 결산 때만 바꿀 수 있습니다</div>
+  <div class="cap" style="left:1210px;top:1016px;transform:rotate(-2deg)">← 짧은 안내는 라벨 테이프</div>
+</div>
+
+<div class="stage" id="s2" style="display:none">
+  <div class="dim"></div>
+  <div class="paper rep">
+    <div class="org"><span>세계연합 감독국 → 섹터 알파 관제실</span><span class="barcode"></span></div>
+    <h1>월간 결산 보고서</h1>
+    <div class="no">2071년 3월 · WU-SA-2071-03</div>
+    <div class="sec">헌장 지표 · 3월 31일</div>
+    <div class="row"><span>사회 안정</span><b>66</b><span class="ok">충족</span></div>
+    <div class="row"><span>생활 복지</span><b>60</b><span class="ok">충족</span></div>
+    <div class="row"><span>도시 발전</span><b>33</b><span class="ok">충족</span></div>
+    <div class="row"><span>주민 신뢰</span><b>54</b><span class="ok">충족</span></div>
+    <div class="row"><span>사회 균형</span><b>76</b><span class="ok">충족</span></div>
+    <div class="sec">운영</div>
+    <div class="row"><span>사건</span>4건 응답 · 연쇄 1건</div>
+    <div class="row"><span>연구</span>도시 센서 완료</div>
+    <div class="row"><span>지시</span>조용한 도시 달성</div>
+  </div>
+  <div class="seal"><span class="a">3월 결산</span><span class="b">5/5</span><span class="c">기준 충족</span></div>
+  <div class="handle"></div>
+</div>
+
+<script src="../_shared/common.js"></script>
+<script>
+  const s = new URLSearchParams(location.search).get("s") ?? "1";
+  document.getElementById("s1").style.display = s === "1" ? "" : "none";
+  document.getElementById("s2").style.display = s === "2" ? "" : "none";
+  fill();
+</script>
+</body>
+</html>

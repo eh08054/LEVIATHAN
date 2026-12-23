@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Sector.UI
 {
-    // Control-room event window (trial, 2026-12-21; mock-up Tools/Art/proto/room/event.html, docs/Dialog.md). The room goes dark
+    // Control-room event window (trial, 2026-12-21; mock-up Tools/Mockups/07_events/room_event.html, docs/Dialog.md). The room goes dark
     // under a red alarm light; the event arrives as a teleprinter report (원인 · 계기 · 지구 · 주동 from PendingCause, the speaker's
     // photo); LEVIATHAN's reading sheet (film) is taped beside it, its numbered rows matching small number marks on the paper
     // (one sheet per screen, a warning is a red row); the answers are hard keys, each with its four-week charter forecast on film

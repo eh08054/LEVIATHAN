@@ -8,7 +8,7 @@ using Index = Sector.Ops.Index;
 
 namespace Sector.UI
 {
-    // The control room's main screen (trial, 2026-12-22; mock-up Tools/Art/proto/room/main.html). With roomTrial the overview
+    // The control room's main screen (trial, 2026-12-22; mock-up Tools/Mockups/02_main/room_main.html). With roomTrial the overview
     // becomes the room: the 3D city stands on a hologram table in the middle (the model camera's rect is fitted to the hole in
     // UiKit4/room_main, drawn by `python Tools/Art/room_ui.py main`), a long window and the broadcast strip above it, the clock box
     // and the five charter readings as needle dials on the left wall, '지금 할 일' on a clipboard with LEVIATHAN's film and the
@@ -40,10 +40,7 @@ namespace Sector.UI
             var over = Add(mainHud, "rmm-over");
             foreach (var e in new[] { rmmScan, back, over }) e.pickingMode = PickingMode.Ignore;
             rmmScan.SendToBack(); back.PlaceInFront(rmmScan); over.PlaceInFront(back);
-            // the cursor's light over the room (the room picture has no vignette of its own any more)
-            var light = Add(mainHud, "rm-light rmm-light");
-            light.PlaceInFront(over);
-            RoomLights(mainHud);
+            // no cursor's light here: it is only for reading documents (the room windows, 2026-12-23, the user's call)
             rmmScan.style.left = RoomHole.x; rmmScan.style.top = RoomHole.y;
             rmmScan.style.width = RoomHole.width; rmmScan.style.height = RoomHole.height;
 

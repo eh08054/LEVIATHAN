@@ -1,4 +1,4 @@
-/* Pages v2 (2026-11-27), drawn after Tools/Art/proto/pages_mock.html (its CSS × 1.2). Built by OpsPagesV2.cs; added to
+/* Pages v2 (2026-11-27), drawn after Tools/Mockups/06_pages/hud2_pages.html (its CSS × 1.2). Built by OpsPagesV2.cs; added to
    the root by OpsMainHud.BuildMainHud. Labels get .mh-l from code (Unity's default label margins off). */
 
 .ops--hud2 .page-host { left: 29px; right: 29px; top: 150px; bottom: 192px; }

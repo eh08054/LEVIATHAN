@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Sector.UI
 {
-    // The control room's last old screens (2026-12-23, mock-ups in Tools/Art/proto/room/: map.html, alerts.html, goals.html,
+    // The control room's last old screens (2026-12-23, mock-ups in Tools/Mockups/: map.html, alerts.html, goals.html,
     // blueprints.html, crisis.html, ending.html). Each old function starts with `if (roomTrial && ShowRoomX(...)) return;`.
     //  - the district ledger (paper: trait, people, facilities, residents; a tension ruler; anomaly slips; LEVIATHAN's cause
     //    reading on film; keys 카메라로 보기 and the brass 여기에 건설) instead of the old district card;

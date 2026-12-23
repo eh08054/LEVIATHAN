@@ -8,7 +8,7 @@ using Index = Sector.Ops.Index;
 
 namespace Sector.UI
 {
-    // Pages v2 (2026-11-27), drawn after Tools/Art/proto/pages_mock.html: the pages opened from the command dock in the
+    // Pages v2 (2026-11-27), drawn after Tools/Mockups/06_pages/hud2_pages.html: the pages opened from the command dock in the
     // B HUD's language — a big title, few words, pictures and icons, details for the selected item in a side panel.
     // Styles: Assets/UI/Pages.uss (classes pg2-*). Used while the main HUD v2 is on (mainHud != null); the old
     // renderers stay for their sub-tabs (stance, story, groups, goals, documents, report tabs, observation tabs).
