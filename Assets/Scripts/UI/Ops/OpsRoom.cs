@@ -30,6 +30,7 @@ namespace Sector.UI
         {
             // Code-drawn icons, rings and charts read this when they paint (statics survive play mode: set it either way).
             Palette.Room = roomTrial;
+            Sector.ModelCity.ModelCity.TealNight = roomTrial;
             if (!roomTrial)
                 return;
             RoomSheet();
@@ -45,6 +46,8 @@ namespace Sector.UI
             var tree = Resources.Load<VisualTreeAsset>("UI/RoomFrame");
             if (tree == null || RoomSheet() == null)
                 return null;
+            if (zoneCard != null)   // the district ledger sits on the root, over the overlay
+                CloseZoneCard();
             overlay.Clear();
             overlay.style.display = DisplayStyle.Flex;
             overlayOpen = true;
@@ -97,6 +100,9 @@ namespace Sector.UI
             {
                 var mp = mouse.position.ReadValue();
                 at = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(mp.x, Screen.height - mp.y));
+                // a pointer outside the game view would slide the light's edge into the room: keep it inside
+                var bounds = root.worldBound;
+                at = new Vector2(Mathf.Clamp(at.x, bounds.xMin, bounds.xMax), Mathf.Clamp(at.y, bounds.yMin, bounds.yMax));
             }
             foreach (var l in roomLights)
             {

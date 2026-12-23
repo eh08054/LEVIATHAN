@@ -50,6 +50,8 @@ namespace Sector.UI
         {
             if (bannerStack == null)
                 return;
+            if (roomTrial && RoomBanner(kind, kicker, title, detail, seconds))   // slips under the broadcast strip (OpsRoomScreens2.cs)
+                return;
             while (bannerStack.childCount >= 3)
                 bannerStack.RemoveAt(0);
             var card = Add(bannerStack, "fx-banner fx-banner--" + kind.ToString().ToLowerInvariant());

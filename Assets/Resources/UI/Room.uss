@@ -88,7 +88,7 @@
 .rm-key:active { translate: 0 2px; }
 .rm-key:disabled { opacity: 0.55; translate: 0 0; }
 .rm-key-sel { position: absolute; left: -3px; top: -3px; right: -3px; bottom: 3px; border-width: 3px; border-radius: 10px; border-color: rgba(44, 138, 149, 0); transition: border-color 0.15s; }
-.rm-key:hover .rm-key-sel { border-color: rgba(44, 138, 149, 0.9); }
+.rm-key:hover .rm-key-sel { border-color: rgba(201, 168, 106, 0.95); }
 .rm-tag { align-self: flex-start; padding: 1px 9px; border-width: 1.5px; border-radius: 3px; font-size: 14px; -unity-font-style: bold; }
 .rm-tag--control { color: rgb(192, 57, 43); border-color: rgb(192, 57, 43); }
 .rm-tag--guide { color: rgb(43, 74, 120); border-color: rgb(43, 74, 120); }
@@ -124,10 +124,11 @@
 .rm-paper .rm-no { color: rgb(179, 38, 30); border-color: rgb(179, 38, 30); }
 .rm-num { -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); font-size: 22px; }
 
-/* buttons: the red rubber-stamp handle (primary) and a hard key (secondary) */
-.rm-press { min-height: 56px; margin: 0; padding: 0 28px; border-width: 0; border-bottom-width: 6px; border-radius: 8px; border-color: rgb(91, 18, 16);
-            background-color: rgb(176, 52, 46); color: rgb(251, 237, 230); font-size: 19px; -unity-font-style: bold; transition: translate 0.1s; }
-.rm-press:hover { background-color: rgb(196, 64, 56); translate: 0 -2px; }
+/* buttons (colour roles, 2026-12-23): brass is what the player works with, so the primary action is a brass key; a hard key is secondary.
+   Red stays for danger, shortfalls and the official stamp. */
+.rm-press { min-height: 56px; margin: 0; padding: 0 28px; border-width: 0; border-bottom-width: 6px; border-radius: 8px; border-color: rgb(110, 84, 40);
+            background-color: rgb(206, 172, 106); color: rgb(42, 30, 8); font-size: 19px; -unity-font-style: bold; transition: translate 0.1s; }
+.rm-press:hover { background-color: rgb(226, 196, 134); translate: 0 -2px; }
 .rm-press:active { translate: 0 3px; border-bottom-width: 3px; }
 .rm-press:disabled { opacity: 0.5; }
 .rm-btn { min-height: 52px; margin: 0; padding: 0 24px 6px 24px; border-width: 0; border-radius: 0; background-color: rgba(0, 0, 0, 0);
@@ -363,7 +364,7 @@
            flex-direction: row; flex-wrap: wrap; align-items: center; -unity-text-align: middle-left; color: rgb(28, 31, 36); transition: translate 0.1s; }
 .rmw-key:hover { translate: 0 -3px; }
 .rmw-key:disabled { opacity: 0.55; translate: 0 0; }
-.rmw-key--sel { border-width: 3px; border-radius: 8px; border-color: rgb(44, 138, 149); }
+.rmw-key--sel { border-width: 3px; border-radius: 8px; border-color: rgb(201, 168, 106); }
 .rmw-key-l { margin-left: 10px; font-size: 16px; -unity-font-style: bold; color: rgb(28, 31, 36); flex-shrink: 1; white-space: normal; }
 .rmw-key-fx { width: 100%; margin-top: 4px; font-size: 14px; color: rgb(87, 85, 73); white-space: normal; }
 .rmw-key-fc { width: 100%; margin-top: 2px; font-size: 14px; color: rgb(29, 106, 115); white-space: normal; }
@@ -524,8 +525,8 @@
 .rmp-folder-note { margin: 0 12px 10px 12px; font-size: 15px; color: rgb(90, 60, 20); white-space: normal; }
 .rmp-sheets { flex-grow: 1; flex-direction: row; }
 .rmp-sheet { flex-grow: 1; flex-basis: 0; margin: 0 10px; }
-.rmp-sheet > .rm-paper { flex-grow: 1; padding: 18px 24px 14px 24px; border-width: 2px; border-color: rgba(44, 138, 149, 0); }
-.rmp-sheet--sel > .rm-paper { border-color: rgba(44, 138, 149, 0.75); }
+.rmp-sheet > .rm-paper { flex-grow: 1; padding: 18px 24px 14px 24px; border-width: 3px; border-color: rgba(201, 168, 106, 0); }
+.rmp-sheet--sel > .rm-paper { border-color: rgb(201, 168, 106); }
 .rmp-tagrow { flex-direction: row; align-items: center; margin-top: 10px; }
 .rmp-code { margin-top: 0; margin-left: 10px; }
 .rmp-name { margin-top: 8px; font-size: 30px; -unity-font-style: bold; letter-spacing: 2px; }
@@ -662,7 +663,7 @@
 .rmf-item { min-height: 78px; margin: 0 12px 8px 0; padding: 6px 10px; flex-direction: row; align-items: center; border-width: 0; border-radius: 2px;
             background-image: url("/Assets/Resources/UiKit4/paper.png"); -unity-background-scale-mode: scale-and-crop; transition: translate 0.15s ease-out; }
 .rmf-item:hover { translate: 4px 0; }
-.rmf-item--sel { translate: 12px 0; background-image: url("/Assets/Resources/UiKit4/manila.png"); }
+.rmf-item--sel { translate: 12px 0; border-width: 3px; border-color: rgb(201, 168, 106); }
 .rmf-item--sel:hover { translate: 12px 0; }
 .rmf-item--off { opacity: 0.45; }
 .rmf-item-ph { width: 90px; height: 62px; -unity-background-scale-mode: scale-to-fit; }
@@ -1213,3 +1214,246 @@
 .rmo-env-seal-t { font-size: 12px; -unity-font-style: bold; color: rgb(247, 217, 201); -unity-text-align: middle-center; }
 .rmo-env-t { margin-top: 118px; font-size: 20px; -unity-font-style: bold; color: rgb(58, 46, 26); }
 .rmo-env-s { font-size: 14px; color: rgb(106, 90, 60); }
+
+/* ======================================================================================================================
+   The last old screens (2026-12-23, OpsRoomScreens2.cs; mock-ups map, alerts, goals, blueprints, crisis, ending).
+   Content areas are .rm-content (1824 x 944 from left 48, top 100); positions come from code (Place).
+   ====================================================================================================================== */
+
+/* ---------- the district ledger (rmz) ---------- */
+.rmz-ledger { position: absolute; right: 40px; top: 108px; width: 520px; rotate: 0.4deg; }
+.rmz-sheet { padding: 22px 28px 20px 28px; }
+.rmz-close { position: absolute; right: -16px; top: -16px; width: 40px; height: 40px; margin: 0; padding: 0; border-width: 0; border-radius: 20px; border-bottom-width: 3px;
+             border-color: rgb(110, 84, 40); background-color: rgb(206, 172, 106); color: rgb(42, 30, 8); font-size: 24px; -unity-text-align: middle-center; }
+.rmz-close:hover { background-color: rgb(226, 196, 134); }
+.rmz-h { margin-top: 10px; font-size: 30px; -unity-font-style: bold; letter-spacing: 2px; }
+.rmz-kind { font-size: 15px; }
+.rm-paper .rmz-kind { color: rgb(87, 85, 73); }
+.rmz-trait { margin-top: 6px; font-size: 15px; white-space: normal; }
+.rm-paper .rmz-trait { color: rgb(58, 56, 48); }
+.rmz-ruler { height: 52px; margin: 8px 0 2px 0; }
+.rmz-band { position: absolute; top: 20px; height: 12px; }
+.rmz-band-n { position: absolute; top: 0; font-size: 14px; translate: -50% 0; }
+.rmz-tick { position: absolute; top: 36px; font-size: 14px; translate: -50% 0; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rm-paper .rmz-band-n, .rm-paper .rmz-tick { color: rgb(87, 85, 73); }
+.rmz-needle { position: absolute; top: 12px; width: 3px; height: 28px; margin-left: -1px; background-color: rgb(28, 31, 36); }
+.rmz-cr { flex-direction: row; align-items: center; min-height: 30px; border-bottom-width: 1px; border-color: rgba(44, 138, 149, 0.22); }
+.rmz-cr .rm-mk { margin-right: 10px; }
+.rmz-cr-n { flex-grow: 1; flex-shrink: 1; font-size: 15px; }
+.rm-paper .rmz-cr-n { color: rgb(18, 63, 70); }
+.rmz-cr-v { font-size: 17px; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rmz-slip { margin-top: 8px; padding: 8px 12px 8px 14px; background-color: rgb(247, 243, 230); border-left-width: 4px; border-color: rgb(184, 116, 31); }
+.rmz-slip:hover { translate: 4px 0; }
+.rmz-slip--bad { border-color: rgb(192, 57, 43); }
+.rmz-slip-k { font-size: 14px; -unity-font-style: bold; letter-spacing: 1px; }
+.rmz-slip-t { font-size: 15px; white-space: normal; }
+.rmz-film { width: auto; margin: 14px -6px 0 -6px; rotate: -0.4deg; }
+.rmz-say { margin-top: 6px; padding-top: 6px; border-top-width: 1px; border-color: rgba(44, 138, 149, 0.35); font-size: 15px; white-space: normal; }
+.rm-paper .rmz-say { color: rgb(18, 63, 70); }
+.rmz-keys { flex-direction: row; margin-top: 16px; }
+.rmz-keys > Button { flex-grow: 1; flex-basis: 0; margin: 0 6px; }
+
+/* ---------- notices (rmn) ---------- */
+.rmn-bn { margin-bottom: 10px; padding: 12px 18px 14px 18px; background-color: rgb(244, 239, 226); color: rgb(28, 31, 36);
+          opacity: 0; translate: 0 -22px; transition-property: opacity, translate; transition-duration: 0.35s; transition-timing-function: ease-out-cubic; }
+.rmn-bn--in { opacity: 1; translate: 0 0; }
+.rmn-bn--in.rmn-bn--old { opacity: 0.55; }
+.rmn-bn--bad { border-left-width: 6px; border-color: rgb(192, 57, 43); }
+.rmn-bn--leviathan { background-color: rgba(218, 236, 236, 0.93); border-width: 1px; border-color: rgba(44, 138, 149, 0.5); }
+.rmn-bn-kk { flex-direction: row; justify-content: space-between; }
+.rmn-bn-k { font-size: 14px; letter-spacing: 2px; color: rgb(87, 85, 73); }
+.rmn-bn--leviathan .rmn-bn-k { color: rgb(44, 138, 149); }
+.rmn-bn-word { color: rgb(192, 57, 43); -unity-font-style: bold; }
+.rmn-bn-t { margin-top: 4px; font-size: 20px; -unity-font-style: bold; color: rgb(28, 31, 36); white-space: normal; }
+.rmn-bn--leviathan .rmn-bn-t, .rmn-bn--leviathan .rmn-bn-d { color: rgb(18, 63, 70); }
+.rmn-bn-d { margin-top: 3px; font-size: 15px; color: rgb(58, 56, 48); white-space: normal; }
+.rmn-bn--good { padding-right: 76px; }
+.rmn-bn-ok { position: absolute; right: 14px; top: 30px; width: 50px; height: 50px; border-width: 3px; border-radius: 25px; border-color: rgb(47, 107, 58);
+             color: rgb(47, 107, 58); font-size: 14px; -unity-font-style: bold; -unity-text-align: middle-center; rotate: -8deg; opacity: 0.85; }
+.rmn-stamp { position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0; transition-property: opacity; transition-duration: 0.35s; }
+.rmn-stamp--in { opacity: 1; }
+.rmn-dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(8, 6, 4, 0.6); }
+.rmn-rep .rm-paper { padding: 30px 44px; }
+.rmn-rep-h { margin-top: 8px; font-size: 30px; -unity-font-style: bold; letter-spacing: 6px; -unity-text-align: middle-center; }
+.rmn-rep-no { font-size: 15px; -unity-text-align: middle-center; }
+.rm-paper .rmn-rep-no { color: rgb(87, 85, 73); }
+.rmn-rep-row { flex-direction: row; align-items: center; min-height: 34px; border-bottom-width: 1px; border-color: rgba(28, 31, 36, 0.18); }
+.rmn-rep-name { flex-grow: 1; font-size: 16px; }
+.rmn-rep-v { width: 60px; -unity-text-align: middle-right; }
+.rmn-rep-ok { width: 70px; font-size: 16px; -unity-font-style: bold; -unity-text-align: middle-right; }
+.rmn-seal { position: absolute; left: 960px; top: 530px; width: 260px; height: 260px; border-width: 8px; border-radius: 130px; border-color: rgba(192, 57, 43, 0.88);
+            align-items: center; justify-content: center; rotate: -12deg; opacity: 0; scale: 1.6 1.6;
+            transition-property: opacity, scale; transition-duration: 0.18s; transition-timing-function: ease-in-cubic; }
+.rmn-seal--in { opacity: 1; scale: 1 1; }
+.rmn-seal-a, .rmn-seal-c { font-size: 22px; letter-spacing: 6px; -unity-font-style: bold; color: rgba(192, 57, 43, 0.9); }
+.rmn-seal-b { margin: 2px 0; font-size: 80px; color: rgba(192, 57, 43, 0.9); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+
+/* ---------- the year's opening (rma) ---------- */
+.rma-back { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(231, 224, 204); }
+.rma-torn { position: absolute; left: 0; top: 0; right: 0; height: 22px; background-color: rgb(242, 236, 218); opacity: 0.7; }
+.rma-ring { width: 16px; height: 46px; border-width: 4px; border-radius: 9px; border-color: rgb(141, 130, 112); }
+.rma-yr { position: absolute; left: 0; right: 0; top: 60px; font-size: 190px; color: rgb(28, 31, 36); -unity-text-align: middle-center; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rma-act { position: absolute; left: 0; right: 0; top: 290px; font-size: 22px; letter-spacing: 10px; color: rgb(87, 85, 73); -unity-text-align: middle-center; }
+.rma-nm { position: absolute; left: 0; right: 0; top: 330px; font-size: 76px; -unity-font-style: bold; letter-spacing: 24px; color: rgb(192, 57, 43); -unity-text-align: middle-center; }
+.rma-dots { position: absolute; left: 70px; right: 70px; bottom: 60px; flex-direction: row; justify-content: space-between; }
+.rma-dot { align-items: center; }
+.rma-dot-i { width: 22px; height: 22px; border-width: 2px; border-radius: 11px; border-color: rgb(87, 85, 73); }
+.rma-dot--done .rma-dot-i { background-color: rgb(87, 85, 73); }
+.rma-dot--now .rma-dot-i { border-color: rgb(192, 57, 43); background-color: rgb(192, 57, 43); }
+.rma-dot-y { margin-top: 6px; font-size: 16px; color: rgb(87, 85, 73); -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rma-dot--now .rma-dot-y { color: rgb(192, 57, 43); }
+.rma-memo .rm-paper { padding: 30px 38px 34px 38px; }
+.rma-h3 { margin: 12px 0 12px 0; font-size: 15px; letter-spacing: 4px; }
+.rm-paper .rma-h3 { color: rgb(87, 85, 73); }
+.rma-p { font-size: 22px; white-space: normal; margin-bottom: 14px; }
+.rma-p2 { font-size: 18px; white-space: normal; }
+.rm-paper .rma-p2 { color: rgb(58, 56, 48); }
+.rma-sign { margin-top: 14px; font-size: 15px; -unity-text-align: middle-right; }
+.rm-paper .rma-sign { color: rgb(87, 85, 73); }
+.rma-hand { margin-top: 14px; font-size: 19px; -unity-font-style: bold-and-italic; white-space: normal; rotate: -2deg; }
+.rm-paper .rma-hand { color: rgb(192, 57, 43); }
+
+/* ---------- a goal reread (rmg) ---------- */
+.rmg-binder { border-radius: 6px; background-color: rgb(58, 52, 42); border-left-width: 30px; border-right-width: 30px; border-color: rgb(46, 41, 34); }
+.rmg-ring { width: 70px; height: 26px; border-width: 5px; border-left-width: 0; border-top-right-radius: 14px; border-bottom-right-radius: 14px; border-color: rgb(169, 169, 169); }
+.rmg-sheet .rm-paper { padding: 34px 50px; }
+.rmg-quote { margin: 6px 0 8px 0; font-size: 19px; white-space: normal; }
+.rmg-rule { margin-top: 14px; padding: 10px 14px; border-width: 1.5px; border-color: rgba(28, 31, 36, 0.35); font-size: 16px; white-space: normal; }
+.rm-paper .rmg-rule { color: rgb(58, 56, 48); }
+.rmg-stamp { right: 70px; bottom: 34px; font-size: 30px; }
+.rmg-sheet .rmg-rule { margin-bottom: 64px; }
+.rmg-bar { height: 16px; margin: 0 0 8px 32px; background-color: rgba(44, 138, 149, 0.18); border-width: 1px; border-color: rgba(44, 138, 149, 0.5); }
+.rmg-bar-fill { height: 100%; background-color: rgba(44, 138, 149, 0.75); }
+.rmg-keys { flex-direction: row; }
+.rmg-keys > Button { flex-grow: 1; flex-basis: 0; margin-right: 14px; }
+
+/* ---------- blueprints (rmb2) ---------- */
+.rmb2-tube { border-radius: 22px; background-color: rgb(180, 152, 102); border-left-width: 26px; border-right-width: 26px; border-color: rgb(110, 90, 58); }
+.rmb2-tube-cap { position: absolute; left: -26px; right: -26px; top: -12px; height: 44px; border-radius: 60px; background-color: rgb(26, 20, 12); border-width: 4px; border-color: rgb(141, 118, 80); }
+.rmb2-tube-t { position: absolute; left: 0; right: 0; top: 170px; font-size: 15px; letter-spacing: 4px; color: rgb(42, 30, 8); -unity-text-align: middle-center; }
+.rmb2-intro { font-size: 17px; color: rgb(214, 205, 186); white-space: normal; }
+.rmb2-sh { padding: 22px 26px; background-color: rgb(238, 240, 234); background-image: url("/Assets/Resources/UiKit4/graph.png"); background-repeat: repeat repeat; background-size: 240px 240px;
+           -unity-background-image-tint-color: rgb(230, 236, 244); border-width: 4px; border-color: rgba(201, 168, 106, 0); transition: translate 0.15s; }
+.rmb2-sh--pick { border-color: rgb(201, 168, 106); translate: 0 -10px; }
+.rmb2-tb { flex-direction: row; justify-content: space-between; padding-bottom: 6px; border-bottom-width: 2px; border-color: rgb(30, 42, 54); }
+.rmb2-tb-t { font-size: 14px; letter-spacing: 1px; color: rgb(74, 88, 104); }
+.rmb2-pic { height: 220px; margin: 14px 0 10px 0; border-width: 1.5px; border-color: rgb(30, 42, 54); background-color: rgba(255, 255, 255, 0.5); }
+.rmb2-img { position: absolute; left: 4%; top: 4%; right: 4%; bottom: 4%; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: rgb(150, 160, 170); }
+.rmb2-dim { position: absolute; left: 10px; bottom: 6px; font-size: 14px; color: rgb(74, 88, 104); }
+.rmb2-kind { align-self: flex-start; padding: 2px 10px; border-width: 1.5px; border-color: rgb(30, 42, 54); font-size: 14px; -unity-font-style: bold; color: rgb(30, 42, 54); }
+.rmb2-name { margin: 8px 0 6px 0; font-size: 30px; -unity-font-style: bold; color: rgb(30, 42, 54); }
+.rmb2-desc { font-size: 16px; color: rgb(42, 54, 66); white-space: normal; margin-bottom: 8px; }
+.rmb2-row { flex-direction: row; min-height: 32px; align-items: center; border-bottom-width: 1px; border-color: rgba(30, 42, 54, 0.2); }
+.rmb2-row-k { width: 110px; font-size: 15px; color: rgb(74, 88, 104); }
+.rmb2-row-v { flex-shrink: 1; font-size: 15px; color: rgb(30, 42, 54); white-space: normal; }
+.rmb2-seal { position: absolute; right: 36px; top: 76px; width: 74px; height: 74px; border-radius: 37px; background-color: rgb(160, 40, 30); color: rgb(246, 217, 200);
+             font-size: 14px; -unity-font-style: bold; -unity-text-align: middle-center; rotate: -12deg; transition: opacity 0.2s; }
+.rmb2-sh--pick .rmb2-seal { opacity: 0; }
+.rmb2-go { position: absolute; left: 26px; right: 26px; bottom: 22px; }
+.rmb2-film { rotate: -0.3deg; }
+
+/* ---------- a forecast crisis (rmk) ---------- */
+.rmk-cork { background-image: url("/Assets/Resources/UiKit4/cork.png"); background-repeat: repeat repeat; background-size: 256px 256px; background-color: rgb(140, 106, 68);
+            border-width: 10px; border-color: rgb(58, 46, 34); }
+.rmk-fc .rm-paper { padding: 26px 32px; }
+.rmk-h { margin-top: 10px; font-size: 34px; -unity-font-style: bold; letter-spacing: 1px; white-space: normal; }
+.rmk-flap { flex-direction: row; align-items: center; margin: 14px 0 6px 0; }
+.rmk-digit { width: 62px; height: 86px; margin-right: 6px; border-radius: 4px; background-color: rgb(21, 18, 15); font-size: 64px; -unity-text-align: middle-center;
+             -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); border-bottom-width: 2px; border-color: rgb(0, 0, 0); }
+.rm-paper .rmk-digit { color: rgb(255, 196, 107); }
+.rmk-flap-l { margin-left: 10px; font-size: 22px; -unity-font-style: bold; }
+.rmk-tag { padding: 2px 10px; background-color: rgb(28, 31, 36); color: rgb(234, 227, 208); font-size: 14px; -unity-font-style: bold; letter-spacing: 2px; }
+.rmk-news .rm-paper { padding: 16px 18px; background-image: none; background-color: rgb(226, 220, 200); }
+.rmk-memo .rm-paper { padding: 16px 18px; }
+.rmk-mast { padding-bottom: 4px; margin-bottom: 8px; border-bottom-width: 1px; border-color: rgb(28, 31, 36); font-size: 14px; letter-spacing: 2px; }
+.rm-paper .rmk-mast { color: rgb(87, 85, 73); }
+.rmk-news-t { font-size: 19px; -unity-font-style: bold; white-space: normal; }
+.rmk-memo-t { font-size: 16px; white-space: normal; }
+.rmk-cas { padding: 14px; border-radius: 10px; background-color: rgb(42, 39, 36); }
+.rmk-cas-lab { height: 124px; padding: 10px 12px; background-color: rgb(241, 235, 216); }
+.rmk-cas-k { font-size: 14px; letter-spacing: 2px; color: rgb(87, 85, 73); }
+.rmk-cas-t { margin-top: 4px; font-size: 15px; -unity-font-style: italic; color: rgb(28, 31, 36); white-space: normal; }
+.rmk-reels { flex-direction: row; justify-content: center; margin-top: 12px; }
+.rmk-reel { width: 40px; height: 40px; margin: 0 35px; border-radius: 20px; border-width: 6px; border-color: rgb(156, 146, 127); background-color: rgb(21, 18, 15); }
+.rmk-env { align-items: center; justify-content: center; background-color: rgb(199, 174, 126); border-top-width: 3px; border-color: rgb(168, 140, 92); }
+.rmk-env-b { font-size: 22px; -unity-font-style: bold; color: rgb(58, 46, 26); }
+.rmk-env-s { margin-top: 6px; font-size: 15px; color: rgb(58, 46, 26); }
+.rmk-env-c { margin-top: 4px; font-size: 14px; color: rgb(106, 90, 60); }
+.rmk-dial-v { position: absolute; left: 0; right: 0; top: 140px; font-size: 44px; color: rgb(255, 227, 168); -unity-text-align: middle-center; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rmk-dial-t { position: absolute; left: 0; right: 0; top: 250px; font-size: 15px; letter-spacing: 3px; color: rgb(201, 168, 106); -unity-text-align: middle-center; }
+.rmk-dmg .rm-paper { padding: 18px 22px; }
+.rmk-scale { flex-direction: row; height: 40px; margin: 10px 0 6px 0; }
+.rmk-seg { height: 100%; }
+.rmk-scale-i { position: absolute; top: -8px; width: 3px; height: 56px; margin-left: -1px; background-color: rgb(28, 31, 36); }
+.rmk-ends { flex-direction: row; justify-content: space-between; }
+.rmk-end { font-size: 18px; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rmk-chk .rm-paper { padding: 18px 22px; }
+.rmk-it { flex-direction: row; align-items: center; min-height: 36px; border-bottom-width: 1px; border-color: rgba(28, 31, 36, 0.15); }
+.rmk-box { width: 20px; height: 20px; margin-right: 10px; border-width: 2px; border-color: rgb(28, 31, 36); flex-shrink: 0; }
+.rmk-it-t { flex-shrink: 1; font-size: 16px; white-space: normal; }
+
+/* ---------- the hearing, a recall, the ending (rme) ---------- */
+.rme-mon { border-width: 14px; border-radius: 6px; border-color: rgb(26, 23, 20); background-color: rgb(5, 8, 7); overflow: hidden; }
+.rme-scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(20, 28, 26); }
+.rme-table { position: absolute; left: 80px; right: 80px; bottom: 40px; height: 90px; background-color: rgb(46, 40, 33); border-top-width: 3px; border-color: rgb(90, 78, 62); }
+.rme-head { border-radius: 25px; background-color: rgb(110, 118, 114); }
+.rme-body { border-top-left-radius: 55px; border-top-right-radius: 55px; background-color: rgb(60, 68, 65); }
+.rme-np { padding: 3px 0; background-color: rgb(207, 199, 178); color: rgb(28, 31, 36); font-size: 14px; letter-spacing: 1px; -unity-text-align: middle-center; }
+.rme-rec { font-size: 15px; color: rgb(224, 74, 58); letter-spacing: 2px; -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-Bold SDF.asset"); }
+.rme-cap { font-size: 14px; color: rgb(207, 199, 178); letter-spacing: 2px; -unity-text-align: middle-right; }
+.rme-ledger .rm-paper { padding: 22px 28px; }
+.rme-tr { flex-direction: row; align-items: center; min-height: 36px; border-bottom-width: 1px; border-color: rgba(28, 31, 36, 0.16); }
+.rme-tr--head { min-height: 30px; margin-top: 8px; border-bottom-width: 2px; border-color: rgb(28, 31, 36); }
+.rme-tr--small { min-height: 28px; }
+.rme-c-y { width: 70px; font-size: 17px; }
+.rme-c { flex-grow: 1; flex-basis: 0; font-size: 17px; -unity-text-align: middle-center; }
+.rme-c-k { width: 60px; font-size: 17px; -unity-text-align: middle-center; }
+.rme-tr--head .rme-c, .rme-tr--head .rme-c-y, .rme-tr--head .rme-c-k { font-size: 14px; }
+.rm-paper .rme-tr--head .rm-l { color: rgb(87, 85, 73); }
+.rme-tr--small .rme-c, .rme-tr--small .rme-c-y, .rme-tr--small .rme-c-k { font-size: 15px; }
+.rm-paper .rme-c--no { color: rgb(192, 57, 43); background-color: rgba(192, 57, 43, 0.08); }
+.rme-stmt { margin: 0 0 10px 0; padding: 10px 16px 14px 16px; min-height: 0; align-items: stretch; -unity-text-align: upper-left; }
+.rme-stmt:hover { border-width: 3px; border-radius: 8px; border-color: rgb(201, 168, 106); }
+.rme-stmt-head { flex-direction: row; align-items: center; }
+.rme-stmt-n { font-size: 18px; -unity-font-style: bold; color: rgb(28, 31, 36); }
+.rme-stmt-tag { margin-left: 10px; padding: 0 6px; border-width: 1px; border-color: rgb(110, 84, 40); font-size: 14px; color: rgb(110, 84, 40); }
+.rme-stmt-t { margin-top: 3px; font-size: 15px; color: rgb(87, 85, 73); white-space: normal; }
+.rme-tele .rm-paper { padding: 34px 46px; border-width: 8px; border-color: rgb(192, 57, 43); }
+.rme-tele-hd { flex-direction: row; justify-content: space-between; }
+.rm-paper .rme-tele-k { font-size: 14px; letter-spacing: 3px; -unity-font-style: bold; color: rgb(192, 57, 43); }
+.rme-tele-h { margin: 14px 0 6px 0; font-size: 40px; -unity-font-style: bold; letter-spacing: 8px; -unity-text-align: middle-center; }
+.rme-tele-dt { margin-bottom: 16px; font-size: 16px; -unity-text-align: middle-center; }
+.rm-paper .rme-tele-dt { color: rgb(87, 85, 73); }
+.rme-tele-p { margin-bottom: 12px; font-size: 18px; white-space: normal; }
+.rme-rk { flex-direction: row; }
+.rme-rkey { flex-grow: 1; flex-basis: 0; margin: 0 10px; padding: 14px 20px 20px 20px; align-items: stretch; -unity-text-align: upper-left; }
+.rme-rkey:hover { border-width: 3px; border-radius: 8px; border-color: rgb(201, 168, 106); }
+.rme-rkey--danger, .rme-rkey--danger:hover { border-width: 3px; border-radius: 8px; border-color: rgb(192, 57, 43); }
+.rme-rkey-n { font-size: 20px; -unity-font-style: bold; color: rgb(28, 31, 36); }
+.rme-rkey--danger .rme-rkey-n { color: rgb(192, 57, 43); }
+.rme-rkey-t { margin-top: 4px; font-size: 15px; color: rgb(87, 85, 73); white-space: normal; }
+.rme-news .rm-paper { padding: 28px 46px; background-image: none; background-color: rgb(228, 221, 200); }
+.rme-mast { padding-bottom: 6px; border-bottom-width: 4px; border-color: rgb(28, 31, 36); font-size: 64px; -unity-font-style: bold; letter-spacing: 18px; -unity-text-align: middle-center; }
+.rme-line { flex-direction: row; justify-content: space-between; padding: 6px 0; border-bottom-width: 1px; border-color: rgb(28, 31, 36); }
+.rme-line-t { font-size: 14px; letter-spacing: 2px; }
+.rm-paper .rme-line-t { color: rgb(87, 85, 73); }
+.rme-kick { margin-top: 14px; font-size: 16px; letter-spacing: 3px; -unity-font-style: bold; }
+.rm-paper .rme-kick { color: rgb(192, 57, 43); }
+.rme-title { margin: 2px 0 10px 0; font-size: 70px; -unity-font-style: bold; letter-spacing: 6px; }
+.rme-cols { flex-direction: row; }
+.rme-lead { flex-grow: 1.25; flex-basis: 0; margin-right: 36px; }
+.rme-lead-p { font-size: 21px; white-space: normal; margin-bottom: 10px; }
+.rme-lead-p2 { font-size: 17px; white-space: normal; margin-bottom: 10px; }
+.rm-paper .rme-lead-p2 { color: rgb(58, 56, 48); }
+.rme-side { flex-grow: 1; flex-basis: 0; }
+.rme-h3 { margin: 14px 0 10px 0; padding-top: 8px; border-top-width: 3px; border-color: rgb(28, 31, 36); }
+.rme-h3-t { font-size: 17px; letter-spacing: 4px; -unity-font-style: bold; }
+.rme-people { flex-direction: row; flex-wrap: wrap; }
+.rme-person { width: 19%; margin: 0 1% 10px 0; }
+.rme-ph { height: 112px; margin-bottom: 4px; -unity-background-scale-mode: scale-and-crop; background-position-y: top; -unity-background-image-tint-color: rgb(222, 214, 200); }
+.rme-p-n { font-size: 15px; -unity-font-style: bold; }
+.rme-p-j { font-size: 14px; }
+.rm-paper .rme-p-j { color: rgb(87, 85, 73); }
+.rme-p-st { align-self: flex-start; margin: 2px 0; padding: 0 6px; border-width: 1px; font-size: 14px; -unity-font-style: bold; }
+.rme-p-q { font-size: 14px; white-space: normal; -unity-font-style: italic; }
+.rme-ek > Button { margin-bottom: 12px; }

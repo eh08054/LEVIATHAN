@@ -70,6 +70,8 @@ namespace Sector.ModelCity
         public void FlyTo(string k, float d = 300) { var c = centres[k]; goal = new Vector3(c.x, c.z, d); }
         // The title screen and the intro (OpsIntro.cs) drive the camera: locked ignores the player's input, spin turns
         // the city slowly (radians per second), Dive starts far out and eases slowly back home.
+        // the control room's colour roles (2026-12-23): the model is LEVIATHAN's, so its night haze turns deep teal instead of navy
+        public static bool TealNight;
         [System.NonSerialized] public bool locked; [System.NonSerialized] public float spin;
         public void Dive(float from = DMax) { dist = from; tilt = 0; GoHome(); }
         public void GoHome() { goal = new Vector3(cw * S / 2, ch * S * 0.42f, Home); tiltGoal = 0; }
@@ -862,7 +864,7 @@ namespace Sector.ModelCity
             sun.transform.rotation = Quaternion.LookRotation(-pos.normalized);
             sun.intensity = day ? Mathf.Lerp(1.5f, 2.2f, Mathf.Clamp01(up * 1.6f)) * (1 - n * 0.8f) : 0.45f;
             sun.color = day ? Color.Lerp(new Color(1f, 0.78f, 0.56f), new Color(1f, 0.95f, 0.88f), Mathf.Clamp01((up - 0.3f) * 2.2f)) : new Color(0.55f, 0.65f, 1f);
-            var haze = Color.Lerp(new Color(0.66f, 0.73f, 0.82f), new Color(0.086f, 0.133f, 0.25f), n);
+            var haze = Color.Lerp(new Color(0.66f, 0.73f, 0.82f), TealNight ? new Color(0.035f, 0.15f, 0.165f) : new Color(0.086f, 0.133f, 0.25f), n);
             if (day && up < 0.5f) haze = Color.Lerp(haze, new Color(0.86f, 0.72f, 0.62f), (0.5f - up) * 0.8f * (1 - n));
             RenderSettings.fogColor = haze;
             RenderSettings.fogStartDistance = dist * 1.05f; RenderSettings.fogEndDistance = dist * 2.1f;   // clear over the city, thick beyond it

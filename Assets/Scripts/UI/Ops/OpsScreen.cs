@@ -221,7 +221,8 @@ namespace Sector.UI
                     RippleAll(Palette.Cyan);
                     OpsSaveStore.Save(session);
                     sfx.Play(Cue.Settle);
-                    Stamp("월간 결산", $"{session.Report.Month:yyyy년 M월}", session.Report.Grade);
+                    if (!(roomTrial && RoomStamp(session.Report)))   // the report and the round stamp (OpsRoomScreens2.cs)
+                        Stamp("월간 결산", $"{session.Report.Month:yyyy년 M월}", session.Report.Grade);
                     ShowReport();
                     break;
                 }

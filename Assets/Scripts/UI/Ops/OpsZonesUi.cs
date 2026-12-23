@@ -222,6 +222,8 @@ namespace Sector.UI
             bool wasPaused = paused;
             paused = true;
             RefreshTime();
+            if (roomTrial && ShowRoomCrisis(crisis, wasPaused))   // the cork board, the readiness dial (OpsRoomScreens2.cs)
+                return;
             var body = OpenOverlay($"예보된 위기 · {crisis.Title}", "ops-modal--narrow", onClose: () =>
             {
                 paused = wasPaused;

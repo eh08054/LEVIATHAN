@@ -369,7 +369,7 @@ namespace Sector.UI
                 string extra = (seen > 0 ? $"\n이상 징후 {seen}건" + (session.SparkIn(zone) != null ? " · 집단 행동 임박" : "") : "") +
                                (crisis != null && crisis.Zone == zone && days <= 21 ? $"\n{crisis.Title} D-{Math.Max(0, days)}" : "");
                 mapTipText.text = $"{Tension.StageNames[stage]} · 긴장도 {session.ZoneTension[zone]:0} · 시설 {built}/{session.ZoneSlots}" +
-                                  extra + "\n눌러서 지구 정보 보기";
+                                  extra + (roomTrial ? "\n누르면 지구 대장을 엽니다" : "\n눌러서 지구 정보 보기");
             }
             var local = root.WorldToLocal(world);
             mapTip.style.left = local.x + 16f;
@@ -468,6 +468,8 @@ namespace Sector.UI
             CloseZoneCard();
             selectedZone = zone;
             mapCanvas.MarkDirtyRepaint();
+            if (roomTrial && OpenRoomLedger(zone))   // the control room's district ledger (OpsRoomScreens2.cs)
+                return;
             var def = Society.Zones[zone];
             zoneCard = Add(root, "zone-card glass");
             var head = Add(zoneCard, "zone-card-head");

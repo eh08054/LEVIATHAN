@@ -59,8 +59,10 @@ namespace Sector.UI
             paused = true;
             RefreshTime();
             int year = session.Year;
-            var body = OpenOverlay($"{year}막 · {session.ActName}", "ops-modal--narrow act-modal", closable: false);
             sfx?.Play(Cue.Settle);
+            if (roomTrial && ShowRoomAct())   // the desk calendar and the overseer's memo (OpsRoomScreens2.cs)
+                return;
+            var body = OpenOverlay($"{year}막 · {session.ActName}", "ops-modal--narrow act-modal", closable: false);
             var hero = Add(body, "act-hero");
             Text(hero, $"{OpsTuning.StartYear + year - 1}", "act-year num");
             var heroText = Add(hero, "act-hero-text");
@@ -202,6 +204,8 @@ namespace Sector.UI
             bool wasPaused = paused;
             paused = true;
             RefreshTime();
+            if (roomTrial && ShowRoomGoal(goal, wasPaused))   // the directive sheet out of the binder (OpsRoomScreens2.cs)
+                return;
             var body = OpenOverlay($"{GoalLabel(def)} · {def.Title}", "ops-modal--narrow", onClose: () =>
             {
                 paused = wasPaused;

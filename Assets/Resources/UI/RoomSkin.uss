@@ -1,7 +1,8 @@
 /* Control-room skin (trial, 2026-12-21): laid over MainHud.uss and Pages.uss while OpsScreen.roomTrial is on (the root gets .rm-skin;
    OpsRoom.cs adds this sheet after Pages.uss, so equal-specificity rules here win). The screens keep their layout; their
    materials change: blue glass becomes the dark warm desk and brass-edged panels, the cyan accent becomes LEVIATHAN's teal film,
-   the blue selection becomes manila (a folder tab), primary buttons become the red rubber-stamp handle. */
+   the blue selection becomes a brass edge and primary buttons brass keys (colour roles, 2026-12-23: brass is what the player works with,
+   teal only what belongs to LEVIATHAN, red danger and the official stamp, manila a material and never a signal). */
 
 /* ---------- main HUD ---------- */
 .rm-skin .mh { color: rgb(236, 228, 210); }
@@ -77,14 +78,15 @@
     border-radius: 4px; border-color: rgba(201, 168, 106, 0.32); background-color: rgba(30, 25, 20, 0.9); }
 .rm-skin .pg2-pill--hot { border-color: rgb(94, 196, 204); background-color: rgba(94, 196, 204, 0.14); }
 .rm-skin .pg2-seg-item { border-radius: 3px; color: rgb(182, 169, 154); }
-.rm-skin .pg2-seg-item--on, .rm-skin .pg2-feed-chips .pg2-seg-item--on, .rm-skin .fa-zone--on, .rm-skin .rr-step--on { background-color: rgb(199, 174, 126); border-color: rgb(230, 208, 158); color: rgb(40, 30, 14); }
+.rm-skin .pg2-seg-item--on, .rm-skin .pg2-feed-chips .pg2-seg-item--on, .rm-skin .fa-zone--on, .rm-skin .rr-step--on { background-color: rgba(201, 168, 106, 0.2); border-color: rgb(214, 180, 112); color: rgb(242, 214, 160); }
 .rm-skin .pg2-field { border-radius: 4px; color: rgb(182, 169, 154); }
 .rm-skin .pg2-field:hover { background-color: rgba(199, 174, 126, 0.16); }
-.rm-skin .pg2-field--on { background-color: rgb(199, 174, 126); color: rgb(40, 30, 14); }
+.rm-skin .pg2-field--on { background-color: rgba(201, 168, 106, 0.2); border-color: rgb(214, 180, 112); color: rgb(242, 214, 160); border-width: 1px; }
 .rm-skin .pg2-field-dot, .rm-skin .pg2-slot--on, .rm-skin .pg2-pip--on, .rm-skin .pg2-bar-fill, .rm-skin .rr-fill, .rm-skin .rr-dot, .rm-skin .pg2-tli-dot { background-color: rgb(94, 196, 204); }
-.rm-skin .pg2-slot, .rm-skin .pg2-face, .rm-skin .pg2-branch--on .pg2-branch-orb, .rm-skin .pg2-node--done .pg2-node-c, .rm-skin .rr-node--sel .rr-tile, .rm-skin .rr-node--done .rr-tile, .rm-skin .rr-who--ai, .rm-skin .fa-card:hover { border-color: rgb(94, 196, 204); }
-.rm-skin .pg2-go, .rm-skin .ops-primary, .rm-skin .rs-go { border-radius: 8px; border-width: 0; border-bottom-width: 5px; border-color: rgb(91, 18, 16); background-color: rgb(176, 52, 46); color: rgb(251, 237, 230); }
-.rm-skin .pg2-go:hover, .rm-skin .ops-primary:hover, .rm-skin .rs-go:hover { background-color: rgb(196, 64, 56); }
+.rm-skin .pg2-slot, .rm-skin .pg2-face, .rm-skin .pg2-branch--on .pg2-branch-orb, .rm-skin .pg2-node--done .pg2-node-c, .rm-skin .rr-node--done .rr-tile, .rm-skin .rr-who--ai, .rm-skin .fa-card:hover { border-color: rgb(94, 196, 204); }
+.rm-skin .pg2-go, .rm-skin .ops-primary, .rm-skin .rs-go { border-radius: 8px; border-width: 0; border-bottom-width: 5px; border-color: rgb(110, 84, 40); background-color: rgb(206, 172, 106); color: rgb(42, 30, 8); }
+.rm-skin .pg2-go:hover, .rm-skin .ops-primary:hover, .rm-skin .rs-go:hover { background-color: rgb(226, 196, 134); }
+.rm-skin .rr-node--sel .rr-tile { border-color: rgb(214, 180, 112); }
 .rm-skin .pg2-go--off { border-color: rgb(40, 34, 28); background-color: rgb(60, 52, 44); color: rgb(150, 140, 125); }
 .rm-skin .pg2-go--soft { border-width: 0; border-bottom-width: 5px; border-color: rgb(156, 147, 120); background-color: rgb(232, 225, 206); color: rgb(28, 31, 36); }
 .rm-skin .pg2-quote { border-radius: 2px; border-color: rgb(94, 196, 204); background-color: rgba(218, 236, 236, 0.1); }
@@ -105,13 +107,13 @@
 .rm-skin .ops-modal, .rm-skin .tour-card, .rm-skin .hp { border-radius: 4px; border-color: rgba(201, 168, 106, 0.45); background-color: rgb(26, 22, 18); }
 .rm-skin .ops-option { border-radius: 4px; border-color: rgba(201, 168, 106, 0.35); background-color: rgb(34, 29, 24); }
 .rm-skin .ops-option:hover { border-color: rgb(242, 200, 138); background-color: rgb(52, 44, 34); }
-.rm-skin .hp-topic--on { background-color: rgb(199, 174, 126); color: rgb(40, 30, 14); }
+.rm-skin .hp-topic--on { background-color: rgba(201, 168, 106, 0.2); border-color: rgb(214, 180, 112); color: rgb(242, 214, 160); }
 .rm-skin .unity-scroller .unity-base-slider__dragger { background-color: rgba(201, 168, 106, 0.5); }
 
 /* research (OpsResearch3): its raised blue 9-slice pieces give way to plain brass-edged plates and folder-tab manila */
 .rm-skin .rr-tab { background-image: none; border-top-left-radius: 6px; border-top-right-radius: 6px; border-width: 1px; border-bottom-width: 0; border-color: rgba(201, 168, 106, 0.35); background-color: rgb(40, 34, 28); }
-.rm-skin .rr-tab--on, .rm-skin .rr-tab--on:hover { background-image: none; background-color: rgb(199, 174, 126); border-color: rgb(230, 208, 158); }
-.rm-skin .rr-tab--on .rr-tab-name, .rm-skin .rr-tab--on .rr-tab-count { color: rgb(40, 30, 14); }
+.rm-skin .rr-tab--on, .rm-skin .rr-tab--on:hover { background-image: none; background-color: rgb(60, 50, 36); border-color: rgb(214, 180, 112); border-width: 2px; border-bottom-width: 0; }
+.rm-skin .rr-tab--on .rr-tab-name, .rm-skin .rr-tab--on .rr-tab-count { color: rgb(242, 214, 160); }
 .rm-skin .rr-tab-name { color: rgb(222, 208, 180); }
 .rm-skin .rr-node { background-image: none; border-radius: 4px; border-width: 1px; border-color: rgba(201, 168, 106, 0.4); background-color: rgb(34, 29, 24); }
 .rm-skin .rr-node--sel { background-image: none; border-width: 2px; border-color: rgb(242, 200, 138); background-color: rgb(52, 44, 34); }
@@ -193,3 +195,14 @@
 .rm-skin .mh--room .mh-cmd--hint { border-color: rgb(200, 150, 60); background-color: rgb(252, 230, 176); }
 .rm-skin .mh--room .mh-cmd--hint .mh-cmd-label { color: rgb(42, 36, 24); }
 .rm-skin .mh--room .mh-cmd-badge { right: -48px; top: -28px; rotate: 0deg; }
+
+/* ---------- notices and the map tip (2026-12-23, alerts.html / map.html) ---------- */
+/* banners hang as slips under the broadcast strip, newest on top (OpsRoomScreens2.RoomBanner) */
+.rm-skin .fx-banners { top: 296px; left: auto; right: 320px; width: 420px; align-items: stretch; }
+/* a short "can't do that now" is a strip of embossed black label tape above the keys */
+.rm-skin .ops-toast { top: auto; bottom: 150px; left: 38%; right: 38%; min-height: 40px; border-width: 0; border-radius: 2px; background-color: rgb(21, 21, 21);
+                      color: rgb(237, 237, 237); font-size: 17px; -unity-font-style: bold; letter-spacing: 3px; rotate: -1deg; }
+/* the map tip is LEVIATHAN's reading slip: teal film */
+.rm-skin .map-tip { padding: 8px 14px; border-radius: 0; border-color: rgba(44, 138, 149, 0.6); background-color: rgba(218, 236, 236, 0.93); }
+.rm-skin .map-tip-title { color: rgb(11, 46, 51); font-size: 17px; }
+.rm-skin .map-tip-text { color: rgb(18, 63, 70); font-size: 15px; }
