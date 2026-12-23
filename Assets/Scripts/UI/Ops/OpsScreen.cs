@@ -69,14 +69,6 @@ namespace Sector.UI
             {
                 cinema = cine != null ? wasCinema : Cinema.None;
                 Begin(session);
-                if (settle != null)
-                {
-                    // the trial was running: put its screen back over the new document
-                    if (mainHud != null) mainHud.style.display = DisplayStyle.None;
-                    BuildSettleUi();
-                    RefreshSettle();
-                    return;
-                }
                 if (cinema == Cinema.Title)
                     ShowTitle();
                 else if (cinema == Cinema.Intro)
@@ -117,7 +109,6 @@ namespace Sector.UI
                 session.TalkOverheard -= OnTalkOverheard;
                 session.AnomalySpotted -= OnAnomalySpotted;
                 session.CrisisWarned -= OnCrisisWarned;
-                session.Completed -= OnBuildingDone;
                 session.ZoneLostEvent -= OnZoneLost;
             }
             session = next;
@@ -126,7 +117,6 @@ namespace Sector.UI
             session.TalkOverheard += OnTalkOverheard;
             session.AnomalySpotted += OnAnomalySpotted;
             session.CrisisWarned += OnCrisisWarned;
-            session.Completed += OnBuildingDone;
             session.ZoneLostEvent += OnZoneLost;
             endShown = false;
             paused = true;
@@ -159,15 +149,10 @@ namespace Sector.UI
         {
             if (session == null)
                 return;
-            if (settle != null)
-            {
-                TickSettle();   // the trial (OpsSettle.cs) owns the screen; the game waits behind it
-                return;
-            }
             sim.SetTime(dayClock / DaySeconds);
-            TickDistrictKeys();
             TickMainHud();
             TickModelView();
+            TickRoomLights();
             if (cinema != Cinema.None)
             {
                 TickCinema();
@@ -214,8 +199,6 @@ namespace Sector.UI
                 session.AdvanceDay();
                 OnDayPassed();
                 Refresh();
-                if (DistrictOpen)
-                    RefreshDistrict();
                 if (session.Day % 7 == 0)
                     RefreshPage();
                 if (session.PendingEvent != null)

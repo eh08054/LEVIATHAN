@@ -66,7 +66,6 @@ namespace Sector.Ops
             SaveStory(Line);
             SaveTension(Line);
             SaveCrisis(Line);
-            SaveDistricts(Line);
             SaveCharter(Line);
             SaveEnding(Line);
             SaveGrowth(Line);
@@ -233,7 +232,6 @@ namespace Sector.Ops
                 s.LoadStory(Get);
                 s.LoadTension(Get);
                 s.LoadCrisis(Get);
-                s.LoadDistricts(Get, lines.Where(l => l.key == "plan").Select(l => l.value));
                 s.LoadCharter(Get);
                 s.LoadEnding(Get);
                 s.LoadGrowth(Get);

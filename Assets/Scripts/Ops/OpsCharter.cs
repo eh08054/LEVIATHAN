@@ -106,7 +106,7 @@ namespace Sector.Ops
             de[1] = Clamp(work * 0.55f + 6f * Math.Min(4, CountBuilt("plant", "storage", "drones", "sensors")));
             de[2] = Clamp(22f + 10f * Math.Min(4, CountBuilt("learning_center", "care")) + 2.5f * Done.Count);
             // infrastructure: how much of the planned city stands, plus the AI's own facilities
-            de[3] = Clamp(15f + 50f * CityBuilt + 35f * Built.Count / Math.Max(1f, OpsTuning.PlannedFacilities) + DistrictBuildBonus());
+            de[3] = Clamp(15f + 50f * CityBuilt + 35f * Built.Count / Math.Max(1f, OpsTuning.PlannedFacilities));
 
             // 주민 신뢰: the World Union's quarterly survey.
             var tr = CharterParts[(int)Charter.Trust];
@@ -143,9 +143,6 @@ namespace Sector.Ops
                 CharterNow[(int)c] = v;
             }
         }
-
-        // Finished buildings on the district screens count toward infrastructure.
-        float DistrictBuildBonus() => Math.Min(20f, Plans.Values.Sum(p => p.Items.Count(i => !i.Def.Existing && IsDone(i))) * 1.5f);
 
         void NoteIncident() => incidentDays.Add(Day);
 

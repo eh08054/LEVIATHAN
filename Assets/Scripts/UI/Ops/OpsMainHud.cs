@@ -180,7 +180,8 @@ namespace Sector.UI
                 var b = new Button(() => { sysMenu.RemoveFromClassList("mh-sysmenu--open"); act(); }) { text = label };
                 sysMenu.Add(b);
             }
-            mainHud.Q<Button>("menu").clicked += () => sysMenu.ToggleInClassList("mh-sysmenu--open");
+            // bring it to the front when it opens: the room's dials and columns (OpsRoomMain.cs) are added after it
+            mainHud.Q<Button>("menu").clicked += () => { sysMenu.ToggleInClassList("mh-sysmenu--open"); sysMenu.BringToFront(); };
             RefreshMainHudControls();
             ZeroLabels(mainHud);
             BuildRoomMain();   // the control room's main screen (OpsRoomMain.cs), only with roomTrial

@@ -133,11 +133,12 @@
 
 /* ---------- the main screen as the control room (OpsRoomMain.cs, mock-up Tools/Art/proto/room/main.html) ----------
    .mh--room is on the HUD all the time with roomTrial (cream keys), .mh--roommain only while the overview shows (the room itself). */
-.rmm-back, .rmm-over, .rmm-scan, .rmm-plate, .rmm-ticker, .rmm-dials, .rmm-col, .rmm-day, .rmm-time, .rmm-holo-mk { display: none; }
+.rmm-light, .rmm-back, .rmm-over, .rmm-scan, .rmm-plate, .rmm-ticker, .rmm-dials, .rmm-col, .rmm-day, .rmm-time, .rmm-holo-mk { display: none; }
 .rmm-back { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: url("/Assets/Resources/UiKit4/room_main.png"); -unity-background-scale-mode: stretch-to-fill; }
 .rmm-over { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-image: url("/Assets/Resources/UiKit4/holo_over.png"); -unity-background-scale-mode: stretch-to-fill; }
 .rmm-scan { position: absolute; background-image: url("/Assets/Resources/UiKit4/scan.png"); background-repeat: repeat repeat; background-size: 4px 3px; opacity: 0.55; }
-.rm-skin .mh--roommain .rmm-back, .rm-skin .mh--roommain .rmm-over, .rm-skin .mh--roommain .rmm-scan, .rm-skin .mh--roommain .rmm-plate,
+.rmm-light { opacity: 0.38; }
+.rm-skin .mh--roommain .rmm-light, .rm-skin .mh--roommain .rmm-back, .rm-skin .mh--roommain .rmm-over, .rm-skin .mh--roommain .rmm-scan, .rm-skin .mh--roommain .rmm-plate,
 .rm-skin .mh--roommain .rmm-ticker, .rm-skin .mh--roommain .rmm-dials, .rm-skin .mh--roommain .rmm-col, .rm-skin .mh--roommain .rmm-day, .rm-skin .mh--roommain .rmm-time { display: flex; }
 .rm-skin .mh--roommain .mh-gauges, .rm-skin .mh--roommain .mh-mini, .rm-skin .mh--roommain .mh-emblem, .rm-skin .mh--roommain .mh-stage,
 .rm-skin .mh--roommain .mh-shade, .rm-skin .mh--roommain .mh-date, .rm-skin .mh--roommain .mh-corner { display: none; }

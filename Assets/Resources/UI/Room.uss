@@ -186,6 +186,10 @@
 .rm-pg { position: relative; }
 .rm-pg-desk { position: absolute; left: -29px; right: -29px; top: -60px; bottom: -40px; background-image: url("/Assets/Resources/UiKit4/desk.png"); -unity-background-scale-mode: scale-and-crop; }
 .rm-pg-lamp { position: absolute; left: 200px; width: 1400px; top: 300px; height: 700px; background-image: url("/Assets/Resources/UiKit4/lamp.png"); -unity-background-scale-mode: stretch-to-fill; }
+/* the cursor's light (OpsRoom.RoomLights moves it so its middle sits on the pointer): evenly dim, clear around the pointer */
+.rm-light { position: absolute; left: -1240px; top: -1660px; width: 4400px; height: 4400px; background-image: url("/Assets/Resources/UiKit4/light_hole.png"); -unity-background-scale-mode: stretch-to-fill; opacity: 0.45; }
+.rm-light-pool { position: absolute; left: 1700px; top: 1750px; width: 1000px; height: 900px; background-image: url("/Assets/Resources/UiKit4/lamp.png"); -unity-background-scale-mode: stretch-to-fill; opacity: 0.8; }
+.rm-light--page { opacity: 0.4; }
 .rm-pg-vig { position: absolute; left: -29px; right: -29px; top: -60px; bottom: -40px; background-image: url("/Assets/Resources/UiKit4/vignette.png"); -unity-background-scale-mode: stretch-to-fill; opacity: 0.6; }
 .rm-pg-top { position: absolute; left: 0; top: 0; right: 0; height: 44px; flex-direction: row; align-items: center; }
 .rm-pg-plate { flex-direction: row; align-items: center; }

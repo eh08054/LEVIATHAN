@@ -6,7 +6,6 @@
     <ui:VisualElement name="room-event" class="rm" picking-mode="Position">
         <ui:VisualElement class="rm-desk" picking-mode="Ignore" />
         <ui:VisualElement class="rm-alarm" picking-mode="Ignore" />
-        <ui:VisualElement class="rm-lamp" picking-mode="Ignore" />
 
         <ui:VisualElement class="rm-plate" picking-mode="Ignore">
             <ui:Label name="badge" text="긴급 사건" class="rm-badge" />
@@ -61,6 +60,6 @@
             </ui:VisualElement>
             <ui:VisualElement name="options" class="rm-options" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:VisualElement class="rm-vignette" picking-mode="Ignore" />
+        <ui:VisualElement class="rm-light" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

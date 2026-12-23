@@ -30,6 +30,7 @@ namespace Sector.UI
             overlayOpen = true;
             tree.CloneTree(overlay);
             var room = overlay.Q("room-event");
+            RoomLights(room);
             // the clone's template container must fill the overlay too, or the room's absolute fill collapses
             var holder = room.parent;
             if (holder != overlay)

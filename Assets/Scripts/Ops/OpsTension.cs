@@ -59,7 +59,6 @@ namespace Sector.Ops
             float crowd = ZonePop[zone] / capacity - 1.05f;
             if (crowd > 0f)
                 causes.Add(("인구 과밀", Math.Min(2.5f, crowd * 6f)));
-            causes.AddRange(DistrictCauses(zone));
             int fresh = Active.Keys.Count(id => WeeksActive(id) < 4);
             if (fresh > 0)
                 causes.Add(("잦은 정책 변경", fresh * 0.4f));

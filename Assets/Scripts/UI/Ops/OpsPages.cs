@@ -85,7 +85,6 @@ namespace Sector.UI
             if (page != currentPage)
                 sfx?.Play(Cue.Click);
             currentPage = page;
-            CloseDistrict();
             bool overview = page == Page.Overview;
             // the district card belongs to the city view; left open it would float over the page
             if (!overview && zoneCard != null)

@@ -27,7 +27,6 @@ namespace Sector.UI
             };
             cine.Q<Button>("new").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.New); };
             cine.Q<Button>("load").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.Load); };
-            cine.Q<Button>("trial")?.RegisterCallback<ClickEvent>(_ => StartSettle());   // 입주 첫해 (OpsSettle.cs)
             cine.Q<Button>("slots-back").clicked += () => { sfx.Play(Cue.Click); CloseTitlePanels(); };
             cine.Q<Button>("intro-back").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.New); };
             cine.Q<Button>("confirm-no").clicked += () => { sfx.Play(Cue.Click); HideConfirm(); };
@@ -263,7 +262,7 @@ namespace Sector.UI
             StopTutorial();
             if (overlayOpen)
                 CloseOverlay();
-            if (DistrictOpen || currentPage != Page.Overview)
+            if (currentPage != Page.Overview)
                 GoTo(Page.Overview);
             OpsSaveStore.Save(session);
             inGame = false;

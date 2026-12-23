@@ -40,6 +40,10 @@ namespace Sector.UI
             var over = Add(mainHud, "rmm-over");
             foreach (var e in new[] { rmmScan, back, over }) e.pickingMode = PickingMode.Ignore;
             rmmScan.SendToBack(); back.PlaceInFront(rmmScan); over.PlaceInFront(back);
+            // the cursor's light over the room (the room picture has no vignette of its own any more)
+            var light = Add(mainHud, "rm-light rmm-light");
+            light.PlaceInFront(over);
+            RoomLights(mainHud);
             rmmScan.style.left = RoomHole.x; rmmScan.style.top = RoomHole.y;
             rmmScan.style.width = RoomHole.width; rmmScan.style.height = RoomHole.height;
 

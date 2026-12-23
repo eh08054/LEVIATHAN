@@ -62,10 +62,51 @@ namespace Sector.UI
             room.Q<Label>("plate-sub").text = sub;
             room.Q("alarm").style.display = alarm ? DisplayStyle.Flex : DisplayStyle.None;
             ZeroRoom(room);
+            RoomLights(room);
             return room.Q("content");
         }
 
         static void ZeroRoom(VisualElement e) => e.Query<Label>().ForEach(l => l.AddToClassList("rm-l"));
+
+        // The cursor's light (2026-12-23, the user's call: instead of a fixed vignette that leaves only the middle lit, the room
+        // is evenly dim and a soft round light follows the pointer). Each .rm-light (UXML or code) is registered here and moved
+        // every frame so its middle sits on the pointer; its child .rm-light-pool is the warm lamp glow. Texture light_hole.
+        readonly List<VisualElement> roomLights = new List<VisualElement>();
+        const float RoomLightSize = 4400f;
+
+        void RoomLights(VisualElement scope)
+        {
+            scope?.Query(className: "rm-light").ForEach(l =>
+            {
+                l.pickingMode = PickingMode.Ignore;
+                if (l.childCount == 0)
+                    Add(l, "rm-light-pool").pickingMode = PickingMode.Ignore;
+                if (!roomLights.Contains(l))
+                    roomLights.Add(l);
+            });
+        }
+
+        void TickRoomLights()
+        {
+            if (roomLights.Count == 0 || root?.panel == null)
+                return;
+            roomLights.RemoveAll(l => l.panel == null);
+            Vector2 at = new Vector2(960, 540);
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse != null)
+            {
+                var mp = mouse.position.ReadValue();
+                at = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(mp.x, Screen.height - mp.y));
+            }
+            foreach (var l in roomLights)
+            {
+                if (l.parent == null || l.resolvedStyle.display == DisplayStyle.None)
+                    continue;
+                var local = l.parent.WorldToLocal(at);
+                l.style.left = local.x - RoomLightSize / 2;
+                l.style.top = local.y - RoomLightSize / 2;
+            }
+        }
 
         VisualElement Paper(VisualElement parent, string extra)
         {

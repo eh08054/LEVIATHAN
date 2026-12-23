@@ -7,6 +7,7 @@ a soft shadow (9-slice), the red alarm light, the desk lamp's pool, the desk and
     python Tools/Art/room_ui.py        -> Assets/Resources/UiKit4/*.png
     python Tools/Art/room_ui.py main   -> only the main screen's room (room_main, holo_over)
     python Tools/Art/room_ui.py tutorial -> only the tutorial (spot_hole, nb_line)
+    python Tools/Art/room_ui.py light    -> only the cursor's light (light_hole)
     python Tools/Art/room_ui.py intro  -> only the opening (arch_<i>, graph, eye_ring)
 """
 import math
@@ -278,9 +279,7 @@ def room_main():
     # table's shadow on the desk
     ds = np.sqrt(((xx - cx) / (rx * 1.05)) ** 2 + ((yy - cy - 40) / (ry * 1.2)) ** 2)
     img *= (1 - 0.5 * np.clip(1 - ds, 0, 1) * (~inside))[..., None]
-    # vignette
-    vd = np.sqrt(((xx - W / 2) / (W * 0.62)) ** 2 + ((yy - H * 0.55) / (H * 0.66)) ** 2)
-    img *= (1 - 0.6 * np.clip((vd - 0.6) / 0.5, 0, 1))[..., None]
+    # no vignette: the cursor's light (light_hole) darkens the room around the pointer instead (2026-12-23)
     # the hole: the model shows through an ellipse, feathered
     hx, hy, hrx, hry = HOLE
     hd = np.sqrt(((xx - hx) / hrx) ** 2 + ((yy - hy) / hry) ** 2)
@@ -319,6 +318,21 @@ def room_tutorial():
     line = Image.new("RGBA", (16, 30))
     ImageDraw.Draw(line).line([(0, 29), (15, 29)], fill=(43, 74, 120, 36))
     save(line, "nb_line")
+
+
+def room_light():
+    """the cursor's light (2026-12-23, replaces the fixed vignette and lamp pool): the room is evenly dim and a soft round
+    hole of light follows the pointer. The texture is drawn at 4400 px in USS (.rm-light), so its middle sits on the
+    pointer wherever it is and its dark rim still covers a 1920 x 1080 screen: clear to 300 px, dark from 650 px."""
+    n = 512
+    img = Image.new("RGBA", (n, n))
+    px = img.load()
+    for y in range(n):
+        for x in range(n):
+            r = math.hypot((x + .5) / n - .5, (y + .5) / n - .5) * 4400
+            t = min(1.0, max(0.0, (r - 300) / 350))
+            px[x, y] = (6, 5, 4, int(255 * t * t * (3 - 2 * t)))
+    save(img, "light_hole")
 
 
 def room_intro():
@@ -362,7 +376,10 @@ if __name__ == "__main__":
         room_tutorial()
     elif sys.argv[1:] == ["intro"]:
         room_intro()
+    elif sys.argv[1:] == ["light"]:
+        room_light()
     else:
         main()
         room_tutorial()
         room_intro()
+        room_light()

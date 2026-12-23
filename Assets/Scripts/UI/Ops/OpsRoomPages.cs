@@ -53,7 +53,8 @@ namespace Sector.UI
             return b;
         }
 
-        static void Vignette(VisualElement body) => Add(body, "rm-pg-vig").pickingMode = PickingMode.Ignore;
+        // the page's light: evenly dim with the cursor's light (OpsRoom.RoomLights), not a vignette
+        void Vignette(VisualElement body) => RoomLights(Add(body, "rm-light rm-light--page").parent);
 
         static Label Hand(VisualElement parent, string text, float left, float top, Color color)
         {
