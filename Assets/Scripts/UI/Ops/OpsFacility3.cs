@@ -88,7 +88,7 @@ namespace Sector.UI
                 int at = z;
                 var b = MakeButton(chips, Society.Zones[z].Name.Replace(" 지구", ""), () =>
                 {
-                    buildZone = at; sfx.Play(Cue.Click); CenterOn(at); RenderPage();
+                    buildZone = at; sfx.Play(Cue.Tab); CenterOn(at); RenderPage();
                 }, "fa-zone");
                 b.EnableInClassList("fa-zone--on", z == zone);
                 b.name = "tut-zone-" + z;
@@ -103,7 +103,7 @@ namespace Sector.UI
                 var fd = f;
                 bool can = session.CanBuild(f.Id, zone, out var reason);
                 var kind = FacilityKinds[FacilityKind(f)];
-                var card = new Button(() => { selectedFacility = fd.Id; selectedModule = null; sfx.Play(Cue.Select); RenderPage(); });
+                var card = new Button(() => { selectedFacility = fd.Id; selectedModule = null; sfx.Play(Cue.Tab); RenderPage(); });
                 card.AddToClassList("fa-card");
                 card.name = "tut-fac-" + f.Id;
                 card.EnableInClassList("fa-card--sel", f.Id == selectedFacility);

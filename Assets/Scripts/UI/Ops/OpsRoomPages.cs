@@ -45,7 +45,7 @@ namespace Sector.UI
 
         Button RoomTab(VisualElement row, string text, bool on, Action click, string name = null)
         {
-            var b = new Button(() => { sfx.Play(Cue.Click); click(); }) { text = text };
+            var b = new Button(() => { sfx.Play(Cue.Tab); click(); }) { text = text };
             b.AddToClassList("rm-tab");
             b.EnableInClassList("rm-tab--on", on);
             if (name != null) b.name = name;
@@ -247,7 +247,7 @@ namespace Sector.UI
         Button ResearchCard(ResearchDef def, Rect r, bool hero, float tilt)
         {
             var d = def;
-            var card = new Button(() => { selectedResearch = d.Id; sfx.Play(Cue.Select); RenderPage(); });
+            var card = new Button(() => { selectedResearch = d.Id; sfx.Play(Cue.Tab); RenderPage(); });
             card.AddToClassList("rmr-card");
             card.name = "tut-res-" + def.Id;   // OpsTutorial.cs
             var (word, cls) = ResearchStamp(def);
@@ -558,7 +558,7 @@ namespace Sector.UI
                 TensionTag(mon, z);
                 int n = session.Anomalies.Count(a => a.Zone == z);
                 if (n > 0) Text(mon, $"징후 {n}", "rm-l rmw-al");
-                mon.RegisterCallback<ClickEvent>(_ => { sim.ShowZone(zone); sfx.Play(Cue.Select); RenderPage(); });
+                mon.RegisterCallback<ClickEvent>(_ => { sim.ShowZone(zone); sfx.Play(Cue.Tab); RenderPage(); });
                 mon.tooltip = "눌러서 큰 화면으로";
                 mon.Query<VisualElement>().ForEach(e => { if (e != mon) e.pickingMode = PickingMode.Ignore; });
             }
@@ -628,7 +628,7 @@ namespace Sector.UI
             if (wall)
             {
                 var go = Add(slip, "rmw-slip-go");
-                var open = new Button(() => { sfx.Play(Cue.Select); OpenRoomFile(a); }) { text = "관찰 파일 열기" };
+                var open = new Button(() => { sfx.Play(Cue.Tab); OpenRoomFile(a); }) { text = "관찰 파일 열기" };
                 open.AddToClassList("rmw-go"); open.AddToClassList("rmw-go--a");
                 go.Add(open);
                 var cam = new Button(() => { sim.ShowZone(a.Zone); if (a.Subject == null || !sim.Flag(a.Subject)) sim.FlagSample(); sfx.Play(Cue.Click); RenderPage(); }) { text = "화면 크게" };
@@ -638,7 +638,7 @@ namespace Sector.UI
             slip.RegisterCallback<ClickEvent>(e =>
             {
                 if (e.target is Button) return;
-                sfx.Play(Cue.Select);
+                sfx.Play(Cue.Tab);
                 if (wall) OpenRoomFile(a); else { roomAnomaly = a.Id; roomPick = -1; OpenRoomFile(a); }
             });
         }
@@ -747,7 +747,7 @@ namespace Sector.UI
                 Text(h, $"D-{Math.Max(0, x.Expire - session.Day)}", "rm-l rmw-slip-d");
                 Text(slip, x.Text, "rm-l rmw-slip-b");
                 Text(slip, $"{Society.Zones[x.Zone].Name} · {Tension.KindName(x.Kind)}", "rm-l rmw-slip-s");
-                slip.RegisterCallback<ClickEvent>(_ => { if (result != null) return; sfx.Play(Cue.Select); OpenRoomFile(anomaly); });
+                slip.RegisterCallback<ClickEvent>(_ => { if (result != null) return; sfx.Play(Cue.Tab); OpenRoomFile(anomaly); });
                 slip.Query<VisualElement>().ForEach(e => { if (e != slip) e.pickingMode = PickingMode.Ignore; });
             }
             var done = Add(col, "rmw-file-done");
@@ -957,7 +957,7 @@ namespace Sector.UI
                 var there = AnomalyOrder.FirstOrDefault(x => x.Zone == z);
                 if (there != null) { roomAnomaly = there.Id; roomPick = -1; }
                 else { sim.ShowZone(z); subPage[Page.Watch] = 0; }
-                sfx.Play(Cue.Select);
+                sfx.Play(Cue.Tab);
                 RenderPage();
             };
             int predict = -1;

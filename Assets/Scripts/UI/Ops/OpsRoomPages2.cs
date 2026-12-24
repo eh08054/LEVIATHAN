@@ -94,7 +94,7 @@ namespace Sector.UI
             {
                 var f = field;
                 bool open = session.OpenFields.Contains(field);
-                var d = new Button(() => { selectedField = f; selectedPolicy = null; sfx.Play(Cue.Click); RenderPage(); });
+                var d = new Button(() => { selectedField = f; selectedPolicy = null; sfx.Play(Cue.Tab); RenderPage(); });
                 d.AddToClassList("rmp-drawer");
                 d.name = "tut-field-" + field;   // OpsTutorial.cs
                 d.EnableInClassList("rmp-drawer--on", field == selectedField);
@@ -127,7 +127,7 @@ namespace Sector.UI
             {
                 var pd = Policies.Get(kv.Key);
                 if (pd == null) continue;
-                var slot = new Button(() => { selectedField = pd.Field; selectedPolicy = pd.Id; sfx.Play(Cue.Select); RenderPage(); });
+                var slot = new Button(() => { selectedField = pd.Field; selectedPolicy = pd.Id; sfx.Play(Cue.Tab); RenderPage(); });
                 slot.AddToClassList("rmp-slot");
                 var sp = Add(slot, "rmp-slot-paper");
                 var l = Add(sp, "rmp-slot-l");
@@ -198,7 +198,7 @@ namespace Sector.UI
             var wrap = paper.parent;
             Tilt(wrap, n % 2 == 1 ? -0.7f : 0.5f);
             wrap.EnableInClassList("rmp-sheet--sel", def.Id == selectedPolicy);
-            wrap.RegisterCallback<ClickEvent>(_ => { if (selectedPolicy == def.Id) return; selectedPolicy = def.Id; sfx.Play(Cue.Select); RenderPage(); });
+            wrap.RegisterCallback<ClickEvent>(_ => { if (selectedPolicy == def.Id) return; selectedPolicy = def.Id; sfx.Play(Cue.Tab); RenderPage(); });
             Org(paper, $"섹터 알파 조례 · {Policies.KindName(def.Kind)}");
             var tagRow = Add(paper, "rmp-tagrow");
             Text(tagRow, Policies.KindName(def.Kind), "rm-l rm-tag " + (def.Kind == PolicyKind.Control ? "rm-tag--control" : "rm-tag--guide"));
@@ -341,7 +341,7 @@ namespace Sector.UI
             foreach (var r in Residents.Cast)
             {
                 var id = r.Id;
-                var card = new Button(() => { featured = id; sfx.Play(Cue.Select); RenderPage(); RefreshResident(); });
+                var card = new Button(() => { featured = id; sfx.Play(Cue.Tab); RenderPage(); RefreshResident(); });
                 card.AddToClassList("rmc-card");
                 card.EnableInClassList("rmc-card--sel", id == def.Id);
                 int dom = session.Dominant(id);
@@ -563,7 +563,7 @@ namespace Sector.UI
                 var other = Residents.Get(rels[i].A == def.Id ? rels[i].B : rels[i].A);
                 float x = rels.Count == 1 ? 140f : 10f + i * (330f / Math.Max(1, rels.Count - 1));
                 float y = i % 2 == 1 ? 16f : 4f;
-                var pol = new Button(() => { featured = other.Id; sfx.Play(Cue.Select); RenderPage(); RefreshResident(); });
+                var pol = new Button(() => { featured = other.Id; sfx.Play(Cue.Tab); RenderPage(); RefreshResident(); });
                 pol.AddToClassList("rmc-polaroid");
                 pol.style.left = x; pol.style.top = y;
                 Tilt(pol, i % 2 == 0 ? -2.5f : 2f);
@@ -595,7 +595,7 @@ namespace Sector.UI
             foreach (var rel in rels)
             {
                 var other = Residents.Get(rel.A == def.Id ? rel.B : rel.A);
-                var row = new Button(() => { featured = other.Id; sfx.Play(Cue.Select); RenderPage(); RefreshResident(); });
+                var row = new Button(() => { featured = other.Id; sfx.Play(Cue.Tab); RenderPage(); RefreshResident(); });
                 row.AddToClassList("rmc-relrow");
                 Print(row, other.Id, "rmc-relrow-ph", -2f);
                 var t = Add(row, "rmc-relrow-t");
@@ -693,7 +693,7 @@ namespace Sector.UI
             {
                 var fd = f;
                 bool locked = f.Perk != null && !session.Perks.Contains(f.Perk);
-                var card = new Button(() => { if (locked) return; selectedFacility = fd.Id; selectedModule = null; sfx.Play(Cue.Select); RenderPage(); });
+                var card = new Button(() => { if (locked) return; selectedFacility = fd.Id; selectedModule = null; sfx.Play(Cue.Tab); RenderPage(); });
                 card.AddToClassList("rmf-item");
                 card.name = "tut-fac-" + f.Id;   // OpsTutorial.cs
                 card.EnableInClassList("rmf-item--sel", f.Id == selectedFacility);
@@ -980,7 +980,7 @@ namespace Sector.UI
             for (int i = 0; i < LogFilters.Length; i++)
             {
                 int at = i;
-                var k = new Button(() => { logFilter = at; sfx.Play(Cue.Click); RenderPage(); }) { text = LogFilters[i] };
+                var k = new Button(() => { logFilter = at; sfx.Play(Cue.Tab); RenderPage(); }) { text = LogFilters[i] };
                 k.AddToClassList("rm-btn");
                 k.AddToClassList("rml-key");
                 k.EnableInClassList("rml-key--on", logFilter == i);

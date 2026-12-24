@@ -83,7 +83,7 @@ namespace Sector.UI
         void GoTo(Page page)
         {
             if (page != currentPage)
-                sfx?.Play(Cue.Click);
+                sfx?.Play(Cue.Tab);
             currentPage = page;
             bool overview = page == Page.Overview;
             // the district card belongs to the city view; left open it would float over the page

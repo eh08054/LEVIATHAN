@@ -81,7 +81,7 @@ namespace Sector.UI
             for (int i = 0; i < Research.AllBranches.Length; i++)
             {
                 int at = i; var b = Research.AllBranches[i];
-                var tb = new Button(() => { subPage[Page.Research] = at; selectedResearch = null; sfx.Play(Cue.Click); RenderPage(); });
+                var tb = new Button(() => { subPage[Page.Research] = at; selectedResearch = null; sfx.Play(Cue.Tab); RenderPage(); });
                 tb.AddToClassList("rr-tab");
                 tb.name = "tut-branch-" + b;   // the tutorial points at it (OpsTutorial.cs)
                 tb.EnableInClassList("rr-tab--on", b == branch);
@@ -232,7 +232,7 @@ namespace Sector.UI
             bool open = !done && !running && !forsaken && session.CanResearch(def.Id, out _);
             bool ready = def.After.Length == 0 || def.After.Any(session.HasResearch);
             var d = def;
-            var card = new Button(() => { selectedResearch = d.Id; sfx.Play(Cue.Select); RenderPage(); });
+            var card = new Button(() => { selectedResearch = d.Id; sfx.Play(Cue.Tab); RenderPage(); });
             card.AddToClassList("rr-node");
             card.name = "tut-res-" + def.Id;
             card.EnableInClassList("rr-node--sel", centre);

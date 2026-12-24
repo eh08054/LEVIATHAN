@@ -143,7 +143,7 @@ namespace Sector.UI
             for (int i = 0; i < BriefingPages; i++)
             {
                 int at = i;
-                var b = new Button(() => { sfx.Play(Cue.Click); ShowBriefing(at); }) { text = $"{i + 1}  {BriefTitles[i]}" };
+                var b = new Button(() => { sfx.Play(Cue.Tab); ShowBriefing(at); }) { text = $"{i + 1}  {BriefTitles[i]}" };
                 b.AddToClassList("rmb-tab");
                 b.EnableInClassList("rmb-tab--on", i == page);
                 tabs.Add(b);
@@ -344,7 +344,7 @@ namespace Sector.UI
             for (int i = 0; i < HelpTopics.Length; i++)
             {
                 int at = i;
-                var b = new Button(() => { sfx.Play(Cue.Click); helpTopic = at; RoomHelp(); }) { text = $"{i + 1}  {HelpTopics[i]}" };
+                var b = new Button(() => { sfx.Play(Cue.Tab); helpTopic = at; RoomHelp(); }) { text = $"{i + 1}  {HelpTopics[i]}" };
                 b.AddToClassList("rmh-tab");
                 b.EnableInClassList("rmh-tab--on", i == t);
                 b.style.backgroundColor = HelpTabColors[i];
@@ -892,7 +892,7 @@ namespace Sector.UI
             for (int i = 0; i < film.Count; i++)
                 FilmRow(f, i + 1, film[i].what, film[i].value, film[i].bad);
             var keys = Add(side, "rm-btnrow rmq-keys");
-            var sum = new Button(() => { sfx.Play(Cue.Click); subPage[Page.Report] = 0; RenderPage(); }) { text = "요약으로" };
+            var sum = new Button(() => { sfx.Play(Cue.Tab); subPage[Page.Report] = 0; RenderPage(); }) { text = "요약으로" };
             sum.AddToClassList("rm-btn");
             keys.Add(sum);
             var file = new Button(() => { sfx.Play(Cue.Click); GoTo(Page.Citizens); }) { text = "주민 파일 열기" };

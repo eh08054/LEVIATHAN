@@ -57,7 +57,7 @@ namespace Sector.UI
             for (int i = 0; i < HelpTopics.Length; i++)
             {
                 int at = i;
-                var b = new Button(() => { sfx.Play(Cue.Click); helpTopic = at; Render(); }) { text = HelpTopics[i] };
+                var b = new Button(() => { sfx.Play(Cue.Tab); helpTopic = at; Render(); }) { text = HelpTopics[i] };
                 b.AddToClassList("hp-topic");
                 topics.Add(b);
             }

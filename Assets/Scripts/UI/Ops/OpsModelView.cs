@@ -56,7 +56,7 @@ namespace Sector.UI
             if (on == modelMode)
                 return;
             modelMode = on;
-            sfx?.Play(Cue.Click);
+            // no sound here: the game turns the model on by itself at every start (the view switch is no longer offered)
             for (int i = 0; i < viewTabs.Count; i++)
                 viewTabs[i].EnableInClassList("view-tab--on", (i == 1) == on);
             if (modelCity != null)

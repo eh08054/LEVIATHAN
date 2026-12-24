@@ -221,7 +221,7 @@ namespace Sector.UI
                 var tab = MakeButton(row, names[i], () =>
                 {
                     citizenTab = at;
-                    sfx.Play(Cue.Click);
+                    sfx.Play(Cue.Tab);
                     RenderPage();
                 }, "ctab");
                 tab.EnableInClassList("ctab--on", citizenTab == i);

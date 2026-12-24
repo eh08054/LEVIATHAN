@@ -395,7 +395,7 @@ namespace Sector.UI
                 var adjust = new Button(() => GoTo(Page.Policy)) { text = "정책 조정" };
                 adjust.AddToClassList("rm-btn");
                 foot.Add(adjust);
-                var people = new Button(() => { subPage[Page.Report] = 1; sfx?.Play(Cue.Select); RenderPage(); }) { text = "시민 반응 보기" };
+                var people = new Button(() => { subPage[Page.Report] = 1; sfx?.Play(Cue.Tab); RenderPage(); }) { text = "시민 반응 보기" };
                 people.AddToClassList("rm-btn");
                 foot.Add(people);
                 var next = new Button(ResumeFromReport) { text = "결산 확인" };

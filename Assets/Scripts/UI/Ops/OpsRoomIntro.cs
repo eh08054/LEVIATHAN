@@ -339,7 +339,6 @@ namespace Sector.UI
                         roIndex[i].EnableInClassList("rmo-ic--now", i == li);
                         roIndex[i].EnableInClassList("rmo-ic--dim", i > li);
                     }
-                    sfx.Play(Cue.Select);
                 }
             }
             if (scene == 2)

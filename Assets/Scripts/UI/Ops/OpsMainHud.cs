@@ -161,7 +161,7 @@ namespace Sector.UI
             for (int i = 0; i < LayerNames.Length; i++)
             {
                 var layer = (MapLayer)i;
-                var b = new Button(() => { mapLayer = layer; sfx.Play(Cue.Click); RefreshMapControls(); RefreshMainHudControls(); }) { text = LayerNames[i] };
+                var b = new Button(() => { mapLayer = layer; sfx.Play(Cue.Tab); RefreshMapControls(); RefreshMainHudControls(); }) { text = LayerNames[i] };
                 b.AddToClassList("mh-seg-item"); b.userData = layer; layers.Add(b); mhLayers.Add(b);
             }
             // map layers wash the district shapes, which are off for the current painting (OpsMap.PaintingDistricts)

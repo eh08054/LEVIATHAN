@@ -166,7 +166,7 @@ namespace Sector.UI
             {
                 var f = field;
                 bool open = session.OpenFields.Contains(field);
-                var b = new Button(() => { selectedField = f; selectedPolicy = null; sfx.Play(Cue.Click); RenderPage(); });
+                var b = new Button(() => { selectedField = f; selectedPolicy = null; sfx.Play(Cue.Tab); RenderPage(); });
                 b.AddToClassList("pg2-field");
                 b.name = "tut-field-" + field;   // the tutorial points at it (OpsTutorial.cs)
                 b.EnableInClassList("pg2-field--on", field == selectedField);
@@ -212,7 +212,7 @@ namespace Sector.UI
             var card = Glass2(parent, "pg2-choice");
             card.EnableInClassList("pg2-choice--sel", def.Id == selectedPolicy);
             card.EnableInClassList("pg2-choice--active", active);
-            card.RegisterCallback<ClickEvent>(_ => { if (selectedPolicy == def.Id) return; selectedPolicy = def.Id; sfx.Play(Cue.Select); RenderPage(); });
+            card.RegisterCallback<ClickEvent>(_ => { if (selectedPolicy == def.Id) return; selectedPolicy = def.Id; sfx.Play(Cue.Tab); RenderPage(); });
             Text(card, Policies.KindName(def.Kind), "pg2-tag " + (def.Kind == PolicyKind.Control ? "pg2-tag--control" : "pg2-tag--guide"));
             Text(card, def.Name, "pg2-choice-name");
             // the first sentence only: the rest is detail
@@ -330,7 +330,7 @@ namespace Sector.UI
                 var info = Add(card, "pg2-person-info");
                 Text(info, r.Name, "pg2-person-name");
                 Text(info, r.Job, "pg2-person-job");
-                card.RegisterCallback<ClickEvent>(_ => { featured = id; sfx.Play(Cue.Select); RenderPage(); RefreshResident(); });
+                card.RegisterCallback<ClickEvent>(_ => { featured = id; sfx.Play(Cue.Tab); RenderPage(); RefreshResident(); });
             }
 
             var side = Glass2(body, "pg2-side");
@@ -342,7 +342,7 @@ namespace Sector.UI
             for (int i = 0; i < names.Length; i++)
             {
                 int at = i;
-                MakeButton(tabs, names[i], () => { citizenTab = at; sfx.Play(Cue.Click); RenderPage(); }, "pg2-seg-item" + (citizenTab == i ? " pg2-seg-item--on" : ""));
+                MakeButton(tabs, names[i], () => { citizenTab = at; sfx.Play(Cue.Tab); RenderPage(); }, "pg2-seg-item" + (citizenTab == i ? " pg2-seg-item--on" : ""));
             }
             var content = Scroll(side, "pg2-side-scroll").contentContainer;
             if (citizenTab == 1) { RenderCitizenStance(content, def); }
@@ -404,7 +404,7 @@ namespace Sector.UI
                     z => session.Anomalies.Count(a => a.Zone == z), session.ZoneOpen,
                     z => Mathf.Clamp(Mathf.RoundToInt(session.ZonePop[z] / 120f), 4, 40),
                     z => $"{Society.Zones[z].Name} · {Tension.StageNames[session.TensionStage(z)]}");
-                twin.ZoneClicked += z => { sim.ShowZone(z); watchCamera = true; sfx.Play(Cue.Select); RenderPage(); };
+                twin.ZoneClicked += z => { sim.ShowZone(z); watchCamera = true; sfx.Play(Cue.Tab); RenderPage(); };
                 twin.AddToClassList("pg2-twin");
                 twin.Paper = roomTrial;   // the control-room trial: a printed map (OpsRoom.cs)
                 feed.Add(twin);
@@ -421,13 +421,13 @@ namespace Sector.UI
             }
             // zone chips: the whole city, then every open district
             var chips = Add(feed, "pg2-feed-chips");
-            var all = MakeButton(chips, "도시 전체", () => { watchCamera = false; sfx.Play(Cue.Click); RenderPage(); }, "pg2-seg-item");
+            var all = MakeButton(chips, "도시 전체", () => { watchCamera = false; sfx.Play(Cue.Tab); RenderPage(); }, "pg2-seg-item");
             all.EnableInClassList("pg2-seg-item--on", !watchCamera);
             for (int z = 0; z < Society.Zones.Count; z++)
             {
                 if (!session.ZoneOpen(z)) continue;
                 int zone = z;
-                var b = MakeButton(chips, Society.Zones[z].Name.Replace(" 지구", ""), () => { sim.ShowZone(zone); watchCamera = true; sfx.Play(Cue.Click); RenderPage(); }, "pg2-seg-item");
+                var b = MakeButton(chips, Society.Zones[z].Name.Replace(" 지구", ""), () => { sim.ShowZone(zone); watchCamera = true; sfx.Play(Cue.Tab); RenderPage(); }, "pg2-seg-item");
                 b.EnableInClassList("pg2-seg-item--on", watchCamera && sim.Zone == z);
                 int stage = session.TensionStage(z);
                 if (stage >= 2) b.style.color = StageColor(stage);
@@ -448,7 +448,7 @@ namespace Sector.UI
                 Text(tx, a.Text, "pg2-acard-title");
                 Text(tx, $"{Society.Zones[a.Zone].Name} · {Tension.KindName(a.Kind)} · D-{Math.Max(0, a.Expire - session.Day)}", "pg2-acard-sub");
                 card.name = "tut-anomaly-" + a.Id;   // the tutorial points at it (OpsTutorial.cs)
-                card.RegisterCallback<ClickEvent>(_ => { sfx.Play(Cue.Select); OpenAnomaly(anomaly); });
+                card.RegisterCallback<ClickEvent>(_ => { sfx.Play(Cue.Tab); OpenAnomaly(anomaly); });
             }
             Text(side, "사회 동향", "pg2-h4");
             foreach (var g in Society.Groups)
@@ -479,7 +479,7 @@ namespace Sector.UI
             for (int z = 0; z < session.Zones; z++)
             {
                 int zone = z;
-                var b = MakeButton(seg, $"{Society.Zones[z].Name}", () => { buildZone = zone; sfx.Play(Cue.Click); RenderPage(); }, "pg2-seg-item");
+                var b = MakeButton(seg, $"{Society.Zones[z].Name}", () => { buildZone = zone; sfx.Play(Cue.Tab); RenderPage(); }, "pg2-seg-item");
                 b.EnableInClassList("pg2-seg-item--on", z == buildZone);
                 b.tooltip = $"부지 {session.UsedSlots(z)}/{session.ZoneSlots}";
             }

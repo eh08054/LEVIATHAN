@@ -171,7 +171,7 @@ namespace Sector.UI
                 var button = new Button(() =>
                 {
                     subPage[page] = at;
-                    sfx.Play(Cue.Click);
+                    sfx.Play(Cue.Tab);
                     RenderPage();
                 });
                 button.AddToClassList("subnav-item");

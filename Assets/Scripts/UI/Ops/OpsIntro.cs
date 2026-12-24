@@ -20,7 +20,9 @@ namespace Sector.UI
 
         [NonSerialized] Cinema cinema;
         [NonSerialized] float cineT;
-        [NonSerialized] float cineSubDone = -1f;   // the start time of the subtitle a click finished typing
+        [NonSerialized] float cineSubDone = -1f;
+        [NonSerialized] float typedFrom = -1f;   // the subtitle being typed and how many of its characters made a sound
+        [NonSerialized] int typedCount, typedLetters;   // the start time of the subtitle a click finished typing
         [NonSerialized] bool introReplay, introWasPaused, introDived, introRang;
         [NonSerialized] int introWho = -1, archiveShown = -1;
         VisualElement cine, cineTitle, cineIntro, cineDark, cineFlash, cineMap, cineVote, cineSweep, cineLocks, cineSub, cineAnswer, cineRinging, cineRingDot, cineStrip;
@@ -44,18 +46,20 @@ namespace Sector.UI
             ("s-city", CityAt, GateAt), ("s-gate", GateAt, CallAt), ("s-call", CallAt, 1e9f),
         };
 
+        // sounds in the opening (2026-12-24, the user's call): text makes them (the boot log lines, the subtitles typed one
+        // character at a time, see TypeTick) and the vote's stamp; the screen's own effects are silent
         static readonly (string name, float at, Cue? cue)[] CineCueTimes =
         {
             ("boot0", .2f, Cue.Type), ("boot1", .6f, Cue.Type), ("boot2", 1f, Cue.Type), ("boot3", 1.5f, Cue.Type),
-            ("boot4", 2.2f, Cue.Type), ("boot-bar", 2.3f, null), ("boot5", 5f, Cue.Success),
-            ("ring0", 6f, Cue.Reveal), ("ring1", 6.2f, null), ("ring2", 6.4f, null), ("eye-orb", 6.3f, null), ("eye-name", 6.9f, null),
-            ("feed0", 10.6f, Cue.Glitch), ("feed1", 21.5f, Cue.Glitch), ("feed2", 31.8f, Cue.Glitch), ("feed3", 42.5f, Cue.Glitch),
-            ("feed4", 50.7f, Cue.Glitch), ("feed5", 61.6f, Cue.Glitch), ("feed6", 69.6f, Cue.Select),
-            ("rec0", RecoverAt + 10f, Cue.Select), ("rec1", RecoverAt + 10.4f, null), ("rec2", RecoverAt + 22.2f, Cue.Select),
-            ("rec3", RecoverAt + 22.6f, null), ("rec4", RecoverAt + 29.2f, Cue.Select),
-            ("stamp", VoteAt + 20.3f, Cue.Settle), ("hob-quote", HobbesAt + 4.2f, Cue.Reveal), ("hob-en", HobbesAt + 5.6f, null),
+            ("boot4", 2.2f, Cue.Type), ("boot-bar", 2.3f, null), ("boot5", 5f, null),
+            ("ring0", 6f, null), ("ring1", 6.2f, null), ("ring2", 6.4f, null), ("eye-orb", 6.3f, null), ("eye-name", 6.9f, null),
+            ("feed0", 10.6f, null), ("feed1", 21.5f, null), ("feed2", 31.8f, null), ("feed3", 42.5f, null),
+            ("feed4", 50.7f, null), ("feed5", 61.6f, null), ("feed6", 69.6f, null),
+            ("rec0", RecoverAt + 10f, null), ("rec1", RecoverAt + 10.4f, null), ("rec2", RecoverAt + 22.2f, null),
+            ("rec3", RecoverAt + 22.6f, null), ("rec4", RecoverAt + 29.2f, null),
+            ("stamp", VoteAt + 20.3f, Cue.Settle), ("hob-quote", HobbesAt + 4.2f, null), ("hob-en", HobbesAt + 5.6f, null),
             ("built-box", CityAt + 7.7f, null),
-            ("feedwin", CallAt + 2.4f, Cue.Choose), ("att0", CallAt + 17.1f, Cue.Type), ("att1", CallAt + 17.4f, Cue.Type),
+            ("feedwin", CallAt + 2.4f, null), ("att0", CallAt + 17.1f, null), ("att1", CallAt + 17.4f, null),
         };
 
         // from, to, who speaks ("" for narration), line. The war follows the user's chain (2026-12-10): production collapses, food and
@@ -284,6 +288,18 @@ namespace Sector.UI
             }
         }
 
+        // a typewriter tick for every third character of a subtitle (2026-12-24, the user's call; spaces don't count);
+        // a line finished at once by a click ticks once
+        void TypeTick(float from, string line, int n)
+        {
+            if (from != typedFrom) { typedFrom = from; typedCount = 0; typedLetters = 0; }
+            if (n <= typedCount) return;
+            if (n - typedCount > 3) { typedCount = n; sfx.Play(Cue.Type, 0.5f); return; }
+            for (; typedCount < n; typedCount++)
+                if (!char.IsWhiteSpace(line[typedCount]) && typedLetters++ % 3 == 0)
+                    sfx.Play(Cue.Type, 0.5f);
+        }
+
         void SkipIntro()
         {
             if (cinema != Cinema.Intro)
@@ -408,6 +424,7 @@ namespace Sector.UI
                 // narration has no speaker: the name line folds away
                 cineSubWho.style.display = string.IsNullOrEmpty(sub.who) ? DisplayStyle.None : DisplayStyle.Flex;
                 cineSubLine.text = line.Substring(0, n) + (n < line.Length ? "▌" : "");
+                TypeTick(sub.from, line, n);
                 if (sub.from >= LastLineAt && n >= line.Length && !cineAnswer.ClassListContains("ci-answer--on"))
                     cineAnswer.AddToClassList("ci-answer--on");
             }
@@ -476,7 +493,6 @@ namespace Sector.UI
             foreach (var (box, z, at) in cineLocksList)
             {
                 bool on = t >= at && t < GateAt && PlaceLock(box, z);
-                if (on && !box.ClassListContains("ci-lock--on")) sfx.Play(Cue.Select);
                 box.EnableInClassList("ci-lock--on", on);
             }
             cineBuilt.text = $"{Mathf.RoundToInt(session.CityBuilt * 100f * EaseOut((t - (CityAt + 7.7f)) / 2f))}%";
@@ -499,12 +515,11 @@ namespace Sector.UI
                 int k = 0;
                 foreach (var face in cineStrip.Children())
                     face.EnableInClassList("ci-strip-face--seen", k++ <= who);
-                sfx.Play(Cue.Click);
             }
             cinePop.text = $"{Mathf.RoundToInt(session.ManagedPopulation * EaseOut((t - FacesAt) / 9.6f)):N0}";
 
             // the call: it rings, then the feed opens
-            if (call && !introRang) { introRang = true; sfx.Play(Cue.Alert); }
+            if (call && !introRang) introRang = true;
             float ring = (t - CallAt) % 0.8f / 0.8f;
             cineRingDot.style.scale = new Scale(Vector2.one * (1f + 0.35f * ring));
             cineRingDot.style.opacity = 1f - ring * 0.7f;
