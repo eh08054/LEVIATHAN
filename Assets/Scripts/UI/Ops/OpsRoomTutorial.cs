@@ -6,7 +6,7 @@ namespace Sector.UI
 {
     // The first-month tutorial in the control room (mock-up Tools/Mockups/03_title/room_tutorial.html): the room's lights go
     // down around the one thing to press (a soft hole in the darkness and the desk lamp's pool instead of hard black
-    // bands), a red grease-pencil ring and a scrawled word mark it, and the overseer 윤재희's training notebook says why
+    // bands), a red grease-pencil ring marks it (no word beside it: the notebook names the key, 2026-12-25), and the overseer 윤재희's training notebook says why
     // (the body) and what to press (one boxed line with the key). While time runs the notebook folds into a slip in the
     // right column, where '지금 할 일' would stand. The four tour shades still block clicks outside the target; here they
     // are clear and the darkness is drawn by the elements below. Step logic and every tut-* name stay in OpsTutorial.cs.
@@ -14,7 +14,7 @@ namespace Sector.UI
     {
         readonly VisualElement[] rtDark = new VisualElement[4];
         VisualElement rtHole, rtPool, rtRing, rtTodo, rtWho;
-        Label rtScrawl, rtCap, rtDo, rtOrgN;
+        Label rtCap, rtDo, rtOrgN;
         Rect rtRingBox;
 
         const float RoomDark = 0.72f, RoomDarkModal = 0.42f;
@@ -34,8 +34,7 @@ namespace Sector.UI
             rtPool.style.backgroundImage = Kit4("lamp");
             rtRing = Add(tutLayer, "rmtu-ring");
             rtRing.generateVisualContent += DrawPencilRing;
-            rtScrawl = Text(tutLayer, "", "rm-l rm-hand rmtu-scrawl");
-            foreach (var e in new VisualElement[] { rtHole, rtPool, rtRing, rtScrawl })
+            foreach (var e in new VisualElement[] { rtHole, rtPool, rtRing })
             {
                 e.pickingMode = PickingMode.Ignore;
                 e.PlaceBehind(tutShades[0]);
@@ -102,7 +101,6 @@ namespace Sector.UI
             rtDo.text = todo ?? "";
             rtCap.text = cap != null && cap.Length <= 6 ? cap : "";
             rtCap.style.display = rtCap.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            rtScrawl.text = rtCap.text.Length > 0 && rtCap.text.Length <= 6 ? "여기, " + rtCap.text : "여기";
             tutCard.EnableInClassList("rmtu--slip", waiting);
         }
 
@@ -147,7 +145,7 @@ namespace Sector.UI
                 e.style.height = Mathf.Max(0f, r.height);
             }
             bool spot = box != null && !waiting;
-            rtHole.style.display = rtPool.style.display = rtRing.style.display = rtScrawl.style.display = spot ? DisplayStyle.Flex : DisplayStyle.None;
+            rtHole.style.display = rtPool.style.display = rtRing.style.display = spot ? DisplayStyle.Flex : DisplayStyle.None;
             if (!spot)
             {
                 Set(rtDark[0], new Rect(0f, 0f, screen.width, screen.height));
@@ -181,22 +179,10 @@ namespace Sector.UI
                 Set(rtRing, ring);
                 rtRing.MarkDirtyRepaint();
             }
-            // the word above the ring, to its right when the ring touches the top of the screen
-            float sx = ring.xMax - 30f, sy = ring.yMin - 40f;
-            if (sy < 8f)
-            {
-                sx = ring.xMax + 6f;
-                sy = ring.center.y - 18f;
-            }
-            if (sx > screen.width - 170f)
-                sx = ring.xMin - 150f;
-            rtScrawl.style.left = sx;
-            rtScrawl.style.top = sy;
-
-            // the notebook stands clear of the ring and its word: above a target low on the screen, else beside it
+            // the notebook stands clear of the ring: above a target low on the screen, else beside it
             float nw = tutCard.layout.width > 0f ? tutCard.layout.width : 540f;
             float nh = tutCard.layout.height > 0f && !float.IsNaN(tutCard.layout.height) ? tutCard.layout.height : 360f;
-            var keep = Rect.MinMaxRect(ring.xMin, Mathf.Min(ring.yMin, sy) - 8f, Mathf.Max(ring.xMax, sx + 150f), ring.yMax);
+            var keep = Rect.MinMaxRect(ring.xMin, ring.yMin - 8f, ring.xMax, ring.yMax);
             const float gap = 20f, m = 16f;
             var tries = new List<Vector2>();
             var above = new Vector2(keep.center.x - nw / 2f, keep.yMin - gap - nh);

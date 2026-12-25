@@ -175,7 +175,7 @@ namespace Sector.UI
 
             // the system menu (help, save, reset) folds behind one button
             sysMenu = mainHud.Q("system-menu");
-            foreach (var (label, act) in new (string, Action)[] { ("도움말", () => { if (!overlayOpen && !session.IsOver) ShowHelp(); }), ("오프닝 다시 보기", () => { if (!overlayOpen && cine != null) PlayIntro(true); }), ("저장", ManualSave), ("시작 화면으로", () => { if (cine != null) BackToTitle(); }), ("초기화", ConfirmReset) })
+            foreach (var (label, act) in new (string, Action)[] { ("도움말", () => { if (!overlayOpen && !session.IsOver) ShowHelp(); }), ("오프닝 다시 보기", () => { if (!overlayOpen && cine != null) PlayIntro(true); }), ("저장", ManualSave), ("설정", () => { if (!overlayOpen) ShowSettings(); }), ("시작 화면으로", () => { if (cine != null) BackToTitle(); }), ("초기화", ConfirmReset) })
             {
                 var b = new Button(() => { sysMenu.RemoveFromClassList("mh-sysmenu--open"); act(); }) { text = label };
                 sysMenu.Add(b);
@@ -235,7 +235,7 @@ namespace Sector.UI
             // the authority stage and, one cell per clause, the clauses this year's readings keep right now
             int kept = session.ClausesKeptNow;
             mhStage.text = $"권한 {session.Stage}단계";
-            mhStage.tooltip = "세계연합은 해마다 연말에 헌장의 다섯 지표를 확인합니다. 기준치 이상인 지표가 4개 이상이면 권한이 한 단계 오르고, 1개 이하이면 한 단계 내려갑니다. 기준치 이상인 지표가 2개 이하인 해가 두 번 이어지면 세계연합이 권한을 회수합니다.";
+            mhStage.tooltip = "세계연합은 해마다 연말에 다섯 가지 도시 평가 지표를 확인합니다. 기준치 이상인 지표가 4개 이상이면 권한이 한 단계 오르고, 1개 이하이면 한 단계 내려갑니다. 기준치 이상인 지표가 2개 이하인 해가 두 번 이어지면 세계연합이 권한을 회수합니다.";
             mhCells.Clear();
             for (int i = 0; i < CharterInfo.Count; i++)
             {

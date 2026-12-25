@@ -19,7 +19,7 @@
                 <ui:Label name="cam" class="rm-cam" />
             </ui:VisualElement>
             <ui:Label name="feed-caption" class="rm-caption" />
-            <ui:Label text="예측은 4주 뒤의 헌장 지표입니다" name="hint-title" class="rm-hint-title" />
+            <ui:Label text="예측은 4주 뒤의 도시 평가 지표입니다" name="hint-title" class="rm-hint-title" />
             <ui:Label name="hint" class="rm-hint" />
         </ui:VisualElement>
 

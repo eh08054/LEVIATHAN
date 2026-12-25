@@ -1,0 +1,41 @@
+/* The settings window (2026-12-24, Settings.uxml, OpsSettings.cs). It opens over the title and over the game, so it
+   carries its own font and text generator (see .ci in Intro.uss) and the control room's dark glass with a brass edge,
+   like the title's slot panels. Brass is what the player works with: the slider handle, the chosen screen mode, the key. */
+.st { display: none; position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center;
+      background-color: rgba(2, 5, 8, 0.6); color: rgb(230, 238, 240);
+      -unity-font-definition: url("/Assets/Fonts/Pretendard/Pretendard-Regular SDF.asset");
+      -unity-text-generator: standard; }
+.st--on { display: flex; }
+.st-panel { width: 640px; padding: 28px 32px 24px 32px; border-width: 1px; border-left-width: 3px; border-radius: 0;
+            border-color: rgba(206, 172, 106, 0.35); border-left-color: rgb(206, 172, 106); background-color: rgb(6, 11, 15); }
+.st Label { margin: 0; padding: 0; }
+.st .st-title { font-size: 28px; -unity-font-style: bold; color: rgb(239, 232, 214); }
+.st .st-note { margin-top: 6px; font-size: 16px; color: rgb(160, 174, 178); white-space: normal; }
+.st .st-sec { margin-top: 24px; margin-bottom: 4px; padding-bottom: 6px; border-bottom-width: 1px; border-color: rgba(195, 206, 209, 0.14);
+          font-size: 14px; letter-spacing: 2px; color: rgb(185, 169, 133); }
+.st-row { flex-direction: row; align-items: center; min-height: 48px; }
+.st .st-name { width: 120px; font-size: 17px; color: rgb(230, 238, 240); -unity-text-align: middle-left; }
+.st .st-value { width: 64px; font-size: 17px; color: rgb(185, 169, 133); -unity-text-align: middle-right;
+            -unity-font-definition: url("/Assets/Fonts/Rajdhani/Rajdhani-SemiBold SDF.asset"); }
+
+/* label and button rules carry '.st ' so they outrank '.st Label' and Unity's default button look */
+/* the slider: a thin track, the filled part brass, a square brass handle */
+.st-slider { flex-grow: 1; margin: 0 8px; }
+.st-slider .unity-base-slider__input { min-height: 28px; }
+.st-slider .unity-base-slider__tracker { height: 4px; margin-top: -2px; border-width: 0; border-radius: 0; background-color: rgba(195, 206, 209, 0.18); }
+.st-slider .unity-base-slider__dragger-border { display: none; }
+.st-slider .unity-base-slider__dragger { width: 14px; height: 22px; margin-top: -11px; border-width: 1px; border-radius: 1px;
+                                         border-color: rgb(120, 96, 52); background-color: rgb(206, 172, 106); }
+.st-slider:hover .unity-base-slider__dragger { background-color: rgb(226, 196, 134); }
+
+.st-seg { flex-direction: row; flex-grow: 1; margin-left: 8px; }
+.st .st-seg .st-seg-item { flex-grow: 1; min-height: 38px; margin: 0 6px 0 0; border-width: 1px; border-radius: 2px; font-size: 16px;
+               border-color: rgba(195, 206, 209, 0.3); background-color: rgb(16, 22, 26); color: rgb(200, 210, 214); }
+.st .st-seg .st-seg-item:hover { border-color: rgb(206, 172, 106); }
+.st .st-seg .st-seg-item--on { border-color: rgb(206, 172, 106); background-color: rgba(206, 172, 106, 0.18); color: rgb(244, 233, 207); -unity-font-style: bold; }
+.st .st-hint { margin-top: 4px; font-size: 14px; color: rgb(127, 146, 152); white-space: normal; }
+
+.st-foot { flex-direction: row; justify-content: flex-end; margin-top: 24px; }
+.st .st-btn { min-width: 120px; min-height: 42px; margin: 0; border-width: 0; border-radius: 2px; font-size: 17px; -unity-font-style: bold;
+          background-color: rgb(206, 172, 106); color: rgb(42, 30, 8); }
+.st .st-btn:hover { background-color: rgb(226, 196, 134); }

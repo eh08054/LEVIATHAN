@@ -146,7 +146,7 @@ namespace Sector.Ops
             new ResidentDef
             {
                 Id = "c10", Name = "류시온", Age = 22, Job = "건설 노동자", Theme = "창작",
-                Bio = "건설 필요 인력으로 초청되어 미완성 도시를 짓습니다. 캠프에서 기타를 배웠고, 밤에는 광장에서 칩니다. 도시가 완성되면 그의 일도 끝납니다.",
+                Bio = "건설 필요 인력으로 초청되어 미완성 도시를 짓습니다. 전쟁 때 어린 시절을 보낸 대피소에서 기타를 배웠고, 밤에는 광장에서 칩니다. 도시가 완성되면 그의 일도 끝납니다.",
                 Likes = new[] { "curation" }, Dislikes = new[] { "hours", "assembly" },
                 Reactions = new Dictionary<string, string>
                 {

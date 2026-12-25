@@ -182,7 +182,7 @@ namespace Sector.UI
             int n = 0;
             if (outcome != null && low != null && actualFx != null)
             {
-                Sec(paper, $"예측과 실제 · {OpsTuning.ImpactWeeks}주 뒤 헌장 지표");
+                Sec(paper, $"{OpsTuning.ImpactWeeks}주 뒤 도시 평가 지표의 예측과 실제 결과");
                 for (int i = 0; i < low.Length; i++)
                 {
                     float a = (float)Math.Round(low[i], 1), b = (float)Math.Round(high[i], 1), v = (float)Math.Round(actualFx[i], 1);
@@ -331,9 +331,9 @@ namespace Sector.UI
             Add(wrap, "rm-staple").pickingMode = PickingMode.Ignore;
             Org(paper, "세계연합 감독국 · 섹터 알파 시범 운영");
             Text(paper, $"{r.Month:yyyy년 M월} 운영 결산", "rm-l rm-h1");
-            Text(paper, "헌장 다섯 지표를 이달 1일과 말일에 읽어 비교합니다. " + GradeLine(r), "rm-l rm-lead");
+            Text(paper, "다섯 가지 도시 평가 지표를 이달 1일과 말일에 읽어 비교합니다. " + GradeLine(r), "rm-l rm-lead");
 
-            Sec(paper, "헌장 지표 · 이달 1일 → 말일");
+            Sec(paper, "이달 1일과 말일의 도시 평가 지표");
             var head = Add(paper, "rm-tbl-head");
             Text(head, "지표", "rm-l rm-c-name");
             Text(head, "1일", "rm-l rm-c-n");

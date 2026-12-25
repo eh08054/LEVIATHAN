@@ -176,7 +176,7 @@ namespace Sector.UI
             var diffs = CharterDials.Select(c => (c.clause, d: with[(int)c.clause] - keep[(int)c.clause]))
                 .Where(x => Math.Abs(x.d) >= 0.5f).OrderByDescending(x => Math.Abs(x.d)).Take(2).ToList();
             FilmRow(film, 1, $"'{sel.Name}'{Josa.Eul(sel.Name)} {(on ? "멈추면" : "함께 시행하면")}",
-                diffs.Count == 0 ? "헌장 지표의 변화가 1 미만입니다" : string.Join(" · ", diffs.Select(x => $"{CharterInfo.Name(x.clause)} {with[(int)x.clause]:0} {Delta(x.d)}")),
+                diffs.Count == 0 ? "도시 평가 지표의 변화가 1 미만입니다" : string.Join(" · ", diffs.Select(x => $"{CharterInfo.Name(x.clause)} {with[(int)x.clause]:0} {Delta(x.d)}")),
                 diffs.Count > 0 && diffs[0].d < 0);
             var worst = CharterInfo.All.OrderBy(c => keep[(int)c] - session.ThisYearThreshold(c)).First();
             float wv = keep[(int)worst], need = session.ThisYearThreshold(worst);

@@ -24,6 +24,9 @@
                 <ui:Button name="load" class="ci-menu-item">
                     <ui:Label text="불러오기" class="ci-menu-label" />
                 </ui:Button>
+                <ui:Button name="settings-open" class="ci-menu-item">
+                    <ui:Label text="설정" class="ci-menu-label" />
+                </ui:Button>
                 <ui:VisualElement class="ci-menu-sep" />
                 <ui:Button name="quit" class="ci-menu-item">
                     <ui:Label text="끝내기" class="ci-menu-label" />
@@ -74,13 +77,13 @@
             <!-- 1. boot -->
             <ui:VisualElement name="s-boot" class="ci-scene" picking-mode="Ignore">
                 <ui:VisualElement class="ci-boot">
-                    <ui:Label name="boot0" text="SYS  전원 인가 · 섹터 알파 운영 센터" class="ci-cue ci-boot-line" />
-                    <ui:Label name="boot1" text="SYS  연산 코어 4,096기 응답" class="ci-cue ci-boot-line" />
-                    <ui:Label name="boot2" text="SYS  도시 센서망 연결 · 카메라 18,240대 · 배전 노드 612곳" class="ci-cue ci-boot-line" />
-                    <ui:Label name="boot3" text="SYS  위임 계약 확인 중 · 위임자: 세계연합" class="ci-cue ci-boot-line ci-gold" />
-                    <ui:Label name="boot4" text="SYS  기록 보관소 연결 · 2050-2071 세계연합 기록 불러오는 중" class="ci-cue ci-boot-line" />
+                    <ui:Label name="boot0" text="전원 인가 · 섹터 알파 운영 센터" class="ci-cue ci-boot-line" />
+                    <ui:Label name="boot1" text="연산 코어 4,096기 응답" class="ci-cue ci-boot-line" />
+                    <ui:Label name="boot2" text="도시 센서망 연결 · 카메라 18,240대 · 배전 노드 612곳" class="ci-cue ci-boot-line" />
+                    <ui:Label name="boot3" text="위임 계약 확인 중 · 위임자: 세계연합" class="ci-cue ci-boot-line ci-gold" />
+                    <ui:Label name="boot4" text="기록 보관소 연결 · 2050-2071 세계연합 기록 불러오는 중" class="ci-cue ci-boot-line" />
                     <ui:VisualElement name="boot-bar" class="ci-cue ci-boot-bar"><ui:VisualElement name="boot-fill" class="ci-boot-fill" /></ui:VisualElement>
-                    <ui:Label name="boot5" text="SYS  준비 완료" class="ci-cue ci-boot-line ci-green" />
+                    <ui:Label name="boot5" text="준비 완료" class="ci-cue ci-boot-line ci-green" />
                 </ui:VisualElement>
             </ui:VisualElement>
 

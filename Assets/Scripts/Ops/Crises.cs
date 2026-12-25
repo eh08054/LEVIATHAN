@@ -78,7 +78,7 @@ namespace Sector.Ops
             new CrisisDef
             {
                 Id = "review2075", Title = "권한 갱신 심사", Date = new DateTime(2075, 12, 31), Zone = -1,
-                Prepare = "헌장 지표 기준 지키기",
+                Prepare = "도시 평가 지표의 기준치 지키기",
                 Readiness = s => 1f,
                 Beats = Beats(
                     (120, "뉴스", "세계연합, 섹터 알파 시범 운영 5년 심사를 연말에 연다고 발표."),

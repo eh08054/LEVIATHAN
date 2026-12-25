@@ -1018,5 +1018,45 @@ namespace Sector.Ops.Tests
                 Assert.AreEqual(def.Options.Count, s.OptimalFor(def, ranges).Length);
             }
         }
+
+        // An answer whose result says what will follow sets a dated flag, and the follow-up event opens weeks later and
+        // names that answer as its cause (2026-12-25: results foretell only what the game really does).
+        [Test]
+        public void FollowUpEventsOpenAfterTheAnswerThatForetoldThem()
+        {
+            var links = new (string ev, string label, string next)[]
+            {
+                ("lamp", "자정이 지나면 가로등을 끕니다", "dark_alley"),
+                ("strike", "작업 거부에 참가한 사람마다 맞춤 보너스를 제안합니다", "strike_split"),
+                ("audit", "요약 보고서만 제출합니다", "audit_missing"),
+                ("audit", "모든 기록을 공개합니다", "audit_findings"),
+                ("tablets", "수업 시간에는 추천 학습 경로를 따르게 합니다", "minji_transfer"),
+            };
+            foreach (var (ev, label, next) in links)
+            {
+                var s = New();
+                Run(s, 40);
+                var def = OpsEvents.Get(ev);
+                int pick = def.Options.FindIndex(o => o.Label == label);
+                Assert.GreaterOrEqual(pick, 0, label);
+                if (def.Options[pick].Requires != null)
+                    s.Done.Add(def.Options[pick].Requires);
+                s.Energy = 999f;
+                s.Fire(def);
+                Assert.NotNull(s.Resolve(pick), $"{ev}: {label}");
+                Assert.IsFalse(s.Seen.Contains(next), $"{next} waits some weeks");
+                bool chained = false;
+                for (int day = 0; day < 200 && !s.Seen.Contains(next) && !s.IsOver; day++)
+                {
+                    // keep the city calm, so only the chain decides whether the follow-up comes
+                    for (int z = 0; z < s.ZoneTension.Length; z++)
+                        s.ZoneTension[z] = 0f;
+                    Run(s, 1);
+                    chained |= s.Log.Any(l => l.Contains("[연쇄]") && l.Contains(OpsEvents.Get(next).Title));
+                }
+                Assert.IsTrue(s.Seen.Contains(next), $"{ev} → {next}");
+                Assert.IsTrue(chained, $"{next} is logged as a chain");
+            }
+        }
 }
 }

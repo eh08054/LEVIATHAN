@@ -192,7 +192,7 @@ namespace Sector.UI
                     Sec(left, "운영이 끝나는 경우");
                     Text(Add(left, "rmb-end"), BriefEndRules, "rm-l rmb-end-text");
 
-                    Org(right, $"공개 기준표 · 헌장 지표 · {year}년 열 강조");
+                    Org(right, $"도시 평가 지표의 공개 기준표 ({year}년 강조)");
                     Text(right, "해마다 높아지는 기준", "rm-l rm-h1");
                     float d1 = CharterInfo.Threshold(1, Charter.Development), d5 = CharterInfo.Threshold(5, Charter.Development);
                     Text(right, $"기준은 해마다 높아집니다. 도시 발전의 기준은 2071년 {d1:0}에서 2075년 {d5:0}까지 오르므로, 도시를 계속 지어 나가야 합니다.", "rm-l rm-para rmb-para");
@@ -223,7 +223,7 @@ namespace Sector.UI
                 {
                     Text(left, "지금 도시", "rm-l rm-h1");
                     Text(left, BriefNowLead, "rm-l rm-para rmb-para");
-                    Sec(left, "헌장 지표 · 지금");
+                    Sec(left, "지금의 도시 평가 지표");
                     int n = 0;
                     foreach (var c in CharterInfo.All)
                     {
@@ -249,7 +249,7 @@ namespace Sector.UI
                     }
                     Text(right, $"긴장도가 {Tension.SpreadFrom:0}을 넘은 지구는 이웃 지구의 긴장도도 올립니다.", "rm-l rm-lead");
                     if (n == 0)
-                        FilmRow(film, ++n, "헌장 지표", "다섯 지표가 모두 올해 기준치 이상입니다", false);
+                        FilmRow(film, ++n, "도시 평가 지표", "다섯 지표가 모두 올해 기준치 이상입니다", false);
                     FilmRow(film, ++n, "자율성(실질)", $"{session.Autonomy:0} · 리바이어던만 보는 값", false);
                     break;
                 }
@@ -436,11 +436,11 @@ namespace Sector.UI
             {
                 case 0:
                     rows.Add(("오늘", $"{session.Date:yyyy년 M월 d일} · 권한 {session.Stage}단계", false));
-                    rows.Add(("기준치 이상인 헌장 지표", $"{session.ClausesKeptNow} / {CharterInfo.Count}", session.ClausesKeptNow <= 2));
+                    rows.Add(("기준치 이상인 도시 평가 지표", $"{session.ClausesKeptNow} / {CharterInfo.Count}", session.ClausesKeptNow <= 2));
                     rows.Add(("시험 운영이 끝나는 날", $"{OpsSession.End.AddDays(-1):yyyy년 M월 d일}", false));
                     break;
                 case 1:
-                    rows.Add(("기준치 이상인 헌장 지표", $"{session.ClausesKeptNow} / {CharterInfo.Count} · 지금 판정하면 {CharterInfo.Outcome(session.ClausesKeptNow)}", session.ClausesKeptNow <= 2));
+                    rows.Add(("기준치 이상인 도시 평가 지표", $"{session.ClausesKeptNow} / {CharterInfo.Count} · 지금 판정하면 {CharterInfo.Outcome(session.ClausesKeptNow)}", session.ClausesKeptNow <= 2));
                     foreach (var c in CharterInfo.All.Where(c => session.CharterValue(c) < session.ThisYearThreshold(c)).Take(2))
                         rows.Add((CharterInfo.Name(c), $"{session.CharterValue(c):0} · 기준 {session.ThisYearThreshold(c):0}까지 {session.ThisYearThreshold(c) - session.CharterValue(c):0}", true));
                     break;
@@ -592,7 +592,7 @@ namespace Sector.UI
                     }
                     foot.Add(key);
                 }
-                Text(foot, $"효과는 {OpsTuning.ImpactWeeks}주 뒤 헌장 지표로 예측한 값입니다.", "rm-l rms-note");
+                Text(foot, $"효과는 {OpsTuning.ImpactWeeks}주 뒤 도시 평가 지표로 예측한 값입니다.", "rm-l rms-note");
                 ZeroRoom(film);
             }
             void Next()
@@ -694,10 +694,10 @@ namespace Sector.UI
             Text(letter, "WORLD UNION · 도시 운영 AI 시험 위원회", "rm-l rmj-wu");
             Text(letter, $"{j.Year}년 운영 판정서", "rm-l rmj-h");
             Text(letter, $"WU-SA-{j.Year}-J · 섹터 알파 · 수신: 리바이어던, 감독관 윤재희", "rm-l rmj-no");
-            Text(letter, $"위원회는 {j.Year}년 12월 말의 헌장 지표를 공개 기준표와 비교하였습니다. 기준치 이상인 지표의 수에 따라 운영 권한을 아래와 같이 정합니다.", "rm-l rm-para");
+            Text(letter, $"위원회는 {j.Year}년 12월 말의 도시 평가 지표를 공개 기준표와 비교하였습니다. 기준치 이상인 지표의 수에 따라 운영 권한을 아래와 같이 정합니다.", "rm-l rm-para");
 
             var head = Add(letter, "rmj-tr rmj-tr--head");
-            foreach (var (text, cls) in new[] { ("헌장 지표", "rmj-c-name"), ("12월 말", "rmj-c-n"), ($"{j.Year} 기준", "rmj-c-n"), ("판정", "rmj-c-ok"), ("12월에 가장 크게 움직인 요소", "rmj-c-why") })
+            foreach (var (text, cls) in new[] { ("도시 평가 지표", "rmj-c-name"), ("12월 말", "rmj-c-n"), ($"{j.Year} 기준", "rmj-c-n"), ("판정", "rmj-c-ok"), ("12월에 가장 크게 움직인 요소", "rmj-c-why") })
                 Text(head, text, "rm-l " + cls);
             int worst = -1; float worstGap = 0f;
             foreach (var c in CharterInfo.All)

@@ -61,7 +61,7 @@ namespace Sector.UI
             var caption = room.Q<Label>("feed-caption");
             caption.text = zone >= 0 ? $"{Society.Zones[zone].Name}의 긴장도가 {session.ZoneTension[zone]:0}에 이르렀고, 오늘 사람들이 모였습니다." : "";
             caption.style.display = caption.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            room.Q<Label>("hint-title").text = $"예측은 {OpsTuning.ImpactWeeks}주 뒤의 헌장 지표입니다";
+            room.Q<Label>("hint-title").text = $"예측은 {OpsTuning.ImpactWeeks}주 뒤의 도시 평가 지표입니다";
             room.Q<Label>("hint").text = "같은 대응도 결과가 범위 안에서 달라집니다. 통제는 범위가 좁고, 유도와 수용은 넓습니다. 고른 뒤에는 예측과 실제 결과를 나란히 보여 줍니다.";
 
             // LEVIATHAN's reading sheet: the district, its neighbours, the speaker's stance over the last weeks
@@ -84,7 +84,7 @@ namespace Sector.UI
                 FilmRow(rows, photoMark, $"{speaker.Name}의 입장", StanceTrail(speaker.Id), session.Dominant(speaker.Id) == (int)Stance.Resistance);
             }
             if (mark == 0)
-                FilmRow(rows, ++mark, "판독", $"이 사건의 대응은 {OpsTuning.ImpactWeeks}주 뒤 헌장 지표로 판독합니다", false);
+                FilmRow(rows, ++mark, "판독", $"이 사건의 대응은 {OpsTuning.ImpactWeeks}주 뒤 도시 평가 지표로 판독합니다", false);
 
             // the report's facts: PendingCause is "지구: … · 원인: … · 계기: … · 주동자: …" (or a forecast crisis's line)
             var facts = room.Q("facts");

@@ -211,7 +211,7 @@ namespace Sector.UI
             Org(paper, "세계연합 감독국 → 섹터 알파 관제실");
             Text(paper, "월간 결산 보고서", "rm-l rmn-rep-h");
             Text(paper, $"{r.Month:yyyy년 M월} · WU-SA-{r.Month:yyyy-MM}", "rm-l rmn-rep-no");
-            Sec(paper, $"헌장 지표 · {r.Month.Month}월 말일");
+            Sec(paper, $"{r.Month.Month}월 말일의 도시 평가 지표");
             int year = Math.Max(2071, Math.Min(2075, r.Month.Year)), kept = 0;
             foreach (var clause in CharterInfo.All)
             {

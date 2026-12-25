@@ -1,0 +1,44 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- The settings window (2026-12-24): opened from the title menu and the HUD's menu. Code: OpsSettings.cs. Styles: Settings.uss (st-*). -->
+    <ui:VisualElement name="settings" class="st">
+        <ui:VisualElement class="st-panel">
+            <ui:Label text="설정" class="st-title" />
+            <ui:Label text="바꾼 값은 바로 적용되고, 게임을 다시 켜도 그대로 남습니다." class="st-note" />
+
+            <ui:Label text="소리" class="st-sec" />
+            <ui:VisualElement name="vol-Master" class="st-row">
+                <ui:Label text="전체 음량" class="st-name" />
+                <ui:Slider name="slider" low-value="0" high-value="100" class="st-slider" />
+                <ui:Label name="value" text="100%" class="st-value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="vol-Music" class="st-row">
+                <ui:Label text="배경음악" class="st-name" />
+                <ui:Slider name="slider" low-value="0" high-value="100" class="st-slider" />
+                <ui:Label name="value" text="100%" class="st-value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="vol-Ambience" class="st-row">
+                <ui:Label text="환경음" class="st-name" />
+                <ui:Slider name="slider" low-value="0" high-value="100" class="st-slider" />
+                <ui:Label name="value" text="100%" class="st-value" />
+            </ui:VisualElement>
+            <ui:VisualElement name="vol-Sfx" class="st-row">
+                <ui:Label text="효과음" class="st-name" />
+                <ui:Slider name="slider" low-value="0" high-value="100" class="st-slider" />
+                <ui:Label name="value" text="100%" class="st-value" />
+            </ui:VisualElement>
+
+            <ui:Label text="화면" class="st-sec" />
+            <ui:VisualElement class="st-row">
+                <ui:Label text="화면 방식" class="st-name" />
+                <ui:VisualElement class="st-seg">
+                    <ui:Button name="screen-full" text="전체 화면" class="st-seg-item" />
+                    <ui:Button name="screen-window" text="창 모드" class="st-seg-item" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="st-foot">
+                <ui:Button name="settings-close" text="닫기" class="st-btn" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

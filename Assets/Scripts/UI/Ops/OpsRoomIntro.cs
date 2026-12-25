@@ -127,9 +127,9 @@ namespace Sector.UI
             var roll = At(Add(s, "rmo-roll"), 790, 170, 340);
             var lines = new[]
             {
-                ("SYS  전원 인가 · 섹터 알파 운영 센터", "", .2f), ("SYS  연산 코어 4,096기 응답", "", .6f),
-                ("SYS  도시 센서망 연결 · 카메라 18,240대", "", 1f), ("SYS  위임 계약 확인 · 위임자: 세계연합", " rmo-roll--gold", 1.5f),
-                ("SYS  기록 보관소 연결 · 2050-2071", "", 2.2f), ("SYS  준비 완료", " rmo-roll--ok", BootDoneAt),
+                ("전원 인가 · 섹터 알파 운영 센터", "", .2f), ("연산 코어 4,096기 응답", "", .6f),
+                ("도시 센서망 연결 · 카메라 18,240대", "", 1f), ("위임 계약 확인 · 위임자: 세계연합", " rmo-roll--gold", 1.5f),
+                ("기록 보관소 연결 · 2050-2071", "", 2.2f), ("준비 완료", " rmo-roll--ok", BootDoneAt),
             };
             foreach (var (text, cls, at) in lines)
                 RoCue(Text(roll, text, "rmo-roll-line" + cls), at);
@@ -275,7 +275,7 @@ namespace Sector.UI
             roPhoneState = Text(lbl, "연결 요청", "rmo-phone-v");
             Add(phone, "rmo-phone-grill");
             var e0 = Envelope(s, 1400, 540, 4, "운영 계약서", "섹터 알파 시험 운영 · 2071-2075");
-            var e1 = Envelope(s, 1040, 640, -5, "2071년 기준표", "운영 헌장 · 다섯 지표의 기준치");
+            var e1 = Envelope(s, 1040, 640, -5, "2071년 기준표", "다섯 가지 도시 평가 지표의 기준치");
             RoCue(e0, CallAt + 17.1f);
             RoCue(e1, CallAt + 17.4f);
         }

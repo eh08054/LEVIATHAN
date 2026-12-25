@@ -82,7 +82,7 @@ namespace Sector.UI
 
         void GoTo(Page page)
         {
-            if (page != currentPage)
+            if (page != currentPage && !reloading)
                 sfx?.Play(Cue.Tab);
             currentPage = page;
             bool overview = page == Page.Overview;
@@ -913,7 +913,7 @@ namespace Sector.UI
             }
             Metric(IconKind.Link, Violet, "행동 일치도", session.Indices[Index.Cohesion], "주민의 행동이 리바이어던의 운영 설계와 맞물리는 정도");
             Metric(IconKind.Smile, Gold, "인구 가중 만족도", session.PopulationSatisfaction, "도시 주민 집단의 만족도를 집단의 인구로 가중 평균한 값");
-            Metric(IconKind.Target, Real, "자율성(실질)", session.Indices[Index.AutonomyReal], "주민이 리바이어던의 간섭 없이 내린 선택의 비율. 헌장 지표가 아니라 리바이어던만 보는 값입니다.");
+            Metric(IconKind.Target, Real, "자율성(실질)", session.Indices[Index.AutonomyReal], "주민이 리바이어던의 간섭 없이 내린 선택의 비율. 도시 평가 지표가 아니라 리바이어던만 보는 값입니다.");
             Metric(IconKind.Eye, Palette.Cyan, "예측 정확도", session.PredictionAccuracy, "리바이어던이 주민의 다음 행동을 맞힐 확률. 행동 일치도가 높고 자율성(실질)이 낮을수록 오릅니다.");
             Text(side, "시간별 변화", "section-title");
             var chart = new LineChart();

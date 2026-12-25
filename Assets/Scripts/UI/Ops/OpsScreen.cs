@@ -37,6 +37,8 @@ namespace Sector.UI
         float dayClock;
         float chatter = ChatterSeconds;
         bool endShown;
+        // true while OnEnable rebuilds the UI after an editor asset refresh: GoTo stays silent
+        [NonSerialized] bool reloading;
 
 
         void OnEnable()
@@ -50,6 +52,7 @@ namespace Sector.UI
             var wasCinema = cinema;
             float wasT = cineT;
             bool wasPaused = paused, wasReplay = introReplay;
+            var wasPage = currentPage;   // Begin opens the overview; a reload returns to the page that was open
             modelMode = false;   // the new UI starts on the painting; SetModelMode(true) must switch it again
             viewTabs.Clear();
             vignetteEl = null;
@@ -68,7 +71,11 @@ namespace Sector.UI
             if (reload)
             {
                 cinema = cine != null ? wasCinema : Cinema.None;
+                reloading = true;
                 Begin(session);
+                if (cinema == Cinema.None && wasPage != Page.Overview)
+                    GoTo(wasPage);
+                reloading = false;
                 if (cinema == Cinema.Title)
                     ShowTitle();
                 else if (cinema == Cinema.Intro)

@@ -80,7 +80,7 @@ namespace Sector.UI
             var auto = Add(rmmDials, "rmm-auto");
             Text(auto, "자율성(실질) · 리바이어던 자신의 값", "rm-l rmm-auto-k");
             rmmAuto = Text(auto, "", "rm-l rmm-auto-v num");
-            auto.tooltip = "자율성(실질)은 헌장의 지표가 아닙니다. 주민이 실제로 스스로 정하는 몫이며, 리바이어던이 맡는 일이 늘수록 내려갑니다.";
+            auto.tooltip = "자율성(실질)은 도시 평가 지표가 아닙니다. 주민이 실제로 스스로 정하는 몫이며, 리바이어던이 맡는 일이 늘수록 내려갑니다.";
 
             // right: the clipboard, the film, the slips
             var col = Add(mainHud, "rmm-col");
@@ -110,7 +110,7 @@ namespace Sector.UI
             if (!roomTrial || rmmDials == null || session == null)
                 return;
             int kept = session.ClausesKeptNow;
-            rmmPlateSub.text = $"섹터 알파 관제실 · {session.Date.Year}년 · 권한 {session.Stage}단계 · 헌장 지표 {kept}/{CharterInfo.Count} 충족";
+            rmmPlateSub.text = $"섹터 알파 관제실 · {session.Date.Year}년 · 권한 {session.Stage}단계 · 도시 평가 지표 {kept}/{CharterInfo.Count} 충족";
             float real = session.Indices[Index.AutonomyReal];
             rmmAuto.text = $"{real:0}";
 

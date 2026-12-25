@@ -27,6 +27,7 @@ namespace Sector.UI
             };
             cine.Q<Button>("new").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.New); };
             cine.Q<Button>("load").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.Load); };
+            cine.Q<Button>("settings-open").clicked += () => { sfx.Play(Cue.Click); CloseTitlePanels(); ShowSettings(); };   // OpsSettings.cs
             cine.Q<Button>("slots-back").clicked += () => { sfx.Play(Cue.Click); CloseTitlePanels(); };
             cine.Q<Button>("intro-back").clicked += () => { sfx.Play(Cue.Click); OpenSlots(SlotMode.New); };
             cine.Q<Button>("confirm-no").clicked += () => { sfx.Play(Cue.Click); HideConfirm(); };
