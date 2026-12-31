@@ -233,7 +233,7 @@ namespace Sector.Ops
             Info += r.Info;
             InfoEarned += r.Info;
             if (anomaly.Subject != null)
-                Shift(anomaly.Subject, r.Push, r.PushBy, "관찰 대응");
+                Depend(anomaly.Subject, r.Depend, "관찰 대응");
             if (r.Defuses)
             {
                 var spark = SparkIn(z);
@@ -241,7 +241,7 @@ namespace Sector.Ops
                 {
                     Sparks.Remove(spark);
                     if (spark.Leader != null && r.Tag == ResponseTag.Control)
-                        Shift(spark.Leader, Stance.Resistance, 10f, "집단 행동 진압");
+                        Depend(spark.Leader, -10f, "집단 행동 진압");
                 }
             }
             Anomalies.Remove(anomaly);

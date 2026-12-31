@@ -13,11 +13,64 @@ namespace Sector.UI
     {
         static readonly Color[] StanceColors =
         {
-            new Color32(53, 201, 232, 255),  // 신뢰
-            new Color32(167, 139, 250, 255), // 의존
-            new Color32(242, 182, 93, 255),  // 의심
             new Color32(241, 109, 121, 255), // 저항
+            new Color32(242, 182, 93, 255),  // 의심
+            new Color32(150, 162, 180, 255), // 관망
+            new Color32(53, 201, 232, 255),  // 지지
+            new Color32(167, 139, 250, 255), // 예속
         };
+
+        // One resident's dependence on LEVIATHAN (의존도, 0-100) as a bar with the band lines at 20/40/60/80 and the
+        // five stances named under it, the current one in bold. The classes are the page's own row, name, bar and value.
+        void DependenceBar(VisualElement parent, string id, Color fillColor, string rowCls, string nameCls, string barCls, string fillCls, string valueCls, string labelCls, Color tickColor)
+        {
+            float v = session.DependenceOf(id);
+            var row = Add(parent, rowCls);
+            Text(row, "의존도", nameCls);
+            var bar = Add(row, barCls);
+            var fill = Add(bar, fillCls);
+            fill.style.width = Length.Percent(v);
+            fill.style.backgroundColor = fillColor;
+            for (int b = 1; b < 5; b++)
+            {
+                var tick = new VisualElement { pickingMode = PickingMode.Ignore };
+                tick.style.position = Position.Absolute;
+                tick.style.left = Length.Percent(b * Story.BandWidth);
+                tick.style.top = 0; tick.style.bottom = 0; tick.style.width = 1;
+                tick.style.backgroundColor = tickColor;
+                bar.Add(tick);
+            }
+            Text(row, $"{v:0}", valueCls);
+            // the band names line up under the bar: blank cells in the name and value columns
+            var under = Add(parent, rowCls);
+            under.style.minHeight = 0; under.style.height = StyleKeyword.Auto;
+            under.style.marginTop = 0; under.style.paddingTop = 0;
+            Text(under, "", nameCls);
+            var strip = new VisualElement();
+            under.Add(strip);
+            strip.style.flexGrow = 1; strip.style.flexDirection = FlexDirection.Row;
+            Text(under, "", valueCls);
+            int now = session.Dominant(id);
+            for (int b = 0; b < 5; b++)
+            {
+                var l = Text(strip, Story.StanceName((Stance)b), labelCls);
+                l.style.flexGrow = 1; l.style.flexBasis = 0; l.style.fontSize = 14;
+                l.style.unityTextAlign = TextAnchor.MiddleCenter;
+                l.style.marginLeft = 0; l.style.marginRight = 0;
+                l.style.opacity = b == now ? 1f : 0.45f;
+                if (b == now) l.style.unityFontStyleAndWeight = FontStyle.Bold;
+            }
+        }
+
+        // Plain words for where the value sits: "의존도 46 · 40~60 구간이라 관망입니다".
+        string DependenceNote(string id)
+        {
+            int b = session.Dominant(id);
+            return $"의존도 {session.DependenceOf(id):0} · {b * Story.BandWidth:0}~{(b + 1) * Story.BandWidth:0} 구간이라 {OpsSession.StanceLabel(b)}입니다";
+        }
+
+        const string DependenceHelp = "의존도는 이 사람이 리바이어던에게 얼마나 기대는지를 0~100으로 나타냅니다. 낮은 쪽부터 저항, 의심, 관망, 지지, 예속의 다섯 구간으로 나누고, 의존도가 들어 있는 구간이 이 사람의 입장입니다. " +
+            "의존도는 매주 바뀝니다. 기분이 좋을 때, 이 사람이 지지하는 정책을 시행할 때, 유도 정책이 많고 리바이어던의 권한이 넓을수록 오르고, 이 사람이 반대하는 정책과 통제 정책을 시행할 때, 숨은 통제를 눈치챌 때 내려갑니다. 사건과 주민 장면에서 고른 대응도 의존도를 바꿉니다.";
 
         // ------------------------------------------------------------------ arc scene
 
@@ -228,20 +281,8 @@ namespace Sector.UI
             }
         }
 
-        void StanceBars(VisualElement parent, string id)
-        {
-            for (int i = 0; i < 4; i++)
-            {
-                float v = session.StanceValue(id, (Stance)i);
-                var row = Add(parent, "stance-row");
-                Text(row, Story.StanceName((Stance)i), "stance-name");
-                var bar = Add(row, "mini-bar mini-bar--wide");
-                var fill = Add(bar, "mini-fill");
-                fill.style.width = Length.Percent(v);
-                fill.style.backgroundColor = StanceColors[i];
-                Text(row, $"{v:0}", "stance-value num");
-            }
-        }
+        void StanceBars(VisualElement parent, string id) =>
+            DependenceBar(parent, id, StanceColors[session.Dominant(id)], "stance-row", "stance-name", "mini-bar mini-bar--wide", "mini-fill", "stance-value num", "stance-name", new Color(1f, 1f, 1f, 0.35f));
 
         void RenderCitizenStance(VisualElement content, ResidentDef def)
         {
@@ -249,11 +290,9 @@ namespace Sector.UI
             var head = Add(content, "stance-head");
             Text(head, "지금의 입장", "section-title");
             var tag = Text(head, OpsSession.StanceLabel(dominant), "stance-tag");
-            if (dominant >= 0)
-                tag.style.backgroundColor = StanceColors[dominant];
+            tag.style.backgroundColor = StanceColors[dominant];
             StanceBars(content, def.Id);
-            Text(content, "입장을 나타내는 네 값은 매주 바뀝니다. 이 사람의 기분, 이 사람이 반기거나 싫어하는 정책을 시행하는지, 통제 정책과 유도 정책 가운데 어느 쪽을 더 시행하는지, 그리고 이 사람이 숨은 통제를 얼마나 눈치채는지가 영향을 줍니다. " +
-                          "네 값 가운데 가장 높은 값이 25를 넘으면 그 값이 이 사람의 입장이 됩니다.", "ops-note");
+            Text(content, DependenceHelp, "ops-note");
 
             Text(content, "관계", "section-title");
             foreach (var rel in Story.RelationsOf(def.Id))

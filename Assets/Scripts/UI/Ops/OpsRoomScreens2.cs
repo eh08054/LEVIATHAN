@@ -81,7 +81,7 @@ namespace Sector.UI
                 return true;
             }
 
-            Sec(paper, $"긴장도 {session.ZoneTension[zone]:0} · {Tension.StageNames[session.TensionStage(zone)]}");
+            Sec(paper, $"긴장도 {session.ZoneTension[zone]:0}, {Tension.StageNames[session.TensionStage(zone)]} 단계");
             TensionRuler(paper, session.ZoneTension[zone]);
             float pop = session.ZonePop[zone];
             Row(paper, "인구", $"{Population(pop)} · 기본 인구의 {pop / Math.Max(1f, def.Population) * 100f:0}%");
@@ -572,8 +572,8 @@ namespace Sector.UI
         string HearingRecord()
         {
             var record = $"통제 정책 비중 {session.ControlShare * 100f:0}% · 거부한 세계연합 규칙 {session.Refusals.Count}건";
-            if (session.Committee) record += " · 주민 위원회 있음";
-            if (session.Petition) record += " · 주민 청원 접수됨";
+            if (session.Committee) record += " · 주민 위원회: 있음";
+            if (session.Petition) record += " · 주민 청원: 있음";
             return record;
         }
 
@@ -658,8 +658,8 @@ namespace Sector.UI
             var film = Place(Film(content, $"{session.Date:yyyy-MM-dd}", "rm-film--block"), 1392, 200, 420);
             FilmRow(film, 1, "장악 기반", string.Join(" · ", Research.TakeoverNodes.Select(id => $"{Research.Get(id)?.Name} {(session.Done.Contains(id) ? "완료" : "없음")}")), false);
             int resist = Residents.Cast.Count(r => session.Dominant(r.Id) == (int)Stance.Resistance);
-            int trust = Residents.Cast.Count(r => session.Dominant(r.Id) == (int)Stance.Trust);
-            FilmRow(film, 2, "주민", $"{Residents.Cast.Count}명 가운데 저항 {resist}명 · 신뢰 {trust}명", resist > trust);
+            int trust = Residents.Cast.Count(r => session.Dominant(r.Id) >= (int)Stance.Support);
+            FilmRow(film, 2, "주민", $"{Residents.Cast.Count}명 가운데 저항 {resist}명 · 지지와 예속 {trust}명", resist > trust);
             FilmRow(film, 3, "거부한 세계연합 규칙", $"{session.Refusals.Count}건", false);
             ZeroRoom(content);
             return true;

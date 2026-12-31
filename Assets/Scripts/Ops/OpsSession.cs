@@ -408,7 +408,7 @@ namespace Sector.Ops
                         break;
                 }
             }
-            var text = $"권한 단계 하락: {Stage}단계. 마지막으로 넘겨받은 권한을 돌려줍니다.";
+            var text = $"권한 단계 하락: {Stage}단계. 마지막으로 받은 권한을 세계연합에 돌려줍니다.";
             Write(text);
             return text;
         }

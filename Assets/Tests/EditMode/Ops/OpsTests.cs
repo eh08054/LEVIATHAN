@@ -540,12 +540,12 @@ namespace Sector.Ops.Tests
             foreach (var t in Story.Talks)
                 Assert.NotNull(Residents.Get(t.A), t.Id);
             var s = New();
-            float suspicion = s.StanceValue("c03", Stance.Suspicion);
+            float doubt = s.DependenceOf("c03");
             Run(s, 60);
             Assert.IsTrue(s.ScenesSeen.Contains("y1"), "재희 hands over the contract in the first days");
             Assert.IsTrue(s.ScenesSeen.Contains("r1"), "시온 plays after the night shift in February");
             Assert.IsFalse(s.ScenesSeen.Contains("y3"), "later steps wait for their time");
-            Assert.Greater(s.StanceValue("c03", Stance.Suspicion), suspicion - 5f);
+            Assert.Less(s.DependenceOf("c03"), doubt + 5f, "만수 notices hidden control and does not come to lean on it");
             Assert.IsNotEmpty(s.Overheard);
             var t2 = OpsSession.Load(s.Save());
             Assert.AreEqual(s.Save(), t2.Save());

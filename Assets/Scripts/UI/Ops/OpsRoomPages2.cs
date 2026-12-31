@@ -26,11 +26,11 @@ namespace Sector.UI
 
         static Color StanceInk(int dominant) => dominant switch
         {
-            0 => InkGreen,
-            1 => InkBlue,
-            2 => InkBrown,
-            3 => InkRed,
-            _ => Ink2,
+            0 => InkRed,    // 저항
+            1 => InkBrown,  // 의심
+            2 => Ink2,      // 관망
+            3 => InkGreen,  // 지지
+            _ => InkBlue,   // 예속
         };
 
         static string FieldCode(Field f) => f.ToString().Substring(0, 3).ToUpperInvariant();
@@ -221,7 +221,7 @@ namespace Sector.UI
             paper.Add(scroll);
             var c = scroll.contentContainer;
             Text(c, def.Description, "rm-l rm-lead rmp-desc");
-            Sec(c, $"시행 효과 · {FxWeeks}주 뒤");
+            Sec(c, $"{FxWeeks}주 뒤의 시행 효과");
             bool was = active;
             FxRows(c, CharterFx("p:" + def.Id, s => s.ForceActive(def.Id, !was), removing: was));
 
@@ -236,7 +236,7 @@ namespace Sector.UI
                     Print(p, r.Id, "rmp-person-ph", like ? -2f : 2f);
                     var t = Add(p, "rmp-person-t");
                     Text(t, $"{r.Name} · {r.Job}", "rm-l rmp-person-n");
-                    Text(t, like ? "반기는 정책입니다" : "싫어하는 정책입니다", "rm-l rmp-person-s " + (like ? "rm-good" : "rm-bad"));
+                    Text(t, like ? "이 정책을 지지합니다" : "이 정책에 반대합니다", "rm-l rmp-person-s " + (like ? "rm-good" : "rm-bad"));
                 }
             }
             if (!session.IsUnlocked(def))
@@ -428,16 +428,13 @@ namespace Sector.UI
             // ---- the film
             var film = Film(Add(body, "rmc-film-at"), $"{session.Date:yyyy-MM-dd}", "rm-film--block");
             int dom2 = session.Dominant(def.Id);
-            float topV = Enumerable.Range(0, 4).Max(i => session.StanceValue(def.Id, (Stance)i));
-            FilmRow(film, 1, "가장 강한 입장", dom2 >= 0
-                ? $"{OpsSession.StanceLabel(dom2)} {topV:0} · 네 값 가운데 가장 높고 {Story.StanceFloor:0}을 넘어서 입장이 됩니다"
-                : $"가장 높은 값 {topV:0}이 {Story.StanceFloor:0}에 못 미쳐서 관망입니다", dom2 == 3);
+            FilmRow(film, 1, "입장", DependenceNote(def.Id), dom2 == (int)Stance.Resistance);
             session.MoodHistory.TryGetValue(def.Id, out var moods);
             float mood = session.Mood(def);
             int falling = 0;
             if (moods != null)
                 for (int i = moods.Count - 1; i > 0 && moods[i] < moods[i - 1] - 0.05f; i--) falling++;
-            FilmRow(film, 2, "기분", $"{mood:0}" + (falling >= 2 ? $" · {falling}주째 내림" : "") + " · 40 아래면 감시 카메라에 표시됩니다", mood < 40f);
+            FilmRow(film, 2, "기분", $"{mood:0}" + (falling >= 2 ? $" · {falling}주 연속 내려갔습니다" : "") + " · 40 아래면 감시 카메라에 표시됩니다", mood < 40f);
             var neighbours = Residents.Cast.Where(r => r.Id != def.Id && Society.HomeOf(r.Id) == home).Select(r => r.Name).ToList();
             FilmRow(film, 3, "관계", neighbours.Count > 0
                 ? $"{string.Join(", ", neighbours)}{Josa.Gwa(neighbours.Last())} 같은 {Society.Zones[home].Name}에 삽니다 · 두 사람의 대화가 들리면 녹취로 남깁니다"
@@ -461,7 +458,7 @@ namespace Sector.UI
             var photo = Print(page, def.Id, "rmc-photo", 3f);
             Add(photo, "rmc-clip").pickingMode = PickingMode.Ignore;
 
-            Sec(page, "기분 · 최근 8주");
+            Sec(page, "최근 8주의 기분");
             session.MoodHistory.TryGetValue(def.Id, out var moods);
             var last = (moods ?? new List<float>()).Skip(Math.Max(0, (moods?.Count ?? 0) - 8)).ToList();
             if (last.Count == 0) last.Add(session.Mood(def));
@@ -473,15 +470,19 @@ namespace Sector.UI
             mk.AddToClassList("rm-mk--abs");
             mk.style.right = -6; mk.style.top = MoodY(last.Last(), 110f) - 11f;
 
-            Sec(page, "반기는 정책 · 싫어하는 정책");
-            var chips = Add(page, "rmc-chips");
             foreach (var (ids, like) in new[] { (def.Likes, true), (def.Dislikes, false) })
-                foreach (var pd in ids.Select(Policies.Get).Where(p => p != null))
+            {
+                var list = ids.Select(Policies.Get).Where(p => p != null).ToList();
+                if (list.Count == 0) continue;
+                Sec(page, like ? "지지하는 정책" : "반대하는 정책");
+                var chips = Add(page, "rmc-chips");
+                foreach (var pd in list)
                 {
                     var chip = Text(chips, pd.Name + (session.IsActive(pd.Id) ? " · 시행 중" : ""), "rm-l rmc-chip");
                     chip.style.borderLeftColor = like ? InkGreen : InkRed;
                 }
-            if (def.Likes.Length + def.Dislikes.Length == 0) Text(chips, "정책에 대한 뚜렷한 반응이 없습니다.", "rm-l rm-lead");
+            }
+            if (def.Likes.Length + def.Dislikes.Length == 0) Text(page, "정책에 대한 뚜렷한 의견이 없습니다.", "rm-l rm-lead");
 
             Sec(page, "하는 말");
             Text(page, $"“{session.Line(def) ?? def.Theme}”", "rm-l rmc-quote");
@@ -510,25 +511,11 @@ namespace Sector.UI
         {
             var hd = Add(page, "rm-org");
             hd.style.marginRight = 0;
-            Text(hd, "입장 · 리바이어던에 대한 태도", "rm-l rm-org-text");
+            Text(hd, "입장", "rm-l rm-org-text");
             Text(hd, $"{session.Date:yyyy.MM}", "rm-l rm-org-text");
             int dom = session.Dominant(def.Id);
-            for (int i = 0; i < 4; i++)
-            {
-                float v = session.StanceValue(def.Id, (Stance)i);
-                var row = Add(page, "rmc-bar-row");
-                Text(row, Story.StanceName((Stance)i), "rm-l rmc-bar-n");
-                var bar = Add(row, "rmc-bar");
-                var fill = Add(bar, "rmc-bar-f");
-                fill.style.width = Length.Percent(Mathf.Clamp(v, 0f, 100f));
-                var ink = StanceInk(i);
-                fill.style.backgroundColor = new Color(ink.r, ink.g, ink.b, 0.55f);
-                var floor = Add(bar, "rmc-bar-floor");
-                floor.style.left = Length.Percent(Story.StanceFloor);
-                if (i == dom) { Mark(row, 1, i == 3); }
-                var vl = Text(row, $"{v:0}", "rm-l rm-num rmc-bar-v");
-                if (i == dom) vl.style.color = ink;
-            }
+            var ink = StanceInk(dom);
+            DependenceBar(page, def.Id, new Color(ink.r, ink.g, ink.b, 0.55f), "rmc-bar-row", "rm-l rmc-bar-n", "rmc-bar", "rmc-bar-f", "rm-l rm-num rmc-bar-v", "rm-l rmc-bar-n", new Color(0.11f, 0.12f, 0.14f, 0.45f));
             Text(page, StanceTrail(def.Id), "rm-l rmc-trail");
             var changes = session.StanceLog.Where(c => c.Id == def.Id).ToList();
             if (changes.Count > 0)
@@ -541,7 +528,7 @@ namespace Sector.UI
 
             if (wide)
             {
-                Text(page, $"입장을 나타내는 네 값은 매주 바뀝니다. 기분, 이 사람이 반기거나 싫어하는 정책, 통제 정책과 유도 정책의 비중, 숨은 통제를 얼마나 눈치채는지가 영향을 줍니다. 가장 높은 값이 {Story.StanceFloor:0}을 넘으면 그 값이 입장이 됩니다.", "rm-l rm-lead rmc-note");
+                Text(page, DependenceHelp, "rm-l rm-lead rmc-note");
                 Sec(page, "입장 변화 기록");
                 foreach (var ch in changes.AsEnumerable().Reverse().Take(6))
                 {
@@ -637,7 +624,7 @@ namespace Sector.UI
 
         void TalkSheet(VisualElement page, ResidentDef def)
         {
-            Org(page, "청취 기록 · 엿들은 대화");
+            Org(page, "엿들은 대화");
             var talks = session.Overheard.AsEnumerable().Reverse()
                 .Select(o => (o.Day, talk: Story.TalkOf(o.Id)))
                 .Where(x => x.talk != null && (x.talk.A == def.Id || x.talk.B == def.Id)).Take(4).ToList();
@@ -645,7 +632,7 @@ namespace Sector.UI
             foreach (var (day, talk) in talks)
             {
                 var other = Residents.Get(talk.A == def.Id ? talk.B : talk.A);
-                Sec(page, $"{OpsSession.Start.AddDays(day):yyyy.MM.dd} · {other?.Name}{Josa.Gwa(other?.Name)}");
+                Sec(page, $"{OpsSession.Start.AddDays(day):yyyy.MM.dd}, {other?.Name}{Josa.Gwa(other?.Name)} 나눈 대화");
                 foreach (var line in talk.Lines)
                     Text(page, $"{Residents.Get(line.Who == 0 ? talk.A : talk.B)?.Name}: {line.Text}", "rm-l rmc-tr-l");
             }
@@ -797,7 +784,7 @@ namespace Sector.UI
             int sec = 2;
             if (fits.Count > 0)
             {
-                Sec(c, $"{sec++}. 모듈 · 하나를 고릅니다");
+                Sec(c, $"{sec++}. 모듈을 하나 고릅니다");
                 foreach (var m in fits)
                 {
                     var mm = m;
@@ -812,7 +799,7 @@ namespace Sector.UI
                     c.Add(b);
                 }
             }
-            Sec(c, $"{sec}. 지은 뒤 · {FxWeeks}주");
+            Sec(c, $"{sec}. 지은 뒤 {FxWeeks}주 동안의 효과");
             if (def.Power > 0) Row(c, "행정력", $"+{def.Power:0} / 주", "rm-good");
             if (def.Info > 0) Row(c, "정보", $"+{def.Info:0} / 주", "rm-good");
             string module = selectedModule;

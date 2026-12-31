@@ -11,7 +11,7 @@ namespace Sector.UI
     // Left: the research running now (a ring with its icon, weeks left, the boost condition) and a summary. Centre:
     // raised branch tabs over a graph that shows only the chosen research and its neighbours (what it needs on the
     // left, what it opens on the right, its 택일 partner or same-tier sibling above or below), with arrows. Right: the
-    // research's picture, name, the job it moves (업무 이관), 연구 효과 and 해금 내용, and below it the progress or the
+    // research's picture, name, the job it moves (업무 이관), 연구 효과 and what it opens, and below it the progress or the
     // start button. Translucent panels over a faint city picture. Art: Resources/UiKit3 (python Tools/Art/research_ui.py:
     // line icons per research, raised 9-slice pieces, the glow, the city). Styles: Pages.uss (rr-*). Keep the tut-*
     // names (OpsTutorial.cs).
@@ -454,7 +454,7 @@ namespace Sector.UI
             var unlocks = UnlocksOf(def);
             if (unlocks.Count > 0)
             {
-                Sec3(inner, "unlock", "해금 내용");
+                Sec3(inner, "unlock", "연구 완료 시 해금되는 작업");
                 foreach (var (icon, name, note) in unlocks)
                 {
                     var row = Add(inner, "rr-un");

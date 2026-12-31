@@ -55,9 +55,9 @@ namespace Sector.UI
             JudgmentTable(body);
             var record = $"통제 정책 비중 {session.ControlShare * 100f:0}% · 거부한 세계연합 규칙 {session.Refusals.Count}건";
             if (session.Committee)
-                record += " · 주민 위원회 있음";
+                record += " · 주민 위원회: 있음";
             if (session.Petition)
-                record += " · 주민 청원 접수됨";
+                record += " · 주민 청원: 있음";
             Text(body, record, "ops-note");
             var options = Add(body, "ops-options");
             foreach (var statement in session.Statements)

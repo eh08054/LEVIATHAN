@@ -103,7 +103,7 @@ namespace Sector.UI
                 if (c != null) { sfx.Play(Cue.Select); ShowCrisis(c); }
             });
 
-            mhEnergy = Chip("res-energy", IconKind.Bolt, Caution, "행정력: 정책을 시행하고 연구를 시작하고 시설을 짓는 데 씁니다. 매주 들어오는 행정력에서 정책과 시설의 유지비를 뺀 만큼 쌓입니다.");
+            mhEnergy = Chip("res-energy", IconKind.Bolt, Caution, "행정력: 정책과 시설의 유지비, 연구 시작, 시설 건설, 사건과 이상 징후 대응에 씁니다. 매주 들어오는 행정력에서 정책과 시설의 유지비를 뺀 만큼 쌓입니다.");
             mhInfo = Chip("res-info", IconKind.Data, Palette.Cyan, "정보: 연구를 시작하고 주민 분석을 실행하는 데 씁니다.");
             mhPop = Chip("res-pop", IconKind.People, new Color(0.75f, 0.88f, 1f), "리바이어던이 관리하는 지구의 인구");
 

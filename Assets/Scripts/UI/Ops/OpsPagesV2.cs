@@ -24,7 +24,8 @@ namespace Sector.UI
             (Page.Report, "보고서", "한 달의 결산"),
             (Page.Log, "기록", "리바이어던이 한 일"),
         };
-        static readonly Color[] StanceTints = { new Color32(53, 201, 232, 255), new Color32(160, 140, 255, 255), new Color32(242, 160, 61, 255), new Color32(238, 90, 90, 255) };
+        // 저항, 의심, 관망, 지지, 예속
+        static readonly Color[] StanceTints = { new Color32(238, 90, 90, 255), new Color32(242, 160, 61, 255), new Color32(140, 155, 178, 255), new Color32(53, 201, 232, 255), new Color32(160, 140, 255, 255) };
 
         // ------------------------------------------------------------------ frame
 
@@ -229,9 +230,9 @@ namespace Sector.UI
             if (likes.Count + dislikes.Count > 0)
             {
                 var who = Add(card, "pg2-who");
-                if (likes.Count > 0) Text(who, "반기는 정책", "pg2-who-label");
+                if (likes.Count > 0) Text(who, "지지하는 정책", "pg2-who-label");
                 foreach (var r in likes) Face(who, r.Id, "pg2-face").tooltip = r.Name;
-                if (dislikes.Count > 0) Text(who, "싫어하는 정책", "pg2-who-label pg2-who-label--gap");
+                if (dislikes.Count > 0) Text(who, "반대하는 정책", "pg2-who-label pg2-who-label--gap");
                 foreach (var r in dislikes) Face(who, r.Id, "pg2-face pg2-face--bad").tooltip = r.Name;
             }
 
@@ -349,19 +350,11 @@ namespace Sector.UI
             else if (citizenTab == 2) { RenderCitizenStory(content, def); }
             else
             {
-                for (int i = 0; i < 4; i++)
-                {
-                    float v = session.StanceValue(def.Id, (Stance)i);
-                    var row = Add(content, "pg2-bar-row");
-                    Text(row, Story.StanceName((Stance)i), "pg2-bar-name");
-                    var bar = Add(row, "pg2-bar"); var f = Add(bar, "pg2-bar-fill");
-                    f.style.width = Length.Percent(v); f.style.backgroundColor = StanceTints[i];
-                    Text(row, $"{v:0}", "pg2-bar-value num");
-                }
+                DependenceBar(content, def.Id, StanceTints[session.Dominant(def.Id)], "pg2-bar-row", "pg2-bar-name", "pg2-bar", "pg2-bar-fill", "pg2-bar-value num", "pg2-bar-name", new Color(1f, 1f, 1f, 0.35f));
                 Text(content, "정책에 대한 반응", "pg2-h4");
                 string Names(IEnumerable<string> ids) => string.Join(", ", ids.Select(Policies.Get).Where(p => p != null).Select(p => p.Name + (session.IsActive(p.Id) ? " ●" : "")));
-                if (def.Likes.Length > 0) Text(content, "반기는 정책 · " + Names(def.Likes), "pg2-line");
-                if (def.Dislikes.Length > 0) Text(content, "싫어하는 정책 · " + Names(def.Dislikes), "pg2-line");
+                if (def.Likes.Length > 0) Text(content, "지지하는 정책: " + Names(def.Likes), "pg2-line");
+                if (def.Dislikes.Length > 0) Text(content, "반대하는 정책: " + Names(def.Dislikes), "pg2-line");
                 Text(content, def.Bio, "pg2-line pg2-line--dim");
             }
             var foot = Add(side, "pg2-side-foot pg2-btnrow");

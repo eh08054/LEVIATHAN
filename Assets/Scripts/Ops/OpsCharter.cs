@@ -112,7 +112,7 @@ namespace Sector.Ops
             var tr = CharterParts[(int)Charter.Trust];
             if (survey)
             {
-                int support = Residents.Cast.Count(r => Dominant(r.Id) == (int)Stance.Trust || Dominant(r.Id) == (int)Stance.Reliance);
+                int support = Residents.Cast.Count(r => Dominant(r.Id) >= (int)Stance.Support);
                 int against = Residents.Cast.Count(r => Dominant(r.Id) == (int)Stance.Resistance);
                 // Seen control weighs on whether people accept the rule, however content they are.
                 float control = Active.Where(p => Policies.Get(p.Key).Kind == PolicyKind.Control).Sum(p => p.Value.Intensity);

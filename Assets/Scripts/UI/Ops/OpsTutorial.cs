@@ -29,7 +29,7 @@ namespace Sector.UI
         // the scripted option of the waiting event (OptimalFor plays the city ahead, so it is worked out once)
         [NonSerialized] string tutEventId;
         [NonSerialized] int tutEventPick;
-        [NonSerialized] bool tutEventBest;
+        [NonSerialized] bool tutEventBest, tutEventBlocked;
 
         void BeginTutorial(bool watched)
         {
@@ -234,8 +234,9 @@ namespace Sector.UI
                     return Spot(button, "주민 사건",
                         "사건이 일어나면 시간이 멈추고, 리바이어던이 대응 방법을 고릅니다. 대응마다 4주 뒤 도시 평가 지표가 바뀔 범위가 표시되고, '… 기준 최선' 표시는 어떤 기준으로 보았을 때 가장 좋은 대응인지 알려 줍니다. " +
                         (tutEventBest ? "세계연합은 도시 평가 지표의 합으로 운영을 평가하므로, 이번에는 세계연합 평가 기준으로 가장 좋은 대응을 고릅니다. "
-                         : option.Tag == ResponseTag.Guide ? "이번 사건은 세계연합 평가 기준으로 대응 사이에 차이가 거의 없으므로, 주민이 개입을 알아채지 못하는 [유도] 대응을 고릅니다. "
-                         : "이번 사건은 세계연합 평가 기준으로 대응 사이에 차이가 거의 없으므로, 첫 번째 대응을 고릅니다. ") +
+                         : (tutEventBlocked ? "세계연합 평가 기준으로 가장 좋은 대응은 지금 고를 수 없습니다. 그래서 "
+                                            : "이번 사건은 어느 대응을 골라도 세계연합 평가 기준으로는 결과가 같아서, 그 기준의 '최선' 표시가 붙은 대응이 없습니다. 그래서 ") +
+                           (option.Tag == ResponseTag.Guide ? "주민이 개입을 알아채지 못하는 [유도] 대응을 고릅니다. " : "고를 수 있는 대응 가운데 첫 번째를 고릅니다. ")) +
                         $"'{option.Label}'{Eul(option.Label)} 누르십시오.");
                 }
                 case Tutorial.Step.Scene:
@@ -282,7 +283,7 @@ namespace Sector.UI
                         return Spot(Named("tut-field-" + def.Field), $"첫 정책: {def.Name}", $"{def.Name}{Eun(def.Name)} {field} 분야의 정책입니다. 왼쪽에서 '{field}'{Eul(field)} 누르십시오.");
                     return Spot(Named("tut-enable-" + def.Id), $"첫 정책: {def.Name}",
                         $"{def.Name}{Eun(def.Name)} 식료품과 생필품을 가구마다 정해진 양만큼 나눠 주는 [통제] 정책입니다. 입주 첫 달에는 주민의 생활이 아직 자리 잡지 않아서, 배급으로 생활 복지와 사회 안정이 오릅니다. " +
-                        "다만 [통제] 정책은 주민이 알아채기 때문에 주민 신뢰가 조금씩 떨어지고, 시간이 지날수록 효과가 약해집니다. 연구를 마쳐 [유도] 정책을 선택할 수 있게 되면 그 정책으로 바꾸는 것이 좋습니다. '시행'을 누르십시오.");
+                        "다만 [통제] 정책은 주민이 알아채기 때문에, 석 달마다 하는 주민 설문에서 주민 신뢰를 낮춥니다. 또 시간이 지날수록 효과가 약해집니다. 연구를 마쳐 [유도] 정책을 선택할 수 있게 되면 그 정책으로 바꾸는 것이 좋습니다. '시행'을 누르십시오.");
                 }
                 case Tutorial.Step.Build:
                 {
@@ -388,6 +389,8 @@ namespace Sector.UI
                 var best = Tutorial.Criteria(session, def);
                 tutEventPick = Tutorial.EventOption(session, def, best);
                 tutEventBest = Tutorial.BestForUnion(best[tutEventPick]);
+                // a World Union best exists but cannot be chosen now (else every option ties under that criterion)
+                tutEventBlocked = !tutEventBest && Enumerable.Range(0, def.Options.Count).Any(o => Tutorial.BestForUnion(best[o]));
             }
             return tutEventPick;
         }

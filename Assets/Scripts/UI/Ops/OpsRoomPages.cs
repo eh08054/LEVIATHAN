@@ -229,7 +229,7 @@ namespace Sector.UI
             var film = Film(Add(body, "rmr-film-at"), $"{session.Date:yyyy-MM-dd}", "rm-film--block");
             bool done = session.HasResearch(sel.Id), running = session.CurrentResearch == sel.Id;
             bool can = session.CanResearch(sel.Id, out var reason);
-            if (running) FilmRow(film, 1, $"연구 중 · {session.ResearchProgress * 100f:0}%", $"'{sel.Concept}' 업무를 넘겨받는 중 · {WeeksLeft}주 남음", false);
+            if (running) FilmRow(film, 1, $"연구 중 · {session.ResearchProgress * 100f:0}%", $"'{sel.Concept}' 업무 이임 중 · {WeeksLeft}주", false);
             else if (done) FilmRow(film, 1, "완료", $"'{sel.Concept}' 업무를 리바이어던이 맡고 있습니다", false);
             else if (can) FilmRow(film, 1, "연구 가능", $"정보 {sel.Info:0} · 행정력 {sel.Energy:0} · {sel.Weeks}주", false);
             else FilmRow(film, 1, "시작할 수 없음", reason, true);
@@ -399,9 +399,9 @@ namespace Sector.UI
             var unlocks = UnlocksOf(def);
             if (unlocks.Count > 0)
             {
-                Sec(c, "3. 해금 내용");
+                Sec(c, "3. 연구 완료 시 해금되는 작업");
                 foreach (var (_, name, note) in unlocks)
-                    Row(c, name.StartsWith("다음 연구") ? "다음 연구" : name.StartsWith("정책") ? "정책" : name.StartsWith("사건") ? "사건" : "해금",
+                    Row(c, name.StartsWith("다음 연구") ? "다음 연구" : name.StartsWith("정책") ? "정책" : name.StartsWith("사건") ? "사건" : "그 밖",
                         name.StartsWith("다음 연구: ") ? $"{name.Substring(7)} ({note})" : $"{name} · {note}");
             }
             if (def.IsDoctrine)
@@ -928,7 +928,7 @@ namespace Sector.UI
                 row.Add(ok);
                 return;
             }
-            Sec(page, "대응 · 하나를 고르십시오");
+            Sec(page, "대응을 하나 고르십시오");
             RoomResponses(page, a, res => OpenRoomFile(null, res, a), false);
             Text(page, "개인정보 수집 동의: 동의함 (기본값)", "rm-l rmw-fine");
         }

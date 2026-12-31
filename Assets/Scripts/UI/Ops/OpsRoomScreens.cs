@@ -163,7 +163,7 @@ namespace Sector.UI
                     foreach (var (k, v) in new[] { ("1쪽 배경", "도시와 리바이어던이 맡은 일"), ("2쪽 목표", "연말 판정 기준과 실패 조건"),
                                                   ("3쪽 지금 도시", "부임한 날의 지표와 지구"), ("4쪽 운영 방법", "화면에서 무엇을 누르는지") })
                         Wide(Row(left, k, v));
-                    Org(right, "섹터 알파 · 시험 운영 개요");
+                    Org(right, "섹터 알파 시험 운영 개요");
                     Text(right, "도시는 이렇게 시작합니다", "rm-l rm-h1");
                     Wide(Row(right, "도시 규모", $"{session.Zones}개 지구 · 인구 {Population(session.ManagedPopulation)}"));
                     Wide(Row(right, "맡은 정책 분야", string.Join(" · ", session.OpenFields.Select(Policies.FieldName))));
@@ -239,7 +239,7 @@ namespace Sector.UI
                     Sec(left, "자율성(실질)");
                     Text(left, BriefAutonomy, "rm-l rm-lead");
 
-                    Org(right, "지구 긴장도 · 높은 순서");
+                    Org(right, "긴장도가 높은 지구");
                     Text(right, "긴장이 쌓이는 곳", "rm-l rm-h1");
                     foreach (var z in Enumerable.Range(0, Society.Zones.Count).Where(session.ZoneOpen).OrderByDescending(z => session.ZoneTension[z]).Take(6))
                     {
@@ -257,7 +257,7 @@ namespace Sector.UI
                 {
                     var items = BriefHowItems();
                     Text(left, "운영 방법", "rm-l rm-h1");
-                    Org(right, "운영 방법 · 이어서");
+                    Org(right, "운영 방법 (이어서)");
                     Text(right, "자원과 시간", "rm-l rm-h1");
                     for (int i = 0; i < items.Count; i++)
                     {
@@ -526,7 +526,7 @@ namespace Sector.UI
 
             // the transcript, typed line by line; a click on it shows the next line
             var tr = Paper(content, "rms-tr");
-            Org(tr, "녹취록 · 관찰 기록");
+            Org(tr, "관찰 녹취록");
             Text(tr, def.Title, "rm-l rm-h1");
             Text(tr, $"{a.Name}의 이야기 · {def.Step}장 · {a.Name}, {b.Name}", "rm-l rm-lead");
             var lines = new ScrollView();

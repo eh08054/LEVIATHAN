@@ -298,7 +298,7 @@ namespace Sector.UI
             {
                 float sat = session.GroupSat[(int)group];
                 if (sat < OpsTuning.GroupUnrestPoint)
-                    items.Add((sat < 25f ? 2 : 1, $"{Society.Get(group).Name} 불만 누적 ({sat:0})", "집단 시위와 민원이 늘어납니다. 이 집단이 반기는 정책을 시행해 보십시오."));
+                    items.Add((sat < 25f ? 2 : 1, $"{Society.Get(group).Name} 불만 누적 ({sat:0})", "집단 시위와 민원이 늘어납니다. 이 집단이 지지하는 정책을 시행해 보십시오."));
             }
             if (session.LowStabilityMonths > 0)
                 items.Add((2, $"사회 안정 {OpsTuning.EmergencyStability:0} 미만 ({session.LowStabilityMonths}/{OpsTuning.EmergencyMonths}개월)",

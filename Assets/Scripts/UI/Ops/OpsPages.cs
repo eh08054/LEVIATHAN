@@ -793,7 +793,7 @@ namespace Sector.UI
                 }
             }
             Chips("반김", def.Likes, true);
-            Chips("싫어하는 정책", def.Dislikes, false);
+            Chips("반대하는 정책", def.Dislikes, false);
             Text(left, "밝게 표시된 정책은 지금 시행 중", "ops-note");
 
             var right = Add(columns, "citizen-col");

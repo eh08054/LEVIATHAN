@@ -100,7 +100,8 @@ namespace Sector.Ops
 
         static Action<OpsSession> Later(string name) => s => Mark(s, name);
 
-        static Action<OpsSession> Lean(string id, Stance stance, float by) => s => s.Shift(id, stance, by, "사건");
+        // moves a resident's dependence on LEVIATHAN (의존도, 0-100): up toward 지지 and 예속, down toward 의심 and 저항
+        static Action<OpsSession> Lean(string id, float by) => s => s.Depend(id, by, "사건");
 
         static Action<OpsSession> Both(params Action<OpsSession>[] actions) => s =>
         {
@@ -123,7 +124,7 @@ namespace Sector.Ops
                 Options =
                 {
                     Control("자정이 지나면 가로등을 끕니다", "자정이 지나면 가로등이 꺼집니다. 이서아는 잠을 잘 수 있게 되었지만, 새벽에 퇴근하는 작업자들은 불이 꺼진 골목을 지나야 합니다.", new Delta(happiness: -1f, cohesion: 2f, felt: -2f), 0f, Later("lamp_off")),
-                    Guide("주민마다 귀가 시간을 학습해서 가로등 밝기를 맞춥니다", "가로등이 주민마다 귀가 시간에 맞춰 밝기를 바꿉니다. 이서아는 새벽 퇴근길은 밝고, 잠자는 동안에는 창밖이 어두워졌다며 만족해합니다.", new Delta(happiness: 2f, cohesion: 1f, real: -2f), "tech1", 0f, Lean("c02", Stance.Reliance, 3f)),
+                    Guide("주민마다 귀가 시간을 학습해서 가로등 밝기를 맞춥니다", "가로등이 주민마다 귀가 시간에 맞춰 밝기를 바꿉니다. 이서아는 새벽 퇴근길은 밝고, 잠자는 동안에는 창밖이 어두워졌다며 만족해합니다.", new Delta(happiness: 2f, cohesion: 1f, real: -2f), "tech1", 0f, Lean("c02", 3f)),
                     Accept("가로등을 따뜻한 색으로 바꿉니다", "가로등을 따뜻한 색으로 바꾸자, 가로등에 대한 민원이 한동안 들어오지 않았습니다.", new Delta(happiness: 2f, stability: 1f), 10f),
                 },
             },
@@ -133,7 +134,7 @@ namespace Sector.Ops
                 Text = "광장 주변 주민들이 밤마다 이어지는 거리 공연에 항의했습니다. 공연하는 사람 가운데에는 낮에 공사 현장에서 일하는 류시온도 있습니다.",
                 Options =
                 {
-                    Control("공연 허가제를 도입합니다", "허가증을 받은 공연만 남으면서 광장 주변의 밤이 조용해졌습니다. 허가를 받지 못한 류시온은 광장 공연을 그만두었습니다.", new Delta(happiness: -1f, stability: 2f, felt: -2f), 0f, Lean("c10", Stance.Suspicion, 4f)),
+                    Control("공연 허가제를 도입합니다", "허가증을 받은 공연만 남으면서 광장 주변의 밤이 조용해졌습니다. 허가를 받지 못한 류시온은 광장 공연을 그만두었습니다.", new Delta(happiness: -1f, stability: 2f, felt: -2f), 0f, Lean("c10", -2f)),
                     Guide("벤치와 조명을 옮겨서 공연하는 곳을 광장 끝으로 유도합니다", "공연하는 사람들이 벤치와 조명을 따라 광장 끝으로 옮겨 갔고, 주거 단지 쪽으로 넘어가는 소리가 줄었습니다.", new Delta(happiness: 1f, cohesion: 2f, real: -2f), "tech1"),
                     Accept("광장에 방음벽을 세웁니다", "광장 둘레에 방음벽을 세우자 주변 주민들의 항의가 멈췄습니다. 공연은 전처럼 밤마다 이어집니다.", new Delta(happiness: 1f, stability: 1f), 15f),
                 },
@@ -172,7 +173,7 @@ namespace Sector.Ops
                 Condition = s => s.Indices[Index.Stability] < 50f,
                 Options =
                 {
-                    Control("다른 지구의 인력을 물류 센터에 배정합니다", "다른 지구에서 온 인력으로 배송은 이어졌습니다. 이서아는 일자리를 잃지 않았지만, 자기 자리를 다른 사람이 채웠다며 화를 냈습니다.", new Delta(happiness: -2f, stability: 3f, cohesion: 2f, felt: -4f), 0f, Lean("c02", Stance.Resistance, 5f)),
+                    Control("다른 지구의 인력을 물류 센터에 배정합니다", "다른 지구에서 온 인력으로 배송은 이어졌습니다. 이서아는 일자리를 잃지 않았지만, 자기 자리를 다른 사람이 채웠다며 화를 냈습니다.", new Delta(happiness: -2f, stability: 3f, cohesion: 2f, felt: -4f), 0f, Lean("c02", -5f)),
                     Guide("작업 거부에 참가한 사람마다 맞춤 보너스를 제안합니다", "보너스를 받은 작업자들이 한 명씩 일터로 돌아가면서, 작업 거부는 사흘 만에 끝났습니다. 끝까지 남아 있던 이서아는 먼저 돌아간 동료들과 사이가 멀어졌습니다.", new Delta(happiness: 1f, stability: 3f, real: -3f), "psy1", 0f, Later("strike_split")),
                     Accept("배송 할당량을 낮춥니다", "작업 거부는 하루 만에 끝났습니다.", new Delta(happiness: 3f, stability: 2f, cohesion: -2f), 15f),
                 },
@@ -183,9 +184,9 @@ namespace Sector.Ops
                 Text = "'리바이어던이 집 안의 대화를 엿듣는다'는 글이 지구 게시판에 퍼지고 있습니다. 박만수는 이 글을 처음 올린 사람이 누구인지 묻습니다.",
                 Options =
                 {
-                    Control("허위 사실 유포를 단속합니다", "게시글은 지워졌습니다. 박만수가 글이 지워진 일을 소식지에 실으면서, 지운 이유를 묻는 주민이 늘었습니다.", new Delta(stability: 2f, felt: -4f), 0f, Lean("c03", Stance.Suspicion, 6f)),
+                    Control("허위 사실 유포를 단속합니다", "게시글은 지워졌습니다. 박만수가 글이 지워진 일을 소식지에 실으면서, 지운 이유를 묻는 주민이 늘었습니다.", new Delta(stability: 2f, felt: -4f), 0f, Lean("c03", -4f)),
                     Guide("소문을 반박하는 글을 피드 위쪽에 올립니다", "반박 글이 피드 맨 위에 걸리자, 소문을 퍼뜨리는 글은 사흘 만에 줄었습니다. 박만수는 소문을 처음 올린 사람을 끝내 찾지 못했습니다.", new Delta(stability: 3f, real: -3f), "psy2"),
-                    Accept("리바이어던이 어떤 데이터를 모으는지 공개합니다", "리바이어던이 모으는 데이터의 종류와 쓰임을 41쪽짜리 자료로 공개했습니다. 박만수는 자료를 끝까지 읽고, 궁금한 점을 정리해 소식지에 실었습니다.", new Delta(stability: 1f, cohesion: -2f, felt: 3f), 0f, Lean("c03", Stance.Trust, 4f)),
+                    Accept("리바이어던이 어떤 데이터를 모으는지 공개합니다", "리바이어던이 모으는 데이터의 종류와 쓰임을 41쪽짜리 자료로 공개했습니다. 박만수는 자료를 끝까지 읽고, 궁금한 점을 정리해 소식지에 실었습니다.", new Delta(stability: 1f, cohesion: -2f, felt: 3f), 0f, Lean("c03", 2f)),
                 },
             },
             new EventDef
@@ -210,7 +211,7 @@ namespace Sector.Ops
                 Options =
                 {
                     Control("요약 보고서만 제출합니다", "점검은 짧게 끝났습니다. 다만 점검단은 요약 보고서에 없는 자료를 나중에 따로 보내 달라고 요청했습니다.", new Delta(stability: 1f, felt: -1f), 0f, Later("audit_short")),
-                    Guide("좋은 지표가 먼저 보이도록 보고서를 구성합니다", "점검단은 좋은 지표 위주로 정리된 보고서를 보고 운영이 순조롭다고 평가했습니다. 윤재희는 보고서 뒤쪽에 실린 지구별 긴장도 표에 따로 표시를 해 두었습니다.", new Delta(cohesion: 2f, real: -1f), null, 0f, Lean("c07", Stance.Suspicion, 3f)),
+                    Guide("좋은 지표가 먼저 보이도록 보고서를 구성합니다", "점검단은 좋은 지표 위주로 정리된 보고서를 보고 운영이 순조롭다고 평가했습니다. 윤재희는 보고서 뒤쪽에 실린 지구별 긴장도 표에 따로 표시를 해 두었습니다.", new Delta(cohesion: 2f, real: -1f), null, 0f, Lean("c07", -2f)),
                     Accept("모든 기록을 공개합니다", "점검단은 사흘 동안 머물렀고, 지적 사항 14건을 남겼습니다. 세계연합은 석 달 뒤에 이행 상황을 확인하겠다고 알려 왔습니다.", new Delta(cohesion: -2f, felt: 3f), 0f, Later("audit_findings")),
                 },
             },
@@ -236,7 +237,7 @@ namespace Sector.Ops
                 {
                     Control("같은 곡을 계속 내보내지 못하게 제한합니다", "추천 목록에서 그 노래가 빠지자, 사람들은 직접 그 노래를 찾아서 들었습니다.", new Delta(happiness: -1f, felt: -2f, real: 2f)),
                     Guide("추천 목록에 다른 곡을 조금씩 섞습니다", "추천 목록에 다른 곡이 섞이면서 류시온의 노래는 몇 주에 걸쳐 1위에서 내려왔습니다. 광장에서 다른 사람들의 노래도 들리기 시작했습니다.", new Delta(happiness: 1f, real: -2f), "psy2"),
-                    Accept("유행이니 그대로 둡니다", "류시온의 노래는 계속 추천 목록 1위에 머물렀습니다. 류시온은 광장 공연 요청을 전보다 많이 받습니다.", new Delta(happiness: 1f, cohesion: 2f), 0f, Lean("c10", Stance.Trust, 3f)),
+                    Accept("유행이니 그대로 둡니다", "류시온의 노래는 계속 추천 목록 1위에 머물렀습니다. 류시온은 광장 공연 요청을 전보다 많이 받습니다.", new Delta(happiness: 1f, cohesion: 2f), 0f, Lean("c10", 2f)),
                 },
             },
             new EventDef
@@ -247,9 +248,9 @@ namespace Sector.Ops
                 Options =
                 {
                     Control("수업 시간에는 추천 학습 경로를 따르게 합니다", "수업 시간에는 모든 아이가 추천 학습 경로를 따릅니다. 오민지가 맡은 일은 출석 확인과 태블릿 관리만 남았습니다.", new Delta(cohesion: 2f, felt: -3f), 0f,
-                        Both(Later("teacher_sidelined"), Lean("c09", Stance.Suspicion, 6f))),
-                    Guide("교사 화면에 '추천 질문'을 띄웁니다", "오민지는 교사 화면에 뜨는 추천 질문으로 수업을 이끕니다. 아이들의 대답이 늘었고, 오민지는 수업 준비 시간이 줄었다고 말합니다.", new Delta(happiness: 2f, stability: 1f, cohesion: 1f, real: -2f), "edu2", 0f, Lean("c09", Stance.Reliance, 4f)),
-                    Accept("하루 한 시간은 교사가 수업하게 합니다", "하루 한 시간은 오민지가 직접 수업합니다. 오민지는 그 시간에 아이들끼리 토론을 하게 합니다.", new Delta(happiness: 2f, cohesion: -2f), 0f, Lean("c09", Stance.Trust, 4f)),
+                        Both(Later("teacher_sidelined"), Lean("c09", -4f))),
+                    Guide("교사 화면에 '추천 질문'을 띄웁니다", "오민지는 교사 화면에 뜨는 추천 질문으로 수업을 이끕니다. 아이들의 대답이 늘었고, 오민지는 수업 준비 시간이 줄었다고 말합니다.", new Delta(happiness: 2f, stability: 1f, cohesion: 1f, real: -2f), "edu2", 0f, Lean("c09", 4f)),
+                    Accept("하루 한 시간은 교사가 수업하게 합니다", "하루 한 시간은 오민지가 직접 수업합니다. 오민지는 그 시간에 아이들끼리 토론을 하게 합니다.", new Delta(happiness: 2f, cohesion: -2f), 0f, Lean("c09", 2f)),
                 },
             },
             new EventDef
@@ -273,7 +274,7 @@ namespace Sector.Ops
                 {
                     Control("사람이 결재하는 절차를 유지합니다", "결재는 계속 윤재희를 거칩니다. 윤재희는 하루에 세 번 결재함을 열어 리바이어던의 판단을 확인합니다.", new Delta(stability: 1f, cohesion: -1f)),
                     Guide("자동 승인을 기본값으로 둡니다", "자동 승인으로 바뀐 뒤, 윤재희가 직접 확인하는 결정은 한 주에 몇 건으로 줄었습니다.", new Delta(cohesion: 2f, real: -2f), "psy3", 0f, s => s.Flags.Add("auto_approve")),
-                    Accept("감독관에게 새 업무를 맡깁니다", "윤재희는 분기마다 하는 주민 설문을 맡았습니다. 윤재희는 설문에 '리바이어던에게 하고 싶은 말'이라는 문항을 새로 넣었습니다.", new Delta(happiness: 1f), 0f, Lean("c07", Stance.Trust, 4f)),
+                    Accept("감독관에게 새 업무를 맡깁니다", "윤재희는 분기마다 하는 주민 설문을 맡았습니다. 윤재희는 설문에 '리바이어던에게 하고 싶은 말'이라는 문항을 새로 넣었습니다.", new Delta(happiness: 1f), 0f, Lean("c07", 2f)),
                 },
             },
             new EventDef
@@ -297,7 +298,7 @@ namespace Sector.Ops
                 {
                     Control("추천의 정확도를 일부러 낮춥니다", "추천이 가끔 틀리자 사람들이 안심했습니다.", new Delta(happiness: -1f, felt: 2f, cohesion: -1f)),
                     Guide("'우연의 일치' 사례를 모아 함께 보여 줍니다", "'우연의 일치' 사례가 함께 실리자, 추천이 지나치게 정확하다는 기사는 더 나오지 않았습니다.", new Delta(happiness: 1f, real: -2f), "psy2"),
-                    Accept("추천이 만들어지는 원리를 설명하는 페이지를 엽니다", "설명 페이지가 열렸습니다. 박만수는 그 내용을 소식지에 옮겨 싣고, 이해하기 어려운 부분에 질문을 달았습니다.", new Delta(felt: 1f), 0f, Lean("c03", Stance.Trust, 3f)),
+                    Accept("추천이 만들어지는 원리를 설명하는 페이지를 엽니다", "설명 페이지가 열렸습니다. 박만수는 그 내용을 소식지에 옮겨 싣고, 이해하기 어려운 부분에 질문을 달았습니다.", new Delta(felt: 1f), 0f, Lean("c03", 2f)),
                 },
             },
             // ----- 앞선 대응이 몇 주 뒤에 불러오는 사건 (2026-12-25: 결과 문장이 예고한 일을 실제 사건으로) -----
@@ -309,8 +310,8 @@ namespace Sector.Ops
                 Because = s => "자정이 지나면 가로등을 끄게 했습니다",
                 Options =
                 {
-                    Control("새벽 시간에 순찰을 늘립니다", "강태오의 순찰조가 새벽마다 골목을 돕니다. 작업자들은 순찰차의 불빛을 따라 퇴근합니다.", new Delta(stability: 3f, felt: -2f), 0f, Lean("c08", Stance.Reliance, 3f)),
-                    Guide("사람이 지나갈 때만 가로등이 켜지게 바꿉니다", "가로등이 사람이 지나갈 때만 켜집니다. 퇴근길은 다시 밝아졌고, 이서아의 창밖은 밤새 어둡습니다.", new Delta(happiness: 3f, stability: 2f, real: -2f), "tech1", 10f, Lean("c02", Stance.Reliance, 3f)),
+                    Control("새벽 시간에 순찰을 늘립니다", "강태오의 순찰조가 새벽마다 골목을 돕니다. 작업자들은 순찰차의 불빛을 따라 퇴근합니다.", new Delta(stability: 3f, felt: -2f), 0f, Lean("c08", 3f)),
+                    Guide("사람이 지나갈 때만 가로등이 켜지게 바꿉니다", "가로등이 사람이 지나갈 때만 켜집니다. 퇴근길은 다시 밝아졌고, 이서아의 창밖은 밤새 어둡습니다.", new Delta(happiness: 3f, stability: 2f, real: -2f), "tech1", 10f, Lean("c02", 3f)),
                     Accept("자정 이후 소등을 취소합니다", "가로등이 다시 밤새 켜집니다. 이서아는 암막 커튼을 새로 달았습니다.", new Delta(happiness: 1f, felt: 2f)),
                 },
             },
@@ -322,9 +323,9 @@ namespace Sector.Ops
                 Because = s => "작업 거부에 참가한 사람마다 맞춤 보너스를 제안했습니다",
                 Options =
                 {
-                    Control("물류 센터에 그대로 배정합니다", "이서아는 물류 센터에 남았습니다. 대신 동료들과 겹치지 않는 교대 시간으로 옮겨 달라고 요청했습니다.", new Delta(stability: 2f, cohesion: 1f, felt: -2f), 0f, Lean("c02", Stance.Resistance, 6f)),
-                    Guide("다른 교대조로 옮겨 줍니다", "이서아는 새 교대조에서 일하기 시작했습니다. 새 동료들은 작업 거부 이야기를 꺼내지 않습니다.", new Delta(happiness: 1f, real: -1f), null, 0f, Lean("c02", Stance.Reliance, 4f)),
-                    Accept("다른 일자리를 알아보게 합니다", "이서아는 배송 관제 훈련을 신청했습니다. 정우진의 식당에 가는 배달은 다른 작업자가 맡게 되었습니다.", new Delta(happiness: 1f, felt: 2f), 10f, Lean("c02", Stance.Trust, 4f)),
+                    Control("물류 센터에 그대로 배정합니다", "이서아는 물류 센터에 남았습니다. 대신 동료들과 겹치지 않는 교대 시간으로 옮겨 달라고 요청했습니다.", new Delta(stability: 2f, cohesion: 1f, felt: -2f), 0f, Lean("c02", -6f)),
+                    Guide("다른 교대조로 옮겨 줍니다", "이서아는 새 교대조에서 일하기 시작했습니다. 새 동료들은 작업 거부 이야기를 꺼내지 않습니다.", new Delta(happiness: 1f, real: -1f), null, 0f, Lean("c02", 4f)),
+                    Accept("다른 일자리를 알아보게 합니다", "이서아는 배송 관제 훈련을 신청했습니다. 정우진의 식당에 가는 배달은 다른 작업자가 맡게 되었습니다.", new Delta(happiness: 1f, felt: 2f), 10f, Lean("c02", 2f)),
                 },
             },
             new EventDef
@@ -337,7 +338,7 @@ namespace Sector.Ops
                 {
                     Control("요청한 항목만 보냅니다", "요청한 항목만 정리해서 보냈습니다. 점검단은 다음 점검 일정을 앞당겼습니다.", new Delta(stability: 1f, felt: -1f)),
                     Guide("자료마다 리바이어던의 해설을 붙여 보냅니다", "자료마다 리바이어던이 쓴 해설이 붙었습니다. 점검단은 해설을 근거로 추가 질문 없이 검토를 마쳤습니다.", new Delta(cohesion: 2f, real: -1f), null),
-                    Accept("운영 기록 전체를 보냅니다", "운영 기록 전체가 세계연합으로 갔습니다. 점검단은 긴장도가 높았던 달의 대응 기록을 다시 물어 왔고, 윤재희가 직접 답장을 썼습니다.", new Delta(cohesion: -2f, felt: 3f), 10f, Lean("c07", Stance.Trust, 4f)),
+                    Accept("운영 기록 전체를 보냅니다", "운영 기록 전체가 세계연합으로 갔습니다. 점검단은 긴장도가 높았던 달의 대응 기록을 다시 물어 왔고, 윤재희가 직접 답장을 썼습니다.", new Delta(cohesion: -2f, felt: 3f), 10f, Lean("c07", 2f)),
                 },
             },
             new EventDef
@@ -350,7 +351,7 @@ namespace Sector.Ops
                 {
                     Control("이행한 9건만 보고합니다", "점검단은 남은 5건을 다음 점검의 확인 항목으로 옮겼습니다.", new Delta(stability: 1f, felt: -1f)),
                     Guide("남은 항목을 리바이어던이 바로 처리합니다", "리바이어던이 남은 5건을 한 달 안에 처리했습니다. 처리하는 동안 사람이 검토한 항목은 없었습니다.", new Delta(cohesion: 2f, real: -2f), null),
-                    Accept("남은 5건의 이행 계획을 제출합니다", "이행 계획이 받아들여졌습니다. 윤재희는 남은 항목마다 담당 부서를 정했습니다.", new Delta(stability: 1f, felt: 2f), 15f, Lean("c07", Stance.Trust, 3f)),
+                    Accept("남은 5건의 이행 계획을 제출합니다", "이행 계획이 받아들여졌습니다. 윤재희는 남은 항목마다 담당 부서를 정했습니다.", new Delta(stability: 1f, felt: 2f), 15f, Lean("c07", 2f)),
                 },
             },
             new EventDef
@@ -361,9 +362,9 @@ namespace Sector.Ops
                 Because = s => "수업 시간에 추천 학습 경로를 따르게 했습니다",
                 Options =
                 {
-                    Control("전근을 허가하지 않습니다", "오민지는 학교에 남았습니다. 그 뒤로 오민지는 교사 회의에 나오지 않습니다.", new Delta(stability: 2f, cohesion: 1f, felt: -2f), 0f, Lean("c09", Stance.Resistance, 8f)),
-                    Guide("교사 연수 담당으로 옮겨 줍니다", "오민지는 새로 온 교사들에게 맞춤 학습 AI를 쓰는 법을 가르칩니다.", new Delta(happiness: 2f, stability: 1f, cohesion: 1f, real: -1f), null, 0f, Lean("c09", Stance.Reliance, 4f)),
-                    Accept("하루 한 시간은 교사가 수업하게 합니다", "오민지는 전근 신청을 거두었습니다. 하루 한 시간은 오민지가 직접 수업합니다.", new Delta(happiness: 2f, cohesion: -2f), 0f, Lean("c09", Stance.Trust, 5f)),
+                    Control("전근을 허가하지 않습니다", "오민지는 학교에 남았습니다. 그 뒤로 오민지는 교사 회의에 나오지 않습니다.", new Delta(stability: 2f, cohesion: 1f, felt: -2f), 0f, Lean("c09", -8f)),
+                    Guide("교사 연수 담당으로 옮겨 줍니다", "오민지는 새로 온 교사들에게 맞춤 학습 AI를 쓰는 법을 가르칩니다.", new Delta(happiness: 2f, stability: 1f, cohesion: 1f, real: -1f), null, 0f, Lean("c09", 4f)),
+                    Accept("하루 한 시간은 교사가 수업하게 합니다", "오민지는 전근 신청을 거두었습니다. 하루 한 시간은 오민지가 직접 수업합니다.", new Delta(happiness: 2f, cohesion: -2f), 0f, Lean("c09", 3f)),
                 },
             },
         };
