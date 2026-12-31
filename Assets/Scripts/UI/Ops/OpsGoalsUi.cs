@@ -59,8 +59,10 @@ namespace Sector.UI
             paused = true;
             RefreshTime();
             int year = session.Year;
-            var body = OpenOverlay($"{year}막 · {session.ActName}", "ops-modal--narrow act-modal", closable: false);
             sfx?.Play(Cue.Settle);
+            if (roomTrial && ShowRoomAct())   // the desk calendar and the overseer's memo (OpsRoomScreens2.cs)
+                return;
+            var body = OpenOverlay($"{year}막 · {session.ActName}", "ops-modal--narrow act-modal", closable: false);
             var hero = Add(body, "act-hero");
             Text(hero, $"{OpsTuning.StartYear + year - 1}", "act-year num");
             var heroText = Add(hero, "act-hero-text");
@@ -100,6 +102,8 @@ namespace Sector.UI
         {
             paused = true;
             RefreshTime();
+            if (roomTrial && ShowRoomDirectives())   // the control-room trial (OpsRoom.cs)
+                return;
             var body = OpenOverlay($"{Quarter(session.Date)} · 지시 선택", "ops-modal--wide directive-modal", closable: false);
             var intro = Add(body, "directive-intro");
             Text(intro, "이번 분기에 받을 세계연합의 지시를 하나 고릅니다. 지시를 달성하면 보상을 받고, 달성하지 못하면 세계연합이 행정력을 깎습니다. " +
@@ -137,7 +141,7 @@ namespace Sector.UI
                     sfx?.Play(Cue.Assign);
                     CloseOverlay();
                     Banner(BannerKind.City, "지시 수락", def.Title, def.RewardText);
-                }, "ops-primary directive-accept");
+                }, "ops-primary directive-accept").name = "tut-directive-" + def.Id;   // the tutorial points at it
             }
         }
 
@@ -200,6 +204,8 @@ namespace Sector.UI
             bool wasPaused = paused;
             paused = true;
             RefreshTime();
+            if (roomTrial && ShowRoomGoal(goal, wasPaused))   // the directive sheet out of the binder (OpsRoomScreens2.cs)
+                return;
             var body = OpenOverlay($"{GoalLabel(def)} · {def.Title}", "ops-modal--narrow", onClose: () =>
             {
                 paused = wasPaused;

@@ -93,7 +93,7 @@ namespace Sector.Ops
             {
                 Id = "soundwall", Name = "소음 차단벽", Cost = 35f, Upkeep = 1f, Perk = "soundwall", HalvesSpread = true,
                 Weekly = new Delta(stability: 0.2f),
-                Description = "공장과 발전소 둘레에 세우는 벽입니다. 이 지구의 긴장 수치가 이웃 지구로 퍼지는 양이 절반으로 줄어듭니다.",
+                Description = "공장과 발전소 둘레에 세우는 벽입니다. 이 지구의 긴장도가 이웃 지구로 퍼지는 양이 절반으로 줄어듭니다.",
             },
             new FacilityDef
             {

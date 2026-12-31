@@ -53,27 +53,8 @@ namespace Sector.ModelCity
         public System.Func<string, Color?> groundTint;
         public System.Func<string, bool> lost;
         public float Dist => dist;
-        // 입주 첫해 (trial, 2026-12-16, OpsSettle.cs): the trial decides every lot's state (0 built, 1 planned,
-        // 2 rising, 3 closed; -1 = by growth) and how far a rising one stands (0..1); the corner lots of no district
-        // stay closed while it does. RebuildNow redraws after a change. A click on the ground goes to onLotClick
-        // instead of the HUD, hoveredLot follows the pointer, lotMark lights a lot's edge, pointerBlocked keeps
-        // clicks on the game's panels away from the camera.
-        public System.Func<int, int> lotOverride;
-        public System.Func<int, float> lotRise;
-        public System.Action<int> onLotClick;
-        public System.Func<int, Color?> lotMark;
+        // pointerBlocked keeps clicks on the game's panels (the tutorial's shades) away from the camera
         public System.Func<Vector2, bool> pointerBlocked;
-        [System.NonSerialized] public int hoveredLot = -1;
-        public int LotCount => lots.Count;
-        public Vector3 LotCentre(int i) { var l = lots[i]; return P((l.x0 + l.x1) / 2, (l.y0 + l.y1) / 2, 0); }
-        public int LotAt(Vector3 g)
-        {
-            float x = g.x / S, y = g.z / S;
-            for (int i = 0; i < lots.Count; i++) { var l = lots[i]; if (x >= l.x0 - St / 2f && x <= l.x1 + St / 2f && y >= l.y0 - St / 2f && y <= l.y1 + St / 2f) return i; }
-            return -1;
-        }
-        public void FlyToLot(int i, float d = 260) { var c = LotCentre(i); goal = new Vector3(c.x, c.z, d); }
-        public void RebuildNow() { if (built != null) Rebuild(); }
         (float tension, float pop, float lit) Live(string k) => hud != null ? hud.D(k) : state[k];
         float PopScale { get { float m = 1; foreach (var k in Keys) m = Mathf.Max(m, Live(k).pop); return m; } }
         public Camera Cam => cam;
@@ -89,6 +70,8 @@ namespace Sector.ModelCity
         public void FlyTo(string k, float d = 300) { var c = centres[k]; goal = new Vector3(c.x, c.z, d); }
         // The title screen and the intro (OpsIntro.cs) drive the camera: locked ignores the player's input, spin turns
         // the city slowly (radians per second), Dive starts far out and eases slowly back home.
+        // the control room's colour roles (2026-12-23): the model is LEVIATHAN's, so its night haze turns deep teal instead of navy
+        public static bool TealNight;
         [System.NonSerialized] public bool locked; [System.NonSerialized] public float spin;
         public void Dive(float from = DMax) { dist = from; tilt = 0; GoHome(); }
         public void GoHome() { goal = new Vector3(cw * S / 2, ch * S * 0.42f, Home); tiltGoal = 0; }
@@ -431,9 +414,7 @@ namespace Sector.ModelCity
             {
                 var l = lots[r * cols + c];
                 float cx = (l.x0 + l.x1) / 2, cy = (l.y0 + l.y1) / 2;
-                int idx = r * cols + c, ov = lotOverride != null && l.k != "A" ? lotOverride(idx) : -1;
-                int st = l.k == "A" ? Built : ov >= 0 ? ov : LotState(cx, cy, out putRise);
-                if (ov == Rising) putRise = Mathf.Clamp(lotRise != null ? lotRise(idx) : 0.3f, 0.05f, 1f);
+                int st = l.k == "A" ? Built : LotState(cx, cy, out putRise);
                 lotStates.Add(st);
                 if (st == Closed) Wild(l.x0, l.y0, l.x1, l.y1);
                 else
@@ -519,7 +500,6 @@ namespace Sector.ModelCity
                         continue;
                     }
                     int st = LotState(cpt.x, cpt.y, out putRise);
-                    if (lotOverride != null) st = Closed;
                     if (st == Closed) Wild(x, y, x + Cell, y + Cell);
                     else
                     {
@@ -839,11 +819,9 @@ namespace Sector.ModelCity
             if (grabbing) moved += m.delta.ReadValue().magnitude;
             if (m.leftButton.wasReleasedThisFrame && grabbing && moved < 5 && GroundAt(mp, out var hitP))
             {
-                if (onLotClick != null) onLotClick(LotAt(hitP));
-                else if (hud != null) hud.Pick(DistrictAt(hitP));
+                if (hud != null) hud.Pick(DistrictAt(hitP));
             }
-            hoveredLot = !overUi && !grabbing && GroundAt(mp, out var underLot) ? LotAt(underLot) : -1;
-            hovered = onLotClick == null && !overUi && !grabbing && GroundAt(mp, out var under) ? DistrictAt(under) : null;
+            hovered = !overUi && !grabbing && GroundAt(mp, out var under) ? DistrictAt(under) : null;
             if (!m.leftButton.isPressed) grabbing = false;
             if (grabbing && GroundAt(mp, out var now)) { target += new Vector2(grab.x - now.x, grab.z - now.z); Place(); }
             if (m.rightButton.isPressed && !overUi) { yaw += m.delta.ReadValue().x * 0.005f; goal = null; Place(); }
@@ -858,7 +836,7 @@ namespace Sector.ModelCity
             var kb = Keyboard.current;
             if (kb != null)
             {
-                if (kb.escapeKey.wasPressedThisFrame && onLotClick == null) { GoHome(); if (hud != null) hud.Pick(null); }
+                if (kb.escapeKey.wasPressedThisFrame) { GoHome(); if (hud != null) hud.Pick(null); }
                 if (kb.digit1Key.wasPressedThisFrame) hour = 10; if (kb.digit2Key.wasPressedThisFrame) hour = 16.5f;
                 if (kb.digit3Key.wasPressedThisFrame) hour = 19; if (kb.digit4Key.wasPressedThisFrame) hour = 22;
                 if (kb.tKey.wasPressedThisFrame) speed = speed > 0 ? 0 : 1;
@@ -886,7 +864,7 @@ namespace Sector.ModelCity
             sun.transform.rotation = Quaternion.LookRotation(-pos.normalized);
             sun.intensity = day ? Mathf.Lerp(1.5f, 2.2f, Mathf.Clamp01(up * 1.6f)) * (1 - n * 0.8f) : 0.45f;
             sun.color = day ? Color.Lerp(new Color(1f, 0.78f, 0.56f), new Color(1f, 0.95f, 0.88f), Mathf.Clamp01((up - 0.3f) * 2.2f)) : new Color(0.55f, 0.65f, 1f);
-            var haze = Color.Lerp(new Color(0.66f, 0.73f, 0.82f), new Color(0.086f, 0.133f, 0.25f), n);
+            var haze = Color.Lerp(new Color(0.66f, 0.73f, 0.82f), TealNight ? new Color(0.035f, 0.15f, 0.165f) : new Color(0.086f, 0.133f, 0.25f), n);
             if (day && up < 0.5f) haze = Color.Lerp(haze, new Color(0.86f, 0.72f, 0.62f), (0.5f - up) * 0.8f * (1 - n));
             RenderSettings.fogColor = haze;
             RenderSettings.fogStartDistance = dist * 1.05f; RenderSettings.fogEndDistance = dist * 2.1f;   // clear over the city, thick beyond it
@@ -923,47 +901,6 @@ namespace Sector.ModelCity
                 f.SetColor("_EmissionColor", e);
             }
             UpdateGlows(now);
-            DrawLotMarks(now);
-        }
-
-        // the trial's lot marks: the same fading walls as a district's glow, one lot at a time, in its own colour
-        Mesh markMesh; Material markMat; MaterialPropertyBlock markProps;
-        void DrawLotMarks(float t)
-        {
-            if (lotMark == null || unlit == null) return;
-            if (markMesh == null)
-            {
-                markMesh = new Mesh { name = "lot_mark" };
-                var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
-                var c = new[] { new Vector3(0, 0, 0), new Vector3(1, 0, 0), new Vector3(1, 0, 1), new Vector3(0, 0, 1) };
-                for (int i = 0; i < 4; i++)
-                {
-                    var a = c[i]; var b = c[(i + 1) % 4]; int n = v.Count;
-                    v.Add(a); v.Add(b); v.Add(b + Vector3.up); v.Add(a + Vector3.up);
-                    uv.Add(new Vector2(0, 0)); uv.Add(new Vector2(1, 0)); uv.Add(new Vector2(1, 1)); uv.Add(new Vector2(0, 1));
-                    tri.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 });
-                }
-                markMesh.SetVertices(v); markMesh.SetUVs(0, uv); markMesh.SetTriangles(tri, 0); markMesh.RecalculateBounds();
-                var fade = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "mark_fade" };
-                for (int y = 0; y < 64; y++) fade.SetPixel(0, y, new Color(1, 1, 1, Mathf.Pow(1f - y / 63f, 1.6f)));
-                fade.Apply();
-                markMat = new Material(unlit) { name = "lot_mark" };
-                markMat.SetFloat("_Surface", 1); markMat.SetFloat("_Blend", 2); markMat.SetFloat("_Cull", 0); markMat.SetFloat("_ZWrite", 0);
-                markMat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); markMat.SetFloat("_DstBlend", (float)BlendMode.One);
-                markMat.SetOverrideTag("RenderType", "Transparent"); markMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                markMat.renderQueue = (int)RenderQueue.Transparent; markMat.SetTexture("_BaseMap", fade);
-                markProps = new MaterialPropertyBlock();
-            }
-            for (int i = 0; i < lots.Count; i++)
-            {
-                var col = lotMark(i);
-                if (col is not Color mc || mc.a <= 0.01f) continue;
-                var l = lots[i];
-                markProps.SetColor("_BaseColor", mc);
-                var rp = new RenderParams(markMat) { matProps = markProps, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false };
-                var m = Matrix4x4.TRS(new Vector3(l.x0 * S, 0.2f, l.y0 * S), Quaternion.identity, new Vector3((l.x1 - l.x0) * S, 12f, (l.y1 - l.y0) * S));
-                Graphics.RenderMesh(rp, markMesh, 0, m);
-            }
         }
 
         // A glow standing on each district's lots (2026-11-30): walls along every lot's edge, bright at the ground and

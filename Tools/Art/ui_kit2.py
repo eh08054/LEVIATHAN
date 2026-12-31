@@ -1,4 +1,4 @@
-"""UI kit v2 (2026-11-27): game-HUD pieces for the B layout (Tools/Art/proto/ui_mock.html?v=b), made with GPT Image.
+"""UI kit v2 (2026-11-27): game-HUD pieces for the B layout (Tools/Mockups/02_main/hud2_main.html?v=b), made with GPT Image.
 Paid: ask before generating.
 
     python Tools/Art/ui_kit2.py gen [keys...]   # skips existing; sheets go to Tools/Art/painted/ui_kit2/<key>.png

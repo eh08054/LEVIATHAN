@@ -61,8 +61,11 @@ namespace Sector.Ops
             float sum = 0f;
             for (int g = 0; g < GroupSat.Length; g++)
                 sum += mix[g] * GroupSat[g];
-            return Math.Max(0f, Math.Min(100f, sum + DistrictComfort(zone)));
+            return Math.Max(0f, Math.Min(100f, sum));
         }
+
+        // Where people can live: the district's base population (crowding and growth are measured against it).
+        public float Capacity(int zone) => Society.Zones[zone].Population;
 
         // Population-weighted satisfaction over the zones the AI runs.
         public float PopulationSatisfaction

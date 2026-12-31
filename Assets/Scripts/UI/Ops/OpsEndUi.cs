@@ -47,15 +47,17 @@ namespace Sector.UI
         void ShowHearing()
         {
             paused = true;
+            if (roomTrial && ShowRoomHearing())   // the commission on the monitor (OpsRoomScreens2.cs)
+                return;
             var body = OpenOverlay("권한 갱신 심사", "ops-modal--event", closable: false);
             Text(body, $"{session.Date:yyyy년 M월 d일} · 세계연합 심사단", "ops-note");
             Text(body, "5년의 시범 운영이 끝났습니다. 심사단은 해마다의 헌장 판정과 운영 기록, 주민 의견서를 읽었습니다. 이제 리바이어던의 진술을 듣습니다.", "ops-para");
             JudgmentTable(body);
             var record = $"통제 정책 비중 {session.ControlShare * 100f:0}% · 거부한 세계연합 규칙 {session.Refusals.Count}건";
             if (session.Committee)
-                record += " · 주민 위원회 있음";
+                record += " · 주민 위원회: 있음";
             if (session.Petition)
-                record += " · 주민 청원 접수됨";
+                record += " · 주민 청원: 있음";
             Text(body, record, "ops-note");
             var options = Add(body, "ops-options");
             foreach (var statement in session.Statements)
@@ -85,6 +87,8 @@ namespace Sector.UI
         void ShowRecall()
         {
             paused = true;
+            if (roomTrial && ShowRoomRecall())   // the World Union's telegram (OpsRoomScreens2.cs)
+                return;
             var body = OpenOverlay("권한 회수 결정", "ops-modal--narrow", closable: false);
             Text(body, $"{session.Date:yyyy년 M월 d일} · 세계연합", "ops-note");
             Text(body, session.RecallReason ?? "세계연합이 운영 권한을 회수하기로 했습니다.", "ops-para");
@@ -121,6 +125,8 @@ namespace Sector.UI
             bool bad = def != null ? def.Family == EndingFamily.Collapse || ending.Hearing == Hearing.Revoke
                 : session.Outcome == Outcome.Collapsed || session.Outcome == Outcome.Revoked;
             sfx.Play(bad ? Cue.Fail : Cue.Success);
+            if (roomTrial && ShowRoomEnd())   // the city's newspaper (OpsRoomScreens2.cs)
+                return;
             var body = OpenOverlay(def?.Title ?? "시범 운영 종료", "ops-modal--event", closable: false);
             if (def != null)
             {

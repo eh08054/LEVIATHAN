@@ -56,7 +56,7 @@ namespace Sector.UI
             if (on == modelMode)
                 return;
             modelMode = on;
-            sfx?.Play(Cue.Click);
+            // no sound here: the game turns the model on by itself at every start (the view switch is no longer offered)
             for (int i = 0; i < viewTabs.Count; i++)
                 viewTabs[i].EnableInClassList("view-tab--on", (i == 1) == on);
             if (modelCity != null)
@@ -104,7 +104,7 @@ namespace Sector.UI
         {
             if (!modelMode || modelCity == null || modelCity.cam == null || mainHud == null)
                 return;
-            modelCity.cam.rect = new Rect(0, 0, 1, 1);
+            modelCity.cam.rect = RoomCameraRect();   // the hologram table's hole in the control room (OpsRoomMain.cs), else the whole screen
             if (modelHud != null) modelHud.frame = null;
             bool overview = currentPage == Page.Overview && !overlayOpen;
             modelCity.selected = currentPage == Page.Facility ? KeyOf(buildZone)
@@ -184,6 +184,11 @@ namespace Sector.UI
                 if (!ModelZone.TryGetValue(k, out var z))
                     continue;
                 var c = session.ZoneLost(z) ? new Color(0.6f, 0.08f, 0.06f) : ModelCity.ModelCity.TensionColor(session.ZoneTension[z]);
+                if (Palette.Room && !session.ZoneLost(z))
+                {
+                    float t = session.ZoneTension[z];
+                    c = t >= 75 ? Palette.Red : t >= 50 ? Palette.Amber : t >= 30 ? Palette.Brass : Palette.Film;
+                }
                 c.a = z == selectedZone ? 1f : 0.75f;
                 var a = M(lr.xMin, lr.yMax);
                 p.fillColor = c;
@@ -208,6 +213,7 @@ namespace Sector.UI
             modelHud?.SetShown(modelMode && overview);
             // pages sit in the middle of the screen: the side gauges and cards make room
             mainHud?.EnableInClassList("mh--page", !overview);
+            mainHud?.EnableInClassList("mh--roommain", roomTrial && overview);
             RefreshMainHudControls();
             if (mhCrisis != null && session != null)
                 RefreshMainHud();
@@ -238,7 +244,7 @@ namespace Sector.UI
                     continue;
                 int anomalies = session.Anomalies.Count(a => a.Zone == z);
                 list.Add((k, ModelCity.ModelCity.TensionColor(session.ZoneTension[z]), $"{Society.Zones[z].Name} · {Tension.StageNames[stage]}",
-                    $"긴장 수치 {session.ZoneTension[z]:0}" + (anomalies > 0 ? $" · 이상 징후 {anomalies}" : "")));
+                    $"긴장도 {session.ZoneTension[z]:0}" + (anomalies > 0 ? $" · 이상 징후 {anomalies}" : "")));
             }
             return list;
         }

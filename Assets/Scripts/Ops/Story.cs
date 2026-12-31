@@ -4,13 +4,15 @@ using System.Linq;
 
 namespace Sector.Ops
 {
-    // Where a fixed resident stands toward the AI. Each moves weekly with policy and the indices, and arc scenes push it.
+    // Where a fixed resident stands toward the AI (입장): a band of one value, the resident's dependence on LEVIATHAN
+    // (의존도, 0-100), from low to high. The value moves weekly with policy and the indices; events and scenes push it.
     public enum Stance
     {
-        Trust,      // 신뢰
-        Reliance,   // 의존
-        Suspicion,  // 의심
-        Resistance, // 저항
+        Resistance, // 저항   0-20
+        Suspicion,  // 의심  20-40
+        Watch,      // 관망  40-60
+        Support,    // 지지  60-80
+        Subjection, // 예속  80-100
     }
 
     // One line of dialogue: 0 = the scene's first person (A), 1 = the second (B).
@@ -57,28 +59,31 @@ namespace Sector.Ops
         {
             switch (s)
             {
-                case Stance.Trust: return "지지";
-                case Stance.Reliance: return "의존";
+                case Stance.Resistance: return "저항";
                 case Stance.Suspicion: return "의심";
-                default: return "저항";
+                case Stance.Watch: return "관망";
+                case Stance.Support: return "지지";
+                default: return "예속";
             }
         }
 
-        public const float StanceFloor = 25f; // below this nothing dominates: 관망
+        public const float BandWidth = 20f;   // each stance covers 20 points of dependence
 
-        // Trust, Reliance, Suspicion, Resistance at the start.
-        public static readonly Dictionary<string, float[]> StartStance = new Dictionary<string, float[]>
+        public static Stance StanceOf(float dependence) => (Stance)Math.Max(0, Math.Min(4, (int)(dependence / BandWidth)));
+
+        // 의존도 at the start (the band each one arrives in).
+        public static readonly Dictionary<string, float> StartDependence = new Dictionary<string, float>
         {
-            ["c01"] = new[] { 30f, 20f, 10f, 10f },
-            ["c02"] = new[] { 20f, 20f, 10f, 30f },
-            ["c03"] = new[] { 15f, 5f, 45f, 20f },
-            ["c04"] = new[] { 20f, 25f, 10f, 10f },
-            ["c05"] = new[] { 10f, 5f, 25f, 50f },
-            ["c06"] = new[] { 35f, 20f, 15f, 10f },
-            ["c07"] = new[] { 25f, 10f, 30f, 10f },
-            ["c08"] = new[] { 35f, 15f, 15f, 15f },
-            ["c09"] = new[] { 35f, 10f, 20f, 15f },
-            ["c10"] = new[] { 25f, 20f, 10f, 15f },
+            ["c01"] = 64f, // 지지
+            ["c02"] = 36f, // 의심
+            ["c03"] = 28f, // 의심
+            ["c04"] = 58f, // 관망
+            ["c05"] = 16f, // 저항
+            ["c06"] = 66f, // 지지
+            ["c07"] = 38f, // 의심
+            ["c08"] = 64f, // 지지
+            ["c09"] = 62f, // 지지
+            ["c10"] = 54f, // 관망
         };
 
         // How strongly each person notices hidden control (suspicion) and leans on the system (reliance).
@@ -104,7 +109,7 @@ namespace Sector.Ops
             Who = l.StartsWith("B|") ? 1 : 0, Text = l.Substring(2),
         }).ToList();
 
-        static void Push(OpsSession s, string id, Stance stance, float amount) => s.Shift(id, stance, amount);
+        static void Push(OpsSession s, string id, float amount) => s.Depend(id, amount);
 
         static EventOption Option(ResponseTag tag, string label, string result, Delta effect, Action<OpsSession> apply = null) =>
             new EventOption { Tag = tag, Label = label, Result = result, Effect = effect, Apply = apply };
@@ -118,9 +123,9 @@ namespace Sector.Ops
             new TalkDef { Id = "o_bench", A = "c01", B = "c03", Lines = Talk("A|오늘은 물을 안 줘도 된대요. 비가 온대서.", "B|일기예보가 언제부터 그렇게 잘 맞았나.") },
             new TalkDef { Id = "o_bench2", A = "c01", B = "c03", Condition = s => s.HasResearch("tech3"),
                 Lines = Talk("A|스프링클러가 알아서 돌아요. 저는 보고만 있어요.", "B|그럼 자네 일은 '보기'로군. 나처럼.") },
-            new TalkDef { Id = "o_police", A = "c05", B = "c08", Condition = s => s.StanceValue("c05", Stance.Resistance) >= 40f,
+            new TalkDef { Id = "o_police", A = "c05", B = "c08", Condition = s => s.DependenceOf("c05") < 25f,
                 Lines = Talk("A|다음 주 토요일에 또 모인다.", "B|신고는 해. 내가 받을게.") },
-            new TalkDef { Id = "o_police2", A = "c05", B = "c08", Condition = s => s.StanceValue("c05", Stance.Reliance) >= 40f,
+            new TalkDef { Id = "o_police2", A = "c05", B = "c08", Condition = s => s.DependenceOf("c05") >= 70f,
                 Lines = Talk("A|요즘은 모일 일이 없어.", "B|그게 좋은 거냐?", "A|…회의 자료가 너무 잘 나와서.") },
             new TalkDef { Id = "o_night", A = "c02", B = "c05", Condition = s => s.IsActive("hours"),
                 Lines = Talk("A|열 시 넘으면 골목이 깜깜해요.", "B|우리 가게도 깜깜해.") },

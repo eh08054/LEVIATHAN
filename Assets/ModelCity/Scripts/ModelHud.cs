@@ -52,7 +52,7 @@ namespace Sector.ModelCity
         static readonly (string name, float v, float d)[] Idx = { ("행복", 62, 1.2f), ("사회 안정", 71, -0.4f), ("사회 정합", 58, 0.8f), ("자율성 (체감)", 66, 0.3f), ("자율성 (실질)", 41, -1.1f) };
         static readonly (string k, Color c, string a, string b)[] Alerts =
         {
-            ("U", new Color32(238, 90, 90, 255), "문화·여가 · 위험", "광장에 사람이 모이고 있습니다 · 긴장 수치 82"),
+            ("U", new Color32(238, 90, 90, 255), "문화·여가 · 위험", "광장에 사람이 모이고 있습니다 · 긴장도 82"),
             ("K", new Color32(242, 160, 61, 255), "치안·보안 · 게이트", "바깥 대기열 1,240명 · 어제보다 +180"),
             ("E", new Color32(242, 160, 61, 255), "에너지·발전 · 예비율 12%", "오후 2시 냉방 수요 최고치 예상"),
             ("H", new Color32(53, 201, 232, 255), "주거 · 주목 시민", "한소미가 3일째 집 밖에 나오지 않았다"),
@@ -292,6 +292,10 @@ namespace Sector.ModelCity
                 bool behind = city.Cam.WorldToViewportPoint(c).z < 0;
                 if (a <= 0.01f || behind || tp.x < -100 || tp.x > W + 100) { tag.style.display = DisplayStyle.None; continue; }
                 var st = D(k); bool hot = st.tension >= 60; var col = hot ? ModelCity.TensionColor(st.tension) : Cyan;
+                // the control room (ModelCity.TealNight): tags are LEVIATHAN's projection in teal film; the stage word is coloured only at 주의 (amber) and 위험 or above (red)
+                bool room = ModelCity.TealNight;
+                if (room) col = st.tension >= 60 ? new Color32(224, 74, 58, 255) : st.tension >= 40 ? new Color32(232, 162, 60, 255) : new Color32(69, 227, 242, 255);
+                tag.EnableInClassList("tag--room", room);
                 var r = new Rect(tp.x - TagW / 2, tp.y - TagH, TagW, TagH);
                 for (int n = 0; n < 6; n++) { int hit = placed.FindIndex(q => q.Overlaps(new Rect(r.x - 4, r.y - 2, r.width + 8, r.height + 4))); if (hit < 0) break; r.y = placed[hit].y - TagH - 4; }
                 placed.Add(r);
@@ -300,7 +304,7 @@ namespace Sector.ModelCity
                 tag.Q<Label>("pop").text = st.pop <= 0 ? "—" : st.pop >= 10000 ? (st.pop / 10000f).ToString("0.0") + "만" : st.pop.ToString("#,0");
                 var nt = tag.Q<Label>("note"); var noteText = data?.Note(k);
                 nt.text = noteText ?? ""; nt.style.display = string.IsNullOrEmpty(noteText) ? DisplayStyle.None : DisplayStyle.Flex;
-                nt.style.color = StageColor(st.tension);
+                nt.style.color = room ? (Color)(st.tension >= 60 ? new Color32(255, 138, 122, 255) : st.tension >= 40 ? new Color32(242, 182, 90, 255) : new Color32(127, 214, 224, 255)) : StageColor(st.tension);
                 tag.EnableInClassList("tag--alarm", st.tension >= 60);
                 fill.style.width = 32 * st.tension / 100f; fill.style.backgroundColor = ModelCity.TensionColor(st.tension);
                 leaders.Add((bp, new Vector2(tp.x, r.y + TagH), new Color(col.r, col.g, col.b, 0.75f * a)));

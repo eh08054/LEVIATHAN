@@ -36,6 +36,29 @@ namespace Sector.Ops.Tests
             }
         }
 
+        // The first-month tutorial's script (Tutorial.Run, also what skipping the tutorial does) takes every step it means
+        // to, stops at the first report, and leaves a city that keeps its charter through 2071.
+        [Test]
+        public void TutorialScriptPlaysTheFirstMonth()
+        {
+            foreach (ulong seed in new ulong[] { 1, 4, 7, 12, 42 })
+            {
+                var s = new OpsSession(seed);
+                var taken = Tutorial.Run(s);
+                Assert.NotNull(s.Report, "stops at the first report");
+                Assert.AreEqual(Tutorial.Step.Done, Tutorial.Next(s));
+                Assert.IsTrue(s.IsActive(Tutorial.Policy));
+                Assert.Contains(Tutorial.Builds[0], s.Built);
+                Assert.IsTrue(s.CurrentResearch == Tutorial.ResearchId || s.Done.Contains(Tutorial.ResearchId), "research started");
+                Assert.Contains(Tutorial.Step.Research, taken);
+                Assert.IsNull(s.DirectiveOffer, "the directive offer answered");
+                s.CloseReport();
+                Run(s, 364 - s.Day);
+                Assert.IsFalse(s.IsOver);
+                Assert.GreaterOrEqual(s.ClausesKeptNow, 4, $"seed {seed}: the opening keeps the charter");
+            }
+        }
+
         [Test]
         public void StartsUnhappyAndFree()
         {
@@ -499,7 +522,7 @@ namespace Sector.Ops.Tests
             Assert.IsTrue(s.CanResearch("psy_need", out _), "one tier-2 node is enough");
             Assert.IsTrue(s.StartResearch("psy_tune"));
             Assert.IsFalse(s.CanResearch("psy_need", out var reason));
-            StringAssert.Contains("다른 교리", reason);
+            StringAssert.Contains("택일", reason);
             Run(s, 7 * 12);
             Assert.IsTrue(s.HasResearch("psy_tune"));
             Assert.IsTrue(s.CanResearch("psy_mood", out _) || s.CurrentResearch != null);
@@ -517,12 +540,12 @@ namespace Sector.Ops.Tests
             foreach (var t in Story.Talks)
                 Assert.NotNull(Residents.Get(t.A), t.Id);
             var s = New();
-            float suspicion = s.StanceValue("c03", Stance.Suspicion);
+            float doubt = s.DependenceOf("c03");
             Run(s, 60);
             Assert.IsTrue(s.ScenesSeen.Contains("y1"), "재희 hands over the contract in the first days");
             Assert.IsTrue(s.ScenesSeen.Contains("r1"), "시온 plays after the night shift in February");
             Assert.IsFalse(s.ScenesSeen.Contains("y3"), "later steps wait for their time");
-            Assert.Greater(s.StanceValue("c03", Stance.Suspicion), suspicion - 5f);
+            Assert.Less(s.DependenceOf("c03"), doubt + 5f, "만수 notices hidden control and does not come to lean on it");
             Assert.IsNotEmpty(s.Overheard);
             var t2 = OpsSession.Load(s.Save());
             Assert.AreEqual(s.Save(), t2.Save());
@@ -853,75 +876,6 @@ namespace Sector.Ops.Tests
             Assert.GreaterOrEqual(survived, 5);
         }
 
-        // ---------------------------------------------------------------- district build grid
-
-        [Test]
-        public void BuildingsNeedARoadBudgetAndAFreeCrew()
-        {
-            var s = new OpsSession(1);
-            Assert.IsFalse(s.CanPlace(3, "tower", 1, 1, out _), "occupied by old housing");
-            Assert.IsFalse(s.CanPlace(3, "tower", 27, 27, out _), "not touching a road");
-            Assert.IsTrue(s.CanPlace(3, "tower", 8, 8, out var reason), reason);
-            s.Credit = 10f;
-            Assert.IsFalse(s.CanPlace(3, "tower", 8, 8, out _), "too expensive");
-            s.Credit = 1000f;
-            int crews = s.Crews(3);
-            int[] lots = { 8, 9, 10, 11, 12, 13 };
-            for (int i = 0; i < crews; i++)
-                Assert.IsTrue(s.Place(3, "tower", lots[i], 8));
-            Assert.IsFalse(s.CanPlace(3, "tower", lots[crews], 8, out _), "every crew busy");
-        }
-
-        [Test]
-        public void ApartmentsRaiseCapacityOnlyWhenFinished()
-        {
-            var s = new OpsSession(1);
-            s.Credit = 1000f;
-            float before = s.Capacity(3);
-            Assert.IsTrue(s.Place(3, "apartment", 16, 8));
-            Assert.AreEqual(before, s.Capacity(3), 0.01f);
-            Assert.IsTrue(s.TensionCauses(3).Any(c => c.name.StartsWith("공사 소음")));
-            Run(s, 22);
-            Assert.Greater(s.Capacity(3), before);
-            Assert.IsFalse(s.TensionCauses(3).Any(c => c.name.StartsWith("공사 소음")));
-        }
-
-        [Test]
-        public void DemolishingHomesDisplacesPeople()
-        {
-            var s = new OpsSession(1);
-            Assert.IsTrue(s.DemolishAt(3, 1, 1));
-            Assert.Greater(s.PlanOf(3).Displaced, 0f);
-            Assert.IsTrue(s.TensionCauses(3).Any(c => c.name.StartsWith("철거로 이주한")));
-        }
-
-        [Test]
-        public void PreviewShowsTheEffectWithoutBuilding()
-        {
-            var s = new OpsSession(1);
-            int before = s.PlanOf(3).Items.Count;
-            var apartment = s.Preview(3, "apartment", 16, 8);
-            Assert.Greater(apartment.Capacity, 0f);
-            Assert.AreEqual(3, apartment.Weeks);
-            var park = s.Preview(3, "park", 11, 8);
-            Assert.Greater(park.HomesHelped, 0);
-            Assert.Greater(park.Satisfaction, 0f);
-            var shop = s.Preview(3, "shop", 16, 8);
-            Assert.Greater(shop.Credit, 0f);
-            Assert.AreEqual(before, s.PlanOf(3).Items.Count);
-        }
-
-        [Test]
-        public void ThePlanSurvivesSaveAndLoad()
-        {
-            var s = new OpsSession(1);
-            s.Credit = 500f;
-            s.Place(3, "shop", 16, 8);
-            var loaded = OpsSession.Load(s.Save());
-            Assert.AreEqual(s.Credit, loaded.Credit, 0.01f);
-            Assert.AreEqual(s.PlanOf(3).Items.Count, loaded.PlanOf(3).Items.Count);
-            Assert.AreEqual("shop", loaded.PlanOf(3).At(16, 8).Id);
-        }
         [Test]
         public void EveryResearchHasABoostAndItCutsTheWorkOnce()
         {
@@ -1062,6 +1016,46 @@ namespace Sector.Ops.Tests
                 var ranges = def.Options.Select(o => s.EventCharterRange(o, baseline)).ToList();
                 Assert.That(ranges.All(r => r.low.Zip(r.high, (l, h) => l <= h).All(x => x)));
                 Assert.AreEqual(def.Options.Count, s.OptimalFor(def, ranges).Length);
+            }
+        }
+
+        // An answer whose result says what will follow sets a dated flag, and the follow-up event opens weeks later and
+        // names that answer as its cause (2026-12-25: results foretell only what the game really does).
+        [Test]
+        public void FollowUpEventsOpenAfterTheAnswerThatForetoldThem()
+        {
+            var links = new (string ev, string label, string next)[]
+            {
+                ("lamp", "자정이 지나면 가로등을 끕니다", "dark_alley"),
+                ("strike", "작업 거부에 참가한 사람마다 맞춤 보너스를 제안합니다", "strike_split"),
+                ("audit", "요약 보고서만 제출합니다", "audit_missing"),
+                ("audit", "모든 기록을 공개합니다", "audit_findings"),
+                ("tablets", "수업 시간에는 추천 학습 경로를 따르게 합니다", "minji_transfer"),
+            };
+            foreach (var (ev, label, next) in links)
+            {
+                var s = New();
+                Run(s, 40);
+                var def = OpsEvents.Get(ev);
+                int pick = def.Options.FindIndex(o => o.Label == label);
+                Assert.GreaterOrEqual(pick, 0, label);
+                if (def.Options[pick].Requires != null)
+                    s.Done.Add(def.Options[pick].Requires);
+                s.Energy = 999f;
+                s.Fire(def);
+                Assert.NotNull(s.Resolve(pick), $"{ev}: {label}");
+                Assert.IsFalse(s.Seen.Contains(next), $"{next} waits some weeks");
+                bool chained = false;
+                for (int day = 0; day < 200 && !s.Seen.Contains(next) && !s.IsOver; day++)
+                {
+                    // keep the city calm, so only the chain decides whether the follow-up comes
+                    for (int z = 0; z < s.ZoneTension.Length; z++)
+                        s.ZoneTension[z] = 0f;
+                    Run(s, 1);
+                    chained |= s.Log.Any(l => l.Contains("[연쇄]") && l.Contains(OpsEvents.Get(next).Title));
+                }
+                Assert.IsTrue(s.Seen.Contains(next), $"{ev} → {next}");
+                Assert.IsTrue(chained, $"{next} is logged as a chain");
             }
         }
 }

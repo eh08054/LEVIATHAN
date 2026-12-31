@@ -171,7 +171,7 @@ namespace Sector.UI
                 var button = new Button(() =>
                 {
                     subPage[page] = at;
-                    sfx.Play(Cue.Click);
+                    sfx.Play(Cue.Tab);
                     RenderPage();
                 });
                 button.AddToClassList("subnav-item");
@@ -298,7 +298,7 @@ namespace Sector.UI
             {
                 float sat = session.GroupSat[(int)group];
                 if (sat < OpsTuning.GroupUnrestPoint)
-                    items.Add((sat < 25f ? 2 : 1, $"{Society.Get(group).Name} 불만 누적 ({sat:0})", "집단 시위와 민원이 늘어납니다. 이 집단이 반기는 정책을 시행해 보십시오."));
+                    items.Add((sat < 25f ? 2 : 1, $"{Society.Get(group).Name} 불만 누적 ({sat:0})", "집단 시위와 민원이 늘어납니다. 이 집단이 지지하는 정책을 시행해 보십시오."));
             }
             if (session.LowStabilityMonths > 0)
                 items.Add((2, $"사회 안정 {OpsTuning.EmergencyStability:0} 미만 ({session.LowStabilityMonths}/{OpsTuning.EmergencyMonths}개월)",
@@ -313,7 +313,7 @@ namespace Sector.UI
                     items.Add((1, $"'{Policies.Get(id).Name}' 효과 약화 ({h * 100f:0}%)", "주민들이 통제에 익숙해졌습니다. 유도 정책으로 바꾸는 것을 고려해 보십시오."));
             }
             foreach (var link in session.ActiveLinks.Where(l => l.Conflict))
-                items.Add((1, $"정책 충돌: {link.Name}", $"'{Policies.Get(link.A).Name}'과(와) '{Policies.Get(link.B).Name}'이(가) 서로를 방해합니다."));
+                items.Add((1, $"정책 충돌: {link.Name}", $"'{Policies.Get(link.A).Name}'{Josa.Gwa(Policies.Get(link.A).Name)} '{Policies.Get(link.B).Name}'{Josa.IGa(Policies.Get(link.B).Name)} 서로를 방해합니다."));
             float gap = session.Indices[Index.AutonomyFelt] - session.Indices[Index.AutonomyReal];
             if (session.Indices[Index.AutonomyFelt] < 40f)
                 items.Add((1, "주민이 통제를 체감하고 있습니다", "주민 신뢰 설문에서 '내 생활은 내가 정한다'에 동의하는 주민이 줄고 있습니다. 눈에 보이는 통제가 많을수록 반발이 커집니다."));
@@ -381,7 +381,7 @@ namespace Sector.UI
             else
             {
                 var foot = Add(card, "panel-foot");
-                Text(foot, $"정보 {OpsSession.AnalysisCost(kind):0} 소모 · 보유 {session.Info:0}", "ops-note");
+                Text(foot, $"필요한 정보 {OpsSession.AnalysisCost(kind):0} · 보유 {session.Info:0}", "ops-note");
                 var button = MakeButton(foot, "분석 실행", () =>
                 {
                     if (session.Analyze(kind))

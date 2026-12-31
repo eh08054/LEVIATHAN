@@ -8,7 +8,7 @@ using Index = Sector.Ops.Index;
 
 namespace Sector.UI
 {
-    // Pages v2 (2026-11-27), drawn after Tools/Art/proto/pages_mock.html: the pages opened from the command dock in the
+    // Pages v2 (2026-11-27), drawn after Tools/Mockups/06_pages/hud2_pages.html: the pages opened from the command dock in the
     // B HUD's language — a big title, few words, pictures and icons, details for the selected item in a side panel.
     // Styles: Assets/UI/Pages.uss (classes pg2-*). Used while the main HUD v2 is on (mainHud != null); the old
     // renderers stay for their sub-tabs (stance, story, groups, goals, documents, report tabs, observation tabs).
@@ -16,15 +16,16 @@ namespace Sector.UI
     {
         static readonly (Page page, string title, string sub)[] PageTitles =
         {
-            (Page.Policy, "정책", "무엇을 바꿀까"),
-            (Page.Research, "연구", "사람의 일을 하나씩 맡습니다"),
+            (Page.Policy, "정책", "도시의 규칙"),
+            (Page.Research, "연구", "사람이 하던 업무를 하나씩 맡습니다"),
             (Page.Citizens, "시민", "고정 관찰 대상 10명"),
             (Page.Watch, "관찰", "지금 이 도시에서"),
-            (Page.Facility, "시설", "도시에 무엇을 더할까"),
+            (Page.Facility, "시설", "도시에 더할 시설"),
             (Page.Report, "보고서", "한 달의 결산"),
             (Page.Log, "기록", "리바이어던이 한 일"),
         };
-        static readonly Color[] StanceTints = { new Color32(53, 201, 232, 255), new Color32(160, 140, 255, 255), new Color32(242, 160, 61, 255), new Color32(238, 90, 90, 255) };
+        // 저항, 의심, 관망, 지지, 예속
+        static readonly Color[] StanceTints = { new Color32(238, 90, 90, 255), new Color32(242, 160, 61, 255), new Color32(140, 155, 178, 255), new Color32(53, 201, 232, 255), new Color32(160, 140, 255, 255) };
 
         // ------------------------------------------------------------------ frame
 
@@ -42,6 +43,12 @@ namespace Sector.UI
             var body = Add(pageView, "pg2-body");
             switch (currentPage)
             {
+                case Page.Research when roomTrial: RoomResearch(head, body); break;   // the control room (OpsRoomPages.cs, OpsRoomPages2.cs)
+                case Page.Watch when roomTrial: RoomWatch(head, body); break;
+                case Page.Policy when roomTrial: RoomPolicy(head, body); break;
+                case Page.Citizens when roomTrial: RoomCitizens(head, body); break;
+                case Page.Facility when roomTrial: RoomFacility(head, body); break;
+                case Page.Log when roomTrial: RoomLog(head, body); break;
                 case Page.Policy: Policy2(body, tools); break;
                 case Page.Research: Research3(body, tools); break;
                 case Page.Citizens: Citizens2(body, tools); break;
@@ -119,7 +126,7 @@ namespace Sector.UI
                 FxPill(parent, IconKind.Eye, "자율성(실질)", auto, IsGood(Index.AutonomyReal, auto) ? Good : Caution);
             }
             if (!any)
-                Pill(parent, null, $"{FxWeeks}주 안에는 지표 변화가 거의 없습니다");
+                Pill(parent, null, $"{FxWeeks}주 뒤 예상 · 모든 지표의 변화가 1 미만");
         }
 
         void FxPill(VisualElement parent, IconKind icon, string name, float v, Color color)
@@ -153,15 +160,16 @@ namespace Sector.UI
         {
             if (session.Report != null)
                 Go(tools, "결정 완료 · 운영 재개", () => { paused = false; FinishSettlement(); sfx.Play(Cue.Click); RefreshTime(); });
-            Pill(tools, null, session.PolicyWindowOpen ? "결정 기간 · 시행과 중단 가능" : "시행·중단은 다음 결산 때 · 강도는 주 1회", session.PolicyWindowOpen ? "pg2-pill--hot" : "");
+            Pill(tools, null, session.PolicyWindowOpen ? "결정 기간 · 시행과 중단 가능" : "시행과 중단은 다음 결산 때 · 강도 조정은 주 1회", session.PolicyWindowOpen ? "pg2-pill--hot" : "");
 
             var fields = Glass2(body, "pg2-rail");
             foreach (var field in Policies.AllFields)
             {
                 var f = field;
                 bool open = session.OpenFields.Contains(field);
-                var b = new Button(() => { selectedField = f; selectedPolicy = null; sfx.Play(Cue.Click); RenderPage(); });
+                var b = new Button(() => { selectedField = f; selectedPolicy = null; sfx.Play(Cue.Tab); RenderPage(); });
                 b.AddToClassList("pg2-field");
+                b.name = "tut-field-" + field;   // the tutorial points at it (OpsTutorial.cs)
                 b.EnableInClassList("pg2-field--on", field == selectedField);
                 b.EnableInClassList("pg2-field--locked", !open);
                 b.Add(new LineIcon(FieldIcon(field)) { pickingMode = PickingMode.Ignore, style = { width = 30, height = 30 } });
@@ -205,7 +213,7 @@ namespace Sector.UI
             var card = Glass2(parent, "pg2-choice");
             card.EnableInClassList("pg2-choice--sel", def.Id == selectedPolicy);
             card.EnableInClassList("pg2-choice--active", active);
-            card.RegisterCallback<ClickEvent>(_ => { if (selectedPolicy == def.Id) return; selectedPolicy = def.Id; sfx.Play(Cue.Select); RenderPage(); });
+            card.RegisterCallback<ClickEvent>(_ => { if (selectedPolicy == def.Id) return; selectedPolicy = def.Id; sfx.Play(Cue.Tab); RenderPage(); });
             Text(card, Policies.KindName(def.Kind), "pg2-tag " + (def.Kind == PolicyKind.Control ? "pg2-tag--control" : "pg2-tag--guide"));
             Text(card, def.Name, "pg2-choice-name");
             // the first sentence only: the rest is detail
@@ -222,9 +230,9 @@ namespace Sector.UI
             if (likes.Count + dislikes.Count > 0)
             {
                 var who = Add(card, "pg2-who");
-                if (likes.Count > 0) Text(who, "좋아함", "pg2-who-label");
+                if (likes.Count > 0) Text(who, "지지하는 정책", "pg2-who-label");
                 foreach (var r in likes) Face(who, r.Id, "pg2-face").tooltip = r.Name;
-                if (dislikes.Count > 0) Text(who, "싫어함", "pg2-who-label pg2-who-label--gap");
+                if (dislikes.Count > 0) Text(who, "반대하는 정책", "pg2-who-label pg2-who-label--gap");
                 foreach (var r in dislikes) Face(who, r.Id, "pg2-face pg2-face--bad").tooltip = r.Name;
             }
 
@@ -251,7 +259,7 @@ namespace Sector.UI
                 cost.Add(new LineIcon(IconKind.Bolt, Caution) { style = { width = 20, height = 20 } });
                 Text(cost, $"{session.PolicyUpkeep(def.Id, 1):0.#} / 주", "pg2-pips-label");
                 if (session.CanEnable(def.Id, out var reason))
-                    Go(foot, "시행", () => { session.Enable(def.Id); sfx.Play(Cue.Assign); Refresh(); RenderPage(); });
+                    Go(foot, "시행", () => { session.Enable(def.Id); sfx.Play(Cue.Assign); Refresh(); RenderPage(); }).name = "tut-enable-" + def.Id;
                 else
                     Text(foot, reason, "pg2-reason");
             }
@@ -323,7 +331,7 @@ namespace Sector.UI
                 var info = Add(card, "pg2-person-info");
                 Text(info, r.Name, "pg2-person-name");
                 Text(info, r.Job, "pg2-person-job");
-                card.RegisterCallback<ClickEvent>(_ => { featured = id; sfx.Play(Cue.Select); RenderPage(); RefreshResident(); });
+                card.RegisterCallback<ClickEvent>(_ => { featured = id; sfx.Play(Cue.Tab); RenderPage(); RefreshResident(); });
             }
 
             var side = Glass2(body, "pg2-side");
@@ -335,26 +343,18 @@ namespace Sector.UI
             for (int i = 0; i < names.Length; i++)
             {
                 int at = i;
-                MakeButton(tabs, names[i], () => { citizenTab = at; sfx.Play(Cue.Click); RenderPage(); }, "pg2-seg-item" + (citizenTab == i ? " pg2-seg-item--on" : ""));
+                MakeButton(tabs, names[i], () => { citizenTab = at; sfx.Play(Cue.Tab); RenderPage(); }, "pg2-seg-item" + (citizenTab == i ? " pg2-seg-item--on" : ""));
             }
             var content = Scroll(side, "pg2-side-scroll").contentContainer;
             if (citizenTab == 1) { RenderCitizenStance(content, def); }
             else if (citizenTab == 2) { RenderCitizenStory(content, def); }
             else
             {
-                for (int i = 0; i < 4; i++)
-                {
-                    float v = session.StanceValue(def.Id, (Stance)i);
-                    var row = Add(content, "pg2-bar-row");
-                    Text(row, Story.StanceName((Stance)i), "pg2-bar-name");
-                    var bar = Add(row, "pg2-bar"); var f = Add(bar, "pg2-bar-fill");
-                    f.style.width = Length.Percent(v); f.style.backgroundColor = StanceTints[i];
-                    Text(row, $"{v:0}", "pg2-bar-value num");
-                }
+                DependenceBar(content, def.Id, StanceTints[session.Dominant(def.Id)], "pg2-bar-row", "pg2-bar-name", "pg2-bar", "pg2-bar-fill", "pg2-bar-value num", "pg2-bar-name", new Color(1f, 1f, 1f, 0.35f));
                 Text(content, "정책에 대한 반응", "pg2-h4");
                 string Names(IEnumerable<string> ids) => string.Join(", ", ids.Select(Policies.Get).Where(p => p != null).Select(p => p.Name + (session.IsActive(p.Id) ? " ●" : "")));
-                if (def.Likes.Length > 0) Text(content, "반기는 정책 · " + Names(def.Likes), "pg2-line");
-                if (def.Dislikes.Length > 0) Text(content, "싫어하는 정책 · " + Names(def.Dislikes), "pg2-line");
+                if (def.Likes.Length > 0) Text(content, "지지하는 정책: " + Names(def.Likes), "pg2-line");
+                if (def.Dislikes.Length > 0) Text(content, "반대하는 정책: " + Names(def.Dislikes), "pg2-line");
                 Text(content, def.Bio, "pg2-line pg2-line--dim");
             }
             var foot = Add(side, "pg2-side-foot pg2-btnrow");
@@ -397,8 +397,9 @@ namespace Sector.UI
                     z => session.Anomalies.Count(a => a.Zone == z), session.ZoneOpen,
                     z => Mathf.Clamp(Mathf.RoundToInt(session.ZonePop[z] / 120f), 4, 40),
                     z => $"{Society.Zones[z].Name} · {Tension.StageNames[session.TensionStage(z)]}");
-                twin.ZoneClicked += z => { sim.ShowZone(z); watchCamera = true; sfx.Play(Cue.Select); RenderPage(); };
+                twin.ZoneClicked += z => { sim.ShowZone(z); watchCamera = true; sfx.Play(Cue.Tab); RenderPage(); };
                 twin.AddToClassList("pg2-twin");
+                twin.Paper = roomTrial;   // the control-room trial: a printed map (OpsRoom.cs)
                 feed.Add(twin);
             }
             else
@@ -413,13 +414,13 @@ namespace Sector.UI
             }
             // zone chips: the whole city, then every open district
             var chips = Add(feed, "pg2-feed-chips");
-            var all = MakeButton(chips, "도시 전체", () => { watchCamera = false; sfx.Play(Cue.Click); RenderPage(); }, "pg2-seg-item");
+            var all = MakeButton(chips, "도시 전체", () => { watchCamera = false; sfx.Play(Cue.Tab); RenderPage(); }, "pg2-seg-item");
             all.EnableInClassList("pg2-seg-item--on", !watchCamera);
             for (int z = 0; z < Society.Zones.Count; z++)
             {
                 if (!session.ZoneOpen(z)) continue;
                 int zone = z;
-                var b = MakeButton(chips, Society.Zones[z].Name.Replace(" 지구", ""), () => { sim.ShowZone(zone); watchCamera = true; sfx.Play(Cue.Click); RenderPage(); }, "pg2-seg-item");
+                var b = MakeButton(chips, Society.Zones[z].Name.Replace(" 지구", ""), () => { sim.ShowZone(zone); watchCamera = true; sfx.Play(Cue.Tab); RenderPage(); }, "pg2-seg-item");
                 b.EnableInClassList("pg2-seg-item--on", watchCamera && sim.Zone == z);
                 int stage = session.TensionStage(z);
                 if (stage >= 2) b.style.color = StageColor(stage);
@@ -439,7 +440,8 @@ namespace Sector.UI
                 var tx = Add(card, "pg2-acard-text");
                 Text(tx, a.Text, "pg2-acard-title");
                 Text(tx, $"{Society.Zones[a.Zone].Name} · {Tension.KindName(a.Kind)} · D-{Math.Max(0, a.Expire - session.Day)}", "pg2-acard-sub");
-                card.RegisterCallback<ClickEvent>(_ => { sfx.Play(Cue.Select); OpenAnomaly(anomaly); });
+                card.name = "tut-anomaly-" + a.Id;   // the tutorial points at it (OpsTutorial.cs)
+                card.RegisterCallback<ClickEvent>(_ => { sfx.Play(Cue.Tab); OpenAnomaly(anomaly); });
             }
             Text(side, "사회 동향", "pg2-h4");
             foreach (var g in Society.Groups)
@@ -470,7 +472,7 @@ namespace Sector.UI
             for (int z = 0; z < session.Zones; z++)
             {
                 int zone = z;
-                var b = MakeButton(seg, $"{Society.Zones[z].Name}", () => { buildZone = zone; sfx.Play(Cue.Click); RenderPage(); }, "pg2-seg-item");
+                var b = MakeButton(seg, $"{Society.Zones[z].Name}", () => { buildZone = zone; sfx.Play(Cue.Tab); RenderPage(); }, "pg2-seg-item");
                 b.EnableInClassList("pg2-seg-item--on", z == buildZone);
                 b.tooltip = $"부지 {session.UsedSlots(z)}/{session.ZoneSlots}";
             }
@@ -537,6 +539,16 @@ namespace Sector.UI
             {
                 int at = i;
                 MakeButton(seg, names[i], () => { subPage[Page.Report] = at; RenderPage(); }, "pg2-seg-item" + (tab == i ? " pg2-seg-item--on" : ""));
+            }
+            if (tab == 0 && roomTrial)   // the control-room trial (OpsRoom.cs)
+            {
+                RoomReport(body, r, pending);
+                return;
+            }
+            if (tab == 1 && roomTrial)   // the residents' reaction on survey sheets (OpsRoomScreens.cs)
+            {
+                RoomReportPeople(body, r, pending);
+                return;
             }
             if (tab != 0)
             {
@@ -612,7 +624,7 @@ namespace Sector.UI
                 var e = OpsEvents.Get(id); if (e != null) TimelineItem(why, null, e.Title, OpsEvents.KindName(e.Kind), "warn");
             }
             TimelineItem(why, null, $"인구 {Signed(r.PopulationAfter - r.PopulationBefore)} · {Population(r.PopulationAfter)}",
-                $"행정력 {Signed(r.EnergyChange)} (지표 상승으로 얻음 {r.AdminEarned:0}) · 정보 {Signed(r.InfoChange)}", "");
+                $"행정력 {Signed(r.EnergyChange)} (지표 상승으로 얻은 행정력 {r.AdminEarned:0}) · 정보 {Signed(r.InfoChange)}", "");
 
             // links of the chain: an earlier answer that brought this month's event (EventDef.Because)
             if (r.Chains.Count > 0)

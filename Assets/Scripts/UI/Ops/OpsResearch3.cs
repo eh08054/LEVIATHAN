@@ -7,182 +7,373 @@ using UnityEngine.UIElements;
 
 namespace Sector.UI
 {
-    // The research page, third version (2026-12-09, after Tools/Art/proto/fac_research_mock_v3.html): branch cards with
-    // their pictures, the tree as hexagon tokens over the branch's illustration (gold = handed over, cyan = running),
-    // elbow links with light flowing along finished paths, doctrine pairs boxed as '둘 중 하나', a band under the tree
-    // with lines from the chosen research to what it touches, and a side panel that names the job a human manager
-    // hands over, the research's boost condition and the doctrine choice. Choosing a doctrine stamps the other side
-    // closed. Styles: Pages.uss (rs-*).
+    // The research page, fifth version (2026-12-18, the user's reference picture; mock-ups Tools/Mockups/04_research/hud2_research_v8..v10).
+    // Left: the research running now (a ring with its icon, weeks left, the boost condition) and a summary. Centre:
+    // raised branch tabs over a graph that shows only the chosen research and its neighbours (what it needs on the
+    // left, what it opens on the right, its 택일 partner or same-tier sibling above or below), with arrows. Right: the
+    // research's picture, name, the job it moves (업무 이관), 연구 효과 and what it opens, and below it the progress or the
+    // start button. Translucent panels over a faint city picture. Art: Resources/UiKit3 (python Tools/Art/research_ui.py:
+    // line icons per research, raised 9-slice pieces, the glow, the city). Styles: Pages.uss (rr-*). Keep the tut-*
+    // names (OpsTutorial.cs).
     public partial class OpsScreen
     {
-        static readonly Color RsGold = new Color32(255, 197, 102, 255);
-        static readonly Color RsCyan = new Color32(53, 201, 232, 255);
-        static readonly Dictionary<Branch, (string en, Color tint)> BranchLook = new Dictionary<Branch, (string, Color)>
+        static readonly Dictionary<Branch, Color> BranchTint = new Dictionary<Branch, Color>
         {
-            [Branch.Education] = ("EDUCATION", new Color32(255, 197, 102, 255)),
-            [Branch.Psychology] = ("PSYCHOLOGY", new Color32(255, 107, 139, 255)),
-            [Branch.Technology] = ("TECHNOLOGY", new Color32(53, 201, 232, 255)),
-            [Branch.LifeScience] = ("LIFE SCIENCE", new Color32(61, 220, 151, 255)),
+            [Branch.Education] = new Color32(255, 197, 102, 255),
+            [Branch.Psychology] = new Color32(255, 107, 139, 255),
+            [Branch.Technology] = new Color32(53, 201, 232, 255),
+            [Branch.LifeScience] = new Color32(61, 220, 151, 255),
         };
-        static readonly string[] Roman = { "I", "II", "III", "IV", "V" };
+        static readonly Dictionary<Branch, string> BranchIconName = new Dictionary<Branch, string>
+        {
+            [Branch.Education] = "edu", [Branch.Psychology] = "psy", [Branch.Technology] = "tech", [Branch.LifeScience] = "life",
+        };
 
-        [NonSerialized] string sealedJust;   // the doctrine closed by the last choice, stamped once on the next render
+        static Texture2D Kit3(string name) => Resources.Load<Texture2D>("UiKit3/" + name);
+
+        static VisualElement Icon3(VisualElement parent, string icon, string classes)
+        {
+            var e = Add(parent, "rr-ico " + classes);
+            e.style.backgroundImage = Kit3("icons/" + icon);
+            e.pickingMode = PickingMode.Ignore;
+            return e;
+        }
+
+        // a panel with a light edge and two bright corner marks
+        static VisualElement Panel3(VisualElement parent, string classes)
+        {
+            var p = Add(parent, "rr-panel " + classes);
+            Add(p, "rr-corner rr-corner--tl").pickingMode = PickingMode.Ignore;
+            Add(p, "rr-corner rr-corner--br").pickingMode = PickingMode.Ignore;
+            return p;
+        }
+
+        static void Sec3(VisualElement parent, string icon, string title)
+        {
+            var s = Add(parent, "rr-sec");
+            Icon3(s, icon, "rr-sec-ico");
+            Text(s, title, "rr-sec-text");
+        }
+
+        int WeeksLeft => Mathf.CeilToInt(session.ResearchLeft / Math.Max(0.01f, session.ResearchSpeed) / 7f);
 
         void Research3(VisualElement body, VisualElement tools)
         {
-            Pill(tools, IconKind.Data, $"정보 {session.Info:0}");
-            Pill(tools, IconKind.Bolt, $"행정력 {session.Energy:0}");
-            Pill(tools, IconKind.Research, $"리바이어던이 넘겨받은 일 {session.Done.Count(id => id != Research.StopNode)}/{Research.All.Count}");
             if (!subPage.ContainsKey(Page.Research) && session.CurrentResearch != null)
                 subPage[Page.Research] = Array.IndexOf(Research.AllBranches, Research.Get(session.CurrentResearch).Branch);
             int tab = subPage.TryGetValue(Page.Research, out var t) ? t : 0;
             var branch = Research.AllBranches[Mathf.Clamp(tab, 0, Research.AllBranches.Length - 1)];
-
-            // branch cards
-            var rail = Add(body, "rs-rail");
-            for (int i = 0; i < Research.AllBranches.Length; i++)
-            {
-                int at = i; var b = Research.AllBranches[i];
-                var card = new Button(() => { subPage[Page.Research] = at; selectedResearch = null; sfx.Play(Cue.Click); RenderPage(); });
-                card.AddToClassList("rs-branch");
-                card.EnableInClassList("rs-branch--on", b == branch);
-                Art(card, BranchArt(b), "rs-branch-art").pickingMode = PickingMode.Ignore;
-                Add(card, "rs-branch-shade").pickingMode = PickingMode.Ignore;
-                var bar = Add(card, "rs-branch-bar"); bar.pickingMode = PickingMode.Ignore;
-                bar.style.backgroundColor = BranchLook[b].tint;
-                Text(card, Research.BranchName(b), "rs-branch-name").pickingMode = PickingMode.Ignore;
-                var pips = Add(card, "rs-pips"); pips.pickingMode = PickingMode.Ignore;
-                foreach (var r in Research.In(b))
-                {
-                    var pip = Add(pips, "rs-pip");
-                    if (session.HasResearch(r.Id)) pip.style.backgroundColor = BranchLook[b].tint;
-                    else if (session.CurrentResearch == r.Id) pip.style.backgroundColor = new Color(1f, 1f, 1f, 0.6f);
-                }
-                rail.Add(card);
-            }
-
             var nodes = Research.In(branch).ToList();
             if (Research.Get(selectedResearch)?.Branch != branch)
                 selectedResearch = (nodes.FirstOrDefault(r => session.CurrentResearch == r.Id) ?? nodes.FirstOrDefault(r => session.CanResearch(r.Id, out _))
                                     ?? nodes.LastOrDefault(r => session.HasResearch(r.Id)) ?? nodes[0]).Id;
             var selected = Research.Get(selectedResearch);
 
-            // the tree over the branch picture
-            var tree = Add(body, "rs-tree");
-            Art(tree, BranchArt(branch), "rs-tree-art");
-            Add(tree, "rs-tree-shade");
+            body.AddToClassList("rr-body");
+            var city = Add(body, "rr-city");
+            city.style.backgroundImage = Kit3("city");
+            city.pickingMode = PickingMode.Ignore;
+
+            ResearchNow3(Panel3(body, "rr-left"));
+
+            var mid = Add(body, "rr-mid");
+            var tabs = Add(mid, "rr-tabs");
+            for (int i = 0; i < Research.AllBranches.Length; i++)
+            {
+                int at = i; var b = Research.AllBranches[i];
+                var tb = new Button(() => { subPage[Page.Research] = at; selectedResearch = null; sfx.Play(Cue.Tab); RenderPage(); });
+                tb.AddToClassList("rr-tab");
+                tb.name = "tut-branch-" + b;   // the tutorial points at it (OpsTutorial.cs)
+                tb.EnableInClassList("rr-tab--on", b == branch);
+                var ico = Icon3(tb, BranchIconName[b], "rr-tab-ico");
+                ico.style.unityBackgroundImageTintColor = BranchTint[b];
+                Text(tb, Research.BranchName(b), "rr-tab-name");
+                var inB = Research.In(b).ToList();
+                Text(tb, $"{inB.Count(r => session.HasResearch(r.Id))} / {inB.Count}", "rr-tab-count num");
+                foreach (var child in tb.Children()) child.pickingMode = PickingMode.Ignore;
+                tabs.Add(tb);
+            }
+            ResearchGraph3(Panel3(mid, "rr-graph"), nodes, selected);
+
+            var right = Add(body, "rr-right");
+            ResearchDetail3(Panel3(right, "rr-detail"), selected);
+            ResearchFoot3(Panel3(right, "rr-foot"), selected);
+        }
+
+        // ------------------------------------------------------------------ left: what runs now
+
+        void ResearchNow3(VisualElement left)
+        {
+            Sec3(left, "flask", "현재 연구 중");
+            var cur = Research.Get(session.CurrentResearch);
+            var ring = new ProgressRing(cur != null ? session.ResearchProgress : 0f);
+            ring.AddToClassList("rr-ring");
+            left.Add(ring);
+            if (cur != null)
+            {
+                Icon3(ring, cur.Id, "rr-ring-ico");
+                Text(ring, $"{session.ResearchProgress * 100f:0}%", "rr-ring-pct num");
+                Text(left, cur.Name, "rr-now-name");
+                var due = Add(left, "rr-due");
+                Text(due, "예상 완료까지", "rr-due-label");
+                Text(due, $"{WeeksLeft}주", "rr-due-value");
+
+                var boost = ResearchBoosts.For(cur.Id);
+                if (boost != null)
+                {
+                    var box = Add(left, "rr-boost");
+                    var head = Add(box, "rr-boost-head");
+                    Icon3(head, "bolt", "rr-boost-ico");
+                    Text(head, "기간 단축 조건", "rr-boost-title");
+                    float have = boost.Have(session);
+                    bool applied = session.Boosted.Contains(cur.Id);
+                    var row = Add(box, "rr-boost-row");
+                    Text(row, boost.Text, "rr-boost-text");
+                    Text(row, applied ? "적용됨" : $"{Math.Min(have, boost.Need):0} / {boost.Need:0}", "rr-boost-value num");
+                    var track = Add(box, "rr-track");
+                    Add(track, "rr-fill rr-fill--gold").style.width = Length.Percent(applied ? 100f : 100f * Mathf.Clamp01(have / Math.Max(0.01f, boost.Need)));
+                }
+            }
+            else
+            {
+                Icon3(ring, "flask", "rr-ring-ico rr-ring-ico--idle");
+                Text(ring, "대기", "rr-ring-pct");
+                Text(left, "진행 중인 연구 없음", "rr-now-name");
+                Text(left, "연구를 하나 골라 시작하십시오.", "rr-now-note");
+            }
+
+            var sum = Add(left, "rr-sum");
+            Sec3(sum, "list", "연구 현황 요약");
+            void Row(string icon, string label, string value, string cls = "")
+            {
+                var r = Add(sum, "rr-row");
+                Icon3(r, icon, "rr-row-ico");
+                Text(r, label, "rr-row-label");
+                Text(r, value, "rr-row-value num " + cls);
+            }
+            Row("hand", "맡은 업무", $"{session.Done.Count(id => id != Research.StopNode)} / {Research.All.Count}");
+            float speed = session.ResearchSpeed;
+            Row("speed", "연구 속도", speed >= 1f ? $"+{(speed - 1f) * 100f:0}%" : $"−{(1f - speed) * 100f:0}%", speed > 1.005f ? "rr-good" : "");
+            Row("info", "정보", $"{session.Info:0}");
+            Row("power", "행정력", $"{session.Energy:0}");
+        }
+
+        // ------------------------------------------------------------------ centre: the chosen research and its neighbours
+
+        enum Spot { Centre, Before, After, Above, Below }
+
+        void ResearchGraph3(VisualElement graph, List<ResearchDef> nodes, ResearchDef sel)
+        {
+            var grid = Add(graph, "rr-fill-all");
+            grid.pickingMode = PickingMode.Ignore;
+            grid.generateVisualContent += ctx => DrawGrid3(ctx, grid.contentRect);
+
+            // tier steps
+            var steps = Add(graph, "rr-steps");
             for (int tier = 1; tier <= Research.Tiers; tier++)
             {
-                bool doctrine = nodes.Any(n => n.Tier == tier && n.IsDoctrine);
-                var head = Add(tree, "rs-tier");
-                head.style.left = Length.Percent(TierX(tier));
-                Text(head, Roman[tier - 1], "rs-tier-num num" + (doctrine ? " rs-tier-num--doc" : ""));
-                Text(head, doctrine ? "교리" : " ", "rs-tier-sub");
-                if (doctrine)
-                {
-                    var fork = Add(tree, "rs-fork");
-                    fork.style.left = Length.Percent(TierX(tier) - 7.5f);
-                    fork.style.width = Length.Percent(15f);
-                    fork.style.top = Length.Percent(LaneY(-1) - 8.5f);
-                    fork.style.height = Length.Percent(LaneY(1) - LaneY(-1) + 22f);
-                    Text(fork, "둘 중 하나", "rs-fork-tag");
-                }
+                if (tier > 1) Add(steps, "rr-step-dash");
+                bool any = nodes.Any(n => n.Tier == tier && session.HasResearch(n.Id));
+                var st = Add(steps, "rr-step");
+                st.EnableInClassList("rr-step--done", any);
+                st.EnableInClassList("rr-step--on", tier == sel.Tier);
+                if (tier != sel.Tier) Icon3(st, any ? "check" : "lock", "rr-step-ico");
+                bool pair = nodes.Any(n => n.Tier == tier && n.IsDoctrine);
+                Text(st, $"{tier}단계" + (pair ? " · 택일" : ""), "rr-step-text");
             }
+            Text(graph, "앞선 연구", "rr-col rr-col--l");
+            Text(graph, "다음 연구", "rr-col rr-col--r");
 
-            var reach = ReachOf(selected);
-            var lines = new VisualElement { pickingMode = PickingMode.Ignore };
-            lines.AddToClassList("rs-lines");
-            lines.generateVisualContent += ctx => DrawResearchLines(ctx, lines.contentRect, nodes, selected, reach);
-            lines.schedule.Execute(() => lines.MarkDirtyRepaint()).Every(40);
-            tree.Add(lines);
+            // places: (def, x %, y %, spot)
+            var places = new List<(ResearchDef def, float x, float y, Spot spot)> { (sel, 50f, 54f, Spot.Centre) };
+            float[] Spread(int n) => n <= 1 ? new[] { 54f } : n == 2 ? new[] { 34f, 74f } : new[] { 26f, 54f, 82f };
+            var before = sel.After.Select(Research.Get).OrderBy(d => d.Lane).ToList();
+            var ys = Spread(before.Count);
+            for (int i = 0; i < before.Count; i++) places.Add((before[i], 17f, ys[i], Spot.Before));
+            var after = nodes.Where(n => n.After.Contains(sel.Id)).OrderBy(d => d.Lane).ToList();
+            ys = Spread(after.Count);
+            for (int i = 0; i < after.Count; i++) places.Add((after[i], 83f, ys[i], Spot.After));
+            foreach (var other in nodes.Where(n => n.Tier == sel.Tier && n.Id != sel.Id))
+                places.Add((other, 50f, other.Lane < sel.Lane ? 20f : 88f, other.Lane < sel.Lane ? Spot.Above : Spot.Below));
 
-            VisualElement stamp = null;
-            foreach (var def in nodes)
+            var lines = Add(graph, "rr-fill-all");
+            lines.pickingMode = PickingMode.Ignore;
+            lines.generateVisualContent += ctx => DrawLinks3(ctx, lines.contentRect, places, sel);
+
+            foreach (var pl in places)
             {
-                var d = def;
-                bool done = session.HasResearch(def.Id), running = session.CurrentResearch == def.Id, forsaken = session.IsForsaken(def);
-                bool open = !done && !running && !forsaken && session.CanResearch(def.Id, out _);
-                var token = new Button(() => { selectedResearch = d.Id; sfx.Play(Cue.Select); RenderPage(); });
-                token.AddToClassList("rs-tok");
-                token.EnableInClassList("rs-tok--sel", def.Id == selectedResearch);
-                token.EnableInClassList("rs-tok--lock", !done && !running && !open);
-                token.style.left = Length.Percent(TierX(def.Tier));
-                token.style.top = Length.Percent(LaneY(def.Lane));
-                var state = done ? HexState.Done : running ? HexState.Now : forsaken ? HexState.Closed : open ? HexState.Open : HexState.Locked;
-                var hex = new HexToken(state, BranchIcons[branch]);
-                hex.AddToClassList("rs-hex");
-                token.Add(hex);
-                if (running)
+                if (pl.spot == Spot.Centre)
                 {
-                    var ring = new HudRing(3f) { style = { position = Position.Absolute, left = -10, top = -6, right = -10, bottom = -6 } };
-                    ring.Set(session.ResearchProgress, RsCyan);
-                    hex.Add(ring);
+                    var glow = Add(graph, "rr-glow");
+                    glow.pickingMode = PickingMode.Ignore;
+                    glow.style.left = Length.Percent(pl.x); glow.style.top = Length.Percent(pl.y);
+                    glow.style.backgroundImage = Kit3("glow");
                 }
-                Text(token, def.Name, "rs-tok-name");
-                Text(token, (done ? "이임 완료 · " : "이임 예정 · ") + def.Concept, "rs-tok-duty" + (done ? " rs-tok-duty--done" : ""));
-                if (def.IsDoctrine)
-                    Text(token, Research.LeanName(def.Lean) + " 쪽", "rs-lean " + (def.Lean == Lean.Happiness ? "rs-lean--h" : "rs-lean--o"));
-                var boost = ResearchBoosts.For(def.Id);
-                if (!done && boost != null && !forsaken)
+                graph.Add(ResearchNode3(pl.def, pl.spot == Spot.Centre, pl.x, pl.y));
+            }
+            if (sel.IsDoctrine)
+            {
+                var partner = places.FirstOrDefault(p => p.def.Id == sel.Excludes);
+                if (partner.def != null)
                 {
-                    float have = Math.Min(boost.Have(session), boost.Need);
-                    var row = Add(token, "rs-tok-boost");
-                    Text(row, session.Boosted.Contains(def.Id) ? "연구 기간 단축됨" : $"기간 단축 조건 {have:0}/{boost.Need:0}", "rs-tok-boost-text");
-                    var barBack = Add(row, "rs-tok-boost-bar");
-                    var fill = Add(barBack, "rs-tok-boost-fill");
-                    fill.style.width = Length.Percent(session.Boosted.Contains(def.Id) ? 100f : 100f * have / boost.Need);
+                    var tag = Add(graph, "rr-pair");
+                    Icon3(tag, "fork", "rr-pair-ico");
+                    Text(tag, "택일", "rr-pair-text");
+                    tag.style.left = Length.Percent(50f);
+                    tag.style.top = Length.Percent((54f + partner.y) / 2f);
+                    tag.pickingMode = PickingMode.Ignore;
                 }
-                if (forsaken)
-                {
-                    var seal = Text(token, "연구 불가 · 다른 쪽을 선택함", "rs-seal");
-                    if (def.Id == sealedJust) stamp = seal; else seal.AddToClassList("rs-seal--on");
-                }
-                foreach (var child in token.Children()) child.pickingMode = PickingMode.Ignore;
-                tree.Add(token);
-            }
-
-            // what the chosen research touches
-            var band = Add(tree, "rs-band");
-            Text(band, "이 연구가 영향을 주는 곳", "rs-band-title");
-            for (int i = 0; i < reach.Count; i++)
-            {
-                var chip = Add(tree, "rs-chip rs-chip--" + reach[i].tone);
-                chip.style.left = Length.Percent(ChipX(i, reach.Count));
-                Text(chip, reach[i].title, "rs-chip-title");
-                if (!string.IsNullOrEmpty(reach[i].sub)) Text(chip, reach[i].sub, "rs-chip-sub");
-            }
-
-            if (stamp != null)
-            {
-                sealedJust = null;
-                var s = stamp;
-                s.schedule.Execute(() => s.AddToClassList("rs-seal--on")).StartingIn(60);
-                ShakeTree(tree);
-            }
-
-            ResearchSide3(Add(body, "rs-side"), selected);
-        }
-
-        static float TierX(int tier) => 9f + (tier - 1) * 20.5f;
-        static float LaneY(int lane) => 42f + lane * 26f;
-        static float ChipX(int i, int n) => n <= 1 ? 50f : 10f + i * 80f / (n - 1);
-        const float BandTop = 84f;
-
-        void ShakeTree(VisualElement tree)
-        {
-            float[] xs = { -6, 5, -4, 3, -1, 0 };
-            for (int i = 0; i < xs.Length; i++)
-            {
-                float x = xs[i];
-                tree.schedule.Execute(() => tree.style.translate = new Translate(x, 0)).StartingIn(320 + i * 45);
             }
         }
 
-        // What a research touches, for the band under the tree: charter readings it moves, what it unlocks, and the
-        // places in the story that read it. tone: good / bad / story.
-        List<(string title, string sub, string tone)> ReachOf(ResearchDef def)
+        VisualElement ResearchNode3(ResearchDef def, bool centre, float x, float y)
         {
-            var list = new List<(string, string, string)>();
+            bool done = session.HasResearch(def.Id), running = session.CurrentResearch == def.Id, forsaken = session.IsForsaken(def);
+            bool open = !done && !running && !forsaken && session.CanResearch(def.Id, out _);
+            bool ready = def.After.Length == 0 || def.After.Any(session.HasResearch);
+            var d = def;
+            var card = new Button(() => { selectedResearch = d.Id; sfx.Play(Cue.Tab); RenderPage(); });
+            card.AddToClassList("rr-node");
+            card.name = "tut-res-" + def.Id;
+            card.EnableInClassList("rr-node--sel", centre);
+            card.EnableInClassList("rr-node--done", done);
+            card.EnableInClassList("rr-node--now", running);
+            card.EnableInClassList("rr-node--open", open);
+            card.EnableInClassList("rr-node--off", forsaken);
+            card.EnableInClassList("rr-node--lock", !done && !running && !open && !forsaken);
+            card.style.left = Length.Percent(x);
+            card.style.top = Length.Percent(y);
+
+            var tile = Add(card, "rr-tile");
+            bool locked = !centre && !done && !running && !open && !forsaken && !ready;   // the chosen one always shows its own icon
+            Icon3(tile, locked ? "lock" : def.Id, "rr-tile-ico");
+            if (done)
+            {
+                var badge = Add(tile, "rr-badge");
+                Icon3(badge, "check", "rr-badge-ico");
+            }
+            var words = Add(card, "rr-node-words");
+            Text(words, def.Name, "rr-node-name");
+            string state = done ? "완료" : running ? $"연구 중 · {session.ResearchProgress * 100f:0}%" : forsaken ? "선택하지 않음"
+                : !ready ? "선행 연구 필요" : session.Info < def.Info ? "정보 부족" : session.Energy < def.Energy ? "행정력 부족" : "연구 가능";
+            Text(words, state, "rr-node-state");
+            card.Query<VisualElement>().ForEach(e => { if (e != card) e.pickingMode = PickingMode.Ignore; });
+            return card;
+        }
+
+        static void DrawGrid3(MeshGenerationContext ctx, Rect r)
+        {
+            var p = ctx.painter2D;
+            p.strokeColor = Palette.Room ? new Color(Palette.Track.r, Palette.Track.g, Palette.Track.b, 0.07f) : new Color(0.31f, 0.67f, 0.94f, 0.06f);
+            p.lineWidth = 1f;
+            for (float x = 40f; x < r.width; x += 40f) { p.BeginPath(); p.MoveTo(new Vector2(x, 0)); p.LineTo(new Vector2(x, r.height)); p.Stroke(); }
+            for (float y = 40f; y < r.height; y += 40f) { p.BeginPath(); p.MoveTo(new Vector2(0, y)); p.LineTo(new Vector2(r.width, y)); p.Stroke(); }
+        }
+
+        const float NodeHalf = 120f, CentreHalf = 150f, NodeHalfH = 38f, CentreHalfH = 48f;
+
+        void DrawLinks3(MeshGenerationContext ctx, Rect r, List<(ResearchDef def, float x, float y, Spot spot)> places, ResearchDef sel)
+        {
+            var p = ctx.painter2D;
+            Vector2 At(float x, float y) => new Vector2(r.width * x / 100f, r.height * y / 100f);
+            var centre = places[0];
+            var c = At(centre.x, centre.y);
+            Color bright = Palette.Arc(new Color32(53, 201, 232, 255));
+            var calm = Palette.Icon(new Color(0.55f, 0.75f, 0.95f, 0.75f));
+            var dead = Palette.Arc(new Color(0.95f, 0.43f, 0.47f, 0.45f));
+            var gold = Palette.Arc(new Color32(242, 182, 93, 255));
+            foreach (var pl in places)
+            {
+                var at = At(pl.x, pl.y);
+                switch (pl.spot)
+                {
+                    case Spot.Before:
+                    {
+                        var a = at + new Vector2(NodeHalf, 0); var b = c - new Vector2(CentreHalf, 0);
+                        bool off = session.IsForsaken(pl.def);
+                        Elbow(p, a, b, off ? dead : session.HasResearch(pl.def.Id) ? bright : calm, off ? 1.5f : 2f, off);
+                        break;
+                    }
+                    case Spot.After:
+                    {
+                        var a = c + new Vector2(CentreHalf, 0); var b = at - new Vector2(NodeHalf, 0);
+                        Elbow(p, a, b, session.IsForsaken(pl.def) ? dead : calm, 2f, session.IsForsaken(pl.def));
+                        break;
+                    }
+                    case Spot.Above:
+                    case Spot.Below:
+                    {
+                        bool up = pl.spot == Spot.Above;
+                        if (sel.IsDoctrine && pl.def.Id == sel.Excludes)
+                        {
+                            var a = c + new Vector2(0, up ? -CentreHalfH : CentreHalfH);
+                            var b = at + new Vector2(0, up ? NodeHalfH : -NodeHalfH);
+                            Dashed(p, a, b, gold, 1.5f);
+                        }
+                        else
+                        {
+                            // a same-tier sibling: from its own prerequisite on the left, when that is shown
+                            var from = places.FirstOrDefault(q => q.spot == Spot.Before && pl.def.After.Contains(q.def.Id));
+                            if (from.def != null)
+                            {
+                                var a = At(from.x, from.y) + new Vector2(NodeHalf, 0);
+                                var b = at - new Vector2(NodeHalf, 0);
+                                float mx = (a.x + (c.x - CentreHalf)) / 2f - 12f;
+                                Poly(p, new[] { a, new Vector2(mx, a.y), new Vector2(mx, b.y), b }, calm, 1.5f, false);
+                                Arrow(p, b, new Vector2(1, 0), calm);
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        static void Elbow(Painter2D p, Vector2 a, Vector2 b, Color color, float width, bool dashed)
+        {
+            float mx = (a.x + b.x) / 2f;
+            var pts = Mathf.Abs(a.y - b.y) < 1f ? new[] { a, b } : new[] { a, new Vector2(mx, a.y), new Vector2(mx, b.y), b };
+            Poly(p, pts, color, width, dashed);
+            Arrow(p, b, new Vector2(1, 0), color);
+        }
+
+        static void Poly(Painter2D p, Vector2[] pts, Color color, float width, bool dashed)
+        {
+            if (dashed)
+            {
+                for (int i = 1; i < pts.Length; i++) Dashed(p, pts[i - 1], pts[i], color, width);
+                return;
+            }
+            p.strokeColor = color; p.lineWidth = width; p.lineJoin = LineJoin.Round; p.lineCap = LineCap.Butt;
+            p.BeginPath(); p.MoveTo(pts[0]);
+            for (int i = 1; i < pts.Length; i++) p.LineTo(pts[i]);
+            p.Stroke();
+        }
+
+        static void Dashed(Painter2D p, Vector2 a, Vector2 b, Color color, float width)
+        {
+            p.strokeColor = color; p.lineWidth = width; p.lineCap = LineCap.Butt;
+            float len = (b - a).magnitude;
+            var dir = (b - a) / Math.Max(0.01f, len);
+            for (float s = 0; s < len; s += 10f)
+            {
+                p.BeginPath(); p.MoveTo(a + dir * s); p.LineTo(a + dir * Math.Min(len, s + 5f)); p.Stroke();
+            }
+        }
+
+        static void Arrow(Painter2D p, Vector2 tip, Vector2 dir, Color color)
+        {
+            var side = new Vector2(-dir.y, dir.x);
+            p.fillColor = color;
+            p.BeginPath(); p.MoveTo(tip); p.LineTo(tip - dir * 9f + side * 5f); p.LineTo(tip - dir * 9f - side * 5f); p.ClosePath(); p.Fill();
+        }
+
+        // ------------------------------------------------------------------ right: the chosen research
+
+        // Numbers: the charter readings it moves and what it adds each week.
+        List<(string title, string value, bool good)> EffectsOf(ResearchDef def)
+        {
+            var list = new List<(string, string, bool)>();
             if (!session.HasResearch(def.Id))
             {
                 var fx = CharterFx("r:" + def.Id, s => s.Done.Add(def.Id));
@@ -190,275 +381,163 @@ namespace Sector.UI
                     .Concat(new[] { (name: "자율성(실질)", v: fx[CharterInfo.Count], good: IsGood(Sector.Ops.Index.AutonomyReal, fx[CharterInfo.Count])) })
                     .Where(m => Math.Abs(m.v) >= 0.5f).OrderByDescending(m => Math.Abs(m.v)).Take(3);
                 foreach (var m in moves)
-                    list.Add((m.name, (m.v > 0 ? "▲" : "▼") + $"{Math.Abs(m.v):0} · {FxWeeks}주 뒤", m.good ? "good" : "bad"));
+                    list.Add(($"{m.name} ({FxWeeks}주 뒤)", (m.v > 0 ? "+" : "−") + $"{Math.Abs(m.v):0}", m.good));
             }
-            if (def.PowerBoost > 0) list.Add(("행정력", $"+{def.PowerBoost:0}/주", "good"));
-            if (def.InfoBoost > 0) list.Add(("정보", $"+{def.InfoBoost:0}/주", "good"));
-            if (def.UpkeepCut > 0) list.Add(("정책 유지비", $"-{def.UpkeepCut * 100f:0}%", "good"));
+            if (def.PowerBoost > 0) list.Add(("매주 들어오는 행정력", $"+{def.PowerBoost:0}", true));
+            if (def.InfoBoost > 0) list.Add(("매주 얻는 정보", $"+{def.InfoBoost:0}", true));
+            if (def.UpkeepCut > 0) list.Add(("모든 정책의 유지비", $"−{def.UpkeepCut * 100f:0}%", true));
+            return list;
+        }
+
+        // What it opens: policies, event choices, a district, a statement at the hearing, the next research.
+        List<(string icon, string title, string note)> UnlocksOf(ResearchDef def)
+        {
+            var list = new List<(string, string, string)>();
             foreach (var p in Research.Unlocks(def.Id))
-                list.Add(($"정책 '{p.Name}'", "선택할 수 있게 됩니다", "story"));
-            foreach (var e in OpsEvents.All)
-                foreach (var o in e.Options.Where(o => o.Requires == def.Id))
-                    list.Add(($"사건 '{e.Title}'", $"새 선택지: '{o.Label}'", "story"));
-            if (Research.TakeoverNodes.Contains(def.Id))
-                list.Add(("2075년 권한 심사", $"두 연구({string.Join(", ", Research.TakeoverNodes.Select(id => Research.Get(id).Name))})를 모두 갖추면 장악할 수 있습니다", "story"));
-            if (def.Id == Research.StopNode)
-                list.Add(("2075년 권한 심사", "'스스로 멈출 수 있다'고 진술할 수 있습니다", "story"));
-            if (def.Id == "life_gene")
-                list.Add(("유전 설계 지구", "이 연구를 끝내면 열립니다", "story"));
-            return list.Take(5).ToList();
+                list.Add(("policy", $"정책 '{p.Name}'", "선택할 수 있게 됩니다"));
+            int events = OpsEvents.All.Count(e => e.Options.Any(o => o.Requires == def.Id));
+            if (events > 0) list.Add(("event", $"사건 선택지 {events}개", "사건에서 새 선택지를 고를 수 있습니다"));
+            if (def.Id == "life_gene") list.Add(("map", "유전 설계 지구", "운영할 수 있게 됩니다"));
+            if (Research.TakeoverNodes.Contains(def.Id)) list.Add(("scale", "2075년 권한 심사", "장악 조건 중 하나"));
+            if (def.Id == Research.StopNode) list.Add(("scale", "2075년 권한 심사", "새 진술을 할 수 있습니다"));
+            var next = Research.All.Where(n => n.After.Contains(def.Id)).ToList();
+            if (next.Count > 0)
+                list.Add(("fork", "다음 연구: " + string.Join(next.All(n => n.IsDoctrine) ? " 또는 " : ", ", next.Select(n => n.Name)),
+                          next.All(n => n.IsDoctrine) ? $"{next[0].Tier}단계 · 택일" : $"{next[0].Tier}단계"));
+            return list;
         }
 
-        void DrawResearchLines(MeshGenerationContext ctx, Rect rect, List<ResearchDef> nodes, ResearchDef selected,
-            List<(string title, string sub, string tone)> reach)
+        void ResearchDetail3(VisualElement panel, ResearchDef def)
         {
-            var p = ctx.painter2D;
-            Vector2 At(float xp, float yp) => new Vector2(rect.width * xp / 100f, rect.height * yp / 100f);
-            float half = 36f, t = Time.realtimeSinceStartup;
-            foreach (var def in nodes)
-                foreach (var a in def.After)
-                {
-                    var from = Research.Get(a);
-                    var p0 = At(TierX(from.Tier), LaneY(from.Lane)) + new Vector2(half, 0);
-                    var p3 = At(TierX(def.Tier), LaneY(def.Lane)) - new Vector2(half, 0);
-                    float mx = (p0.x + p3.x) / 2f;
-                    var pts = Mathf.Abs(p0.y - p3.y) < 1f ? new[] { p0, p3 } : new[] { p0, new Vector2(mx, p0.y), new Vector2(mx, p3.y), p3 };
-                    bool lit = session.HasResearch(a) && (session.HasResearch(def.Id) || session.CurrentResearch == def.Id || session.CanResearch(def.Id, out _));
-                    bool dead = session.IsForsaken(def);
-                    if (lit)
-                    {
-                        Stroke(p, pts, new Color(RsGold.r, RsGold.g, RsGold.b, 0.25f), 7f);
-                        Stroke(p, pts, new Color(1f, 0.89f, 0.64f, 1f), 2f);
-                        FlowDots(p, pts, t, Color.white, 3f, 46f, 70f);
-                    }
-                    else
-                        Stroke(p, pts, dead ? new Color(0.93f, 0.35f, 0.35f, 0.35f) : new Color(0.63f, 0.75f, 0.9f, 0.28f), 2f);
-                }
+            bool done = session.HasResearch(def.Id);
+            var pic = Add(panel, "rr-pic");
+            pic.style.backgroundImage = PixelArt.Load(BranchArt(def.Branch));
+            Add(pic, "rr-pic-fade");
 
-            // lines from the chosen research down to what it touches
-            var s0 = At(TierX(selected.Tier), BandTop);
-            for (int i = 0; i < reach.Count; i++)
-            {
-                var end = At(ChipX(i, reach.Count), BandTop + 5.5f);
-                var c = reach[i].tone == "good" ? new Color32(61, 220, 151, 170) : reach[i].tone == "bad" ? new Color32(238, 90, 90, 170) : new Color32(255, 232, 180, 170);
-                p.strokeColor = c; p.lineWidth = 1.5f;
-                p.BeginPath(); p.MoveTo(s0);
-                p.BezierCurveTo(s0 + new Vector2(0, 18f), new Vector2(end.x, end.y - 18f), end);
-                p.Stroke();
-                var curve = Enumerable.Range(0, 21).Select(k => Bezier(s0, s0 + new Vector2(0, 18f), new Vector2(end.x, end.y - 18f), end, k / 20f)).ToArray();
-                FlowDots(p, curve, t, c, 2.5f, 30f, 40f);
-            }
-        }
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.AddToClassList("rr-scroll");
+            panel.Add(scroll);
+            var inner = Add(scroll, "rr-detail-in");
 
-        static Vector2 Bezier(Vector2 a, Vector2 b, Vector2 c, Vector2 d, float u)
-        {
-            float v = 1f - u;
-            return v * v * v * a + 3f * v * v * u * b + 3f * v * u * u * c + u * u * u * d;
-        }
+            var title = Add(inner, "rr-title-row");
+            Text(title, def.Name, "rr-title");
+            Text(title, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? " · 택일" : ""), "rr-kicker");
+            Add(inner, "rr-rule");
+            Text(inner, def.Description, "rr-desc");
 
-        static void Stroke(Painter2D p, Vector2[] pts, Color color, float width)
-        {
-            p.strokeColor = color; p.lineWidth = width; p.lineJoin = LineJoin.Round; p.lineCap = LineCap.Round;
-            p.BeginPath(); p.MoveTo(pts[0]);
-            for (int i = 1; i < pts.Length; i++)
-            {
-                if (i < pts.Length - 1)
-                {
-                    float r = Mathf.Min(14f, (pts[i] - pts[i - 1]).magnitude / 2f, (pts[i + 1] - pts[i]).magnitude / 2f);
-                    p.ArcTo(pts[i], pts[i + 1], r);
-                }
-                else p.LineTo(pts[i]);
-            }
-            p.Stroke();
-        }
-
-        // short bright dashes moving along a polyline: light flowing from the finished research
-        static void FlowDots(Painter2D p, Vector2[] pts, float time, Color color, float width, float spacing, float speed)
-        {
-            float total = 0f;
-            for (int i = 1; i < pts.Length; i++) total += (pts[i] - pts[i - 1]).magnitude;
-            if (total < 1f) return;
-            p.strokeColor = color; p.lineWidth = width; p.lineCap = LineCap.Round;
-            for (float d = (time * speed) % spacing; d < total; d += spacing)
-            {
-                var a = PointAt(pts, d); var b = PointAt(pts, Mathf.Min(total, d + 4f));
-                p.BeginPath(); p.MoveTo(a); p.LineTo(b); p.Stroke();
-            }
-        }
-
-        static Vector2 PointAt(Vector2[] pts, float d)
-        {
-            for (int i = 1; i < pts.Length; i++)
-            {
-                float len = (pts[i] - pts[i - 1]).magnitude;
-                if (d <= len) return Vector2.Lerp(pts[i - 1], pts[i], len > 0f ? d / len : 0f);
-                d -= len;
-            }
-            return pts[pts.Length - 1];
-        }
-
-        void ResearchSide3(VisualElement side, ResearchDef def)
-        {
-            bool done = session.HasResearch(def.Id), running = session.CurrentResearch == def.Id, forsaken = session.IsForsaken(def);
-            Art(side, BranchArt(def.Branch), "rs-side-pic");
-            Add(side, "rs-side-pic-shade");
-            var inner = Add(side, "rs-side-in");
-            string kicker = $"{Research.BranchName(def.Branch)} · {Roman[def.Tier - 1]}단계" + (def.IsDoctrine ? $" · 교리 ({Research.LeanName(def.Lean)} 쪽)" : "")
-                            + (done ? " · 완료" : running ? $" · 연구 중 {session.ResearchProgress * 100f:0}%" : forsaken ? " · 연구 불가" : "");
-            Text(inner, kicker, "rs-kicker");
-            Text(inner, def.Name, "rs-side-title");
-
-            // the handover
+            // the job that moves
             bool back = def.Id == Research.StopNode;
-            var hand = Add(inner, "rs-hand");
-            var left = Add(hand, "rs-hand-side");
-            var person = Add(left, "rs-hand-person");
-            person.Add(new LineIcon(IconKind.People, new Color32(255, 232, 180, 255)) { style = { width = 26, height = 26 } });
-            Text(left, back ? "리바이어던" : "인간 관리자", "rs-hand-label");
-            var mid = Add(hand, "rs-hand-mid");
-            Text(mid, back ? "돌려주는 일" : "이임", "rs-hand-kind");
-            Text(mid, def.Concept, "rs-hand-duty");
-            Text(mid, "──────▶", "rs-hand-arrow");
-            var right = Add(hand, "rs-hand-side");
-            if (back)
-            {
-                var p2 = Add(right, "rs-hand-person");
-                p2.Add(new LineIcon(IconKind.People, new Color32(255, 232, 180, 255)) { style = { width = 26, height = 26 } });
-            }
-            else
-            {
-                var orb = Add(right, "rs-hand-orb");
-                orb.Add(new AiEmblem { style = { flexGrow = 1 } });
-            }
-            Text(right, back ? "인간 관리자" : "리바이어던", "rs-hand-label");
+            Sec3(inner, "hand", back ? "업무 반환" : "업무 이관");
+            var move = Add(inner, "rr-move");
+            var who = Add(move, "rr-who" + (back ? " rr-who--ai" : ""));
+            Icon3(who, back ? "eye" : "person", "rr-who-ico");
+            Text(who, back ? "리바이어던" : "인간 관리자", "rr-who-text");
+            Icon3(move, "arrow", "rr-move-arrow");
+            var to = Add(move, "rr-who" + (back ? "" : " rr-who--ai"));
+            Icon3(to, back ? "person" : "eye", "rr-who-ico");
+            Text(to, back ? "인간 관리자" : "리바이어던", "rr-who-text");
+            Text(inner, (done ? "맡은 업무: " : "맡게 될 업무: ") + def.Concept, "rr-duty");
 
-            Text(inner, def.Description, "rs-desc");
-
-            var boost = ResearchBoosts.For(def.Id);
-            if (!done && !forsaken && boost != null)
+            var effects = EffectsOf(def);
+            if (effects.Count > 0)
             {
-                var box = Add(inner, "rs-boost");
-                Text(box, $"기간 단축 조건 · 달성하면 남은 연구 기간이 {OpsTuning.ResearchBoost * 100f:0}% 줄어듭니다", "rs-boost-title");
-                var row = Add(box, "rs-boost-row");
-                Text(row, boost.Text, "rs-boost-text");
-                float have = boost.Have(session);
-                bool met = have >= boost.Need;
-                var v = Text(row, session.Boosted.Contains(def.Id) ? "적용됨" : met ? "달성" : $"{have:0} / {boost.Need:0}", "rs-boost-value num");
-                v.EnableInClassList("rs-boost-value--met", met || session.Boosted.Contains(def.Id));
-                string note = session.Boosted.Contains(def.Id) ? "이미 기간이 줄었습니다."
-                    : running ? "조건을 채우는 순간 남은 기간이 줄어듭니다."
-                    : met ? "조건을 채웠습니다. 지금 시작하면 처음부터 기간이 짧아집니다."
-                    : "시작한 뒤에 채워도 그때 남은 기간이 줄어듭니다.";
-                Text(box, note, "rs-boost-note");
+                Sec3(inner, "chart", "연구 효과");
+                foreach (var (name, value, good) in effects)
+                {
+                    var row = Add(inner, "rr-fx");
+                    Add(row, "rr-dot");
+                    Text(row, name, "rr-fx-name");
+                    Text(row, value, "rr-fx-value num" + (value.StartsWith("+") || value.StartsWith("−") ? (good ? " rr-good" : " rr-bad") : ""));
+                }
+            }
+
+            var unlocks = UnlocksOf(def);
+            if (unlocks.Count > 0)
+            {
+                Sec3(inner, "unlock", "연구 완료 시 해금되는 작업");
+                foreach (var (icon, name, note) in unlocks)
+                {
+                    var row = Add(inner, "rr-un");
+                    var box = Add(row, "rr-un-box");
+                    Icon3(box, icon, "rr-un-ico");
+                    var words = Add(row, "rr-un-words");
+                    Text(words, name, "rr-un-name");
+                    Text(words, note, "rr-un-note");
+                }
             }
 
             if (def.IsDoctrine)
             {
                 var other = Research.Get(def.Excludes);
-                var pair = Add(inner, "rs-doc");
-                foreach (var (d, mine) in new[] { (def, true), (other, false) }.OrderBy(x => x.Item1.Lane))
-                {
-                    var cell = Add(pair, "rs-doc-cell " + (d.Lean == Lean.Happiness ? "rs-doc-cell--h" : "rs-doc-cell--o"));
-                    cell.EnableInClassList("rs-doc-cell--off", session.IsForsaken(d) || (!mine && !session.HasResearch(d.Id)));
-                    Text(cell, d.Name, "rs-doc-name");
-                    string status = session.IsForsaken(d) ? "연구 불가" : session.HasResearch(d.Id) ? "선택함" : session.CurrentResearch == d.Id ? "연구 중"
-                        : mine ? "지금 보는 연구" : "이쪽을 연구하면 다른 쪽은 연구할 수 없습니다";
-                    Text(cell, $"{Research.LeanName(d.Lean)} 쪽 · {status}", "rs-doc-status");
-                }
+                Sec3(inner, "fork", "택일");
+                Text(inner, $"{other.Name}{Josa.Gwa(other.Name)} 함께 연구할 수 없습니다. 하나를 고르면 다른 하나는 연구할 수 없습니다.", "rr-desc");
             }
+        }
 
-            var foot = Add(side, "rs-side-foot");
-            if (done) Text(foot, back ? "사람에게 넘겼습니다." : "이제 리바이어던이 맡습니다.", "rs-foot-note");
-            else if (running) Text(foot, $"완료 예정 {session.Date.AddDays(Mathf.CeilToInt(session.ResearchLeft / Math.Max(0.01f, session.ResearchSpeed))):M월 d일}", "rs-foot-note");
+        void ResearchFoot3(VisualElement foot, ResearchDef def)
+        {
+            bool done = session.HasResearch(def.Id), running = session.CurrentResearch == def.Id;
+            var head = Add(foot, "rr-foot-head");
+            if (running)
+            {
+                Icon3(head, "clock", "rr-foot-ico");
+                Text(head, "연구 진행 중", "rr-foot-title");
+                Text(foot, $"{WeeksLeft}주 후 완료 예정", "rr-foot-note");
+                var track = Add(foot, "rr-track rr-track--big");
+                Add(track, "rr-fill").style.width = Length.Percent(session.ResearchProgress * 100f);
+            }
+            else if (done)
+            {
+                Icon3(head, "check", "rr-foot-ico rr-foot-ico--done");
+                Text(head, "연구 완료", "rr-foot-title");
+                Text(foot, def.Id == Research.StopNode ? "이 업무는 이제 사람이 맡습니다." : "이 업무는 이제 리바이어던이 맡습니다.", "rr-foot-note");
+            }
             else if (session.CanResearch(def.Id, out var reason))
             {
                 bool met = session.BoostMet(def.Id);
-                var cost = Add(foot, "rs-cost");
-                Pill(cost, IconKind.Data, $"{def.Info:0}");
-                Pill(cost, IconKind.Bolt, $"{def.Energy:0}");
                 int weeks = met ? Mathf.CeilToInt(def.Weeks * (1f - OpsTuning.ResearchBoost)) : def.Weeks;
-                Pill(cost, null, met ? $"{def.Weeks}주 → {weeks}주" : $"{def.Weeks}주");
-                var go = MakeButton(foot, def.IsDoctrine ? "이 교리를 택합니다" : "연구 시작", () =>
+                var cost = Add(head, "rr-cost");
+                void Cost(string icon, string value) { var c = Add(cost, "rr-cost-item"); Icon3(c, icon, "rr-cost-ico"); Text(c, value, "rr-cost-text num"); }
+                Cost("info", $"{def.Info:0}");
+                Cost("power", $"{def.Energy:0}");
+                Cost("clock", met ? $"{def.Weeks}→{weeks}주" : $"{def.Weeks}주");
+                var go = MakeButton(foot, def.IsDoctrine ? "이 연구를 선택합니다" : "연구 시작", () =>
                 {
                     session.StartResearch(def.Id); sfx.Play(Cue.Assign);
-                    if (def.IsDoctrine) sealedJust = def.Excludes;
-                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, "이임: " + def.Concept, 2.6f);
+                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "연구 선택" : "연구 시작", def.Name, "맡게 될 업무: " + def.Concept, 2.6f);
                     Refresh(); RenderPage();
-                }, "rs-go");
+                }, "rr-btn rr-btn--pri");
+                go.name = "tut-research";
             }
-            else Text(foot, reason, "rs-foot-note rs-foot-note--warn");
+            else
+            {
+                Icon3(head, "lock", "rr-foot-ico rr-foot-ico--off");
+                Text(head, "시작할 수 없음", "rr-foot-title");
+                Text(foot, reason, "rr-foot-note");
+            }
         }
     }
 
-    public enum HexState { Done, Now, Open, Locked, Closed }
-
-    // A pointy-top hexagon token for a research: filled and stroked by state, with the branch icon (or a lock) inside.
-    public class HexToken : VisualElement
+    // A ring that fills clockwise from the top.
+    public class ProgressRing : VisualElement
     {
-        readonly HexState state;
-
-        public HexToken(HexState state, IconKind icon)
-        {
-            this.state = state;
-            pickingMode = PickingMode.Ignore;
-            generateVisualContent += Draw;
-            var c = state == HexState.Done ? new Color32(255, 214, 140, 255) : state == HexState.Now ? new Color32(191, 244, 255, 255)
-                : state == HexState.Open ? new Color32(230, 240, 255, 255) : new Color32(90, 110, 140, 255);
-            if (state == HexState.Locked)
-                Add(new LockIcon(c) { style = { width = 24, height = 24 } });
-            else
-                Add(new LineIcon(icon, c) { style = { width = 28, height = 28 } });
-            style.alignItems = Align.Center;
-            style.justifyContent = Justify.Center;
-        }
-
+        readonly float value;
+        public ProgressRing(float value) { this.value = Mathf.Clamp01(value); generateVisualContent += Draw; }
         void Draw(MeshGenerationContext ctx)
         {
             var r = contentRect;
             if (r.width <= 0) return;
             var p = ctx.painter2D;
-            Vector2[] Hex(float inset)
+            float rad = Mathf.Min(r.width, r.height) / 2f - 6f;
+            var c = r.center;
+            p.lineWidth = 8f; p.lineCap = LineCap.Round;
+            p.strokeColor = Palette.Room ? (Color)new Color32(52, 44, 32, 255) : new Color32(34, 56, 90, 255);
+            p.BeginPath(); p.Arc(c, rad, 0f, 360f); p.Stroke();
+            if (value > 0.001f)
             {
-                float w = r.width / 2f - inset, h = r.height / 2f - inset;
-                var c = r.center;
-                return new[] { c + new Vector2(0, -h), c + new Vector2(w, -h / 2f), c + new Vector2(w, h / 2f), c + new Vector2(0, h), c + new Vector2(-w, h / 2f), c + new Vector2(-w, -h / 2f) };
+                p.strokeColor = Palette.Arc(new Color32(53, 201, 232, 255));
+                p.BeginPath(); p.Arc(c, rad, -90f, -90f + 360f * value); p.Stroke();
             }
-            void Path(Vector2[] pts) { p.BeginPath(); p.MoveTo(pts[0]); for (int i = 1; i < pts.Length; i++) p.LineTo(pts[i]); p.ClosePath(); }
-
-            Color fill, edge, glow;
-            switch (state)
-            {
-                case HexState.Done: fill = new Color32(42, 30, 12, 255); edge = new Color32(255, 197, 102, 255); glow = new Color(1f, 0.7f, 0.27f, 0.35f); break;
-                case HexState.Now: fill = new Color32(8, 40, 60, 255); edge = new Color32(53, 201, 232, 255); glow = new Color(0.2f, 0.8f, 0.9f, 0.45f); break;
-                case HexState.Open: fill = new Color32(16, 30, 54, 255); edge = new Color32(220, 235, 255, 200); glow = new Color(0, 0, 0, 0); break;
-                case HexState.Closed: fill = new Color32(20, 22, 28, 255); edge = new Color32(90, 70, 75, 255); glow = new Color(0, 0, 0, 0); break;
-                default: fill = new Color32(20, 32, 54, 255); edge = new Color32(45, 62, 92, 255); glow = new Color(0, 0, 0, 0); break;
-            }
-            if (glow.a > 0f)
-            {
-                p.strokeColor = glow; p.lineWidth = 10f; p.lineJoin = LineJoin.Round;
-                Path(Hex(5f)); p.Stroke();
-            }
-            p.fillColor = fill; Path(Hex(4f)); p.Fill();
-            p.strokeColor = edge; p.lineWidth = state == HexState.Done || state == HexState.Now ? 3.5f : 2f; p.lineJoin = LineJoin.Round;
-            Path(Hex(4f)); p.Stroke();
-        }
-    }
-
-    // a small padlock
-    public class LockIcon : VisualElement
-    {
-        readonly Color color;
-        public LockIcon(Color color) { this.color = color; pickingMode = PickingMode.Ignore; generateVisualContent += Draw; }
-        void Draw(MeshGenerationContext ctx)
-        {
-            var r = contentRect; float s = Mathf.Min(r.width, r.height) / 24f;
-            var o = new Vector2((r.width - 24f * s) / 2f, (r.height - 24f * s) / 2f);
-            Vector2 P(float x, float y) => o + new Vector2(x, y) * s;
-            var p = ctx.painter2D;
-            p.fillColor = color; p.strokeColor = color; p.lineWidth = 2f * s; p.lineCap = LineCap.Round;
-            p.BeginPath(); p.MoveTo(P(6, 11)); p.LineTo(P(18, 11)); p.LineTo(P(18, 20)); p.LineTo(P(6, 20)); p.ClosePath(); p.Fill();
-            p.BeginPath(); p.MoveTo(P(8.5f, 11)); p.LineTo(P(8.5f, 8)); p.Arc(P(12, 8), 3.5f * s, 180f, 360f); p.LineTo(P(15.5f, 11)); p.Stroke();
         }
     }
 }

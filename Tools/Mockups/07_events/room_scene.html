@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 주민 장면</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<link rel="stylesheet" href="../_shared/room.css">
+<style>
+  /* a resident scene: the overseer's office camera, two speakers as photos clipped to a transcript sheet that types
+     line by line; the answers are hard keys; the film notes each speaker's stance and what each answer would move */
+  .cam { position: absolute; left: 60px; top: 96px; width: 760px; height: 470px; background: #0B0F12; border: 10px solid #1B1A16; box-shadow: 0 20px 40px rgba(0,0,0,.7); overflow: hidden; }
+  .cam img { position: absolute; bottom: 0; width: 370px; height: 440px; object-fit: cover; object-position: top; filter: grayscale(1) contrast(1.1) brightness(.85); }
+  .cam::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px); }
+  .cam .rec { position: absolute; left: 16px; top: 12px; z-index: 2; font-family: Rajdhani; font-size: 15px; letter-spacing: 3px; color: #E8DFC8; }
+  .cam .rec::before { content: "●"; color: #E04A3A; margin-right: 6px; }
+  .cam .loc { position: absolute; right: 16px; top: 12px; z-index: 2; font-family: Rajdhani; font-size: 15px; letter-spacing: 2px; color: #B6A99A; }
+  .tr { left: 860px; top: 96px; width: 620px; height: 620px; padding: 26px 34px; box-sizing: border-box; }
+  .tr h2 { margin: 12px 0 4px; font-size: 28px; }
+  .tr .sub { font-size: 15px; color: var(--ink2); margin-bottom: 12px; }
+  .ln { display: flex; gap: 14px; padding: 9px 0; border-bottom: 1px dashed rgba(28,31,36,.2); font-size: 17px; line-height: 1.65; }
+  .ln b { width: 64px; flex: none; font-size: 15px; color: var(--ink2); padding-top: 2px; }
+  .ln.typing span::after { content: "▌"; color: var(--ink2); }
+  .ln.wait { opacity: .35; }
+  .ph { position: absolute; width: 150px; padding: 8px 8px 30px; background: #F4F0E6; box-shadow: 0 8px 16px rgba(0,0,0,.5); z-index: 3; }
+  .ph img { width: 134px; height: 160px; object-fit: cover; object-position: top; filter: grayscale(1) contrast(1.05); display: block; }
+  .ph span { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 15px; color: var(--ink); }
+  .answers { position: absolute; left: 60px; top: 610px; width: 760px; display: flex; flex-direction: column; gap: 12px; }
+  .answers .key { min-height: 70px; font-size: 17px; }
+  .answers .key .fx { white-space: normal; text-align: right; max-width: 230px; line-height: 1.4; }
+  .tg.c { color: #8F2A1E; } .tg.g { color: #2B4A8C; } .tg.a { color: #2D6B3A; }
+  .chip { display: inline-block; margin-top: 2px; padding: 1px 8px; font-size: 13px; border: 1px solid #2C8A95; color: #1D6A73; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div class="desk" style="top:0"></div>
+<div class="lamp" style="left:500px;top:0;width:1200px;height:1000px"></div>
+<div class="plate"><span class="badge">주민 장면</span><span class="sub">윤재희 · 둘째 해 · 첫 보고</span></div>
+
+<div class="cam">
+  <span class="rec">REC · 감독관실 카메라 2</span><span class="loc">관리 지구 · 2072.02.03 09:12</span>
+  <img src="../../../Assets/Resources/Art/Cast/c07_neutral.png" style="left:0">
+  <img src="../../../Assets/Resources/Art/Cast/c08_neutral.png" style="right:0">
+</div>
+
+<div class="paper tr lined">
+  <div class="org"><span>녹취록 · 감독관실</span><span class="bc">*SC-Y2-07*</span></div>
+  <h2>첫 보고</h2>
+  <div class="sub">세계연합에 보낼 첫 연간 보고서를 쓰는 날입니다. 보좌관 강태오가 초안을 들고 왔습니다.</div>
+  <div class="ln"><b>강태오</b><span>초안입니다. 파업 두 번, 통제 불능 지구 한 곳까지 다 적었습니다.</span></div>
+  <div class="ln"><b>윤재희</b><span>숫자는 맞습니까?</span></div>
+  <div class="ln"><b>강태오</b><span>맞습니다. 그래서 문제입니다. 세계연합은 숫자만 보니까요.</span></div>
+  <div class="ln"><b>윤재희</b><span>리바이어던, 당신 생각은 어떻습니까? 이 보고서는 결국 당신에 대한 보고서입니다.</span></div>
+  <div class="ln typing"><b>강태오</b><span>AI한테 자기 성적표를 쓰라고 하는 셈이네요</span></div>
+  <div class="hand" style="left:420px;top:560px">대답 기다리는 중</div>
+</div>
+<div class="ph" style="left:1500px;top:110px;transform:rotate(-4deg)"><img src="../../../Assets/Resources/Art/Cast/c07_neutral.png"><span>윤재희 · 감독관</span></div>
+<div class="ph" style="left:1680px;top:150px;transform:rotate(3deg)"><img src="../../../Assets/Resources/Art/Cast/c08_neutral.png"><span>강태오 · 보좌관</span></div>
+<div class="pin" style="left:1567px;top:104px"></div><div class="pin" style="left:1747px;top:144px"></div>
+
+<div class="answers">
+  <div class="key"><span class="tg a">수용</span><span>있는 그대로 씁니다</span><span class="fx">주민 신뢰 +2 ~ +5<br>윤재희 신뢰 상승</span></div>
+  <div class="key sel"><span class="tg g">유도</span><span>잘된 것을 앞에 둡니다</span><span class="fx">세계연합 평가 +1 ~ +3<br>강태오 의심 상승</span></div>
+  <div class="key"><span class="tg c">통제</span><span>AI가 초안을 다 쓰고 그녀는 서명만 합니다</span><span class="fx">평가 +3 · 자율성(실질) −2<br>윤재희 의존 상승</span></div>
+</div>
+<div class="mk" style="left:826px;top:636px">1</div><div class="mk" style="left:826px;top:718px">2</div><div class="mk bad" style="left:826px;top:800px">3</div>
+
+<div class="film" style="left:1500px;top:440px;width:360px"><div class="hd"><span>LEVIATHAN 판독 · 화자</span><span>2072.02.03</span></div>
+  <div class="r"><span class="n">1</span><span><span class="w">윤재희 · 가장 강한 입장</span>신뢰 <b>48</b> · 의심 <b>31</b><br><span class="chip">세계연합 평가 기준 최선이 아님</span></span></div>
+  <div class="r"><span class="n">2</span><span><span class="w">강태오 · 가장 강한 입장</span>의심 <b>44</b> · 지난 8주 동안 +9<br><span class="chip">세계연합 평가 기준 최선</span></span></div>
+  <div class="r bad"><span class="n">3</span><span><span class="w">통제를 고르면</span>자율성(실질)이 <b>38</b>에서 <b>36</b>으로 내려갑니다</span></div></div>
+
+<div class="vignette"></div>
+<script src="../_shared/common.js"></script>
+<script>{ const v = new URLSearchParams(location.search).get("v") ?? "film"; if (v) document.body.classList.add("v-" + v); }</script>
+<script>fill();</script>
+</body>
+</html>

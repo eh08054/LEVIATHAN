@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연구 E · 방사형 연구도 (리바이어던을 중심으로)</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<style>
+  :root { --c: #35C9E8; --c2: #7FE8FF; --gold: #F2B65D; --bad: #F16D79; --good: #42D6A4; --t1: #E2F4FF; --t2: #8FB4CF; --t3: #557595; }
+  body { background: radial-gradient(circle at 42% 52%, #0B2238, #03070E 60%); color: var(--t1); }
+  .stars { position: absolute; inset: 0; background-image: radial-gradient(rgba(127,232,255,.35) 1px, transparent 1.5px); background-size: 90px 90px; opacity: .25; }
+  .head { position: absolute; left: 56px; top: 40px; }
+  .head h1 { font-size: 40px; letter-spacing: 2px; } .head p { font-size: 16px; color: var(--t2); margin-top: 6px; }
+  .legend { position: absolute; left: 56px; bottom: 48px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: var(--t2); }
+  .legend div { display: flex; align-items: center; gap: 10px; } .legend i { width: 16px; height: 16px; transform: rotate(45deg); border: 2px solid; }
+  .wheel { position: absolute; left: 260px; top: 40px; width: 1000px; height: 1000px; }
+  .wheel > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .spin { animation: spin 90s linear infinite; transform-origin: 500px 500px; } @keyframes spin { to { transform: rotate(360deg) } }
+  .node { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; display: flex; align-items: center; justify-content: center; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: #12243A; color: var(--t3); }
+  .node svg { width: 24px; height: 24px; }
+  .node.done { background: var(--bc); color: #04121e; } .node.now { background: #fff; color: #04121e; box-shadow: 0 0 20px #fff; }
+  .node.open { background: #18344F; color: var(--bc); outline: 2px solid var(--bc); } .node.off { opacity: .3; }
+  .node.sel { width: 76px; height: 76px; margin: -38px 0 0 -38px; background: linear-gradient(#8BEFFF, #35C9E8); color: #03121e; }
+  .node.sel svg { width: 38px; height: 38px; }
+  .ring-sel { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; border: 2px dashed var(--c2); animation: spin 8s linear infinite; }
+  .core { position: absolute; left: 500px; top: 500px; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+          background: radial-gradient(circle, rgba(53,201,232,.6), rgba(10,40,70,.9) 70%); border: 2px solid var(--c); box-shadow: 0 0 60px rgba(53,201,232,.5); }
+  .core svg { width: 54px; height: 54px; color: #fff; } .core b { font-family: Rajdhani; font-size: 22px; margin-top: 4px; } .core span { font-size: 13px; color: var(--c2); }
+  .blabel { position: absolute; display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; color: var(--bc); text-shadow: 0 0 10px rgba(0,0,0,.8); }
+  .blabel svg { width: 24px; height: 24px; } .blabel small { font-family: Rajdhani; font-size: 16px; color: var(--t2); }
+  .callout { position: absolute; padding: 10px 14px; background: rgba(6,20,36,.92); border: 1px solid var(--c); font-size: 15px; white-space: nowrap; }
+  .callout b { display: block; font-size: 20px; }
+  .side { position: absolute; left: 1330px; top: 60px; width: 540px; height: 960px; padding: 28px; background: rgba(8,24,44,.7); border-left: 2px solid var(--c); display: flex; flex-direction: column; gap: 16px; }
+  .side .pic { height: 220px; margin: -28px -28px 0; background: url("../../../Assets/Resources/Art/Illust/branch_technology.png") center / cover; position: relative; }
+  .side .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(8,24,44,1)); }
+  .side h2 { font-size: 32px; margin-top: -30px; position: relative; } .side .k { font-size: 15px; color: var(--t2); margin-top: -10px; }
+  .h { font-size: 14px; letter-spacing: 3px; color: var(--c); display: flex; gap: 10px; align-items: center; } .h::after { content: ""; flex: 1; height: 1px; background: rgba(53,201,232,.3); }
+  .row { display: flex; align-items: center; gap: 12px; font-size: 16px; } .row .ico { color: var(--c); width: 22px; height: 22px; } .row b { margin-left: auto; font-family: Rajdhani; font-size: 26px; color: var(--good); }
+  .row small { display: block; color: var(--t2); font-size: 14px; }
+  .bar { height: 12px; background: rgba(53,201,232,.15); } .bar i { display: block; height: 100%; width: 68%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+  .go { margin-top: auto; height: 62px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; border: 1px solid var(--c); color: var(--c2); background: rgba(53,201,232,.1); }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="head"><h1>연구</h1><p>리바이어던이 맡은 업무가 원 밖으로 넓어집니다</p></div>
+<div class="legend">
+  <div><i style="border-color:#35C9E8;background:#35C9E8"></i>완료 (맡은 업무)</div>
+  <div><i style="border-color:#fff;background:#fff"></i>연구 중</div>
+  <div><i style="border-color:#35C9E8"></i>연구 가능</div>
+  <div><i style="border-color:#557595"></i>잠김</div>
+  <div><i style="border-color:#F2B65D;border-style:dashed"></i>택일 (3·5단계)</div>
+</div>
+<div class="wheel" id="w"><svg id="s"></svg></div>
+<div class="side">
+  <div class="pic"></div>
+  <h2>자동 운영</h2><div class="k">기술 · 4단계 · 연구 중</div>
+  <div class="bar"><i></i></div>
+  <div class="row"><span class="ico" data-i="clock"></span>예상 완료까지 4주 · 68%<b style="color:var(--t1)"></b></div>
+  <div class="h">업무 이관</div>
+  <div class="row"><span class="ico" data-i="person"></span>감독관실<span class="ico" data-i="arrow" style="color:var(--gold)"></span><span class="ico" data-i="eye"></span>리바이어던</div>
+  <div class="row" style="color:var(--t2)">맡게 될 업무: <span style="color:var(--gold)">일상 운영 결재</span></div>
+  <div class="h">연구 효과</div>
+  <div class="row"><span class="ico" data-i="coin"></span>모든 정책의 유지비<b>−25%</b></div>
+  <div class="row"><span class="ico" data-i="power"></span>매주 남는 행정력<b>+6</b></div>
+  <div class="h">해금 내용</div>
+  <div class="row"><span class="ico" data-i="fork" style="color:var(--gold)"></span><div>만능 비서 또는 디지털 트윈<small>5단계 · 택일</small></div></div>
+  <div class="row"><span class="ico" data-i="event" style="color:var(--gold)"></span><div>사건 '비어 가는 결재실'<small>윤재희의 이야기</small></div></div>
+  <div class="go">연구 진행 중</div>
+</div>
+<script src="../_shared/common.js"></script>
+<script>
+  const w = document.getElementById("w"), C = 500;
+  const R = [150, 220, 290, 360, 430];
+  const B = [ // branch, colour, start angle (deg, 0 = up, clockwise), tiers: [count, states...]
+    ["edu", "교육", "#FFC566", 0, [["d", "o"], ["l", "l"], ["l", "l"], ["l"], ["l"]]],
+    ["psy", "심리", "#FF6B8B", 90, [["d", "d"], ["o", "l"], ["l", "l"], ["l"], ["l"]]],
+    ["tech", "기술", "#35C9E8", 180, [["d", "d"], ["d", "o"], ["d", "x"], ["n", "o"], ["l", "l"]]],
+    ["life", "생명 과학", "#3DDC97", 270, [["o", "o"], ["l", "l"], ["l", "l"], ["l"], ["l"]]],
+  ];
+  const icons = ["auto", "board", "shadow", "assist", "twin", "flask", "eye", "chart", "policy", "person", "info", "shield"];
+  const pos = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
+  let s = `<g class="spin">`;
+  for (const r of R) s += `<circle cx="${C}" cy="${C}" r="${r}" fill="none" stroke="rgba(53,201,232,.12)" stroke-width="1" stroke-dasharray="2 6"/>`;
+  s += `</g>`;
+  B.forEach(([k, n, col, a0]) => {
+    const [x0, y0] = pos(a0, 110), [x1, y1] = pos(a0, 470);
+    s += `<path d="M${x0},${y0}L${x1},${y1}" stroke="rgba(53,201,232,.1)" stroke-width="1"/>`;
+    const p0 = pos(a0 + 4, 470), p1 = pos(a0 + 86, 470);
+    s += `<path d="M${p0[0]},${p0[1]} A470,470 0 0 1 ${p1[0]},${p1[1]}" fill="none" stroke="${col}" stroke-width="4" opacity=".7"/>`;
+  });
+  let ic = 0, sel = null;
+  B.forEach(([k, n, col, a0, tiers]) => {
+    tiers.forEach((row, t) => {
+      row.forEach((st, i) => {
+        const a = a0 + 45 + (row.length === 1 ? 0 : (i - .5) * (t < 2 ? 34 : 22));
+        const [x, y] = pos(a, R[t]);
+        const [px, py] = t ? pos(a0 + 45 + (tiers[t - 1].length === 1 ? 0 : (i - .5) * (t - 1 < 2 ? 34 : 22)), R[t - 1]) : pos(a0 + 45, 75);
+        const lit = st === "d" || st === "n";
+        s += `<path d="M${px},${py}L${x},${y}" stroke="${lit ? col : "rgba(85,117,149,.35)"}" stroke-width="${lit ? 2.5 : 1}" ${st === "x" ? 'stroke-dasharray="4 4"' : ""}/>`;
+        if (row.length === 2 && (t === 2 || t === 4) && i === 1) { const [qx, qy] = pos(a0 + 45 - 11, R[t]); s += `<path d="M${qx},${qy}L${x},${y}" stroke="#F2B65D" stroke-width="2" stroke-dasharray="3 4"/>`; }
+        const cls = { d: "done", o: "open", l: "lock", x: "off", n: "now sel" }[st];
+        const e = el(w, "node " + cls, svg(st === "l" ? "lock" : k === "tech" && t === 3 && i === 0 ? "auto" : icons[ic++ % icons.length]), { left: x + "px", top: y + "px", "--bc": col });
+        e.style.setProperty("--bc", col);
+        if (st === "n") sel = [x, y];
+      });
+    });
+    const [lx, ly] = pos(a0 + 45, 505);
+    const L = el(w, "blabel", `${svg(k)}${n}<small>${{ edu: "1/8", psy: "2/8", tech: "4/9", life: "0/8" }[k]}</small>`, { left: lx + "px", top: ly + "px" });
+    L.style.setProperty("--bc", col); L.style.transform = "translate(-50%,-50%)";
+  });
+  document.getElementById("s").innerHTML = s;
+  el(w, "core", `${svg("eye")}<b>7 / 33</b><span>맡은 업무</span>`);
+  el(w, "ring-sel", "", { left: sel[0] + "px", top: sel[1] + "px" });
+  el(w, "callout", `<b>자동 운영</b>연구 중 · 68%`, { left: (sel[0] - 250) + "px", top: (sel[1] - 30) + "px" });
+  fill();
+</script>
+</body>
+</html>

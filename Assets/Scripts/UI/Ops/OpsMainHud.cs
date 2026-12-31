@@ -68,6 +68,7 @@ namespace Sector.UI
             var pages = Resources.Load<StyleSheet>("UI/Pages");
             if (pages != null)
                 root.styleSheets.Add(pages);
+            ApplyRoomSkin();   // the control-room trial (OpsRoom.cs), after Pages.uss so its rules win the ties
             mainHud = root.Q("main-hud");
             root.AddToClassList("ops--hud2");
             // over the city and the pages, under the overlays, toasts and effects
@@ -102,7 +103,7 @@ namespace Sector.UI
                 if (c != null) { sfx.Play(Cue.Select); ShowCrisis(c); }
             });
 
-            mhEnergy = Chip("res-energy", IconKind.Bolt, Caution, "행정력: 정책을 시행하고 연구를 시작하고 시설을 짓는 데 씁니다. 매주 들어오는 행정력에서 정책과 시설의 유지비를 뺀 만큼 쌓입니다.");
+            mhEnergy = Chip("res-energy", IconKind.Bolt, Caution, "행정력: 정책과 시설의 유지비, 연구 시작, 시설 건설, 사건과 이상 징후 대응에 씁니다. 매주 들어오는 행정력에서 정책과 시설의 유지비를 뺀 만큼 쌓입니다.");
             mhInfo = Chip("res-info", IconKind.Data, Palette.Cyan, "정보: 연구를 시작하고 주민 분석을 실행하는 데 씁니다.");
             mhPop = Chip("res-pop", IconKind.People, new Color(0.75f, 0.88f, 1f), "리바이어던이 관리하는 지구의 인구");
 
@@ -148,7 +149,8 @@ namespace Sector.UI
                 var b = new Button(() => GoTo(currentPage == p && p != Page.Overview ? Page.Overview : p));
                 b.AddToClassList("mh-cmd");
                 var tile = new VisualElement { pickingMode = PickingMode.Ignore }; tile.AddToClassList("mh-cmd-hex"); b.Add(tile);
-                var ic = new LineIcon(icon, new Color(0.8f, 0.93f, 1f)) { pickingMode = PickingMode.Ignore }; ic.AddToClassList("mh-cmd-icon"); tile.Add(ic);
+                // on the room's cream keys the icon is printed in dark ink (a grey, so Palette.Icon keeps it)
+                var ic = new LineIcon(icon, roomTrial ? new Color(0.16f, 0.15f, 0.135f) : new Color(0.8f, 0.93f, 1f)) { pickingMode = PickingMode.Ignore }; ic.AddToClassList("mh-cmd-icon"); tile.Add(ic);
                 var lab = new Label(label) { pickingMode = PickingMode.Ignore }; lab.AddToClassList("mh-cmd-label"); b.Add(lab);
                 var badge = new Label { pickingMode = PickingMode.Ignore }; badge.AddToClassList("mh-cmd-badge"); badge.AddToClassList("num"); tile.Add(badge);
                 dock.Add(b);
@@ -159,7 +161,7 @@ namespace Sector.UI
             for (int i = 0; i < LayerNames.Length; i++)
             {
                 var layer = (MapLayer)i;
-                var b = new Button(() => { mapLayer = layer; sfx.Play(Cue.Click); RefreshMapControls(); RefreshMainHudControls(); }) { text = LayerNames[i] };
+                var b = new Button(() => { mapLayer = layer; sfx.Play(Cue.Tab); RefreshMapControls(); RefreshMainHudControls(); }) { text = LayerNames[i] };
                 b.AddToClassList("mh-seg-item"); b.userData = layer; layers.Add(b); mhLayers.Add(b);
             }
             // map layers wash the district shapes, which are off for the current painting (OpsMap.PaintingDistricts)
@@ -173,14 +175,16 @@ namespace Sector.UI
 
             // the system menu (help, save, reset) folds behind one button
             sysMenu = mainHud.Q("system-menu");
-            foreach (var (label, act) in new (string, Action)[] { ("도움말", () => { if (!overlayOpen && !session.IsOver) ShowHelp(); }), ("도입 다시 보기", () => { if (!overlayOpen && cine != null) PlayIntro(true); }), ("저장", ManualSave), ("시작 화면으로", () => { if (cine != null) BackToTitle(); }), ("초기화", ConfirmReset) })
+            foreach (var (label, act) in new (string, Action)[] { ("도움말", () => { if (!overlayOpen && !session.IsOver) ShowHelp(); }), ("오프닝 다시 보기", () => { if (!overlayOpen && cine != null) PlayIntro(true); }), ("저장", ManualSave), ("설정", () => { if (!overlayOpen) ShowSettings(); }), ("시작 화면으로", () => { if (cine != null) BackToTitle(); }), ("초기화", ConfirmReset) })
             {
                 var b = new Button(() => { sysMenu.RemoveFromClassList("mh-sysmenu--open"); act(); }) { text = label };
                 sysMenu.Add(b);
             }
-            mainHud.Q<Button>("menu").clicked += () => sysMenu.ToggleInClassList("mh-sysmenu--open");
+            // bring it to the front when it opens: the room's dials and columns (OpsRoomMain.cs) are added after it
+            mainHud.Q<Button>("menu").clicked += () => { sysMenu.ToggleInClassList("mh-sysmenu--open"); sysMenu.BringToFront(); };
             RefreshMainHudControls();
             ZeroLabels(mainHud);
+            BuildRoomMain();   // the control room's main screen (OpsRoomMain.cs), only with roomTrial
             // the 3D model is the main view (2026-11-30); the painting is no longer offered
             SetModelMode(true);
         }
@@ -231,7 +235,7 @@ namespace Sector.UI
             // the authority stage and, one cell per clause, the clauses this year's readings keep right now
             int kept = session.ClausesKeptNow;
             mhStage.text = $"권한 {session.Stage}단계";
-            mhStage.tooltip = "세계연합은 해마다 연말에 헌장의 다섯 지표를 확인합니다. 기준치 이상인 지표가 4개 이상이면 권한이 한 단계 오르고, 1개 이하이면 한 단계 내려갑니다. 기준치 이상인 지표가 2개 이하인 해가 두 번 이어지면 세계연합이 권한을 회수합니다.";
+            mhStage.tooltip = "세계연합은 해마다 연말에 다섯 가지 도시 평가 지표를 확인합니다. 기준치 이상인 지표가 4개 이상이면 권한이 한 단계 오르고, 1개 이하이면 한 단계 내려갑니다. 기준치 이상인 지표가 2개 이하인 해가 두 번 이어지면 세계연합이 권한을 회수합니다.";
             mhCells.Clear();
             for (int i = 0; i < CharterInfo.Count; i++)
             {
@@ -292,6 +296,7 @@ namespace Sector.UI
             }
             RefreshFeed();
             RefreshTodo();
+            RefreshRoomMain();
         }
 
         // Up to two cards: the tensest district and the latest log line. Rebuilt only on change.
@@ -301,7 +306,7 @@ namespace Sector.UI
             var hot = Enumerable.Range(0, Society.Zones.Count).Where(session.ZoneOpen).OrderByDescending(z => session.ZoneTension[z]).FirstOrDefault();
             int stage = session.TensionStage(hot);
             if (stage >= 2)
-                cards.Add((IconKind.Alert, Bad, $"{Society.Zones[hot].Name} · {Tension.StageNames[stage]}", $"긴장 수치 {session.ZoneTension[hot]:0}" + (session.Anomalies.Any(a => a.Zone == hot) ? $" · 이상 징후 {session.Anomalies.Count(a => a.Zone == hot)}건" : ""), stage >= 3,
+                cards.Add((IconKind.Alert, Bad, $"{Society.Zones[hot].Name} · {Tension.StageNames[stage]}", $"긴장도 {session.ZoneTension[hot]:0}" + (session.Anomalies.Any(a => a.Zone == hot) ? $" · 이상 징후 {session.Anomalies.Count(a => a.Zone == hot)}건" : ""), stage >= 3,
                     () => { sim.ShowZone(hot); watchCamera = true; subPage[Page.Watch] = 0; GoTo(Page.Watch); }));
             if (session.Log.Count > 0)
             {
@@ -343,6 +348,7 @@ namespace Sector.UI
             mhDate.text = $"{d.Year}. {d.Month}. {d.Day}   {(int)h:00}:{(int)(h % 1 * 60) / 10 * 10:00}";
             RefreshBroadcast();
             TickTodo();
+            TickRoomMain();
         }
 
         // Leviathan's announcement under the clock and on the street screen: it fades out, changes and fades in.
@@ -380,9 +386,10 @@ namespace Sector.UI
         {
             var r = contentRect; float rad = Mathf.Min(r.width, r.height) / 2 - width / 2 - 1; if (rad <= 0) return;
             var p = ctx.painter2D; p.lineWidth = width; p.lineCap = LineCap.Round;
-            p.strokeColor = new Color(0.55f, 0.7f, 0.86f, 0.2f); p.BeginPath(); p.Arc(r.center, rad, 0, 360); p.Stroke();
+            p.strokeColor = Palette.Room ? new Color(Palette.Track.r, Palette.Track.g, Palette.Track.b, 0.22f) : new Color(0.55f, 0.7f, 0.86f, 0.2f);
+            p.BeginPath(); p.Arc(r.center, rad, 0, 360); p.Stroke();
             if (value <= 0.001f) return;
-            p.strokeColor = color; p.BeginPath(); p.Arc(r.center, rad, -90, -90 + 360 * value); p.Stroke();
+            p.strokeColor = Palette.Arc(color); p.BeginPath(); p.Arc(r.center, rad, -90, -90 + 360 * value); p.Stroke();
         }
     }
 }

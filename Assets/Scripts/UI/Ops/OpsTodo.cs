@@ -45,7 +45,7 @@ namespace Sector.UI
                     Hint = "시간이 흐르면 곧 주민 사건이 일어납니다. 사건 창이 뜨면 대응 방법 하나를 고릅니다. 대응마다 지표가 바뀔 범위가 표시되고, [통제] 대응은 그 범위가 좁으며 [유도]와 [수용] 대응은 범위가 넓습니다." },
                 new Todo { Title = "첫 월간 결산을 확인합니다", Time = paused && session.Report == null, Done = session.Day >= 31,
                     Cmd = session.Report != null ? Page.Report : (Page?)null,
-                    Hint = "다음 달 1일에 월간 결산 보고서가 나옵니다. 보고서에서 헌장 지표 다섯 개가 얼마나, 왜 바뀌었는지와 각 지표가 올해 기준을 넘고 있는지 확인합니다." },
+                    Hint = "다음 달 1일에 월간 결산 보고서가 나옵니다. 보고서에서 도시 평가 지표 다섯 개가 얼마나, 왜 바뀌었는지와 각 지표가 올해 기준을 넘고 있는지 확인합니다." },
             };
         }
 
@@ -67,13 +67,13 @@ namespace Sector.UI
                 list.Add(new Todo { Title = "진행 중인 연구가 없습니다", Cmd = Page.Research, Hint = $"지금 쓸 수 있는 정보: {session.Info:0}. 다음 연구 과제를 고릅니다." });
             if (session.Anomalies.Count > 0)
                 list.Add(new Todo { Title = $"대응하지 않은 이상 징후 {session.Anomalies.Count}건", Cmd = Page.Watch,
-                    Hint = "'관찰' 화면에서 이상 징후에 대응하면 그 지구의 긴장 수치가 내려가고 정보를 얻습니다." });
+                    Hint = "'관찰' 화면에서 이상 징후에 대응하면 그 지구의 긴장도가 내려가고 정보를 얻습니다." });
             // 번지는 불: a district out of control can't be answered, but its neighbours can be cooled
             foreach (var z in Enumerable.Range(0, Society.Zones.Count).Where(session.ZoneLost))
             {
                 int lost = z;
                 list.Add(new Todo { Title = $"{Society.Zones[lost].Name} 통제 불능 (남은 기간 {(session.LostDaysLeft(lost) + 6) / 7}주)",
-                    Hint = "통제 불능인 지구에는 아무 조치도 할 수 없고, 이 지구는 매주 이웃 지구의 긴장 수치를 올립니다. 이웃 지구의 긴장 수치를 낮춰서 이웃 지구까지 통제 불능이 되지 않게 합니다.",
+                    Hint = "통제 불능인 지구에는 아무 조치도 할 수 없고, 이 지구는 매주 이웃 지구의 긴장도를 올립니다. 이웃 지구의 긴장도를 낮춰서 이웃 지구까지 통제 불능이 되지 않게 합니다.",
                     Go = () => { GoTo(Page.Overview); CenterOn(lost); } });
             }
             var hot = Enumerable.Range(0, Society.Zones.Count).Where(z => session.ZoneOpen(z) && !session.ZoneLost(z)).OrderByDescending(z => session.ZoneTension[z]).FirstOrDefault();
@@ -81,7 +81,7 @@ namespace Sector.UI
             {
                 int zone = hot;
                 list.Add(new Todo { Title = $"{Society.Zones[zone].Name}의 긴장 상태: {Tension.StageNames[session.TensionStage(zone)]}",
-                    Hint = $"긴장 수치: {session.ZoneTension[zone]:0}. 눌러서 이 지구의 긴장 수치를 올리는 원인을 확인하고, 원인이 된 집단의 불만을 낮추거나 원인이 된 정책을 바꿉니다.",
+                    Hint = $"긴장도: {session.ZoneTension[zone]:0}. 눌러서 이 지구의 긴장도 상승 요인을 확인하고, 원인이 된 집단의 불만을 낮추거나 원인이 된 정책을 바꿉니다.",
                     Go = () => { GoTo(Page.Overview); CenterOn(zone); OpenZoneCard(zone); } });
             }
             if (list.Count == 0 && paused && !session.IsOver)
@@ -130,7 +130,7 @@ namespace Sector.UI
                 Text(top, step.Title, "mh-todo-next-title");
                 Text(next, step.Hint, "mh-todo-hint");
                 if (step.Cmd != null || step.Go != null || step.Time)
-                    Text(next, step.Cmd != null ? $"눌러서 '{PageLabel(step.Cmd.Value)}' 화면 열기 ›" : step.Time ? "눌러서 시간을 흐르게 하기 ›" : step.Go == OpenDirectives ? "눌러서 지시 보기 ›" : "눌러서 이 지구 보기 ›", "mh-todo-go");
+                    Text(next, step.Cmd != null ? $"눌러서 '{PageLabel(step.Cmd.Value)}' 화면 열기 ›" : step.Time ? "눌러서 시간 진행 ›" : step.Go == OpenDirectives ? "눌러서 지시 보기 ›" : "눌러서 이 지구 보기 ›", "mh-todo-go");
             }
 
             // the rest: done steps ticked, a blocked one says why

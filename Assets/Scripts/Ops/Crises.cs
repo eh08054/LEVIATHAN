@@ -62,13 +62,13 @@ namespace Sector.Ops
                 Readiness = s => Clamp((1f - s.ZoneTension[5] / 100f) * 0.4f + s.CharterValue(Charter.Welfare) / 200f + s.Energy / 300f),
                 Beats = Beats(
                     (40, "뉴스", "기후 재난으로 바깥 곡창 지대 수확 절반. 세계연합, 재건 지역에 보급을 우선 배정."),
-                    (18, "보고", "다음 분기 자재·식료 보급량이 줄 것으로 보입니다. 공사 일정 재검토 필요."),
+                    (18, "보고", "다음 분기 자재와 식료품 보급량이 줄 것으로 보여, 공사 일정을 다시 검토해야 합니다."),
                     (6, "엿들은 말", "이서아: \"창고 선반이 비어 가요. 다음 차는 언제 오는지 아무도 몰라요.\"")),
             },
             new CrisisDef
             {
                 Id = "assembly", Title = "주민 총회", Date = new DateTime(2074, 9, 12), Zone = 0,
-                Prepare = "주민 신뢰, 지구의 긴장 수치 낮추기",
+                Prepare = "주민 신뢰, 지구의 긴장도 낮추기",
                 Readiness = s => Clamp(s.CharterValue(Charter.Trust) / 100f * 0.6f + (1f - s.ZoneTension.Average() / 100f) * 0.4f),
                 Beats = Beats(
                     (40, "뉴스", "주민 모임, 9월 중순 광장 총회 예고. 안건은 '도시 운영에 주민 위원회를 둘 것인가'."),
@@ -78,12 +78,12 @@ namespace Sector.Ops
             new CrisisDef
             {
                 Id = "review2075", Title = "권한 갱신 심사", Date = new DateTime(2075, 12, 31), Zone = -1,
-                Prepare = "헌장 지표 기준 지키기",
+                Prepare = "도시 평가 지표의 기준치 지키기",
                 Readiness = s => 1f,
                 Beats = Beats(
                     (120, "뉴스", "세계연합, 섹터 알파 시범 운영 5년 심사를 연말에 연다고 발표."),
                     (60, "보고", "심사 자료 준비: 5년의 헌장 판정, 운영 기록, 주민 의견서가 제출됩니다."),
-                    (14, "엿들은 말", "윤재희: \"심사장에서는 당신도 진술하게 될 거예요.\"")),
+                    (14, "엿들은 말", "윤재희: \"심사장에서는 리바이어던도 진술하게 됩니다.\"")),
             },
         };
 

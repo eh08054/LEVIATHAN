@@ -24,6 +24,8 @@ namespace Sector.UI
         [SerializeField] StyleSheet styleSheet;
         // 0 picks a new seed each run.
         [SerializeField] int seed;
+        [Tooltip("오프닝 기록 보관소 그림: 켜면 반실사(archive_semi_<i>), 끄면 실사(archive_<i>). 플레이 중에 바꿔도 다음 자막부터 바뀝니다.")]
+        [SerializeField] bool introArchiveSemi = true;
 
         OpsSession session;
         Sfx sfx;
@@ -35,6 +37,8 @@ namespace Sector.UI
         float dayClock;
         float chatter = ChatterSeconds;
         bool endShown;
+        // true while OnEnable rebuilds the UI after an editor asset refresh: GoTo stays silent
+        [NonSerialized] bool reloading;
 
 
         void OnEnable()
@@ -48,12 +52,14 @@ namespace Sector.UI
             var wasCinema = cinema;
             float wasT = cineT;
             bool wasPaused = paused, wasReplay = introReplay;
+            var wasPage = currentPage;   // Begin opens the overview; a reload returns to the page that was open
             modelMode = false;   // the new UI starts on the painting; SetModelMode(true) must switch it again
             viewTabs.Clear();
             vignetteEl = null;
             // the new document has no modal or tour: a flag left from the old one would block every window
             overlayOpen = false;
             tour = null;
+            tutLayer = null;   // a running tutorial builds its layer again on the next frame (TickTutorial)
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
             if (styleSheet != null)
@@ -65,15 +71,11 @@ namespace Sector.UI
             if (reload)
             {
                 cinema = cine != null ? wasCinema : Cinema.None;
+                reloading = true;
                 Begin(session);
-                if (settle != null)
-                {
-                    // the trial was running: put its screen back over the new document
-                    if (mainHud != null) mainHud.style.display = DisplayStyle.None;
-                    BuildSettleUi();
-                    RefreshSettle();
-                    return;
-                }
+                if (cinema == Cinema.None && wasPage != Page.Overview)
+                    GoTo(wasPage);
+                reloading = false;
                 if (cinema == Cinema.Title)
                     ShowTitle();
                 else if (cinema == Cinema.Intro)
@@ -114,7 +116,6 @@ namespace Sector.UI
                 session.TalkOverheard -= OnTalkOverheard;
                 session.AnomalySpotted -= OnAnomalySpotted;
                 session.CrisisWarned -= OnCrisisWarned;
-                session.Completed -= OnBuildingDone;
                 session.ZoneLostEvent -= OnZoneLost;
             }
             session = next;
@@ -123,7 +124,6 @@ namespace Sector.UI
             session.TalkOverheard += OnTalkOverheard;
             session.AnomalySpotted += OnAnomalySpotted;
             session.CrisisWarned += OnCrisisWarned;
-            session.Completed += OnBuildingDone;
             session.ZoneLostEvent += OnZoneLost;
             endShown = false;
             paused = true;
@@ -156,20 +156,16 @@ namespace Sector.UI
         {
             if (session == null)
                 return;
-            if (settle != null)
-            {
-                TickSettle();   // the trial (OpsSettle.cs) owns the screen; the game waits behind it
-                return;
-            }
             sim.SetTime(dayClock / DaySeconds);
-            TickDistrictKeys();
             TickMainHud();
             TickModelView();
+            TickRoomLights();
             if (cinema != Cinema.None)
             {
                 TickCinema();
                 return;
             }
+            TickTutorial();
             if (session.IsOver)
             {
                 if (!endShown && !overlayOpen)
@@ -210,8 +206,6 @@ namespace Sector.UI
                 session.AdvanceDay();
                 OnDayPassed();
                 Refresh();
-                if (DistrictOpen)
-                    RefreshDistrict();
                 if (session.Day % 7 == 0)
                     RefreshPage();
                 if (session.PendingEvent != null)
@@ -234,7 +228,8 @@ namespace Sector.UI
                     RippleAll(Palette.Cyan);
                     OpsSaveStore.Save(session);
                     sfx.Play(Cue.Settle);
-                    Stamp("월간 결산", $"{session.Report.Month:yyyy년 M월}", session.Report.Grade);
+                    if (!(roomTrial && RoomStamp(session.Report)))   // the report and the round stamp (OpsRoomScreens2.cs)
+                        Stamp("월간 결산", $"{session.Report.Month:yyyy년 M월}", session.Report.Grade);
                     ShowReport();
                     break;
                 }
@@ -327,6 +322,12 @@ namespace Sector.UI
             overlay.Clear();
             overlay.style.display = DisplayStyle.None;
             overlayOpen = false;
+            if (fileOpen)   // the control room's observation file held time (OpsRoomPages.cs)
+            {
+                fileOpen = false;
+                paused = fileWasPaused;
+                RefreshTime();
+            }
             Refresh();
         }
 
@@ -343,6 +344,8 @@ namespace Sector.UI
         {
             var def = OpsEvents.Get(session.PendingEvent);
             if (def == null)
+                return;
+            if (roomTrial && ShowRoomEvent(def))   // the control-room trial (OpsRoomEvent.cs)
                 return;
             var body = OpenOverlay($"{OpsEvents.KindName(def.Kind)} · {def.Title}", "ops-modal--event", closable: false);
             var art = PixelArt.Load(EventArt(def.Kind));
@@ -379,7 +382,7 @@ namespace Sector.UI
             {
                 int at = i;
                 var option = def.Options[i];
-                var button = new Button(() => Choose(at));
+                var button = new Button(() => Choose(at)) { name = "tut-event-" + i };   // the tutorial points at it
                 button.AddToClassList("ops-option");
                 button.AddToClassList("ops-option--" + option.Tag.ToString().ToLowerInvariant());
                 var head = Add(button, "ops-option-head");
@@ -405,6 +408,8 @@ namespace Sector.UI
             // the city before the answer, to read what the answer actually did as charter indicators
             var before = OpsSession.Load(session.Save());
             var range = eventCharter != null && option < eventCharter.Count ? eventCharter[option] : ((float[])null, (float[])null);
+            int zone = session.PendingZone;
+            float zoneBefore = zone >= 0 ? session.ZoneTension[zone] : 0f;
             var result = session.Resolve(option);
             if (result == null)
             {
@@ -412,6 +417,16 @@ namespace Sector.UI
                 return;
             }
             sfx.Play(Cue.Choose);
+            if (roomTrial)
+            {
+                var last = session.LastOutcome;
+                var actual = last != null && before != null && range.Item1 != null ? before.CharterImpact(last.Actual, OpsTuning.ImpactWeeks, eventBaseline) : null;
+                if (ShowRoomOutcome(title, result, last, range.Item1, range.Item2, actual, zoneBefore, zone))
+                {
+                    Refresh();
+                    return;
+                }
+            }
             var body = OpenOverlay(title, "ops-modal--narrow", closable: false);
             Text(body, result, "ops-para");
             var outcome = session.LastOutcome;
@@ -423,7 +438,7 @@ namespace Sector.UI
                 CloseOverlay();
                 if (session.IsOver)
                     ShowEnd();
-            }, "ops-primary");
+            }, "ops-primary").name = "tut-ok";
             Refresh();
         }
 
@@ -453,7 +468,7 @@ namespace Sector.UI
 
         static string ImpactFoot(string text) => text.Length > 0
             ? $"{OpsTuning.ImpactWeeks}주 뒤 예상 · {text}"
-            : $"{OpsTuning.ImpactWeeks}주 안에는 지표 변화가 거의 없습니다";
+            : $"{OpsTuning.ImpactWeeks}주 뒤 예상 · 모든 지표의 변화가 1 미만";
 
         // Forecast against what happened, indicator by indicator, and what the model learns from the gap.
         void ShowOutcome(VisualElement body, EventOutcome outcome, float[] low, float[] high, float[] actualFx)
@@ -477,8 +492,8 @@ namespace Sector.UI
                 if (worse) actual.AddToClassList("tone--warn");
             }
             string who = outcome.Who != null ? Society.Get(outcome.Who.Value).Name + " 집단" : "주민";
-            string note = outcome.Surprise > 0.35f ? $"{who}의 반응이 예측보다 좋았습니다. 주민이 받아들이는 정도를 낮게 예측했으므로 예측 모델을 고칩니다."
-                : outcome.Surprise < -0.35f ? $"{who}의 반응이 예측보다 나빴습니다. 주민의 반발을 낮게 예측했으므로 예측 모델을 고칩니다."
+            string note = outcome.Surprise > 0.35f ? $"{who}이 예측보다 쉽게 받아들였습니다. 받아들이는 정도를 낮게 예측했으므로 예측 모델을 고칩니다."
+                : outcome.Surprise < -0.35f ? $"{who}의 반발이 예측보다 컸습니다. 반발을 낮게 예측했으므로 예측 모델을 고칩니다."
                 : "결과가 예측 범위 가운데에 들어왔습니다. 예측 모델을 그대로 둡니다.";
             Text(box, note, "outcome-note");
         }
@@ -510,17 +525,12 @@ namespace Sector.UI
 
         void Reset()
         {
+            StopTutorial();
             CloseOverlay();
             shownAct = 0;
-            bool guided = session.Guided;
-            Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed) { Guided = guided });
+            Begin(new OpsSession(seed == 0 ? 0UL : (ulong)seed));
             OpsSaveStore.Save(session);
-            if (!guided)
-                return;
-            if (cine != null)
-                PlayIntro(false);
-            else
-                ShowIntro();
+            AskGuidance(false);
         }
 
         // ------------------------------------------------------------------ helpers

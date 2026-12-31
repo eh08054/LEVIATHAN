@@ -1,0 +1,65 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Control-room event window (trial, 2026-12-21; mock-up Tools/Mockups/07_events/room_event.html). The room goes dark under a red
+         alarm light, the teleprinter's urgent report lands on the desk, LEVIATHAN's reading sheet (film) is taped beside it,
+         and the answers are hard keys with their four-week forecast on film. Filled by OpsRoomEvent.cs; styles Room.uss (rm-*);
+         textures Resources/UiKit4 from Tools/Art/room_ui.py. -->
+    <ui:VisualElement name="room-event" class="rm" picking-mode="Position">
+        <ui:VisualElement class="rm-desk" picking-mode="Ignore" />
+        <ui:VisualElement class="rm-alarm" picking-mode="Ignore" />
+
+        <ui:VisualElement class="rm-plate" picking-mode="Ignore">
+            <ui:Label name="badge" text="긴급 사건" class="rm-badge" />
+            <ui:Label text="시간이 멈췄습니다 · 대응을 고르면 다시 흐릅니다" class="rm-plate-sub" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="rm-left" picking-mode="Ignore">
+            <ui:VisualElement class="rm-monitor">
+                <ui:VisualElement name="feed" class="rm-feed" />
+                <ui:VisualElement class="rm-scan" picking-mode="Ignore" />
+                <ui:Label name="cam" class="rm-cam" />
+            </ui:VisualElement>
+            <ui:Label name="feed-caption" class="rm-caption" />
+            <ui:Label text="예측은 4주 뒤의 도시 평가 지표입니다" name="hint-title" class="rm-hint-title" />
+            <ui:Label name="hint" class="rm-hint" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="rm-right" picking-mode="Ignore">
+            <ui:VisualElement class="rm-top-row" picking-mode="Ignore">
+                <ui:VisualElement class="rm-sheet rm-telex-wrap">
+                    <ui:VisualElement class="rm-shadow" picking-mode="Ignore" />
+                    <ui:VisualElement name="telex" class="rm-telex">
+                        <ui:VisualElement class="rm-holes rm-holes--l" picking-mode="Ignore" />
+                        <ui:VisualElement class="rm-holes rm-holes--r" picking-mode="Ignore" />
+                        <ui:VisualElement class="rm-bar">
+                            <ui:Label name="kind" class="rm-bar-kind" />
+                            <ui:Label name="tx" class="rm-bar-tx" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="rm-org">
+                            <ui:Label text="세계연합 감독국 · 섹터 알파 관제실 수신" class="rm-org-text" />
+                            <ui:VisualElement class="rm-barcode" />
+                        </ui:VisualElement>
+                        <ui:Label name="title" class="rm-title" />
+                        <ui:Label name="text" class="rm-text" />
+                        <ui:VisualElement name="facts" class="rm-facts" />
+                        <ui:Label text="대응 필요" class="rm-stamp" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="photo" class="rm-photo" picking-mode="Ignore">
+                        <ui:VisualElement name="face" class="rm-face" />
+                        <ui:Label name="face-cap" class="rm-face-cap" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="film" class="rm-film" picking-mode="Ignore">
+                    <ui:VisualElement class="rm-tape rm-tape--l" />
+                    <ui:VisualElement class="rm-tape rm-tape--r" />
+                    <ui:VisualElement class="rm-film-head">
+                        <ui:Label text="LEVIATHAN 판독" class="rm-film-k" />
+                        <ui:Label name="film-time" class="rm-film-k" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="film-rows" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="options" class="rm-options" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="rm-light" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

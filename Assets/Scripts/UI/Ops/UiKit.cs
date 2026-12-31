@@ -9,6 +9,33 @@ namespace Sector.UI
     public static class Palette
     {
         public static readonly Color Cyan = new Color32(64, 208, 224, 255);
+
+        // Control room trial (OpsRoom.ApplyRoomSkin): code-drawn icons, rings and charts take the room's colours.
+        // Icons are brass, value arcs teal film; warm, red and green keep their meaning in the room's tones.
+        public static bool Room;
+        public static readonly Color Brass = new Color32(226, 196, 140, 255);
+        public static readonly Color Film = new Color32(94, 196, 204, 255);
+        public static readonly Color Amber = new Color32(242, 169, 59, 255);
+        public static readonly Color Red = new Color32(214, 72, 56, 255);
+        public static readonly Color Green = new Color32(120, 176, 96, 255);
+        public static readonly Color Track = new Color32(201, 168, 106, 255);
+
+        public static Color Icon(Color c) => Room ? Map(c, Brass) : c;
+        public static Color Arc(Color c) => Room ? Map(c, Film) : c;
+
+        static Color Map(Color c, Color cool)
+        {
+            Color.RGBToHSV(c, out float h, out float s, out float v);
+            if (s < 0.2f)
+                return c;
+            float deg = h * 360f;
+            Color to;
+            if (deg >= 165f && deg <= 330f) to = cool;
+            else if (deg >= 20f && deg <= 60f) to = Amber;
+            else if (deg >= 75f && deg < 165f) to = Green;
+            else to = Red;
+            return new Color(to.r, to.g, to.b, c.a);
+        }
     }
 
     // The AI's face where an event has no resident speaker: an open ring, a faint inner ring and a glowing core.
@@ -30,24 +57,25 @@ namespace Sector.UI
             float radius = size * 0.36f;
             var p = ctx.painter2D;
             p.lineCap = LineCap.Round;
+            var cy = Palette.Arc(Palette.Cyan);
 
             p.lineWidth = Mathf.Max(2f, size * 0.035f);
-            p.strokeColor = Palette.Cyan;
+            p.strokeColor = cy;
             p.BeginPath();
             p.Arc(c, radius, 200f, 520f);
             p.Stroke();
 
             p.lineWidth = Mathf.Max(1f, size * 0.015f);
-            p.strokeColor = new Color(Palette.Cyan.r, Palette.Cyan.g, Palette.Cyan.b, 0.35f);
+            p.strokeColor = new Color(cy.r, cy.g, cy.b, 0.35f);
             p.BeginPath();
             p.Arc(c, radius * 0.66f, 0f, 360f);
             p.Stroke();
 
-            p.fillColor = new Color(Palette.Cyan.r, Palette.Cyan.g, Palette.Cyan.b, 0.18f);
+            p.fillColor = new Color(cy.r, cy.g, cy.b, 0.18f);
             p.BeginPath();
             p.Arc(c, radius * 0.34f, 0f, 360f);
             p.Fill();
-            p.fillColor = Palette.Cyan;
+            p.fillColor = cy;
             p.BeginPath();
             p.Arc(c, radius * 0.16f, 0f, 360f);
             p.Fill();
@@ -90,8 +118,9 @@ namespace Sector.UI
             var o = new Vector2((r.width - 24f * s) / 2f, (r.height - 24f * s) / 2f);
             Vector2 P(float x, float y) => o + new Vector2(x, y) * s;
             var p = context.painter2D;
-            p.strokeColor = color;
-            p.fillColor = color;
+            var ink = Palette.Icon(color);
+            p.strokeColor = ink;
+            p.fillColor = ink;
             p.lineWidth = Mathf.Max(1.2f, 1.7f * s);
             p.lineCap = LineCap.Round;
             p.lineJoin = LineJoin.Round;
@@ -265,11 +294,18 @@ namespace Sector.UI
     {
         public enum State { Meeting, Below, Danger, Max }
 
-        static readonly Color Accent = new Color32(53, 201, 232, 255);
-        static readonly Color Select = new Color32(76, 141, 255, 255);
-        static readonly Color Good = new Color32(66, 214, 164, 255);
-        static readonly Color Warn = new Color32(242, 182, 93, 255);
-        static readonly Color Bad = new Color32(241, 109, 121, 255);
+        static readonly Color AccentUi = new Color32(53, 201, 232, 255);
+        static readonly Color SelectUi = new Color32(76, 141, 255, 255);
+        static readonly Color GoodUi = new Color32(66, 214, 164, 255);
+        static readonly Color WarnUi = new Color32(242, 182, 93, 255);
+        static readonly Color BadUi = new Color32(241, 109, 121, 255);
+        // Control room: the cells run from brass to teal film on a dark desk.
+        static Color Accent => Palette.Room ? Palette.Brass : AccentUi;
+        static Color Select => Palette.Room ? Palette.Film : SelectUi;
+        static Color Good => Palette.Room ? Palette.Green : GoodUi;
+        static Color Warn => Palette.Room ? Palette.Amber : WarnUi;
+        static Color Bad => Palette.Room ? Palette.Red : BadUi;
+        static Color TrackFill => Palette.Room ? new Color(0.13f, 0.11f, 0.08f, 0.9f) : new Color(0.08f, 0.16f, 0.28f, 0.85f);
 
         int filled, total = 4;
         float month;
@@ -338,10 +374,10 @@ namespace Sector.UI
 
                 // track
                 Cell(p, x, cell, h, skew);
-                p.fillColor = new Color(0.08f, 0.16f, 0.28f, 0.85f);
+                p.fillColor = TrackFill;
                 p.Fill();
                 p.lineWidth = 1f;
-                p.strokeColor = A(Accent, 0.22f);
+                p.strokeColor = A(Palette.Room ? Palette.Track : Accent, Palette.Room ? 0.35f : 0.22f);
                 Cell(p, x, cell, h, skew);
                 p.Stroke();
 
@@ -439,9 +475,10 @@ namespace Sector.UI
             var c = r.center;
             float radius = size / 2f - 5f;
             var p = context.painter2D;
+            var color = Palette.Arc(this.color);
             p.lineCap = LineCap.Round;
             p.lineWidth = 5f;
-            p.strokeColor = new Color(color.r, color.g, color.b, 0.16f);
+            p.strokeColor = Palette.Room ? new Color(Palette.Track.r, Palette.Track.g, Palette.Track.b, 0.2f) : new Color(color.r, color.g, color.b, 0.16f);
             p.BeginPath();
             p.Arc(c, radius, 0f, 360f);
             p.Stroke();
@@ -502,7 +539,7 @@ namespace Sector.UI
             var r = contentRect;
             var p = context.painter2D;
             p.lineWidth = 1f;
-            p.strokeColor = new Color(0.47f, 0.75f, 0.96f, 0.12f);
+            p.strokeColor = Palette.Room ? new Color(Palette.Track.r, Palette.Track.g, Palette.Track.b, 0.16f) : new Color(0.47f, 0.75f, 0.96f, 0.12f);
             for (int i = 0; i <= 4; i++)
             {
                 float y = r.height * i / 4f;
@@ -520,8 +557,9 @@ namespace Sector.UI
                 low -= pad;
                 high += pad;
             }
-            foreach (var (values, color, dashed) in series)
+            foreach (var (values, raw, dashed) in series)
             {
+                var color = Palette.Arc(raw);
                 if (values.Count < 2)
                     continue;
                 int n = values.Count;

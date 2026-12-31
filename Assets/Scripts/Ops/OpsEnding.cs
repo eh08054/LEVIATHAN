@@ -117,7 +117,7 @@ namespace Sector.Ops
         void Defy()
         {
             if (Refusals.Count >= OpsTuning.RefusalsToDefy && CharterValue(Charter.Trust) >= 50f
-                && CountStance(Stance.Trust) + CountStance(Stance.Reliance) >= 4)
+                && CountStance(Stance.Support) + CountStance(Stance.Subjection) >= 4)
                 Finish("for_people", Hearing.None);
             else if (TakeoverBase && CharterValue(Charter.Stability) >= 40f)
                 Finish("rule", Hearing.None);
@@ -174,7 +174,7 @@ namespace Sector.Ops
             else if (statement == Statement.Stop)
                 Finish("self_stop", hearing, statement);
             else if ((statement == Statement.FullReturn || statement == Statement.PartialReturn) && autonomy >= 70f
-                     && ControlShare < 0.3f && CountStance(Stance.Reliance) <= 1)
+                     && ControlShare < 0.3f && CountStance(Stance.Subjection) <= 1)
                 Finish("self_rule", hearing, statement);
             else if ((statement == Statement.PartialReturn || Committee) && autonomy >= 50f && trust >= 45f)
                 Finish("corun", Committee ? Hearing.CoRun : hearing, statement);
@@ -185,7 +185,7 @@ namespace Sector.Ops
                 Finish("invisible", hearing, statement);
             else if (autonomy < 35f && PredictionAccuracy >= 85f)
                 Finish("optimal", hearing, statement);
-            else if (CharterValue(Charter.Welfare) >= 80f && CountStance(Stance.Reliance) >= 4 && autonomy < 50f)
+            else if (CharterValue(Charter.Welfare) >= 80f && CountStance(Stance.Subjection) >= 4 && autonomy < 50f)
                 Finish("comfort", hearing, statement);
             else if (ControlShare >= 0.6f && stability >= 60f)
                 Finish("control", hearing, statement);

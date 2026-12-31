@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관찰 화면 v2 목업</title>
+<style>
+  :root {
+    --surface: #192B46; --line: #2A4262; --line-soft: #22385A;
+    --accent: #35C9E8; --select: #4C8DFF; --good: #42D6A4; --warn: #F2B65D; --bad: #F16D79;
+    --t1: #DCE8F5; --t2: #9FB2C8; --t3: #6F86A3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0A1324; font-family: Pretendard, "Malgun Gothic", sans-serif; color: var(--t1); }
+  .frame { width: 1920px; height: 880px; padding: 24px 40px; display: flex; flex-direction: column; gap: 14px; }
+  .head { display: flex; align-items: baseline; gap: 16px; }
+  .head h1 { font-size: 28px; font-weight: 700; }
+  .head .sub { font-size: 16px; color: var(--t2); }
+  .tabs { margin-left: auto; display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 4px; }
+  .tabs span { font-size: 16px; padding: 4px 16px; border-radius: 16px; color: var(--t2); }
+  .tabs .on { background: var(--select); color: #fff; }
+  .body { flex: 1; display: flex; gap: 16px; min-height: 0; }
+
+  /* the camera feed: a control-room monitor */
+  .feedcol { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .feed { position: relative; flex: 1; border-radius: 8px; overflow: hidden; border: 1px solid var(--line);
+          background: url("../../../Assets/Resources/Art/Blocks/home.png") center 42% / cover no-repeat; }
+  .feed::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+          background: repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(4,10,22,.55)); }
+  .hud { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px; padding: 12px 16px; z-index: 3;
+         background: linear-gradient(rgba(6,12,26,.85), transparent); font-size: 16px; }
+  .rec { background: var(--bad); color: #fff; font-weight: 700; font-size: 14px; padding: 2px 10px; border-radius: 10px; }
+  .hud .cam { font-weight: 700; } .hud .meta { color: var(--t2); }
+  .hud .count { margin-left: auto; color: var(--t2); }
+  .hud .count b { color: var(--t1); }
+  .corner { position: absolute; width: 22px; height: 22px; border: 2px solid rgba(53,201,232,.7); z-index: 3; }
+  .c1 { left: 10px; top: 54px; border-right: 0; border-bottom: 0; } .c2 { right: 10px; top: 54px; border-left: 0; border-bottom: 0; }
+  .c3 { left: 10px; bottom: 10px; border-right: 0; border-top: 0; } .c4 { right: 10px; bottom: 10px; border-left: 0; border-top: 0; }
+
+  /* people with recognition boxes */
+  .p { position: absolute; width: 34px; height: 68px; background-size: contain; background-repeat: no-repeat; z-index: 2; image-rendering: pixelated; }
+  .box { position: absolute; left: -6px; top: -6px; right: -6px; bottom: -4px; border: 1px solid rgba(53,201,232,.55); }
+  .id { position: absolute; left: -6px; bottom: 100%; margin-bottom: 8px; white-space: nowrap; font-size: 13px; font-weight: 600;
+        background: rgba(6,14,30,.8); color: var(--accent); padding: 1px 6px; border-radius: 3px; }
+  .mood { position: absolute; left: -6px; right: -6px; bottom: -10px; height: 3px; background: rgba(255,255,255,.15); }
+  .mood i { display: block; height: 100%; }
+  .p.flag .box { border: 2px solid var(--bad); box-shadow: 0 0 10px rgba(241,109,121,.6); }
+  .p.flag .id { color: #fff; background: var(--bad); }
+  .bubble { position: absolute; left: 50%; bottom: 100%; margin-bottom: 34px; transform: translateX(-50%); white-space: nowrap;
+            background: rgba(240,246,250,.95); color: #101824; font-size: 15px; padding: 3px 8px; border-radius: 6px; }
+  .bubble::after { content: "음성 인식"; position: absolute; right: 4px; top: -16px; font-size: 12px; color: var(--accent); }
+
+  /* the AI's readout beside the flagged person */
+  .readout { position: absolute; z-index: 4; width: 300px; background: rgba(10,20,38,.92); border: 1px solid var(--bad); border-radius: 6px; padding: 12px 14px; }
+  .readout .k { font-size: 13px; color: var(--bad); font-weight: 700; letter-spacing: .5px; }
+  .readout .t { font-size: 18px; font-weight: 700; margin: 4px 0 8px; }
+  .readout .row { display: flex; justify-content: space-between; font-size: 15px; padding: 3px 0; border-top: 1px solid var(--line-soft); }
+  .readout .row span:first-child { color: var(--t2); }
+  .readout .lead { position: absolute; left: -80px; top: 10px; width: 80px; height: 1px; background: var(--bad); }
+
+  /* other cameras: a strip of live thumbnails */
+  .strip { display: flex; gap: 8px; height: 92px; }
+  .th { position: relative; flex: 1; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background-size: cover; background-position: center 40%; }
+  .th::after { content: ""; position: absolute; inset: 0; background: rgba(6,12,26,.45); }
+  .th.on { border: 2px solid var(--select); } .th.on::after { background: transparent; }
+  .th .n { position: absolute; left: 6px; bottom: 4px; z-index: 1; font-size: 13px; font-weight: 600; text-shadow: 0 1px 2px #000; }
+  .th .st { position: absolute; right: 6px; top: 5px; z-index: 1; font-size: 12px; font-weight: 700; padding: 0 6px; border-radius: 8px; }
+  .st.w { background: var(--warn); color: #2a1800; } .st.b { background: var(--bad); color: #fff; }
+  .th .a { position: absolute; left: 6px; top: 5px; z-index: 1; font-size: 12px; color: #fff; background: var(--bad); border-radius: 8px; padding: 0 6px; }
+
+  /* right: the queue, the chosen anomaly, the recognition log */
+  .side { width: 460px; display: flex; flex-direction: column; gap: 12px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .ph { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--t2); margin-bottom: 8px; }
+  .ph b { font-size: 16px; color: var(--t1); }
+  .q { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; border: 1px solid transparent; }
+  .q.on { border-color: var(--select); background: #1D3456; }
+  .q .lv { width: 8px; height: 32px; border-radius: 2px; }
+  .q .tx { flex: 1; } .q .tx div:first-child { font-size: 16px; } .q .tx div:last-child { font-size: 14px; color: var(--t2); }
+  .q .d { font-size: 14px; color: var(--warn); font-weight: 700; }
+  .resp { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .r { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: 16px; }
+  .r .tag { font-size: 13px; color: var(--t2); margin-right: 8px; }
+  .r .fx { margin-left: 12px; font-size: 14px; color: var(--t2); white-space: nowrap; }
+  .r .fx .g { color: var(--good); }
+  .log { flex: 1; overflow: hidden; font-family: Consolas, monospace; font-size: 14px; line-height: 1.6; color: var(--t2); }
+  .log em { font-style: normal; color: var(--accent); } .log .bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="head">
+    <h1>관찰</h1><span class="sub">지금 이 도시</span>
+    <div class="tabs"><span class="on">실시간</span><span>지구 현황</span><span>집단 동향</span><span>예측</span></div>
+  </div>
+  <div class="body">
+    <div class="feedcol">
+      <div class="feed" id="feed">
+        <div class="hud"><span class="rec">● REC</span><span class="cam">CAM-04 · 주거 지구</span><span class="meta">2071.02.03 21:42 · 야간</span>
+          <span class="count">인식 <b>14</b>명 · 고정 관찰 대상 <b>2</b>명 · 이상 징후 <b>1</b>건</span></div>
+        <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+    <div class="side">
+      <div class="panel">
+        <div class="ph"><b>이상 징후 대기열</b><span>3건 · 급한 순서</span></div>
+        <div class="q on"><div class="lv" style="background:var(--bad)"></div><div class="tx"><div>같은 자리를 오래 서성이는 주민</div><div>주거 지구 · 개인 불만 · 노동자</div></div><div class="d">D-2</div></div>
+        <div class="q"><div class="lv" style="background:var(--warn)"></div><div class="tx"><div>골목에서 낮은 목소리로 대화하는 이웃들</div><div>상업 지구 · 불만 확산 · 상인</div></div><div class="d">D-4</div></div>
+        <div class="q"><div class="lv" style="background:var(--warn)"></div><div class="tx"><div>저녁마다 같은 곳에 모이는 노인들</div><div>의료·생명 지구 · 집회 조짐</div></div><div class="d">D-5</div></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><b>대응 · #1042 (노동자)</b><span>긴장도 46 · 주의</span></div>
+        <div style="font-size:15px;color:var(--t2);line-height:1.5">주된 원인: 물류 센터 교대 시간이 예고 없이 바뀌었습니다. 같은 불만을 가진 주민은 약 180명입니다.</div>
+        <div class="resp">
+          <div class="r"><span><span class="tag">[유도]</span>맞춤 추천으로 관심을 돌립니다</span><span class="fx">긴장도 −6 · <span class="g">정보 +4</span></span></div>
+          <div class="r"><span><span class="tag">[수용]</span>상담과 지원 정보를 연결합니다</span><span class="fx">긴장도 −9 · <span class="g">정보 +2</span> · 행정력 4</span></div>
+          <div class="r"><span><span class="tag">[통제]</span>순찰 경로를 그쪽으로 돌립니다</span><span class="fx">긴장도 −12 · 행정력 6</span></div>
+        </div>
+      </div>
+      <div class="panel log" id="log">
+        <div class="ph"><b>인식 기록</b><span>리바이어던이 지금 보고 있는 것</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const feed = document.getElementById("feed");
+  const people = [
+    [210, 300, "c03", "#C-03 김도윤", 62], [360, 330, "s1", "", 55], [520, 300, "s2", "", 70], [640, 420, "s3", "", 48],
+    [760, 380, "c07", "#C-07 류시온", 58], [900, 460, "s4", "", 66], [1010, 330, "s5", "", 52], [1100, 470, "s6", "", 74],
+    [300, 480, "s2", "", 60], [470, 520, "s1", "", 57], [1180, 360, "s3", "", 61], [820, 540, "s5", "", 50], [130, 520, "s4", "", 68],
+  ];
+  const sprite = id => `../../../Assets/Resources/Art/Sim/Sprites/${id}_front0.png`;
+  for (const [x, y, id, label, mood] of people) {
+    const p = document.createElement("div");
+    p.className = "p"; p.style.left = x + "px"; p.style.top = y + "px"; p.style.backgroundImage = `url(${sprite(id)})`;
+    const c = mood < 50 ? "var(--warn)" : "var(--accent)";
+    p.innerHTML = `<div class="box"></div>${label ? `<div class="id">${label}</div>` : ""}<div class="mood"><i style="width:${mood}%;background:${c}"></i></div>`;
+    feed.appendChild(p);
+  }
+  // the flagged person, with what the AI reads off them
+  const f = document.createElement("div");
+  f.className = "p flag"; f.style.left = "580px"; f.style.top = "250px"; f.style.backgroundImage = `url(${sprite("s6")})`;
+  f.innerHTML = `<div class="box"></div><div class="id">#1042 · 이상 징후</div><div class="mood"><i style="width:31%;background:var(--bad)"></i></div><div class="bubble">교대 시간을 또 바꿨대. 이번 달만 세 번째야.</div>`;
+  feed.appendChild(f);
+  const r = document.createElement("div");
+  r.className = "readout"; r.style.left = "700px"; r.style.top = "300px";
+  r.innerHTML = `<div class="lead"></div><div class="k">개인 불만 · 40분째 같은 자리</div><div class="t">#1042 · 노동자 · 34세</div>
+    <div class="row"><span>기분</span><span>31</span></div>
+    <div class="row"><span>표정 판독</span><span>불안 0.62 · 분노 0.21</span></div>
+    <div class="row"><span>최근 7일 동선</span><span>물류 센터 ↔ 집</span></div>
+    <div class="row"><span>집회 참여 확률</span><span>22%</span></div>`;
+  feed.appendChild(r);
+
+  const cams = [["culture","문화·여가",""],["shop","상업","w"],["admin","관리",""],["home","주거","w"],["edu","교육",""],["logistics","물류·산업","b"],["energy","에너지·발전",""],["research","연구·개발",""],["medical","의료·생명","w"],["security","치안·보안",""]];
+  const strip = document.getElementById("strip");
+  cams.forEach(([k, n, s], i) => {
+    const t = document.createElement("div");
+    t.className = "th" + (k === "home" ? " on" : "");
+    t.style.backgroundImage = `url(../../../Assets/Resources/Art/Blocks/${k}.png)`;
+    t.innerHTML = `<span class="n">CAM-${String(i + 1).padStart(2, "0")} ${n}</span>${s ? `<span class="st ${s}">${s === "b" ? "위험" : "주의"}</span>` : ""}${k === "shop" || k === "medical" ? '<span class="a">징후 1</span>' : ""}`;
+    strip.appendChild(t);
+  });
+
+  const log = document.getElementById("log");
+  [["21:42:08", "<em>CAM-04</em> #1042 같은 자리 40분 · <span class='bad'>이상 징후로 분류</span>"],
+   ["21:41:55", "<em>CAM-04</em> 음성 인식: \"교대 시간을 또 바꿨대\" · 키워드 '교대'"],
+   ["21:41:30", "<em>CAM-02</em> 상가 앞 4명 모임 · 평균 기분 44"],
+   ["21:40:12", "<em>CAM-06</em> 야간 작업자 출입 112명 · 평소보다 +18%"],
+   ["21:39:47", "<em>CAM-04</em> #C-07 류시온 귀가 · 기분 58"],
+   ["21:38:02", "<em>CAM-09</em> 경로당 불 꺼짐 · 노인 6명 귀가 확인"]].forEach(([t, s]) => {
+    const d = document.createElement("div"); d.innerHTML = `${t}  ${s}`; log.appendChild(d);
+  });
+</script>
+</body>
+</html>

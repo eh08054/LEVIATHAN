@@ -61,3 +61,7 @@
 /* 번지는 불: a warning under the name ("폭발 D-3", "통제 불능 3주"); the tag grows to hold it */
 .tag--alarm { border-left-color: rgb(238, 90, 90); }
 .tag-note { font-size: 14px; -unity-font-style: bold; }
+/* the control room (ModelCity.TealNight, 2026-12-23): tags are LEVIATHAN's projection, so teal film; ModelHud sets the edge and the stage word */
+.tag--room { background-color: rgba(3, 22, 30, 0.84); }
+.tag--room .tag-name { color: rgb(168, 246, 255); }
+.tag--room .tag-pop { color: rgb(127, 214, 224); }

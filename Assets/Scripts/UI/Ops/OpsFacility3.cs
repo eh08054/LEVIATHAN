@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace Sector.UI
 {
-    // The facility page, third version (2026-12-09, after Tools/Art/proto/fac_research_mock_v3.html): the city model
+    // The facility page, third version (2026-12-09, after Tools/Mockups/04_research/hud2_fac_research_v3.html): the city model
     // shows through the middle, flown to the chosen district and lit; a district plate on top, a row of build cards
     // with pictures at the bottom (Resources/Art/Facility/<id>, Blender kit renders for now), and a side panel for the
     // chosen facility with the modules this district offers (FacilityModules), the 12-week forecast and a resident who
@@ -88,9 +88,10 @@ namespace Sector.UI
                 int at = z;
                 var b = MakeButton(chips, Society.Zones[z].Name.Replace(" 지구", ""), () =>
                 {
-                    buildZone = at; sfx.Play(Cue.Click); CenterOn(at); RenderPage();
+                    buildZone = at; sfx.Play(Cue.Tab); CenterOn(at); RenderPage();
                 }, "fa-zone");
                 b.EnableInClassList("fa-zone--on", z == zone);
+                b.name = "tut-zone-" + z;
             }
 
             Add(main, "fa-gap").pickingMode = PickingMode.Ignore;
@@ -102,8 +103,9 @@ namespace Sector.UI
                 var fd = f;
                 bool can = session.CanBuild(f.Id, zone, out var reason);
                 var kind = FacilityKinds[FacilityKind(f)];
-                var card = new Button(() => { selectedFacility = fd.Id; selectedModule = null; sfx.Play(Cue.Select); RenderPage(); });
+                var card = new Button(() => { selectedFacility = fd.Id; selectedModule = null; sfx.Play(Cue.Tab); RenderPage(); });
                 card.AddToClassList("fa-card");
+                card.name = "tut-fac-" + f.Id;
                 card.EnableInClassList("fa-card--sel", f.Id == selectedFacility);
                 card.EnableInClassList("fa-card--off", !can);
                 var stripe = Add(card, "fa-card-stripe"); stripe.style.backgroundColor = kind.tint;
@@ -158,7 +160,7 @@ namespace Sector.UI
                     b.EnableInClassList("fa-mod--on", m.Id == selectedModule);
                     Text(b, m.Name, "fa-mod-name");
                     float push = m.Push * (OpsSession.Suits(def.Id, zone) ? 1.5f : 1f);
-                    Text(b, $"{Society.Get(m.Group).Name} 만족: 주마다 +{push:0.0#}", "fa-mod-fx");
+                    Text(b, $"{Society.Get(m.Group).Name}의 만족도: 매주 +{push:0.0#}", "fa-mod-fx");
                     Text(b, m.Text, "fa-mod-text");
                     foreach (var child in b.Children()) child.pickingMode = PickingMode.Ignore;
                     row.Add(b);
@@ -193,7 +195,7 @@ namespace Sector.UI
                     var m = FacilityModules.Get(def.Id, selectedModule);
                     Banner(BannerKind.Info, "시설 건설", def.Name + (m != null ? $" · {m.Name}" : ""), Society.Zones[zone].Name, 2.6f);
                     Refresh(); RenderPage();
-                }, "rs-go fa-go");
+                }, "rs-go fa-go").name = "tut-build";
             else Text(foot, reason, "rs-foot-note rs-foot-note--warn");
         }
 
@@ -203,6 +205,8 @@ namespace Sector.UI
         {
             paused = true;
             RefreshTime();
+            if (roomTrial && ShowRoomBlueprints())   // three drafting sheets (OpsRoomScreens2.cs)
+                return;
             var body = OpenOverlay("새 시설 설계도", "ops-modal--wide bp-modal", closable: false);
             Text(body, "지시를 이룬 보상입니다. 설계도 하나를 고르면 이번 운영이 끝날 때까지 그 시설을 지을 수 있습니다. 고르지 않은 설계도는 다음 보상 때 다시 나올 수 있습니다.", "ops-para ops-para--dim");
             var row = Add(body, "bp-row");

@@ -82,10 +82,9 @@ namespace Sector.UI
 
         void GoTo(Page page)
         {
-            if (page != currentPage)
-                sfx?.Play(Cue.Click);
+            if (page != currentPage && !reloading)
+                sfx?.Play(Cue.Tab);
             currentPage = page;
-            CloseDistrict();
             bool overview = page == Page.Overview;
             // the district card belongs to the city view; left open it would float over the page
             if (!overview && zoneCard != null)
@@ -94,7 +93,7 @@ namespace Sector.UI
             pageView.style.display = overview ? DisplayStyle.None : DisplayStyle.Flex;
             dim.style.display = overview ? DisplayStyle.None : DisplayStyle.Flex;
             // the facility page keeps the city visible: the chosen district is flown to and lit (OpsFacility3.cs)
-            dim.EnableInClassList("dim--light", page == Page.Facility);
+            dim.EnableInClassList("dim--light", page == Page.Facility && !roomTrial);   // the control room covers the city with its desk
             if (page == Page.Facility && session.ZoneOpen(buildZone))
                 CenterOn(buildZone);
             foreach (var pair in menuButtons)
@@ -186,6 +185,8 @@ namespace Sector.UI
             if (session.Report != null)
                 lastReport = session.Report;
             GoTo(Page.Report);
+            if (roomTrial && session.Report?.Year != null)
+                ShowRoomJudgment(session.Report);   // the World Union's letter over the January report (OpsRoomScreens.cs)
         }
 
         Expression MoodFace(ResidentDef def)
@@ -377,7 +378,7 @@ namespace Sector.UI
             {
                 var other = Policies.Get(Society.Other(link, def.Id));
                 bool live = session.IsActive(def.Id) && session.IsActive(other.Id);
-                var row = Text(card, $"{(link.Conflict ? "충돌" : "연계")} · {link.Name}: '{other.Name}'과(와) 함께 {link.Weekly.Describe()}",
+                var row = Text(card, $"{(link.Conflict ? "충돌" : "연계")} · {link.Name}: '{other.Name}'{Josa.Gwa(other.Name)} 함께 {link.Weekly.Describe()}",
                     "link-row");
                 row.AddToClassList(link.Conflict ? "link-row--conflict" : "link-row--synergy");
                 row.EnableInClassList("link-row--live", live);
@@ -393,7 +394,7 @@ namespace Sector.UI
                 minus.SetEnabled(canChange && level > 1);
                 plus.SetEnabled(canChange && level < Policies.MaxIntensity);
                 if (!canChange)
-                    Text(actions, "이번 주 조정함", "ops-note");
+                    Text(actions, "이번 주 조정 완료", "ops-note");
                 if (session.PolicyWindowOpen)
                     MakeButton(actions, "중단", () =>
                     {
@@ -433,7 +434,7 @@ namespace Sector.UI
             Text(head, $"예상 변화 · {ForecastWeeks}주", "glass-title");
             Add(side, "glass-line");
             bool active = session.IsActive(def.Id);
-            Text(side, active ? $"'{def.Name}'을(를) 중단하면" : $"'{def.Name}'을(를) 시행하면", "forecast-title");
+            Text(side, active ? $"'{def.Name}'{Josa.Eul(def.Name)} 중단하면" : $"'{def.Name}'{Josa.Eul(def.Name)} 시행하면", "forecast-title");
 
             var baseline = session.Forecast(null, ForecastWeeks);
             var changed = session.Forecast(s => s.ForceActive(def.Id, !active), ForecastWeeks);
@@ -523,7 +524,7 @@ namespace Sector.UI
             for (int tier = 1; tier <= Research.Tiers; tier++)
             {
                 bool doctrine = nodes.Any(r => r.Tier == tier && r.IsDoctrine);
-                var head = Text(tree, doctrine ? $"{tier}단계 · 교리 (둘 중 하나만 연구)" : $"{tier}단계", "tree-tier" + (doctrine ? " tree-tier--doctrine" : ""));
+                var head = Text(tree, doctrine ? $"{tier}단계 · 택일" : $"{tier}단계", "tree-tier" + (doctrine ? " tree-tier--doctrine" : ""));
                 head.style.left = Length.Percent(22f + (tier - 1) * 17f);
                 head.style.top = Length.Percent(7f);
             }
@@ -560,7 +561,7 @@ namespace Sector.UI
                     Text(node, Research.LeanName(def.Lean), "tree-lean tree-lean--" + def.Lean.ToString().ToLowerInvariant()).pickingMode = PickingMode.Ignore;
                 Text(node, def.Name, "tree-node-name").pickingMode = PickingMode.Ignore;
                 Text(node, def.Concept, "tree-node-concept").pickingMode = PickingMode.Ignore;
-                string state = done ? "완료" : running ? $"{session.ResearchProgress * 100f:0}%" : forsaken ? "연구 불가" : available ? "연구 가능" : "선행 연구 필요";
+                string state = done ? "완료" : running ? $"{session.ResearchProgress * 100f:0}%" : forsaken ? "선택하지 않음" : available ? "연구 가능" : "선행 연구 필요";
                 Text(node, state, "tree-node-state").pickingMode = PickingMode.Ignore;
                 tree.Add(node);
             }
@@ -618,9 +619,9 @@ namespace Sector.UI
         void RenderResearchDetail(VisualElement side, ResearchDef def)
         {
             Art(side, BranchArt(def.Branch), "side-art");
-            Text(side, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? $" · 교리({Research.LeanName(def.Lean)})" : ""), "detail-kicker");
+            Text(side, $"{Research.BranchName(def.Branch)} · {def.Tier}단계" + (def.IsDoctrine ? $" · 택일({Research.LeanName(def.Lean)} 쪽)" : ""), "detail-kicker");
             Text(side, def.Name, "detail-title");
-            Text(side, $"이임: {def.Concept}", "detail-concept");
+            Text(side, $"맡게 될 업무: {def.Concept}", "detail-concept");
             Text(side, def.Description, "detail-text");
             var table = Add(side, "effect-table");
             void Row(string name, string value, string tone = null)
@@ -638,7 +639,7 @@ namespace Sector.UI
             if (def.IsDoctrine)
             {
                 var other = Research.Get(def.Excludes);
-                Row("교리 선택", $"'{other.Name}'과 둘 중 하나만 연구할 수 있습니다. 이 연구를 시작하면 다른 쪽은 다시 연구할 수 없습니다.", session.IsForsaken(def) ? "tone--bad" : "tone--warn");
+                Row("택일", $"'{other.Name}'{Josa.Gwa(other.Name + "'")} 함께 연구할 수 없습니다. 하나를 고르면 다른 하나는 연구할 수 없습니다.", session.IsForsaken(def) ? "tone--bad" : "tone--warn");
                 Row("성향", def.Lean == Lean.Happiness ? "행복 쪽 · 사람들을 만족시킵니다" : "질서 쪽 · 사람들을 맞춰 둡니다");
             }
             Row("연구 비용", $"정보 {def.Info:0} · 행정력 {def.Energy:0}");
@@ -667,7 +668,7 @@ namespace Sector.UI
 
             var foot = Add(side, "panel-foot");
             if (session.HasResearch(def.Id))
-                Text(foot, $"완료 · 이임: {def.Concept}", "ops-done");
+                Text(foot, $"완료 · 맡은 업무: {def.Concept}", "ops-done");
             else if (session.CurrentResearch == def.Id)
             {
                 var bar = Add(side, "bar bar--thick");
@@ -676,11 +677,11 @@ namespace Sector.UI
                 Text(foot, $"진행 {session.ResearchProgress * 100f:0}% · 예상 완료 {session.Date.AddDays(Mathf.CeilToInt(days)):yyyy.MM.dd}", "ops-note");
             }
             else if (session.CanResearch(def.Id, out var reason))
-                MakeButton(foot, def.IsDoctrine ? "이 교리를 택합니다" : "연구 시작", () =>
+                MakeButton(foot, def.IsDoctrine ? "이 연구를 선택합니다" : "연구 시작", () =>
                 {
                     session.StartResearch(def.Id);
                     sfx.Play(Cue.Assign);
-                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "교리 선택" : "연구 시작", def.Name, "이임: " + def.Concept, 2.6f);
+                    Banner(BannerKind.Leviathan, def.IsDoctrine ? "연구 선택" : "연구 시작", def.Name, "맡게 될 업무: " + def.Concept, 2.6f);
                     Refresh();
                     RenderPage();
                 }, "kbtn");
@@ -772,7 +773,7 @@ namespace Sector.UI
             }
             Profile("직업", def.Job);
             Profile("관찰 주제", def.Theme);
-            Profile("관찰 기록", session.Profiles.Contains(def.Id) ? "열람함" : "미열람");
+            Profile("관찰 기록", session.Profiles.Contains(def.Id) ? "열람 완료" : "미열람");
 
             var columns = Add(info, "citizen-columns");
             var left = Add(columns, "citizen-col");
@@ -792,7 +793,7 @@ namespace Sector.UI
                 }
             }
             Chips("반김", def.Likes, true);
-            Chips("싫어함", def.Dislikes, false);
+            Chips("반대하는 정책", def.Dislikes, false);
             Text(left, "밝게 표시된 정책은 지금 시행 중", "ops-note");
 
             var right = Add(columns, "citizen-col");
@@ -860,6 +861,7 @@ namespace Sector.UI
                     z => Mathf.Clamp(Mathf.RoundToInt(session.ZonePop[z] / 120f), 4, 40),
                     z => $"{Society.Zones[z].Name} · {Tension.StageNames[session.TensionStage(z)]}" +
                          (session.Anomalies.Any(a => a.Zone == z) ? $" · 이상 {session.Anomalies.Count(a => a.Zone == z)}" : "") + "\n눌러서 카메라로");
+                twin.Paper = roomTrial;   // the control-room trial: a printed map (OpsRoom.cs)
                 twin.ZoneClicked += z =>
                 {
                     sim.ShowZone(z);
@@ -868,7 +870,7 @@ namespace Sector.UI
                     RenderPage();
                 };
                 feed.Add(twin);
-                Text(feed, "점 하나는 주민 약 120명을 나타냅니다. 긴장 수치가 높은 지구는 주황색이나 빨간색으로 빛나고, 집회가 열리면 점들이 한곳으로 모입니다. 둥근 고리는 이상 징후가 나타난 자리입니다. 지구를 누르면 그 지구의 카메라 화면으로 들어갑니다.", "ops-note");
+                Text(feed, "점 하나는 주민 약 120명을 나타냅니다. 긴장도가 높은 지구는 주황색이나 빨간색으로 빛나고, 집회가 열리면 점들이 한곳으로 모입니다. 둥근 고리는 이상 징후가 나타난 자리입니다. 지구를 누르면 그 지구의 카메라 화면으로 들어갑니다.", "ops-note");
                 RenderWatchSide(body);
                 return;
             }
@@ -911,7 +913,7 @@ namespace Sector.UI
             }
             Metric(IconKind.Link, Violet, "행동 일치도", session.Indices[Index.Cohesion], "주민의 행동이 리바이어던의 운영 설계와 맞물리는 정도");
             Metric(IconKind.Smile, Gold, "인구 가중 만족도", session.PopulationSatisfaction, "도시 주민 집단의 만족도를 집단의 인구로 가중 평균한 값");
-            Metric(IconKind.Target, Real, "자율성(실질)", session.Indices[Index.AutonomyReal], "주민이 리바이어던의 간섭 없이 내린 선택의 비율. 헌장 지표가 아니라 리바이어던만 보는 값입니다.");
+            Metric(IconKind.Target, Real, "자율성(실질)", session.Indices[Index.AutonomyReal], "주민이 리바이어던의 간섭 없이 내린 선택의 비율. 도시 평가 지표가 아니라 리바이어던만 보는 값입니다.");
             Metric(IconKind.Eye, Palette.Cyan, "예측 정확도", session.PredictionAccuracy, "리바이어던이 주민의 다음 행동을 맞힐 확률. 행동 일치도가 높고 자율성(실질)이 낮을수록 오릅니다.");
             Text(side, "시간별 변화", "section-title");
             var chart = new LineChart();

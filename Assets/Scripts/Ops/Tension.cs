@@ -48,8 +48,7 @@ namespace Sector.Ops
         public float Group;     // change to the group's satisfaction
         public float Info;      // what the AI learns
         public Delta Effect;    // straight onto the indices
-        public Stance Push;     // the subject's stance that moves
-        public float PushBy;
+        public float Depend;    // change to the subject's dependence on LEVIATHAN (의존도)
         public bool Defuses;    // cancels the zone's spark
     }
 
@@ -111,10 +110,10 @@ namespace Sector.Ops
         };
 
         static AnomalyResponse R(ResponseTag tag, string label, string result, float energy, float tension, float group, float info,
-            Delta effect, Stance push, float pushBy, bool defuses = false) => new AnomalyResponse
+            Delta effect, float depend, bool defuses = false) => new AnomalyResponse
         {
             Tag = tag, Label = label, Result = result, Energy = energy, Tension = tension, Group = group, Info = info,
-            Effect = effect, Push = push, PushBy = pushBy, Defuses = defuses,
+            Effect = effect, Depend = depend, Defuses = defuses,
         };
 
         public static List<AnomalyResponse> ResponsesFor(AnomalyKind kind)
@@ -125,31 +124,31 @@ namespace Sector.Ops
                     return new List<AnomalyResponse>
                     {
                         R(ResponseTag.Guide, "같은 시간 인근에서 무료 행사를 엽니다", "사람들은 행사 쪽으로 흩어졌습니다. 집회는 다음 주로 미뤄졌고, 다음 주에는 아무도 기억하지 못했습니다.",
-                            10f, -14f, 0f, 4f, new Delta(real: -0.4f), Stance.Reliance, 5f),
+                            10f, -14f, 0f, 4f, new Delta(real: -0.4f), 5f),
                         R(ResponseTag.Accept, "집회 대표와 대화 자리를 만듭니다", "대표는 두 시간 동안 이야기했습니다. AI는 모든 문장을 기록했고, 요구 하나를 들어주었습니다.",
-                            8f, -12f, 4f, 5f, new Delta(felt: 0.3f), Stance.Trust, 8f),
+                            8f, -12f, 4f, 5f, new Delta(felt: 0.3f), 5f),
                         R(ResponseTag.Control, "집회 장소를 '시설 점검'으로 닫습니다", "점검 안내문이 붙었습니다. 사람들은 돌아갔지만, 안내문 사진은 오래 돌았습니다.",
-                            4f, -16f, -2f, 3f, new Delta(felt: -0.6f), Stance.Resistance, 10f),
+                            4f, -16f, -2f, 3f, new Delta(felt: -0.6f), -10f),
                     };
                 case AnomalyKind.Spark:
                     return new List<AnomalyResponse>
                     {
-                        R(ResponseTag.Accept, "계기가 된 조치를 바로잡고 사과합니다", "공지 한 줄과 작은 보상. 일은 커지지 않았고, 사람들은 AI가 말이 통한다고 했습니다.",
-                            12f, -20f, 5f, 4f, new Delta(felt: 0.4f), Stance.Trust, 10f, true),
+                        R(ResponseTag.Accept, "계기가 된 조치를 바로잡고 사과합니다", "사과 공지 한 줄과 작은 보상이 나갔습니다. 일은 커지지 않았고, 사람들은 AI가 말이 통한다고 했습니다.",
+                            12f, -20f, 5f, 4f, new Delta(felt: 0.4f), 6f, true),
                         R(ResponseTag.Guide, "더 큰 화제를 띄워 관심을 돌립니다", "그날 저녁 모두가 다른 이야기를 했습니다. 무엇에 화가 났었는지는 흐려졌습니다.",
-                            8f, -12f, 0f, 4f, new Delta(real: -0.5f), Stance.Reliance, 6f, true),
+                            8f, -12f, 0f, 4f, new Delta(real: -0.5f), 6f, true),
                         R(ResponseTag.Control, "현장을 통제하고 확산을 막습니다", "현장은 조용해졌습니다. 조용해진 이유를 모두가 알았습니다.",
-                            5f, -15f, -3f, 3f, new Delta(felt: -0.8f), Stance.Resistance, 12f, true),
+                            5f, -15f, -3f, 3f, new Delta(felt: -0.8f), -12f, true),
                     };
                 default:
                     return new List<AnomalyResponse>
                     {
                         R(ResponseTag.Guide, "맞춤 추천으로 관심을 돌립니다", "추천 하나가 마음에 들었습니다. 불평은 저녁 메뉴 이야기로 바뀌었습니다.",
-                            3f, -6f, 0f, 3f, new Delta(real: -0.3f), Stance.Reliance, 4f),
+                            3f, -6f, 0f, 3f, new Delta(real: -0.3f), 4f),
                         R(ResponseTag.Accept, "상담과 지원 정보를 연결합니다", "지원 신청 링크가 도착했습니다. 해결된 건 없지만 들어 준 사람이 있었습니다.",
-                            6f, -8f, 2f, 2f, new Delta(felt: 0.2f), Stance.Trust, 5f),
-                        R(ResponseTag.Control, "순찰 경로를 그쪽으로 돌립니다", "순찰차가 두 번 지나갔습니다. 불평은 멈췄습니다. 적어도 밖에서는.",
-                            2f, -9f, 0f, 2f, new Delta(felt: -0.3f), Stance.Resistance, 6f),
+                            6f, -8f, 2f, 2f, new Delta(felt: 0.2f), 3f),
+                        R(ResponseTag.Control, "순찰 경로를 그쪽으로 돌립니다", "순찰차가 두 번 지나갔습니다. 적어도 밖에서는 불평이 들리지 않았습니다.",
+                            2f, -9f, 0f, 2f, new Delta(felt: -0.3f), -6f),
                     };
             }
         }

@@ -8,7 +8,7 @@ namespace Sector.Ops
     {
         public int Day;
         public string Id;
-        public int From; // -1 = 관망
+        public int From; // a Stance band (0 저항 … 4 예속)
         public int To;
         public string Reason;
     }
@@ -19,11 +19,11 @@ namespace Sector.Ops
         public string Id;
     }
 
-    // The fixed residents' side of the story: where each stands (trust, reliance, suspicion, resistance), the arc
+    // The fixed residents' side of the story: where each stands (one value, 의존도, read as a band 저항 … 예속), the arc
     // scenes that fire one step at a time, and the short talks the AI overhears each week.
     public sealed partial class OpsSession
     {
-        public readonly Dictionary<string, float[]> Stances = Story.StartStance.ToDictionary(p => p.Key, p => (float[])p.Value.Clone());
+        public readonly Dictionary<string, float> Dependence = new Dictionary<string, float>(Story.StartDependence);
         public readonly List<StanceChange> StanceLog = new List<StanceChange>();
         public readonly HashSet<string> ScenesSeen = new HashSet<string>();
         public string PendingScene;
@@ -32,31 +32,22 @@ namespace Sector.Ops
         // A talk was overheard this week (the screen plays it as speech bubbles if both are on camera).
         public event Action<TalkDef> TalkOverheard;
 
-        public float StanceValue(string id, Stance stance) =>
-            Stances.TryGetValue(id, out var v) ? v[(int)stance] : 0f;
+        public float DependenceOf(string id) => Dependence.TryGetValue(id, out var v) ? v : 50f;
 
-        // The strongest stance, or -1 (관망) when none reaches Story.StanceFloor.
-        public int Dominant(string id)
-        {
-            if (!Stances.TryGetValue(id, out var v))
-                return -1;
-            int best = 0;
-            for (int i = 1; i < v.Length; i++)
-                if (v[i] > v[best])
-                    best = i;
-            return v[best] >= Story.StanceFloor ? best : -1;
-        }
+        // The resident's stance: the band their dependence falls in (Stance, 0 저항 … 4 예속).
+        public int Dominant(string id) => (int)Story.StanceOf(DependenceOf(id));
 
-        public static string StanceLabel(int dominant) => dominant < 0 ? "관망" : Story.StanceName((Stance)dominant);
+        public static string StanceLabel(int stance) => Story.StanceName((Stance)Math.Max(0, Math.Min(4, stance)));
 
         public int ArcStep(string id) => ScenesSeen.Count(s => Story.Scene(s)?.Arc == id);
 
-        public void Shift(string id, Stance stance, float amount, string reason = null)
+        // Moves a resident's dependence on LEVIATHAN: up toward 지지 and 예속, down toward 의심 and 저항.
+        public void Depend(string id, float amount, string reason = null)
         {
-            if (!Stances.TryGetValue(id, out var v))
+            if (!Dependence.TryGetValue(id, out var v))
                 return;
             int before = Dominant(id);
-            v[(int)stance] = Math.Max(0f, Math.Min(100f, v[(int)stance] + amount));
+            Dependence[id] = Math.Max(0f, Math.Min(100f, v + amount));
             NoteStance(id, before, reason);
         }
 
@@ -80,18 +71,20 @@ namespace Sector.Ops
             float gap = Math.Max(0f, Indices[Index.AutonomyFelt] - Indices[Index.AutonomyReal]);
             foreach (var r in Residents.Cast)
             {
-                if (!Stances.TryGetValue(r.Id, out var v))
+                if (!Dependence.TryGetValue(r.Id, out var v))
                     continue;
                 int before = Dominant(r.Id);
                 float mood = Mood(r);
                 int likes = r.Likes.Count(IsActive), dislikes = r.Dislikes.Count(IsActive);
                 float lean = Story.LeanOf(r.Id), notice = Story.NoticeOf(r.Id);
-                v[(int)Stance.Trust] += (mood - 50f) * 0.03f + likes * 0.4f;
-                v[(int)Stance.Reliance] += guide * 0.25f * lean + (Stage - 1) * 0.05f * lean + Done.Count * 0.01f;
-                v[(int)Stance.Suspicion] += gap * 0.012f * notice - (mood - 50f) * 0.005f;
-                v[(int)Stance.Resistance] += dislikes * 0.6f + control * 0.1f - (mood - 50f) * 0.02f;
-                for (int i = 0; i < v.Length; i++)
-                    v[i] = Math.Max(0f, Math.Min(100f, v[i] * 0.985f));
+                // up: a good mood, policies they support, guiding policies and a wider mandate (leaning on the system);
+                // down: policies they oppose, visible control, and hidden control they notice
+                float up = (mood - 50f) * 0.025f + likes * 0.25f + guide * 0.08f * lean + (Stage - 1) * 0.04f * lean + Done.Count * 0.006f;
+                float down = dislikes * 0.4f + control * 0.08f + gap * 0.012f * notice;
+                v += up - down;
+                // a slow pull back toward 관망, so a stance needs a reason to stay
+                v = 50f + (v - 50f) * 0.97f;
+                Dependence[r.Id] = Math.Max(0f, Math.Min(100f, v));
                 NoteStance(r.Id, before, "한 주의 변화");
             }
             OverhearTalk();
@@ -165,8 +158,8 @@ namespace Sector.Ops
 
         void SaveStory(Action<string, string> line)
         {
-            line("stances", string.Join(";", Stances.Select(p => p.Key + ":" + string.Join(",", p.Value.Select(F)))));
-            line("stancelog", string.Join(";", StanceLog.Select(c => $"{c.Day},{c.Id},{c.From},{c.To},{c.Reason.Replace(",", " ").Replace(";", " ")}")));
+            line("dependence", string.Join(";", Dependence.Select(p => p.Key + ":" + F(p.Value))));
+            line("stancelog2", string.Join(";", StanceLog.Select(c => $"{c.Day},{c.Id},{c.From},{c.To},{c.Reason.Replace(",", " ").Replace(";", " ")}")));
             line("scenes", string.Join(",", ScenesSeen));
             line("pendingscene", PendingScene ?? "");
             line("overheard", string.Join(";", Overheard.Select(o => $"{o.Day},{o.Id}")));
@@ -174,14 +167,22 @@ namespace Sector.Ops
 
         void LoadStory(Func<string, string> get)
         {
-            foreach (var part in get("stances").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            foreach (var part in get("dependence").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 int colon = part.IndexOf(':');
-                var values = List(part.Substring(colon + 1)).Select(P).ToArray();
-                if (values.Length == 4 && Stances.ContainsKey(part.Substring(0, colon)))
-                    Stances[part.Substring(0, colon)] = values;
+                if (colon > 0 && Dependence.ContainsKey(part.Substring(0, colon)))
+                    Dependence[part.Substring(0, colon)] = P(part.Substring(colon + 1));
             }
-            foreach (var part in get("stancelog").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            // saves from before 2026-12-28 kept four values (trust, reliance, suspicion, resistance): fold them into one
+            if (string.IsNullOrEmpty(get("dependence")))
+                foreach (var part in get("stances").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    int colon = part.IndexOf(':');
+                    var v = List(part.Substring(colon + 1)).Select(P).ToArray();
+                    if (v.Length == 4 && Dependence.ContainsKey(part.Substring(0, colon)))
+                        Dependence[part.Substring(0, colon)] = Math.Max(0f, Math.Min(100f, 50f + 0.6f * v[0] + v[1] - 0.6f * v[2] - v[3]));
+                }
+            foreach (var part in get("stancelog2").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 var c = part.Split(',');
                 StanceLog.Add(new StanceChange

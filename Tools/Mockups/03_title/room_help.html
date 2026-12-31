@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관제실 · 운영 지침서</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<link rel="stylesheet" href="../_shared/room.css">
+<style>
+  /* help: the operating manual, a ring binder with nine colour index tabs; '지구와 긴장' is open. The left page explains
+     in words, the right page is the stage scale as a printed ruler. LEVIATHAN's film marks where today's city sits on it */
+  .binder { position: absolute; left: 180px; top: 80px; width: 1480px; height: 920px; background: #2B3A44; border-radius: 12px; box-shadow: 0 30px 60px rgba(0,0,0,.7); }
+  .rings { position: absolute; left: 905px; top: 150px; display: flex; flex-direction: column; gap: 230px; z-index: 6; }
+  .rings i { display: block; width: 60px; height: 26px; border-radius: 13px; border: 5px solid #B8BCC0; background: transparent; box-shadow: 0 3px 4px rgba(0,0,0,.5); }
+  .pg { top: 104px; width: 700px; height: 870px; padding: 30px 40px; box-sizing: border-box; }
+  .pg.l { left: 210px; } .pg.r { left: 930px; }
+  .pg h2 { margin: 14px 0 8px; font-size: 32px; }
+  .pg p { margin: 0 0 12px; font-size: 17px; line-height: 1.75; }
+  .idx { position: absolute; z-index: 1; left: 1650px; top: 110px; display: flex; flex-direction: column; gap: 5px; }
+  .idx span { width: 210px; padding: 10px 14px 10px 26px; font-size: 16px; font-weight: 600; color: #1E1A12; border-radius: 0 8px 8px 0; box-shadow: 4px 3px 8px rgba(0,0,0,.5); opacity: .82; }
+  .idx span.on { transform: translateX(12px); opacity: 1; box-shadow: 6px 5px 14px rgba(0,0,0,.6); }
+  .idx span b { font-family: Rajdhani; margin-right: 8px; }
+  .scale { position: relative; height: 110px; margin: 22px 0 8px; }
+  .scale .bar { position: absolute; left: 0; right: 0; top: 40px; height: 30px; display: flex; border: 2px solid var(--ink); }
+  .scale .bar i { flex: 1; border-right: 1px solid var(--ink); display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 15px; font-weight: 700; }
+  .scale .bar i:last-child { border-right: 0; }
+  .scale .tk { position: absolute; top: 76px; font-family: Rajdhani; font-size: 17px; transform: translateX(-50%); }
+  .scale .ev { position: absolute; top: 0; font-size: 14px; transform: translateX(-50%); text-align: center; color: var(--red); font-weight: 700; }
+  .scale .ev::after { content: ""; display: block; margin: 2px auto 0; width: 2px; height: 16px; background: var(--red); }
+  .term { display: flex; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(28,31,36,.18); font-size: 16px; line-height: 1.6; }
+  .term b { width: 130px; flex: none; }
+  .keys { position: absolute; left: 930px; top: 1000px; display: flex; gap: 14px; }
+  .fig { position: relative; height: 200px; margin-top: 16px; border: 1.5px solid var(--ink); background: repeating-linear-gradient(0deg, rgba(0,0,0,.04) 0 1px, transparent 1px 20px), repeating-linear-gradient(90deg, rgba(0,0,0,.04) 0 1px, transparent 1px 20px); }
+  .fig .d { position: absolute; width: 120px; height: 70px; border: 2px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; background: rgba(255,255,255,.4); }
+  .fig .d b { font-family: Rajdhani; font-size: 22px; }
+  .fig .d.hot { border-color: var(--red); background: repeating-linear-gradient(45deg, rgba(179,38,30,.15) 0 3px, transparent 3px 8px); color: #7A1A14; }
+  .fig .arr { position: absolute; height: 2px; background: var(--red); }
+  .fig .arr::after { content: ""; position: absolute; right: -2px; top: -5px; border: 6px solid transparent; border-left: 10px solid var(--red); }
+</style>
+</head>
+<body>
+<div class="room"></div>
+<div class="desk" style="top:0"></div>
+<div class="lamp" style="left:200px;top:0;width:1500px;height:1100px"></div>
+<div class="plate"><span class="badge">운영 지침서</span><span class="sub">리바이어던 운영 규칙 · 제3판</span></div>
+
+<div class="binder"></div>
+<div class="idx" id="idx"></div>
+
+<div class="paper pg l lined">
+  <div class="org"><span>제3장 · 지구와 긴장</span><span>3-1</span></div>
+  <h2>긴장도는 어떻게 쌓이는가</h2>
+  <p>지구마다 0부터 100까지의 긴장도가 있습니다. 긴장도는 매주 바뀌며, 그 지구에 사는 주민 집단의 불만, 주민들이 싫어하는 정책, 저항하는 주민, 과밀이 올리고, 그 지구의 시설과 사회 안정이 낮춥니다.</p>
+  <p>지구를 눌러 열면 이번 주 긴장도를 움직인 원인을 큰 순서대로 볼 수 있습니다.</p>
+  <div class="sec">이웃으로 번지는 긴장</div>
+  <p>긴장도가 55를 넘은 지구는 이웃 지구의 긴장도를 매주 함께 올립니다. 55를 넘은 만큼의 6%가 이웃에게 더해집니다.</p>
+  <div class="fig">
+    <div class="d hot" style="left:40px;top:64px">물류·산업<b>72</b></div>
+    <div class="arr" style="left:166px;top:84px;width:90px;transform:rotate(-14deg)"></div>
+    <div class="arr" style="left:166px;top:116px;width:90px;transform:rotate(14deg)"></div>
+    <div class="d" style="left:270px;top:20px">에너지·발전<b>41</b></div>
+    <div class="d" style="left:270px;top:110px">상업<b>48</b></div>
+    <div class="hand" style="left:420px;top:76px;font-size:16px">(72 − 55) × 6%<br>= 주당 +1.0</div>
+  </div>
+  <div class="tape" style="left:300px;top:-12px;transform:rotate(2deg)"></div>
+</div>
+
+<div class="paper pg r lined">
+  <div class="org"><span>제3장 · 지구와 긴장</span><span>3-2</span></div>
+  <h2>단계와 그때 일어나는 일</h2>
+  <div class="scale">
+    <div class="ev" style="left:55%">이웃으로 번짐<br>55</div>
+    <div class="ev" style="left:80%">집단 행동 조짐<br>80</div>
+    <div class="ev" style="left:100%;transform:translateX(-90%)">통제 불능<br>100</div>
+    <div class="bar"><i>안정</i><i>양호</i><i style="background:rgba(160,110,40,.15)">주의</i><i style="background:rgba(179,38,30,.15)">위험</i><i style="background:rgba(179,38,30,.3);color:#7A1A14">심각</i></div>
+    <span class="tk" style="left:0">0</span><span class="tk" style="left:20%">20</span><span class="tk" style="left:40%">40</span><span class="tk" style="left:60%">60</span><span class="tk" style="left:80%">80</span><span class="tk" style="left:100%">100</span>
+  </div>
+  <div class="term"><b>집단 행동 조짐</b><span>긴장도가 80에 이르면 며칠 뒤 그 지구의 집단이 파업이나 시위를 엽니다. 관찰 화면의 '집단 행동 임박' 쪽지에 대응하면 막을 수 있습니다.</span></div>
+  <div class="term"><b>통제 불능</b><span>100에 이르면 일정 기간 그 지구를 운영할 수 없습니다. 매주 주민의 2%가 떠나고 시설이 멈춥니다. 기간이 끝나면 긴장도 60으로 돌아옵니다.</span></div>
+  <div class="term"><b>이상 징후</b><span>긴장이 쌓인 지구에서는 매일 개인 불만, 불만 확산, 집회 조짐이 카메라에 잡힙니다. 대응하면 행정력이 조금 들지만 정보를 얻고 긴장이 내려갑니다.</span></div>
+  <div class="term"><b>예고된 위기</b><span>해마다 한 번 위기가 옵니다. 미리 준비한 만큼 피해가 줄고, 준비가 없으면 모든 지구의 긴장도가 함께 오릅니다.</span></div>
+  <div class="stamp" style="left:470px;top:780px;transform:rotate(-6deg);font-size:15px">감독관 확인</div>
+</div>
+<div class="rings"><i></i><i></i><i></i></div>
+
+<div class="mk bad" style="left:1356px;top:248px">1</div>
+<div class="film" style="left:250px;top:780px;width:620px"><div class="hd"><span>LEVIATHAN 판독 · 지금 도시</span><span>2071.04.01</span></div>
+  <div class="r bad"><span class="n">1</span><span><span class="w">55를 넘은 지구</span>물류·산업 <b>63</b> · 이웃 두 곳에 주당 +0.5</span></div>
+  <div class="r"><span class="n">2</span><span><span class="w">80까지 남은 양</span>가장 높은 지구에서 <b>17</b></span></div></div>
+
+<div class="keys">
+  <div class="key" style="min-width:200px;justify-content:center">브리핑 다시 보기</div>
+  <div class="key" style="min-width:200px;justify-content:center">화면 안내 다시 보기</div>
+  <div class="press" style="min-width:160px">닫기</div>
+</div>
+<div class="vignette"></div>
+<script src="../_shared/common.js"></script>
+<script>{ const v = new URLSearchParams(location.search).get("v") ?? "film"; if (v) document.body.classList.add("v-" + v); }</script>
+<script>
+  { const T = [["게임의 목표", "#E6D09E"], ["헌장 지표와 권한", "#D8C99A"], ["지구와 긴장", "#E8A79A"], ["정책", "#B9CFA8"], ["연구", "#A8C4CF"], ["시설", "#C8B8A0"], ["사건과 위기", "#D9A8B0"], ["세계연합 지시", "#B8B0D0"], ["시간과 결산", "#CFCFB8"]];
+  const I = document.getElementById("idx");
+  T.forEach(([t, c], i) => { const s = document.createElement("span"); s.style.background = c; s.innerHTML = `<b>${i + 1}</b>${t}`; if (i === 2) s.className = "on"; I.appendChild(s); }); }
+  fill();
+</script>
+</body>
+</html>

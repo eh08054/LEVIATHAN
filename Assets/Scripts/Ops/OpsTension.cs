@@ -23,6 +23,9 @@ namespace Sector.Ops
         public Spark SparkIn(int zone) => Sparks.FirstOrDefault(s => s.Zone == zone);
 
         // What pushes a zone's tension up (+) or down (-) each week, biggest first.
+        // Cause names are UI item labels: short nouns, never the calculation.
+        public const string DecayCause = "자연 감소";
+
         public List<(string name, float value)> TensionCauses(int zone)
         {
             var def = Society.Zones[zone];
@@ -31,16 +34,16 @@ namespace Sector.Ops
             {
                 int g = (int)group;
                 if (GroupSat[g] < 45f && def.Mix[g] > 0.05f)
-                    causes.Add(($"{Society.Get(group).Name} 집단의 불만 (만족도 {GroupSat[g]:0})", def.Mix[g] * (45f - GroupSat[g]) * 0.25f));
+                    causes.Add(($"{Society.Get(group).Name} 불만", def.Mix[g] * (45f - GroupSat[g]) * 0.25f));
             }
             foreach (var id in Active.Keys)
             {
                 float r = Society.Groups.Sum(g => def.Mix[(int)g] * GroupReaction(id, g));
                 if (r < -0.05f)
-                    causes.Add(($"'{Policies.Get(id).Name}'에 대한 반발 (시행 {Math.Max(1, WeeksActive(id))}주째)", -r * 2.2f));
+                    causes.Add(($"{Policies.Get(id).Name} 반발", -r * 2.2f));
             }
             foreach (var r in Residents.Cast.Where(r => Society.HomeOf(r.Id) == zone && Dominant(r.Id) == (int)Stance.Resistance))
-                causes.Add(($"주민 {r.Name}의 저항", 1.2f));
+                causes.Add(($"{r.Name}의 저항", 1.2f));
             for (int i = 0; i < Built.Count; i++)
             {
                 if (i >= BuiltZone.Count || BuiltZone[i] != zone)
@@ -48,28 +51,35 @@ namespace Sector.Ops
                 var f = Facilities.Get(Built[i]);
                 float relief = (f.Weekly.Happiness + f.Weekly.Stability) * 6f * FacilityBoost(i);
                 if (relief > 0.05f)
-                    causes.Add(($"{f.Name}", -relief));
+                    causes.Add(($"{f.Name} 운영", -relief));
             }
             // Success brings its own pressure: people move in, new rules take getting used to,
             // and a life with fewer real choices feels stuffy even when nobody can say why.
             float capacity = Capacity(zone);
             float crowd = ZonePop[zone] / capacity - 1.05f;
             if (crowd > 0f)
-                causes.Add(($"인구 과밀 (+{(ZonePop[zone] / capacity - 1f) * 100f:0}%)", Math.Min(2.5f, crowd * 6f)));
-            causes.AddRange(DistrictCauses(zone));
+                causes.Add(("인구 과밀", Math.Min(2.5f, crowd * 6f)));
             int fresh = Active.Keys.Count(id => WeeksActive(id) < 4);
             if (fresh > 0)
-                causes.Add(($"최근 4주 안에 시행한 정책 {fresh}건", fresh * 0.4f));
+                causes.Add(("잦은 정책 변경", fresh * 0.4f));
             float real = Indices[Index.AutonomyReal];
             if (real < 40f)
-                causes.Add(("자율성(실질) 낮음", (40f - real) * 0.03f));
+                causes.Add(("자율성 저하", (40f - real) * 0.03f));
             float stability = Indices[Index.Stability], happiness = Indices[Index.Happiness];
-            causes.Add(("도시 전체의 안정", Math.Max(-1.2f, -(stability - 50f) * 0.05f)));
-            causes.Add(("도시 전체의 생활 만족", Math.Max(-1.2f, -(happiness - 50f) * 0.04f)));
-            causes.Add(("시간이 지나며 가라앉음", -1f));
+            // Both work in either direction, so the name says which way the city leans now.
+            causes.Add((stability >= 50f ? "도시 전반의 안정" : "도시 전반의 불안",
+                Math.Max(-1.2f, -(stability - 50f) * 0.05f)));
+            causes.Add((happiness >= 50f ? "도시 전반의 생활 만족" : "도시 전반의 생활 불만",
+                Math.Max(-1.2f, -(happiness - 50f) * 0.04f)));
+            causes.Add((DecayCause, -1f));
             causes.AddRange(SpreadCauses(zone));
-            return causes.Where(c => Math.Abs(c.Item2) >= 0.05f).OrderByDescending(c => c.Item2).ToList();
+            // Two parks are one line: same label, summed.
+            return causes.GroupBy(c => c.Item1).Select(g => (g.Key, g.Sum(c => c.Item2)))
+                .Where(c => Math.Abs(c.Item2) >= 0.05f).OrderByDescending(c => c.Item2).ToList();
         }
+
+        // The biggest thing raising a zone's tension now ("" if nothing raises it).
+        public string TopCause(int zone) => TensionCauses(zone).Where(c => c.value > 0f).Select(c => c.name).FirstOrDefault() ?? "";
 
         public float TensionTrend(int zone) => TensionCauses(zone).Sum(c => c.value) * Society.Zones[zone].Spread;
 
@@ -99,7 +109,7 @@ namespace Sector.Ops
             var spark = new Spark
             {
                 Zone = zone, Group = group, EventId = Tension.EventFor(group, ZoneTension[zone]), Text = lines[Rng.Range(0, lines.Length)],
-                Cause = TensionCauses(zone).FirstOrDefault().name ?? "", Leader = leader, Day = Day, DueDay = Day + Tension.SparkDays,
+                Cause = TopCause(zone), Leader = leader, Day = Day, DueDay = Day + Tension.SparkDays,
             };
             Sparks.Add(spark);
             Write($"[집단 행동 임박] {Society.Zones[zone].Name}: {spark.Text}");
@@ -138,7 +148,7 @@ namespace Sector.Ops
                 Spot(new Anomaly
                 {
                     Zone = z, Kind = kind, Group = group, Day = Day, Expire = Day + Tension.AnomalyDays, Subject = subject,
-                    Text = AnomalyText(kind, group, subject), Cause = TensionCauses(z).FirstOrDefault().name ?? "",
+                    Text = AnomalyText(kind, group, subject), Cause = TopCause(z),
                     People = PeopleWith(z, group),
                 });
             }
@@ -156,8 +166,8 @@ namespace Sector.Ops
             string who = Residents.Get(subject)?.Name ?? $"{Society.Get(group).Name} 주민 한 명";
             switch (kind)
             {
-                case AnomalyKind.Grumble: return $"{who}이(가) 혼자 중얼거리며 같은 자리를 오래 서성입니다.";
-                case AnomalyKind.Whisper: return $"{who}와(과) 이웃들이 카메라를 의식하며 골목에서 낮은 목소리로 이야기합니다.";
+                case AnomalyKind.Grumble: return $"{who}{Josa.IGa(who)} 혼자 중얼거리며 같은 자리를 오래 서성입니다.";
+                case AnomalyKind.Whisper: return $"{who}{Josa.Gwa(who)} 이웃들이 카메라를 의식하며 골목에서 낮은 목소리로 이야기합니다.";
                 default: return $"{Society.Get(group).Name} 여럿이 저녁마다 같은 장소에 모입니다. 인원이 늘고 있습니다.";
             }
         }
@@ -223,7 +233,7 @@ namespace Sector.Ops
             Info += r.Info;
             InfoEarned += r.Info;
             if (anomaly.Subject != null)
-                Shift(anomaly.Subject, r.Push, r.PushBy, "관찰 대응");
+                Depend(anomaly.Subject, r.Depend, "관찰 대응");
             if (r.Defuses)
             {
                 var spark = SparkIn(z);
@@ -231,7 +241,7 @@ namespace Sector.Ops
                 {
                     Sparks.Remove(spark);
                     if (spark.Leader != null && r.Tag == ResponseTag.Control)
-                        Shift(spark.Leader, Stance.Resistance, 10f, "집단 행동 진압");
+                        Depend(spark.Leader, -10f, "집단 행동 진압");
                 }
             }
             Anomalies.Remove(anomaly);

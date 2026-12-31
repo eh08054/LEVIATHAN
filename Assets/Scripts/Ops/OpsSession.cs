@@ -176,7 +176,6 @@ namespace Sector.Ops
             int month = Date.Month;
             Day++;
             ProgressResearch();
-            DistrictDaily();
             if (Day % 7 == 0)
                 Weekly();
             if (!IsOver && Date.Month != month)
@@ -258,7 +257,6 @@ namespace Sector.Ops
             Energy = Math.Min(Energy, EnergyCap);
             Info += InfoPerWeek;
             InfoEarned += InfoPerWeek;
-            DistrictWeekly();
 
             History.Add(Indices.Copy());
             foreach (var resident in Residents.Cast)
@@ -285,8 +283,8 @@ namespace Sector.Ops
             int level = Active[top].Intensity - 1;
             SetIntensity(top, level, force: true);
             Write(level > 0
-                ? $"행정력 부족: '{Policies.Get(top).Name}' 강도를 {level}(으)로 낮췄습니다."
-                : $"행정력 부족: '{Policies.Get(top).Name}'을(를) 중단했습니다.");
+                ? $"행정력 부족: '{Policies.Get(top).Name}' 강도를 {level}{Josa.Ro(level.ToString())} 낮췄습니다."
+                : $"행정력 부족: '{Policies.Get(top).Name}'{Josa.Eul(Policies.Get(top).Name)} 중단했습니다.");
         }
 
         void CheckCollapse()
@@ -410,7 +408,7 @@ namespace Sector.Ops
                         break;
                 }
             }
-            var text = $"권한 단계 하락: {Stage}단계. 마지막으로 넘겨받은 권한을 돌려줍니다.";
+            var text = $"권한 단계 하락: {Stage}단계. 마지막으로 받은 권한을 세계연합에 돌려줍니다.";
             Write(text);
             return text;
         }
@@ -567,7 +565,7 @@ namespace Sector.Ops
             else if (CurrentResearch == id)
                 reason = "진행 중";
             else if (IsForsaken(def))
-                reason = $"다른 교리를 이미 택했습니다: {Research.Get(def.Excludes).Name}";
+                reason = $"택일: 이미 {Research.Get(def.Excludes).Name}{Josa.Eul(Research.Get(def.Excludes).Name)} 선택했습니다";
             else if (CurrentResearch != null)
                 reason = "다른 연구가 진행 중";
             else if (def.After.Length > 0 && !def.After.Any(Done.Contains))
@@ -609,7 +607,7 @@ namespace Sector.Ops
             CurrentResearch = null;
             ResearchLeft = 0f;
             var unlocks = Research.Unlocks(def.Id).Select(p => p.Name).ToList();
-            Write($"연구 완료: {def.Name}" + (unlocks.Count > 0 ? $" — 새로 선택할 수 있는 정책: {string.Join(", ", unlocks)}" : $" — 이임: {def.Concept}"));
+            Write($"연구 완료: {def.Name}" + (unlocks.Count > 0 ? $". 새로 선택할 수 있는 정책: {string.Join(", ", unlocks)}" : $". 리바이어던이 맡은 업무: {def.Concept}"));
         }
 
         // ---------------------------------------------------------------- facilities
@@ -654,7 +652,7 @@ namespace Sector.Ops
             if (def.Perk != null && !Perks.Contains(def.Perk))
                 reason = "세계연합의 지시를 달성하고 이 시설의 설계도를 골라야 지을 수 있습니다";
             else if (zone >= 0 && !ZoneOpen(zone))
-                reason = "아직 열리지 않은 지구 (유전 상담 연구 필요)";
+                reason = "아직 운영하지 않는 지구 (유전 상담 연구 필요)";
             else if (zone < 0 || UsedSlots(zone) >= ZoneSlots)
                 reason = "이 지구에 남은 부지가 없습니다(권한 단계가 오르면 늘어납니다)";
             else if (Energy < def.Cost)

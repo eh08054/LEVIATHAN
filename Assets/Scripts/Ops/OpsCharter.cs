@@ -24,6 +24,9 @@ namespace Sector.Ops
 
         public float CharterValue(Charter c) => CharterNow[(int)c];
 
+        // The readings week by week (the last 26 weeks, oldest first), for the report's trend graph.
+        public readonly List<float[]> CharterHistory = new List<float[]>();
+
         // Off-charter readings the AI alone sees.
         public float Autonomy => Indices[Index.AutonomyReal];
 
@@ -103,13 +106,13 @@ namespace Sector.Ops
             de[1] = Clamp(work * 0.55f + 6f * Math.Min(4, CountBuilt("plant", "storage", "drones", "sensors")));
             de[2] = Clamp(22f + 10f * Math.Min(4, CountBuilt("learning_center", "care")) + 2.5f * Done.Count);
             // infrastructure: how much of the planned city stands, plus the AI's own facilities
-            de[3] = Clamp(15f + 50f * CityBuilt + 35f * Built.Count / Math.Max(1f, OpsTuning.PlannedFacilities) + DistrictBuildBonus());
+            de[3] = Clamp(15f + 50f * CityBuilt + 35f * Built.Count / Math.Max(1f, OpsTuning.PlannedFacilities));
 
             // 주민 신뢰: the World Union's quarterly survey.
             var tr = CharterParts[(int)Charter.Trust];
             if (survey)
             {
-                int support = Residents.Cast.Count(r => Dominant(r.Id) == (int)Stance.Trust || Dominant(r.Id) == (int)Stance.Reliance);
+                int support = Residents.Cast.Count(r => Dominant(r.Id) >= (int)Stance.Support);
                 int against = Residents.Cast.Count(r => Dominant(r.Id) == (int)Stance.Resistance);
                 // Seen control weighs on whether people accept the rule, however content they are.
                 float control = Active.Where(p => Policies.Get(p.Key).Kind == PolicyKind.Control).Sum(p => p.Value.Intensity);
@@ -141,15 +144,15 @@ namespace Sector.Ops
             }
         }
 
-        // Finished buildings on the district screens count toward infrastructure.
-        float DistrictBuildBonus() => Math.Min(20f, Plans.Values.Sum(p => p.Items.Count(i => !i.Def.Existing && IsDone(i))) * 1.5f);
-
         void NoteIncident() => incidentDays.Add(Day);
 
         // Weekly: readings follow the city; administrative power comes in.
         void CharterWeekly()
         {
             ReadCharter(survey: false);
+            CharterHistory.Add((float[])CharterNow.Clone());
+            if (CharterHistory.Count > 26)
+                CharterHistory.RemoveAt(0);
         }
 
         // At each settlement: the survey at quarter ends, earnings above the year's best, the emergency audit,
@@ -288,6 +291,7 @@ namespace Sector.Ops
                             + ";" + string.Join(",", incidentDays.Select(d => d.ToString(Inv))));
             line("charterparts", string.Join(";", CharterParts.Select(p => string.Join(",", p.Select(F)))));
             line("monthcharter", string.Join(",", monthCharter.Select(F)) + "|" + string.Join(";", monthParts.Select(p => string.Join(",", p.Select(F)))));
+            line("charterhist", string.Join(";", CharterHistory.Select(w => string.Join(",", w.Select(F)))));
             line("judgments", string.Join(";", Judgments.Select(j =>
                 j.Year.ToString(Inv) + ":" + string.Join(",", j.Values.Select(F)) + ":" + string.Join(",", j.Needed.Select(F)))));
         }
@@ -329,6 +333,13 @@ namespace Sector.Ops
                     if (v.Length == monthParts[i].Length)
                         v.CopyTo(monthParts[i], 0);
                 }
+            }
+            CharterHistory.Clear();
+            foreach (var week in get("charterhist").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var values = Floats(week);
+                if (values.Length == CharterInfo.Count)
+                    CharterHistory.Add(values);
             }
             Judgments.Clear();
             foreach (var entry in get("judgments").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))

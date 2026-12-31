@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>관찰 A · 감시 HUD (화면을 꽉 채운 카메라)</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<style>
+  :root { --c: #35C9E8; --c2: #7FE8FF; --warn: #F2B65D; --bad: #FF5A66; --good: #42D6A4; --t1: #E2F4FF; --t2: #9DBBD2; }
+  body { background: #000; color: var(--t1); }
+  .feed { position: absolute; left: 0; top: -150px; width: 1920px; height: 1280px; background: url("../../../Assets/Resources/Art/Blocks/home.png") 0 0 / 100% 100%; filter: saturate(.8) brightness(.85); }
+  .tint { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0,8,20,.75)), linear-gradient(rgba(0,20,40,.25), rgba(0,20,40,.25)); }
+  .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px); }
+  .noise { position: absolute; inset: 0; opacity: .06; background-image: repeating-radial-gradient(circle at 17% 32%, #fff 0 1px, transparent 1px 4px); }
+  .sweep { position: absolute; left: 0; right: 0; height: 2px; background: rgba(127,232,255,.5); box-shadow: 0 0 20px var(--c); animation: sw 5s linear infinite; } @keyframes sw { from { top: 0 } to { top: 1080px } }
+
+  /* frame corners and HUD text */
+  .crn { position: absolute; width: 60px; height: 60px; border: 3px solid rgba(127,232,255,.8); }
+  .hud { position: absolute; font-family: Rajdhani, Pretendard; letter-spacing: 1px; }
+  .tl { left: 48px; top: 40px; display: flex; gap: 16px; align-items: center; font-size: 22px; }
+  .rec { display: flex; align-items: center; gap: 8px; color: var(--bad); font-weight: 700; } .rec i { width: 14px; height: 14px; border-radius: 50%; background: var(--bad); animation: blink 1s steps(2) infinite; } @keyframes blink { 50% { opacity: 0 } }
+  .tl .cam { font-family: Pretendard; font-weight: 700; font-size: 22px; } .tl .tc { color: var(--t2); }
+  .tr { right: 48px; top: 40px; text-align: right; font-size: 18px; color: var(--t2); line-height: 1.5; } .tr b { color: var(--t1); font-size: 24px; }
+  .bl { left: 48px; bottom: 150px; font-size: 16px; color: var(--t2); line-height: 1.6; font-family: Consolas, monospace; letter-spacing: 0; }
+  .bl em { font-style: normal; color: var(--c2); } .bl .b { color: var(--bad); }
+
+  /* people */
+  .p { position: absolute; width: 44px; height: 88px; background-size: contain; background-repeat: no-repeat; image-rendering: pixelated; }
+  .br { position: absolute; inset: -8px -8px -6px -8px; background:
+        linear-gradient(var(--bc), var(--bc)) left top / 10px 2px no-repeat, linear-gradient(var(--bc), var(--bc)) left top / 2px 10px no-repeat,
+        linear-gradient(var(--bc), var(--bc)) right top / 10px 2px no-repeat, linear-gradient(var(--bc), var(--bc)) right top / 2px 10px no-repeat,
+        linear-gradient(var(--bc), var(--bc)) left bottom / 10px 2px no-repeat, linear-gradient(var(--bc), var(--bc)) left bottom / 2px 10px no-repeat,
+        linear-gradient(var(--bc), var(--bc)) right bottom / 10px 2px no-repeat, linear-gradient(var(--bc), var(--bc)) right bottom / 2px 10px no-repeat; }
+  .tag { position: absolute; left: 50%; bottom: 100%; margin-bottom: 12px; transform: translateX(-50%); white-space: nowrap; font-size: 14px; font-weight: 600; padding: 1px 7px; background: rgba(0,14,28,.75); border-left: 2px solid var(--bc); }
+  .tag .num { font-size: 15px; color: var(--bc); margin-left: 4px; }
+
+  /* the flagged person: tight red lock-on, a profile card, a predicted path */
+  .lock { position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; border: 2px solid var(--bad); border-radius: 50%; animation: lockon 1.6s ease-out infinite; }
+  @keyframes lockon { from { transform: scale(1.6); opacity: 0 } 40% { opacity: 1 } to { transform: scale(1); opacity: .8 } }
+  .cross { position: absolute; width: 190px; height: 190px; margin: -95px 0 0 -95px; }
+  .cross::before, .cross::after { content: ""; position: absolute; background: var(--bad); }
+  .cross::before { left: 0; right: 0; top: 50%; height: 1px; mask: linear-gradient(90deg, #000 20%, transparent 20% 80%, #000 80%); -webkit-mask: linear-gradient(90deg, #000 20%, transparent 20% 80%, #000 80%); }
+  .cross::after { top: 0; bottom: 0; left: 50%; width: 1px; -webkit-mask: linear-gradient(#000 20%, transparent 20% 80%, #000 80%); }
+  .card { position: absolute; width: 400px; background: rgba(4,14,28,.88); border: 1px solid rgba(255,90,102,.7); box-shadow: 0 0 30px rgba(255,90,102,.25); }
+  .card .hd { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: linear-gradient(90deg, rgba(255,90,102,.35), transparent); }
+  .card .hd .ico { width: 22px; height: 22px; color: var(--bad); }
+  .card .hd small { display: block; font-size: 13px; color: #FFB3B9; letter-spacing: 2px; } .card .hd b { font-size: 22px; }
+  .card .bd { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .m { display: flex; align-items: center; gap: 10px; font-size: 15px; } .m .ico { width: 18px; height: 18px; color: var(--c); } .m .k { width: 110px; color: var(--t2); }
+  .m .bar { flex: 1; height: 8px; background: rgba(255,255,255,.1); } .m .bar i { display: block; height: 100%; }
+  .m .v { width: 70px; text-align: right; font-family: Rajdhani; font-size: 20px; font-weight: 700; }
+  .est { font-size: 13px; color: var(--t2); display: flex; justify-content: space-between; border-top: 1px solid rgba(157,187,210,.2); padding-top: 8px; }
+  .quote { font-size: 16px; padding: 8px 12px; background: rgba(255,255,255,.06); border-left: 2px solid var(--c); }
+  .quote small { display: block; font-size: 13px; color: var(--c2); }
+  .lead { position: absolute; height: 1px; background: var(--bad); transform-origin: 0 0; }
+
+  /* right: the queue as stacked alerts */
+  .queue { position: absolute; right: 40px; top: 160px; width: 420px; display: flex; flex-direction: column; gap: 10px; }
+  .q { display: flex; gap: 12px; align-items: center; padding: 12px 14px; background: rgba(4,14,28,.92); border-left: 4px solid var(--qc); }
+  .q .ico { width: 26px; height: 26px; color: var(--qc); } .q div { flex: 1; font-size: 16px; } .q small { display: block; font-size: 14px; color: var(--t2); }
+  .q .d { font-family: Rajdhani; font-size: 22px; font-weight: 700; color: var(--qc); flex: none; }
+  .q.on { background: rgba(60,10,18,.85); outline: 1px solid var(--bad); }
+  .acts { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+  .a { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; background: linear-gradient(rgba(40,70,110,.85), rgba(16,34,60,.9)); border: 1px solid rgba(127,232,255,.35); font-size: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 3px 0 rgba(0,0,0,.5); }
+  .a .k { font-family: Rajdhani; font-size: 15px; padding: 1px 7px; border: 1px solid rgba(255,255,255,.35); color: var(--t2); }
+  .a .tg { font-size: 13px; color: var(--t2); } .a .fx { margin-left: auto; font-size: 14px; color: var(--t2); } .a .fx b { color: var(--good); font-weight: 600; }
+
+  /* bottom: camera strip */
+  .strip { position: absolute; left: 40px; right: 40px; bottom: 28px; height: 104px; display: flex; gap: 8px; }
+  .th { position: relative; flex: 1; background-size: cover; background-position: center 40%; border: 1px solid rgba(127,232,255,.2); filter: grayscale(.5) brightness(.6); }
+  .th.on { filter: none; border: 2px solid var(--c); box-shadow: 0 0 16px rgba(53,201,232,.6); }
+  .th .n { position: absolute; left: 6px; bottom: 4px; font-size: 13px; font-weight: 600; text-shadow: 0 1px 2px #000; }
+  .th .s { position: absolute; right: 6px; top: 6px; width: 10px; height: 10px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div class="feed" id="feed"></div>
+<div class="tint"></div><div class="noise"></div><div class="scan"></div><div class="sweep"></div>
+<div class="crn" style="left:24px;top:24px;border-right:0;border-bottom:0"></div><div class="crn" style="right:24px;top:24px;border-left:0;border-bottom:0"></div>
+<div class="crn" style="left:24px;bottom:24px;border-right:0;border-top:0"></div><div class="crn" style="right:24px;bottom:24px;border-left:0;border-top:0"></div>
+<div class="hud tl"><span class="rec"><i></i>REC</span><span class="cam">CAM-04 · 주거 지구 3번 골목</span><span class="tc">2071.02.03 · 21:42:08</span></div>
+<div class="hud tr">인식 <b>14</b>명 · 고정 관찰 대상 <b>2</b>명<br>지구 긴장도 <b style="color:var(--warn)">46</b> 주의</div>
+<div class="hud bl"><em>21:42:08</em> #1042 같은 자리 40분 · <span class="b">이상 징후로 분류</span><br><em>21:41:55</em> 음성 인식 "교대 시간을 또 바꿨대"<br><em>21:41:30</em> CAM-02 상가 앞 4명 모임 · 평균 기분 44</div>
+<div class="queue" id="queue"></div>
+<div class="strip" id="strip"></div>
+<script src="../_shared/common.js"></script>
+<script>
+  const S = 1.25, OY = -150, X = x => x * S, Y = y => y * S + OY;
+  const body = document.body;
+  for (const [x, y, id, label, mood] of PEOPLE) {
+    const bc = mood < 50 ? "var(--warn)" : "rgba(127,232,255,.8)";
+    const p = el(body, "p", `<div class="br"></div><div class="tag">${label || "주민"}<span class="num">${mood}</span></div>`, { left: X(x) + "px", top: Y(y) + "px", backgroundImage: `url(${sprite(id)})` });
+    p.style.setProperty("--bc", bc);
+    if (!label) p.querySelector(".tag").style.opacity = .7;
+  }
+  const fx = X(580), fy = Y(250);
+  const f = el(body, "p", `<div class="br"></div>`, { left: fx + "px", top: fy + "px", backgroundImage: `url(${sprite("c02")})` }); f.style.setProperty("--bc", "var(--bad)");
+  el(body, "lock", "", { left: (fx + 22) + "px", top: (fy + 44) + "px" });
+  el(body, "cross", "", { left: (fx + 22) + "px", top: (fy + 44) + "px" });
+  // predicted path
+  const ns = "http://www.w3.org/2000/svg", sv = document.createElementNS(ns, "svg");
+  sv.setAttribute("style", "position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none");
+  sv.innerHTML = `<path d="M${fx + 22},${fy + 92} C${fx + 60},${fy + 220} ${fx + 260},${fy + 260} ${fx + 420},${fy + 380}" fill="none" stroke="#FF5A66" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>
+    <circle cx="${fx + 420}" cy="${fy + 380}" r="10" fill="none" stroke="#FF5A66" stroke-width="2"/><text x="${fx + 436}" y="${fy + 386}" fill="#FFB3B9" font-size="14" font-family="Pretendard">예상 이동: 물류 센터 쪽문 · 22:10</text>`;
+  body.appendChild(sv);
+  el(body, "lead", "", { left: (fx + 95) + "px", top: (fy + 20) + "px", width: "100px", transform: "rotate(-30deg)" });
+  el(body, "card", `<div class="hd"><span class="ico">${svg("warn")}</span><div><small>이상 징후 · 개인 불만</small><b>#C-02 이서아 · 27세</b></div></div>
+    <div class="bd">
+      <div class="m"><span class="ico">${svg("person")}</span><span class="k">직업</span><span>물류 센터 작업자 · 야간조</span></div>
+      <div class="m"><span class="ico">${svg("face")}</span><span class="k">기분</span><span class="bar"><i style="width:31%;background:var(--bad)"></i></span><span class="v" style="color:var(--bad)">31</span></div>
+      <div class="m"><span class="ico">${svg("pulse")}</span><span class="k">표정 판독</span><span class="bar"><i style="width:62%;background:var(--warn)"></i></span><span class="v">불안</span></div>
+      <div class="m"><span class="ico">${svg("route")}</span><span class="k">최근 7일 동선</span><span>물류 센터 ↔ 집, 외출 없음</span></div>
+      <div class="m"><span class="ico">${svg("chart")}</span><span class="k">집회 참여 확률</span><span class="bar"><i style="width:22%;background:var(--c)"></i></span><span class="v">22%</span></div>
+      <div class="quote"><small>음성 인식 · 21:41</small>"교대 시간을 또 바꿨대. 이번 달만 세 번째야."</div>
+      <div class="est"><span>AI 추정값 · 신뢰도 72%</span><span>40분째 같은 자리</span></div>
+    </div>`, { left: (fx + 190) + "px", top: "112px" });
+
+  document.getElementById("queue").innerHTML = [
+    ["warn", "var(--bad)", "같은 자리를 오래 서성이는 주민", "주거 지구 · 개인 불만", "D-2", " on"],
+    ["chat", "var(--warn)", "골목에서 낮은 목소리로 대화", "상업 지구 · 불만 확산", "D-4", ""],
+    ["person", "var(--warn)", "저녁마다 같은 곳에 모이는 노인들", "의료·생명 지구 · 집회 조짐", "D-5", ""],
+  ].map(([i, c, t, s, d, on]) => `<div class="q${on}" style="--qc:${c}"><span class="ico">${svg(i)}</span><div>${t}<small>${s}</small></div><span class="d">${d}</span></div>`).join("")
+  + `<div class="acts">
+      <div class="a"><span class="k">1</span><span><span class="tg">[유도]</span> 맞춤 추천으로 관심을 돌립니다</span><span class="fx">긴장도 −6 · <b>정보 +4</b></span></div>
+      <div class="a"><span class="k">2</span><span><span class="tg">[수용]</span> 상담과 지원 정보를 연결합니다</span><span class="fx">−9 · 행정력 4</span></div>
+      <div class="a"><span class="k">3</span><span><span class="tg">[통제]</span> 순찰 경로를 그쪽으로 돌립니다</span><span class="fx">−12 · 행정력 6</span></div>
+    </div>`;
+  const st = document.getElementById("strip");
+  CAMS.forEach(([k, n, s], i) => el(st, "th" + (k === "home" ? " on" : ""), `<span class="n">CAM-${String(i + 1).padStart(2, "0")} ${n}</span>${s ? `<span class="s" style="background:${s === "b" ? "var(--bad)" : "var(--warn)"}"></span>` : ""}`, { backgroundImage: `url(${ART}Blocks/${k}.png)` }));
+</script>
+</body>
+</html>

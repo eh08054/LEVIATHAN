@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연구 C · 전략 관제판 (금속과 금색)</title>
+<link rel="stylesheet" href="../_shared/common.css">
+<style>
+  :root { --gold: #D9B26A; --gold2: #F4DDA0; --steel: #1A2230; --steel2: #273245; --line: #3B4A62; --t1: #EDE6D6; --t2: #A7A08E; --t3: #6E6A5F; --c: #5FC8E6; --good: #7BD88F; --bad: #E0645E; }
+  body { background: #07090D; color: var(--t1); }
+  .bg { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 45%, #1A2536, #07090D 75%); }
+  .bg::after { content: ""; position: absolute; inset: 0; background: url("../../../Assets/Resources/UiKit3/city.png") right bottom / 1200px auto no-repeat; opacity: .18; filter: sepia(1) hue-rotate(-20deg) saturate(.6); transform: scaleX(-1); }
+  /* a metal plate: bevel, inner line, gold corner studs */
+  .plate { position: absolute; background: linear-gradient(#222C3C, #141B26); border: 1px solid #4A5A74; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 0 rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.6); }
+  .plate::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(217,178,106,.18); pointer-events: none; }
+  .stud { position: absolute; width: 10px; height: 10px; background: radial-gradient(circle at 35% 35%, var(--gold2), #7A5E2A); transform: rotate(45deg); }
+  .title { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; letter-spacing: 3px; color: var(--gold); padding-bottom: 10px; margin-bottom: 12px;
+           border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, var(--gold), transparent) 1; }
+  .title .ico { width: 18px; height: 18px; }
+
+  .head { position: absolute; left: 60px; top: 30px; display: flex; align-items: center; gap: 18px; }
+  .emb { width: 64px; height: 64px; transform: rotate(45deg); border: 2px solid var(--gold); background: linear-gradient(135deg, #3B3020, #141B26); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(217,178,106,.3); }
+  .emb .ico { width: 32px; height: 32px; transform: rotate(-45deg); color: var(--gold2); }
+  .head h1 { font-size: 40px; letter-spacing: 4px; background: linear-gradient(#FFF3D0, #D9B26A); -webkit-background-clip: text; color: transparent; }
+  .head small { display: block; font-size: 14px; letter-spacing: 3px; color: var(--t3); }
+
+  /* branch medallions */
+  .branches { position: absolute; left: 560px; top: 28px; display: flex; gap: 18px; }
+  .br { display: flex; align-items: center; gap: 12px; padding: 8px 20px 8px 8px; border-radius: 40px; background: linear-gradient(#253042, #161D29); border: 1px solid #44536B; box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+  .br .m { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 40% 30%, #3a465a, #111722); border: 2px solid #5A6880; color: var(--bc); }
+  .br .m svg { width: 26px; height: 26px; }
+  .br b { font-size: 18px; } .br span { display: block; font-family: Rajdhani; font-size: 15px; color: var(--t2); }
+  .br.on { border-color: var(--gold); background: linear-gradient(#3A3222, #1C1A16); box-shadow: 0 0 22px rgba(217,178,106,.35), inset 0 1px 0 rgba(255,255,255,.15); }
+  .br.on .m { border-color: var(--gold2); box-shadow: 0 0 14px rgba(217,178,106,.6); }
+
+  /* tier track */
+  .track { position: absolute; left: 90px; width: 1180px; top: 118px; height: 46px; display: flex; align-items: center; }
+  .track .ln { position: absolute; left: 0; right: 0; top: 22px; height: 2px; background: linear-gradient(90deg, var(--gold) 66%, #3B4A62 66%); }
+  .track .gem { position: absolute; top: 9px; width: 28px; height: 28px; transform: rotate(45deg); border: 2px solid #3B4A62; background: #10151E; }
+  .track .gem.d { border-color: var(--gold); background: linear-gradient(135deg, var(--gold2), #8A6A30); }
+  .track .gem.on { border-color: #fff; background: linear-gradient(135deg, #fff, var(--gold)); box-shadow: 0 0 18px var(--gold); }
+  .track .tl { position: absolute; top: 40px; font-size: 14px; color: var(--t2); transform: translateX(-50%); }
+
+  /* the hand of research cards */
+  .stage { position: absolute; left: 60px; top: 200px; width: 1240px; height: 840px; }
+  .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .card { position: absolute; width: 220px; height: 300px; border-radius: 10px; padding: 6px; background: linear-gradient(#3C4658, #1B2230); border: 1px solid #5B6A84; box-shadow: 0 14px 26px rgba(0,0,0,.6); }
+  .card .art { height: 150px; border-radius: 6px; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+  .card .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(10,14,22,.9)); }
+  .card .medal { position: absolute; left: 50%; top: 122px; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%; z-index: 2; display: flex; align-items: center; justify-content: center;
+                 background: radial-gradient(circle at 40% 30%, #4A576E, #121822); border: 2px solid #8090A8; color: var(--t1); }
+  .card .medal .ico { width: 28px; height: 28px; }
+  .card .nm { margin-top: 36px; text-align: center; font-size: 19px; font-weight: 700; }
+  .card .st { text-align: center; font-size: 14px; color: var(--t2); margin-top: 6px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .card .st .ico { width: 14px; height: 14px; }
+  .card .ft { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 30px; border-radius: 0 0 6px 6px; background: rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; font-family: Rajdhani; font-size: 15px; color: var(--t2); letter-spacing: 1px; }
+  .card.done { border-color: var(--c); } .card.done .medal { border-color: var(--c); color: var(--c); } .card.done .st { color: var(--c); }
+  .card.off { filter: grayscale(1) brightness(.55); } .card.off .st { color: var(--bad); }
+  .card.lock .art { filter: grayscale(.8) brightness(.5); }
+  .card.open { border-color: rgba(123,216,143,.7); } .card.open .st { color: var(--good); }
+  .card.hero { width: 340px; height: 470px; padding: 8px; border: 2px solid var(--gold); background: linear-gradient(#4A3E26, #1E1A14 40%, #151A24);
+               box-shadow: 0 0 0 1px #000, 0 0 50px rgba(217,178,106,.35), 0 24px 40px rgba(0,0,0,.7); }
+  .card.hero .art { height: 250px; }
+  .card.hero .medal { top: 216px; width: 80px; height: 80px; margin-left: -40px; border: 3px solid var(--gold2); color: var(--gold2); background: radial-gradient(circle at 40% 30%, #5A4A2A, #15120C); box-shadow: 0 0 20px rgba(217,178,106,.6); }
+  .card.hero .medal .ico { width: 40px; height: 40px; }
+  .card.hero .nm { margin-top: 52px; font-size: 30px; background: linear-gradient(#FFF6DA, #E2BE78); -webkit-background-clip: text; color: transparent; }
+  .card.hero .st { color: var(--gold2); font-size: 16px; }
+  .card.hero .bar { margin: 16px 22px 0; height: 10px; border-radius: 5px; background: #0E1219; border: 1px solid #5B4A2A; overflow: hidden; }
+  .card.hero .bar i { display: block; width: 68%; height: 100%; background: linear-gradient(90deg, #8A6A30, var(--gold2)); box-shadow: 0 0 10px var(--gold); }
+  .card.hero .ft { height: 44px; font-size: 18px; color: var(--gold2); }
+  .badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font-size: 13px; font-weight: 700; padding: 2px 12px; border-radius: 10px; white-space: nowrap; }
+  .badge.pair { background: #3A2E14; border: 1px solid var(--gold); color: var(--gold2); }
+  .lbl { position: absolute; font-size: 14px; letter-spacing: 3px; color: var(--t3); }
+
+  /* right: the brief */
+  .side { left: 1330px; top: 200px; width: 530px; height: 840px; padding: 26px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .xfer { display: flex; align-items: center; gap: 14px; }
+  .xfer .p { flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 6px; background: rgba(0,0,0,.25); border: 1px solid #3B4A62; font-size: 16px; }
+  .xfer .p .ico { width: 30px; height: 30px; color: var(--t2); }
+  .xfer .p.to { border-color: var(--gold); } .xfer .p.to .ico { color: var(--gold2); }
+  .xfer .p small { display: block; font-size: 13px; color: var(--t2); }
+  .xfer .ar { width: 30px; height: 30px; color: var(--gold); }
+  .job { font-size: 16px; color: var(--t2); } .job b { color: var(--gold2); }
+  .fx { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 6px; background: linear-gradient(90deg, rgba(123,216,143,.1), transparent); border-left: 3px solid var(--good); font-size: 17px; }
+  .fx .ico { width: 22px; height: 22px; color: var(--good); } .fx b { margin-left: auto; font-family: Rajdhani; font-size: 28px; color: var(--good); }
+  .un { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 6px; background: rgba(217,178,106,.06); border: 1px solid rgba(217,178,106,.25); font-size: 16px; }
+  .un .ico { width: 24px; height: 24px; color: var(--gold); } .un small { display: block; color: var(--t2); font-size: 14px; }
+  .cost { display: flex; gap: 10px; margin-top: auto; }
+  .cost div { flex: 1; text-align: center; padding: 8px; border-radius: 6px; background: rgba(0,0,0,.3); border: 1px solid #3B4A62; font-size: 14px; color: var(--t2); }
+  .cost b { display: block; font-family: Rajdhani; font-size: 24px; color: var(--t1); }
+  .go { height: 72px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 22px; font-weight: 700; color: #2A1E08;
+        background: linear-gradient(#FFF0C0, #E2BE78 45%, #B08840 55%, #D9B26A); border: 1px solid #FFF3D0; box-shadow: 0 6px 0 #6B5226, 0 10px 24px rgba(217,178,106,.35), inset 0 1px 0 #fff; }
+  .go .ico { width: 26px; height: 26px; }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="head"><div class="emb"><span class="ico" data-i="flask"></span></div><div><h1>연구</h1><small>업무 이관 계통도</small></div></div>
+<div class="branches" id="br"></div>
+<div class="track" id="track"><div class="ln"></div></div>
+<div class="stage" id="stage"><svg id="links"></svg></div>
+<div class="plate side">
+  <div class="stud" style="left:-5px;top:-5px"></div><div class="stud" style="right:-5px;top:-5px"></div><div class="stud" style="left:-5px;bottom:-5px"></div><div class="stud" style="right:-5px;bottom:-5px"></div>
+  <div class="title"><span class="ico" data-i="hand"></span>업무 이관</div>
+  <div class="xfer"><div class="p"><span class="ico" data-i="person"></span><div><small>지금</small>감독관실</div></div><span class="ar" data-i="arrow"></span><div class="p to"><span class="ico" data-i="eye"></span><div><small>연구 후</small>리바이어던</div></div></div>
+  <div class="job">맡게 될 업무: <b>일상 운영 결재</b></div>
+  <div class="title" style="margin-top:8px"><span class="ico" data-i="chart"></span>연구 효과</div>
+  <div class="fx"><span class="ico" data-i="coin"></span>모든 정책의 유지비<b>−25%</b></div>
+  <div class="fx"><span class="ico" data-i="power"></span>매주 남는 행정력<b>+6</b></div>
+  <div class="title" style="margin-top:8px"><span class="ico" data-i="unlock"></span>해금 내용</div>
+  <div class="un"><span class="ico" data-i="fork"></span><div>다음 연구: 만능 비서 또는 디지털 트윈<small>5단계 · 택일</small></div></div>
+  <div class="un"><span class="ico" data-i="event"></span><div>사건 '비어 가는 결재실'<small>윤재희의 이야기가 이어집니다</small></div></div>
+  <div class="cost"><div>남은 기간<b>4주</b></div><div>연구 속도<b>+15%</b></div><div>단축 조건<b>3/6</b></div></div>
+  <div class="go"><span class="ico" data-i="clock"></span>연구 진행 중 · 68%</div>
+</div>
+<script src="../_shared/common.js"></script>
+<script>
+  const B = [["edu", "교육", "#FFC566", "1 / 8"], ["psy", "심리", "#FF6B8B", "2 / 8"], ["tech", "기술", "#5FC8E6", "4 / 9"], ["life", "생명 과학", "#7BD88F", "0 / 8"]];
+  document.getElementById("br").innerHTML = B.map(([k, n, c, p]) => `<div class="br${k === "tech" ? " on" : ""}" style="--bc:${c}"><div class="m">${svg(k)}</div><div><b>${n}</b><span>${p}</span></div></div>`).join("");
+  const tr = document.getElementById("track");
+  [1, 2, 3, 4, 5].forEach((t, i) => { const x = (i / 4) * 100; el(tr, "gem " + (t < 4 ? "d" : t === 4 ? "on" : ""), "", { left: `calc(${x}% - 14px)` }); el(tr, "tl", `${t}단계${t === 3 || t === 5 ? " · 택일" : ""}`, { left: x + "%" }); });
+  const S = document.getElementById("stage");
+  const art = "url(" + ART + "Illust/branch_technology.png)";
+  const C = [
+    [20, 40, "공개 대시보드", "board", "check", "완료", "done", "3단계"],
+    [20, 440, "그림자 연산", "shadow", "lock", "선택하지 않음", "off", "3단계"],
+    [960, 20, "만능 비서", "assist", "lock", "자동 운영 완료 후", "lock", "5단계"],
+    [960, 420, "디지털 트윈", "twin", "lock", "자동 운영 완료 후", "lock", "5단계"],
+  ];
+  for (const [x, y, n, ic, si, s, cls, ft] of C)
+    el(S, "card " + cls, `<div class="art" style="background-image:${art}"></div><div class="medal">${svg(ic)}</div><div class="nm">${n}</div><div class="st"><span class="ico">${svg(si)}</span>${s}</div><div class="ft">${ft}</div>`, { left: x + "px", top: y + "px" });
+  el(S, "card hero", `<div class="art" style="background-image:${art}"></div><div class="medal">${svg("auto")}</div><div class="nm">자동 운영</div><div class="st">기술 · 4단계 · 연구 중</div><div class="bar"><i></i></div><div class="ft">68% · 4주 남음</div>`, { left: "450px", top: "40px" });
+  el(S, "card open", `<div class="art" style="background-image:${art};filter:hue-rotate(80deg)"></div><div class="medal">${svg("stop")}</div><div class="nm">정지 장치</div><div class="st"><span class="ico">${svg("unlock")}</span>연구 가능</div><div class="ft">4단계 · 같은 단계</div>`, { left: "510px", top: "530px", width: "220px", height: "290px" });
+  el(S, "badge pair", "택일", { left: "130px", top: "380px" });
+  el(S, "badge pair", "택일", { left: "1070px", top: "360px" });
+  el(S, "lbl", "◀ 앞선 연구", { left: "20px", top: "6px" });
+  el(S, "lbl", "다음 연구 ▶", { left: "1080px", top: "-14px" });
+  let s = `<defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#5FC8E6"/><stop offset="1" stop-color="#D9B26A"/></linearGradient></defs>`;
+  s += `<path d="M240,190 C340,190 350,270 450,270" stroke="url(#gl)" stroke-width="3" fill="none"/>`;
+  s += `<path d="M240,590 C340,590 350,330 450,330" stroke="rgba(224,100,94,.4)" stroke-width="2" stroke-dasharray="6 6" fill="none"/>`;
+  s += `<path d="M790,240 C880,240 870,170 960,170" stroke="#8A7A58" stroke-width="2" fill="none"/><path d="M790,330 C880,330 870,570 960,570" stroke="#8A7A58" stroke-width="2" fill="none"/>`;
+  s += `<path d="M620,510 V540" stroke="rgba(123,216,143,.6)" stroke-width="2" stroke-dasharray="3 4"/>`;
+  s += `<path d="M130,340 V440" stroke="#D9B26A" stroke-width="1.5" stroke-dasharray="3 5"/><path d="M1070,320 V420" stroke="#D9B26A" stroke-width="1.5" stroke-dasharray="3 5"/>`;
+  document.getElementById("links").innerHTML = s;
+  fill();
+</script>
+</body>
+</html>

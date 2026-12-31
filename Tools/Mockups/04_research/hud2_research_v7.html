@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연구 화면 v7 목업: 글을 줄인 카드</title>
+<style>
+  :root {
+    --panel: rgba(16, 29, 50, .94); --card: #14253F; --line: #2A4262; --line-soft: #22385A;
+    --accent: #35C9E8; --select: #4C8DFF; --gold: #F2B65D; --good: #42D6A4; --bad: #F16D79; --warn: #F5A35C;
+    --t1: #DCE8F5; --t2: #9FB2C8; --t3: #6F86A3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0A1324; font-family: Pretendard, "Malgun Gothic", sans-serif; color: var(--t1); }
+  .frame { width: 1920px; height: 880px; padding: 22px 40px; display: flex; flex-direction: column; gap: 16px; }
+  svg.i { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .head { display: flex; align-items: center; gap: 20px; }
+  .head h1 { font-size: 28px; font-weight: 700; }
+  .views { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .views span { padding: 7px 18px; font-size: 16px; color: var(--t2); }
+  .views .on { background: #1B3253; color: var(--t1); box-shadow: inset 0 -2px 0 var(--select); }
+  .idle { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 8px; border: 1px solid rgba(242,182,93,.55); color: var(--gold); font-size: 16px; font-weight: 600; }
+  .idle i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  .pills { margin-left: auto; display: flex; gap: 8px; }
+  .pill { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 16px; padding: 4px 14px; font-size: 16px; color: var(--t2); }
+  .key { color: var(--t2); } .kb { width: 18px; height: 18px; border-radius: 50%; background: var(--gold); }
+  .pill b { color: var(--t1); font-weight: 600; }
+
+  .cols { flex: 1; display: flex; gap: 20px; min-height: 0; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .ch { display: flex; align-items: center; gap: 10px; padding: 0 4px 8px; border-bottom: 2px solid var(--line-soft); position: relative; }
+  .ch::after { content: ""; position: absolute; left: 0; bottom: -2px; height: 2px; width: var(--p); background: var(--c); }
+  .ch .ci { width: 24px; height: 24px; color: var(--c); }
+  .ch .cn { font-size: 19px; font-weight: 700; }
+  .ch .cc { margin-left: auto; font-size: 16px; color: var(--t2); }
+
+  .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; align-items: center; gap: 14px; }
+  .med { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--c); background: #0F1E36; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .med .ic { width: 28px; height: 28px; color: var(--c); }
+  .mid { flex: 1; min-width: 0; }
+  .nm { font-size: 19px; font-weight: 700; }
+  .chips { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .chip { font-size: 15px; padding: 2px 10px; border-radius: 12px; background: #0F1E36; border: 1px solid var(--line-soft); color: var(--t2); }
+  .chip b { font-weight: 700; }
+  .g { color: var(--good); } .o { color: var(--warn); } .w { color: var(--t1); } .r { color: var(--bad); }
+  .cost { text-align: right; font-size: 15px; color: var(--t2); line-height: 1.5; flex-shrink: 0; }
+  .cost b { color: var(--t1); font-weight: 600; }
+  .bolt { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; border-radius: 50%; background: var(--gold); color: #2a1d05; padding: 4px; }
+  .card.cant { opacity: .5; }
+
+  .card.sel { border-color: var(--select); box-shadow: 0 0 0 1px var(--select); flex-wrap: wrap; }
+  .more { width: 100%; border-top: 1px solid var(--line-soft); padding-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .more .j { width: 100%; }
+  .go { white-space: nowrap; }
+  .more .j { font-size: 16px; color: var(--t2); } .more .j b { color: var(--t1); font-weight: 600; }
+  .more .warn { font-size: 15px; color: var(--gold); }
+  .go { margin-left: auto; padding: 8px 20px; border-radius: 6px; background: var(--select); color: #fff; font-size: 16px; font-weight: 600; }
+
+  .pair { border: 1px dashed rgba(242,182,93,.55); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .or { align-self: center; font-size: 14px; color: var(--gold); }
+
+  .next { display: flex; align-items: center; gap: 14px; opacity: .55; padding: 4px 4px 0; }
+  .next .lb { font-size: 14px; color: var(--t3); }
+  .gh { display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--t2); }
+  .gh .m { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--t3); padding: 6px; color: var(--t3); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="head">
+    <h1>연구</h1>
+    <div class="views"><span class="on">연구 고르기</span><span>전체 연구도</span></div>
+    <div class="idle"><i></i>연구 대기 중</div>
+    <div class="pills"><span class="pill key"><span class="kb" id="kb"></span>기간 단축 조건 충족</span><span class="pill">정보 <b>62</b></span><span class="pill">행정력 <b>118</b></span></div>
+  </div>
+  <div class="cols" id="cols"></div>
+</div>
+<script>
+  const I = {
+    edu: '<path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0zM21 6c-3-1.5-6-1.5-9 0v13c3-1.5 6-1.5 9 0z"/>',
+    psy: '<path d="M9 4a4 4 0 0 0-4 4 3.5 3.5 0 0 0-1 6 4 4 0 0 0 5 5h1V4zM15 4a4 4 0 0 1 4 4 3.5 3.5 0 0 1 1 6 4 4 0 0 1-5 5h-1V4z"/>',
+    tech: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+    life: '<path d="M7 3c0 6 10 6 10 12s-10 3-10 6M17 3c0 6-10 6-10 12M9 6h6M9 18h6M8.5 12h7"/>',
+    aptitude: '<circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6M7.5 10l2 2 3.5-4"/>',
+    record: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14h7M9 17h4"/>',
+    choice: '<rect x="3" y="5" width="18" height="5" rx="1"/><rect x="3" y="14" width="18" height="5" rx="1"/><path d="m6 7.5 1 1 2-2"/>',
+    need: '<path d="M4 9h16v11H4z"/><path d="M12 9v11M4 9l2-4h12l2 4M9 5c0 2 3 4 3 4s3-2 3-4"/>',
+    tune: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    auto: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    stop: '<path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
+    health: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>',
+    lock: '<rect x="6" y="11" width="12" height="9" rx="1"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
+    bolt: '<path d="M13 2 6 13h5l-1 9 7-11h-5z" fill="currentColor" stroke="none"/>',
+  };
+  const svg = k => `<svg class="i" viewBox="0 0 24 24">${I[k]}</svg>`;
+
+  // chips: [label, value, class]; quick: the boost condition is met; sel: shows the job and the start button
+  const card = (c, x) => `
+    <div class="card${x.cant ? " cant" : ""}${x.sel ? " sel" : ""}" style="--c:${c}">
+      ${x.quick ? `<div class="bolt">${svg("bolt")}</div>` : ""}
+      <div class="med"><div class="ic">${svg(x.ic)}</div></div>
+      <div class="mid"><div class="nm">${x.n}</div>
+        <div class="chips">${x.ch.map(([l, v, k]) => `<span class="chip">${l} <b class="${k}">${v}</b></span>`).join("")}</div></div>
+      <div class="cost">정보 <b class="${x.cant ? "r" : ""}">${x.info}</b><br><b>${x.wk}주</b></div>
+      ${x.sel ? `<div class="more"><span class="j">넘겨받는 일 <b>${x.job}</b></span>${x.warn ? `<span class="warn">${x.warn}</span>` : ""}<span class="go">연구 시작</span></div>` : ""}
+    </div>`;
+
+  const cols = [
+    { k: "edu", n: "교육", c: "#FFC566", done: 1, all: 8, cards: [
+      { ic: "aptitude", n: "적성 판별", ch: [["정책", "맞춤 구직", "w"]], info: 35, wk: 8, quick: true },
+      { ic: "record", n: "학습 기록 통합", ch: [["정보", "+2/주", "g"]], info: 35, wk: 8 },
+    ], next: ["직업 배치", "흥미 발견"] },
+    { k: "psy", n: "심리", c: "#FF6B8B", done: 2, all: 8, cards: [
+      { ic: "choice", n: "선택 설계", ch: [["정책", "기본값 조정", "w"]], info: 35, wk: 8 },
+    ], pair: [
+      { ic: "need", n: "욕구 충족", ch: [["생활 복지", "+3", "g"], ["자율성", "−1", "o"]], info: 55, wk: 10,
+        sel: true, job: "생활 지원 신청 접수", warn: "욕구 조정은 닫힘" },
+      { ic: "tune", n: "욕구 조정", ch: [["사회 안정", "+3", "g"], ["자율성", "−3", "o"]], info: 55, wk: 10, quick: true },
+    ], next: ["감정 예보"] },
+    { k: "tech", n: "기술", c: "#35C9E8", done: 4, all: 9, cards: [
+      { ic: "auto", n: "자동 운영", ch: [["정책 유지비", "−25%", "g"]], info: 75, wk: 12, cant: true },
+      { ic: "stop", n: "정지 장치", ch: [["주민 신뢰", "+1", "g"], ["심사 진술", "추가", "w"]], info: 75, wk: 12, cant: true },
+    ], next: ["만능 비서", "디지털 트윈"] },
+    { k: "life", n: "생명 과학", c: "#3DDC97", done: 0, all: 8, cards: [
+      { ic: "health", n: "건강 관리", ch: [["생활 복지", "+2", "g"], ["자율성", "−1", "o"]], info: 20, wk: 6 },
+    ], next: ["질병 예측", "수면 조율"] },
+  ];
+
+  document.getElementById("kb").innerHTML = `<svg class="i" viewBox="0 0 24 24" style="color:#2a1d05;padding:3px">${I.bolt}</svg>`;
+  document.getElementById("cols").innerHTML = cols.map(col => `
+    <div class="col">
+      <div class="ch" style="--c:${col.c};--p:${100 * col.done / col.all}%"><span class="ci">${svg(col.k)}</span><span class="cn">${col.n}</span><span class="cc">${col.done} / ${col.all}</span></div>
+      ${col.cards.map(x => card(col.c, x)).join("")}
+      ${col.pair ? `<div class="pair">${card(col.c, col.pair[0])}<div class="or">또는</div>${card(col.c, col.pair[1])}</div>` : ""}
+      <div class="next"><span class="lb">다음</span>${col.next.map(n => `<span class="gh"><span class="m">${svg("lock")}</span>${n}</span>`).join("")}</div>
+    </div>`).join("");
+</script>
+</body>
+</html>

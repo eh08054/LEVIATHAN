@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 namespace Sector.UI
 {
-    // The title screen and the opening (2026-12-09, after Tools/Art/proto/intro_mock.html). The game opens on the title
+    // The title screen and the opening (2026-12-09, after Tools/Mockups/03_title/hud2_opening.html). The game opens on the title
     // over the slowly turning city model. A new game plays the opening: LEVIATHAN boots, opens its eye, reads the
     // World Union's records (the war on a map of trade routes, the assembly's vote), scans the city (the model dives in
     // from the sky, district locks), recognises the arriving residents and takes the overseer's call, whose answer
@@ -20,9 +20,11 @@ namespace Sector.UI
 
         [NonSerialized] Cinema cinema;
         [NonSerialized] float cineT;
-        [NonSerialized] float cineSubDone = -1f;   // the start time of the subtitle a click finished typing
+        [NonSerialized] float cineSubDone = -1f;
+        [NonSerialized] float typedFrom = -1f;   // the subtitle being typed and how many of its characters made a sound
+        [NonSerialized] int typedCount, typedLetters;   // the start time of the subtitle a click finished typing
         [NonSerialized] bool introReplay, introWasPaused, introDived, introRang;
-        [NonSerialized] int introWho = -1;
+        [NonSerialized] int introWho = -1, archiveShown = -1;
         VisualElement cine, cineTitle, cineIntro, cineDark, cineFlash, cineMap, cineVote, cineSweep, cineLocks, cineSub, cineAnswer, cineRinging, cineRingDot, cineStrip;
         Label cineSubWho, cineSubLine, cineMode, cineClock, cineYear, cineYearCap, cineBuilt, cinePop;
         readonly List<(VisualElement el, float at, Cue? cue)> cineCues = new List<(VisualElement, float, Cue?)>();
@@ -31,11 +33,11 @@ namespace Sector.UI
 
         // the war archive (seven lines) runs to RecoverAt, the recovery record to VoteAt, the vote to HobbesAt, Hobbes
         // to CityAt; each subtitle lasts about 1.6 s + 0.075 s a character (2026-12-10, the longer story)
-        const float RecoverAt = 73f, VoteAt = RecoverAt + 33.8f, HobbesAt = VoteAt + 23.8f, CityAt = HobbesAt + 19.9f,
-            GateAt = CityAt + 15.7f, CallAt = GateAt + 16.8f;
+        const float RecoverAt = 81.8f, VoteAt = RecoverAt + 38.9f, HobbesAt = VoteAt + 27.6f, CityAt = HobbesAt + 19.9f,
+            GateAt = CityAt + 15.7f, CallAt = GateAt + 24.5f;
         const float LastLineAt = CallAt + 19.5f;   // the overseer's last line; a skip during the call jumps here
         const float BootDoneAt = 5f, EyeAt = 6f;   // '준비 완료' shows, the eye opens
-        const float MapAt = 28.8f;   // the map's own clock: trade routes break in the third line, strikes from the fifth
+        const float MapAt = 30.2f;   // the map's own clock: trade routes break in the third line, strikes from the fifth
 
         static readonly (string name, float from, float to)[] CineScenes =
         {
@@ -44,47 +46,50 @@ namespace Sector.UI
             ("s-city", CityAt, GateAt), ("s-gate", GateAt, CallAt), ("s-call", CallAt, 1e9f),
         };
 
+        // sounds in the opening (2026-12-24, the user's call): text makes them (the boot log lines, the subtitles typed one
+        // character at a time, see TypeTick) and the vote's stamp; the screen's own effects are silent
         static readonly (string name, float at, Cue? cue)[] CineCueTimes =
         {
             ("boot0", .2f, Cue.Type), ("boot1", .6f, Cue.Type), ("boot2", 1f, Cue.Type), ("boot3", 1.5f, Cue.Type),
-            ("boot4", 2.2f, Cue.Type), ("boot-bar", 2.3f, null), ("boot5", 5f, Cue.Success),
-            ("ring0", 6f, Cue.Reveal), ("ring1", 6.2f, null), ("ring2", 6.4f, null), ("eye-orb", 6.3f, null), ("eye-name", 6.9f, null),
-            ("feed0", 10.6f, Cue.Glitch), ("feed1", 21.3f, Cue.Glitch), ("feed2", 30.4f, Cue.Glitch), ("feed3", 40.6f, Cue.Glitch),
-            ("feed4", 48.5f, Cue.Glitch), ("feed5", 57.1f, Cue.Glitch), ("feed6", 64.8f, Cue.Select),
-            ("rec0", RecoverAt + 8.4f, Cue.Select), ("rec1", RecoverAt + 8.8f, null), ("rec2", RecoverAt + 18.8f, Cue.Select),
-            ("rec3", RecoverAt + 19.2f, null), ("rec4", RecoverAt + 26.2f, Cue.Select),
-            ("stamp", VoteAt + 20.3f, Cue.Settle), ("hob-quote", HobbesAt + 4.2f, Cue.Reveal), ("hob-en", HobbesAt + 5.6f, null),
+            ("boot4", 2.2f, Cue.Type), ("boot-bar", 2.3f, null), ("boot5", 5f, null),
+            ("ring0", 6f, null), ("ring1", 6.2f, null), ("ring2", 6.4f, null), ("eye-orb", 6.3f, null), ("eye-name", 6.9f, null),
+            ("feed0", 10.6f, null), ("feed1", 21.5f, null), ("feed2", 31.8f, null), ("feed3", 42.5f, null),
+            ("feed4", 50.7f, null), ("feed5", 61.6f, null), ("feed6", 69.6f, null),
+            ("rec0", RecoverAt + 10f, null), ("rec1", RecoverAt + 10.4f, null), ("rec2", RecoverAt + 22.2f, null),
+            ("rec3", RecoverAt + 22.6f, null), ("rec4", RecoverAt + 29.2f, null),
+            ("stamp", VoteAt + 20.3f, Cue.Settle), ("hob-quote", HobbesAt + 4.2f, null), ("hob-en", HobbesAt + 5.6f, null),
             ("built-box", CityAt + 7.7f, null),
-            ("feedwin", CallAt + 2.4f, Cue.Choose), ("att0", CallAt + 17.1f, Cue.Type), ("att1", CallAt + 17.4f, Cue.Type),
+            ("feedwin", CallAt + 2.4f, null), ("att0", CallAt + 17.1f, null), ("att1", CallAt + 17.4f, null),
         };
 
-        // who speaks, from, to, line. The war follows the user's chain (2026-12-10): production collapses, food and
+        // from, to, who speaks ("" for narration), line. The war follows the user's chain (2026-12-10): production collapses, food and
         // energy become strategic, trade breaks, the world splits in two camps, fights over routes, a world war. The
         // recovery shows why an AI that uses power is still worth it; then the new society, the vote and Hobbes.
         // The first seven lines are the archive (ArchiveYears follows them). The numbers are set dressing.
         static readonly (float from, float to, string who, string line)[] CineSubs =
         {
-            (10f, 20.3f, "기록", "2050년대에 들어서자 기후 변화가 식량과 에너지의 생산 기반을 무너뜨리기 시작했습니다. 곡창 지대에서는 가뭄과 홍수 때문에 해마다 수확량이 줄었고, 발전소는 냉각수와 연료가 모자라 가동을 멈추는 날이 늘었습니다."),
-            (20.7f, 29.4f, "기록", "식량과 에너지는 더 이상 시장에서 자유롭게 사고파는 상품이 아니었습니다. 나라들은 식량과 에너지를 비축하고 수출을 통제했으며, 다른 나라를 압박하는 수단으로 쓰기 시작했습니다."),
-            (29.8f, 39.6f, "기록", "2059년 3월, 곡물을 수출하던 나라 열한 곳이 곡물 수출을 중단했습니다. 연료와 광물을 수출하던 나라들도 수출을 막아 맞섰고, 수십 년 동안 유지되던 국제 무역 질서는 불과 몇 달 만에 무너졌습니다."),
-            (40f, 47.5f, "기록", "세계는 자원을 가진 나라들과 갖지 못한 나라들의 두 진영으로 갈라졌습니다. 어느 진영에도 속하지 않고 중립을 지킬 수 있는 나라는 거의 없었습니다."),
-            (47.9f, 56.1f, "기록", "같은 해 8월, 연료를 실어 나르는 해상 수송로를 두고 두 진영 사이에 첫 교전이 벌어졌습니다. 그 뒤로 분쟁은 항구와 해협, 송유관이 지나는 지역으로 번져 나갔습니다."),
-            (56.5f, 63.8f, "기록", "양쪽 진영의 동맹국들이 차례로 참전하면서, 지역 분쟁은 세계대전으로 확대되었습니다. 2063년에는 전쟁에 참여한 나라가 31개국에 이르렀습니다."),
-            (64.2f, RecoverAt, "기록", "전쟁은 10년 동안 이어졌고, 두 진영은 2069년 4월이 되어서야 휴전 협정을 맺었습니다. 휴전 협정에 서명한 나라들은 전쟁이 다시 일어나지 않도록 함께 세계연합을 세웠습니다."),
-            (RecoverAt + 0.4f, RecoverAt + 8f, "기록", "휴전한 뒤에도 자원은 여전히 모자랐습니다. 세계연합은 전쟁으로 무너진 도시들의 식량 배급과 전력망 운영, 복구 공사 일정 관리를 AI에게 맡겼습니다."),
-            (RecoverAt + 8.4f, RecoverAt + 18.4f, "기록", "AI는 자원이 남는 곳과 모자란 곳을 실시간으로 파악해서 연결했고, 배급 과정에서 버려지던 식량과 자주 끊기던 전력을 줄였습니다. AI가 맡은 지역에서는 같은 양의 자원으로 더 많은 사람이 겨울을 넘겼습니다."),
-            (RecoverAt + 18.8f, RecoverAt + 25.8f, "기록", "2070년 한 해 동안 AI를 가동하는 데 쓴 전력은, AI가 전력 배분을 조정해서 아낀 전력의 10분의 1에도 미치지 않았습니다."),
-            (RecoverAt + 26.2f, VoteAt, "기록", "휴전 감시도 AI가 맡았습니다. AI는 어느 진영의 편도 들지 않았기 때문에, 서로를 믿지 못하는 나라들도 AI가 남긴 감시 기록만은 받아들였습니다."),
-            (VoteAt + 0.4f, VoteAt + 4f, "기록", "전쟁이 끝난 뒤, 인류는 새로운 사회를 꿈꾸었습니다."),
-            (VoteAt + 4.4f, VoteAt + 9.4f, "기록", "서로에 대한 불신과 불평등, 갈등에서 벗어나 모두가 더 나은 삶을 누리는 사회였습니다."),
-            (VoteAt + 9.8f, VoteAt + 19.9f, "기록", "세계연합은 그 가능성을 인간이 아닌 AI에게서 찾았습니다. 방대한 지식과 연산 능력을 갖추고 사적인 욕망에 얽매이지 않는 존재라면, 인류가 오랫동안 풀지 못한 문제에 새로운 답을 내놓을 수 있으리라 기대했습니다."),
-            (VoteAt + 20.3f, HobbesAt, "기록", "그렇게 한 도시의 통치권이 AI에게 위임되었습니다."),
-            (HobbesAt + 0.4f, HobbesAt + 3.8f, "기록", "토머스 홉스는 『리바이어던』에 이렇게 썼습니다."),
-            (HobbesAt + 14.6f, CityAt, "기록", "만인의 만인에 대한 투쟁 상태를 막기 위한 존재, 리바이어던. 새로운 통치자의 탄생이었습니다."),
-            (CityAt + 1.4f, CityAt + 7.3f, "도시", "이 도시의 이름은 섹터 알파입니다. 세계연합은 인공 대지를 만들고, 그 위에 2년 만에 이 도시를 세웠습니다."),
-            (CityAt + 7.7f, GateAt, "도시", "하지만 계획한 부지 가운데 지금까지 건물이 들어선 부지는 {built}뿐입니다. 나머지 부지에서는 주민들이 입주해서 사는 동안에도 2075년까지 공사가 계속됩니다."),
-            (GateAt + 1.4f, GateAt + 8.6f, "입주", "이 도시에 입주하는 주민은 약 {pop}입니다. 세계연합은 도시를 짓고 운영할 기술자와 노동자, 그리고 그 가족들을 골라서 초청했습니다."),
-            (GateAt + 9f, CallAt, "입주", "이들은 갈 곳이 없어서 구조된 난민이 아닙니다. 도시의 운영 방식이 마음에 들지 않으면 바꿔 달라고 요구하고, 운영자의 지시를 따르지 않을 수도 있습니다."),
+            (10f, 20.5f, "", "2050년대 초, 기후 변화로 인해 식량과 에너지의 생산 기반이 무너지기 시작했습니다. 곡창 지대에서는 가뭄과 홍수로 인해 해마다 수확량이 줄었고, 발전소는 냉각수와 연료가 모자라 가동을 멈추는 날이 늘었습니다."),
+            (20.9f, 30.8f, "", "식량과 에너지는 더 이상 시장에서 자유롭게 사고파는 상품이 아니었습니다. 그러자 각 국가들은 식량과 에너지를 비축하고 수출을 통제했으며, 이들을 다른 국가를 압박하는 수단으로 사용하기 시작했습니다."),
+            (31.2f, 41.5f, "", "2059년 3월, 곡물을 수출하던 국가 열한 곳이 곡물 수출을 중단했습니다. 연료와 광물을 수출하던 국가들도 이에 맞서 수출을 막았고, 수십 년 동안 유지되던 국제 무역 질서는 불과 몇 달 만에 무너졌습니다."),
+            (41.9f, 49.7f, "", "세계는 자원을 가진 나라들과 갖지 못한 나라들의 두 진영으로 갈라졌습니다. 어느 진영에도 속하지 않고 중립을 지킬 수 있는 나라는 거의 없었습니다."),
+            (50.1f, 60.6f, "", "2059년 8월, 연료를 실어 나르는 해상 수송로를 두고 두 진영 사이에 첫 교전이 벌어졌습니다. 그 뒤로 분쟁은 걷잡을 수 없이 커져 항구와 해협, 송유관 근방에서도 자원을 쟁취하기 위한 전쟁이 시작되었습니다."),
+            (61f, 68.6f, "", "양쪽 진영의 동맹국들이 차례로 참전하면서, 지역 분쟁은 세계대전으로 확대되었습니다. 2063년에는 전쟁에 참여한 나라가 31개국에 이르렀습니다."),
+            (69f, RecoverAt, "", "전쟁은 10년 가까이 이어졌고, 두 진영은 2069년 4월이 되어서야 휴전 협정을 맺었습니다. 세계인들은 이러한 전쟁이 다시는 일어나지 않기를 원했습니다. 그리하여 그들은 기존의 UN을 대체할 더욱 강력한 연합체를 만들고자 하였고, 그 결과로 세계연합이 탄생했습니다."),
+            (RecoverAt + 0.4f, RecoverAt + 9.6f, "", "휴전 이후에도 자원은 여전히 모자랐습니다. 세계연합은 전쟁으로 무너진 도시들의 식량 배급과 전력망 운영, 복구 공사 일정 관리를 빠르고 적확하게 진행하고자 이를 AI에게 맡겼습니다."),
+            (RecoverAt + 10f, RecoverAt + 21.8f, "", "AI는 자원이 남는 곳과 모자란 곳을 실시간으로 파악해서 연결했고, 식량과 전력 등의 배급을 최적화하여 낭비되던 자원을 줄였습니다. 그로 인해 AI가 관리를 담당한 지역에서는 같은 양의 자원으로 더 많은 사람들에게 혜택을 제공할 수 있었습니다."),
+            (RecoverAt + 22.2f, RecoverAt + 28.8f, "", "전쟁이 끝난 이듬해인 2070년, AI가 가동에 쓴 에너지의 열 배에 달하는 에너지를 절약했다는 사실이 확인되었습니다."),
+            (RecoverAt + 29.2f, VoteAt, "", "휴전 협정서 작성과 양 진영에 대한 감시에서도 AI는 뛰어난 성능을 보였습니다. AI는 별다른 편향 없이 이성적인 관점에서 행동했고, 이는 사태를 중립적으로 해결하는 데 큰 도움이 되었습니다."),
+            (VoteAt + 0.4f, VoteAt + 4f, "", "전쟁이 끝난 뒤, 인류는 새로운 사회를 꿈꾸었습니다."),
+            (VoteAt + 4.4f, VoteAt + 9.4f, "", "서로에 대한 불신과 불평등, 갈등에서 벗어나 모두가 더 나은 삶을 누리는 사회였습니다."),
+            (VoteAt + 9.8f, VoteAt + 19.9f, "", "세계연합은 그 가능성을 인간이 아닌 AI에게서 찾았습니다. 방대한 지식과 연산 능력을 갖추고 사적인 욕망에 얽매이지 않는 존재라면, 인류가 오랫동안 풀지 못한 문제에 새로운 답을 내놓을 수 있으리라 기대했습니다."),
+            (VoteAt + 20.3f, HobbesAt, "", "그 일환으로 세계연합은 작은 도시 하나의 운영을 AI에게 맡겨 보기로 하였습니다. 그렇게, 한 도시의 통치권이 AI에게 위임되었습니다."),
+            (HobbesAt + 0.4f, HobbesAt + 3.8f, "", "토머스 홉스는 『리바이어던』에 이렇게 썼습니다."),
+            (HobbesAt + 14.6f, CityAt, "", "만인의 만인에 대한 투쟁 상태를 막기 위한 존재, 리바이어던. 새로운 통치자의 탄생이었습니다."),
+            (CityAt + 1.4f, CityAt + 7.3f, "", "이 도시의 이름은 섹터 알파입니다. 세계연합은 AI의 가능성을 검증하고자 이 도시를 세웠습니다."),
+            (CityAt + 7.7f, GateAt, "", "하지만 계획한 부지 가운데 지금까지 건물이 들어선 부지는 {built}뿐입니다. 나머지 부지에서는 주민들이 입주해서 사는 동안에도 2075년까지 공사가 계속됩니다."),
+            (GateAt + 1.4f, GateAt + 8.8f, "", "이 도시에 입주하는 주민은 약 {pop}입니다. 세계연합은 도시를 짓고 운영할 기술자와 노동자, 그리고 그 가족들을 골라서 초청했습니다."),
+            (GateAt + 9.2f, GateAt + 17.4f, "", "그들은 도시의 일원으로서 도시 발전을 위해 노력합니다. 그러나 정책과 도시 운영이 만족스럽지 않을 경우, 때때로 다양한 방식으로 자신들의 의견을 표출합니다."),
+            (GateAt + 17.8f, CallAt, "", "당신은 이 도시의 운영 주체인 AI로서 이들을 만족시키기 위해 노력해야 합니다. 당신만의 방법으로 그들을 만족시키십시오."),
             (CallAt + 2.6f, CallAt + 9.2f, "윤재희", "리바이어던, 들립니까? 세계연합에서 파견한 감독관 윤재희입니다. 오늘부터 5년 동안 이 도시의 운영을 당신에게 맡깁니다."),
             (CallAt + 9.6f, CallAt + 19.1f, "윤재희", "세계연합은 해마다 연말에 운영 헌장의 기준표에 따라 그해의 운영 결과를 평가하고, 그 결과에 따라 당신의 권한을 늘리거나 줄입니다. 운영 계약서와 2071년 기준표를 지금 보내 드리겠습니다."),
             (LastLineAt, 1e9f, "윤재희", "첫 입주 주민들은 오늘 오전 9시에 도착합니다."),
@@ -150,8 +155,17 @@ namespace Sector.UI
             cineBuilt = cine.Q<Label>("built");
             cinePop = cine.Q<Label>("pop");
             cineMap.generateVisualContent += DrawArchiveMap;
+            // the archive's pictures, one per line (Resources/Art/Intro/archive_<i>, or archive_semi_<i> with
+            // introArchiveSemi; Tools/Art/archive.py); without them the trade map stays
+            if (PixelArt.Load("Intro/archive_0") != null || PixelArt.Load("Intro/archive_semi_0") != null)
+            {
+                cine.Q<Label>("archive-head").text = "기록 보관소 · 세계연합 기록 2050-2069";
+                cineMap.style.display = DisplayStyle.None;
+            }
             SetPicture(cine.Q("call-pic"), "Cast/c07_neutral_tall");
 
+            if (roomTrial) BuildRoomTitle();   // the control room before the shift (OpsRoomScreens.cs)
+            if (roomTrial) BuildRoomIntro();   // the opening in the room (OpsRoomIntro.cs)
             WireTitleSlots();   // continue, new game, load, the slot list and the guidance choice (OpsTitleSlots.cs)
             cine.Q<Button>("quit").clicked += () =>
             {
@@ -168,17 +182,11 @@ namespace Sector.UI
                     if (el is Button) return;
                 if (e.button == 0) HurryIntro();
             });
-            cine.Q<Button>("answer-read").clicked += () =>
-            {
-                sfx.Play(Cue.Assign);
-                EndCinema();
-                if (!introReplay) ShowBriefing(1);
-            };
             cine.Q<Button>("answer-go").clicked += () =>
             {
                 sfx.Play(Cue.Assign);
                 EndCinema();
-                if (!introReplay) FinishBriefing();
+                if (!introReplay) AskGuidance(true);
             };
             cine.style.display = DisplayStyle.None;
         }
@@ -202,6 +210,7 @@ namespace Sector.UI
             cineIntro.RemoveFromClassList("ci-intro--on");
             CloseTitlePanels();
             UpdateContinue();
+            RefreshRoomTitle();
             SetCinemaWorld(true);
             if (modelCity != null)
             {
@@ -235,15 +244,17 @@ namespace Sector.UI
             cineT = 0f;
             cineSubDone = -1f;
             introDived = introRang = false;
-            introWho = -1;
+            introWho = archiveShown = -1;
             cineFired.Clear();
+            ResetRoomIntro();
+            cine.Query(className: "ci-card").ForEach(c => c.RemoveFromClassList("ci-card--gone"));
+            feedFoldUntil = 0f;
             cine.style.display = DisplayStyle.Flex;
             cine.BringToFront();
             cineTitle.AddToClassList("ci-title--off");
             cineIntro.AddToClassList("ci-intro--on");
             cineAnswer.RemoveFromClassList("ci-answer--on");
             cineRinging.RemoveFromClassList("ci-ringing--off");
-            cine.Q<Button>("answer-read").style.display = replay ? DisplayStyle.None : DisplayStyle.Flex;
             cine.Q<Button>("answer-go").text = replay ? "돌아가기" : "운영을 시작합니다";
             SetCinemaWorld(true);
             if (modelCity != null) modelCity.spin = 0f;
@@ -275,6 +286,18 @@ namespace Sector.UI
                 Text(lab, z == 2 ? "가동" : $"{session.ZonePop[z]:N0}명", "ci-lock-val num");
                 cineLocksList.Add((box, z, CityAt + 3.2f + i * 0.6f));
             }
+        }
+
+        // a typewriter tick for every third character of a subtitle (2026-12-24, the user's call; spaces don't count);
+        // a line finished at once by a click ticks once
+        void TypeTick(float from, string line, int n)
+        {
+            if (from != typedFrom) { typedFrom = from; typedCount = 0; typedLetters = 0; }
+            if (n <= typedCount) return;
+            if (n - typedCount > 3) { typedCount = n; sfx.Play(Cue.Type, 0.5f); return; }
+            for (; typedCount < n; typedCount++)
+                if (!char.IsWhiteSpace(line[typedCount]) && typedLetters++ % 3 == 0)
+                    sfx.Play(Cue.Type, 0.5f);
         }
 
         void SkipIntro()
@@ -332,6 +355,33 @@ namespace Sector.UI
 
         // ------------------------------------------------------------------ per frame
 
+        // The archive's timeline on the right keeps at most FeedMax cards: when a new one fades in, the top one fades
+        // out and folds away (USS .ci-card--gone). On a short or wide screen (the panel scales by width and height) a
+        // long subtitle could still reach the newest card; then the top card folds too. One fold at a time, after the
+        // last one has finished.
+        const int FeedMax = 5;
+        [NonSerialized] float feedFoldUntil;
+
+        void TickFeed()
+        {
+            if (cineT < feedFoldUntil)
+                return;
+            var shown = cine.Q(className: "ci-feed").Children()
+                .Where(c => c.ClassListContains("ci-cue--on") && !c.ClassListContains("ci-card--gone")).ToList();
+            if (shown.Count < 2)
+                return;
+            bool crowded = shown.Count > FeedMax;
+            if (!crowded && !string.IsNullOrEmpty(cineSubLine.text))
+            {
+                float subTop = cineSubLine.worldBound.yMin - (cineSubWho.resolvedStyle.display == DisplayStyle.Flex ? cineSubWho.worldBound.height : 0f);
+                crowded = shown[shown.Count - 1].worldBound.yMax > subTop - 24f;
+            }
+            if (!crowded)
+                return;
+            shown[0].AddToClassList("ci-card--gone");
+            feedFoldUntil = cineT + 0.85f;
+        }
+
         static float Clamp01(float v) => Mathf.Clamp01(v);
         static float EaseOut(float v) => 1f - Mathf.Pow(1f - Mathf.Clamp01(v), 3f);
 
@@ -371,7 +421,10 @@ namespace Sector.UI
                 string line = SubText(sub.line);
                 int n = sub.from == cineSubDone ? line.Length : Mathf.Clamp(Mathf.FloorToInt((t - sub.from) * 34f), 0, line.Length);
                 cineSubWho.text = sub.who;
+                // narration has no speaker: the name line folds away
+                cineSubWho.style.display = string.IsNullOrEmpty(sub.who) ? DisplayStyle.None : DisplayStyle.Flex;
                 cineSubLine.text = line.Substring(0, n) + (n < line.Length ? "▌" : "");
+                TypeTick(sub.from, line, n);
                 if (sub.from >= LastLineAt && n >= line.Length && !cineAnswer.ClassListContains("ci-answer--on"))
                     cineAnswer.AddToClassList("ci-answer--on");
             }
@@ -395,6 +448,16 @@ namespace Sector.UI
                 cineYearCap.text = cap;
                 cineYear.style.color = yr < 2069 ? new Color(1f, 0.54f, 0.48f) : new Color(0.92f, 0.95f, 1f);
                 cineMap.MarkDirtyRepaint();
+                TickFeed();
+                if (li != archiveShown)
+                {
+                    archiveShown = li;
+                    var pic = cine.Q("archive-pic");
+                    var tex = PixelArt.Load($"Intro/{(introArchiveSemi ? "archive_semi" : "archive")}_{li}");
+                    pic.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground((Texture2D)null);
+                    pic.RemoveFromClassList("ci-archive-pic--on");
+                    pic.schedule.Execute(() => pic.AddToClassList("ci-archive-pic--on")).StartingIn(30);
+                }
             }
 
             // the recovery record: losses shrink and the power saved outgrows the power used, line by line
@@ -430,7 +493,6 @@ namespace Sector.UI
             foreach (var (box, z, at) in cineLocksList)
             {
                 bool on = t >= at && t < GateAt && PlaceLock(box, z);
-                if (on && !box.ClassListContains("ci-lock--on")) sfx.Play(Cue.Select);
                 box.EnableInClassList("ci-lock--on", on);
             }
             cineBuilt.text = $"{Mathf.RoundToInt(session.CityBuilt * 100f * EaseOut((t - (CityAt + 7.7f)) / 2f))}%";
@@ -438,7 +500,9 @@ namespace Sector.UI
             // the residents: one after another
             const float FacesAt = GateAt + 0.6f;
             var arrivals = Arrivals.ToList();
-            int who = Mathf.Min(Mathf.FloorToInt((t - FacesAt) / 1.05f), arrivals.Count - 1);
+            // the faces spread over the scene, leaving the last few seconds on the last one
+            float faceStep = Mathf.Max(1.05f, (CallAt - FacesAt - 4f) / arrivals.Count);
+            int who = Mathf.Min(Mathf.FloorToInt((t - FacesAt) / faceStep), arrivals.Count - 1);
             if (t >= FacesAt && t < CallAt && who != introWho)
             {
                 introWho = who;
@@ -451,16 +515,16 @@ namespace Sector.UI
                 int k = 0;
                 foreach (var face in cineStrip.Children())
                     face.EnableInClassList("ci-strip-face--seen", k++ <= who);
-                sfx.Play(Cue.Click);
             }
             cinePop.text = $"{Mathf.RoundToInt(session.ManagedPopulation * EaseOut((t - FacesAt) / 9.6f)):N0}";
 
             // the call: it rings, then the feed opens
-            if (call && !introRang) { introRang = true; sfx.Play(Cue.Alert); }
+            if (call && !introRang) introRang = true;
             float ring = (t - CallAt) % 0.8f / 0.8f;
             cineRingDot.style.scale = new Scale(Vector2.one * (1f + 0.35f * ring));
             cineRingDot.style.opacity = 1f - ring * 0.7f;
             cineRinging.EnableInClassList("ci-ringing--off", t >= CallAt + 2.2f);
+            TickRoomIntro(t);
         }
 
         // puts a district lock on its place in the model; false while it is off screen or the model is missing
@@ -487,7 +551,7 @@ namespace Sector.UI
 
         static readonly Vector2[] MapHubs = { new Vector2(230, 200), new Vector2(600, 180), new Vector2(880, 220), new Vector2(320, 420), new Vector2(640, 360), new Vector2(970, 450), new Vector2(150, 260) };
         static readonly (int a, int b, float cut)[] MapRoutes = { (0, 1, 1.2f), (1, 2, 1.6f), (3, 4, 2f), (4, 5, 2.4f), (0, 3, 2.8f), (2, 5, 3.1f), (6, 1, 3.4f), (1, 4, 3.8f) };
-        static readonly (Vector2 at, float from)[] MapBlasts = { (new Vector2(420, 260), 19.5f), (new Vector2(700, 280), 21.1f), (new Vector2(300, 330), 27.8f), (new Vector2(900, 340), 29.3f), (new Vector2(560, 420), 30.8f) };
+        static readonly (Vector2 at, float from)[] MapBlasts = { (new Vector2(420, 260), 20.3f), (new Vector2(700, 280), 21.9f), (new Vector2(300, 330), 30.9f), (new Vector2(900, 340), 32.4f), (new Vector2(560, 420), 33.9f) };
         static List<Vector2> mapDots;
 
         static List<Vector2> MapDots()
